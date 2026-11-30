@@ -162,6 +162,17 @@ export interface HomeQuote {
   archived_at?: string | null;
   call_out_excl_vat?: number | null;
   payment_plan?: unknown;
+  /** Display only. Open-lead and job subtitles. Never used in a total. */
+  project_house_id?: string | null;
+  location_id?: string | null;
+  project_name?: string | null;
+  house_no?: string | null;
+  client_summary?: string | null;
+  reference_text?: string | null;
+  notes?: string | null;
+  area_names?: string[] | null;
+  site_address?: string | null;
+  line_names?: string[] | null;
 }
 
 export type WorkKind = "service" | "installation" | "move" | "other";

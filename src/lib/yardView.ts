@@ -32,6 +32,7 @@ import { quoteHiddenByClosedLead } from "@/lib/archiveGaps";
 import { invoicedKeys, latestActivity, openLeadIsStale, quoteActivity, quoteIsInvoiced, type OpenLeadInvoice } from "@/lib/openLeads";
 export { canArchiveOpenLead, OPEN_LEAD_STALE_DAYS } from "@/lib/openLeads";
 import { buildDeals, type PipeJob } from "@/lib/quotePipeline";
+import { buildHomeRowDetail, homeRowSubtitle, quotePlaceTitle, usefulJobTitle, type HomeRowDetail, type HomeRowSource } from "@/lib/homeRowPlace";
 import { areaFromAddress, jobTypeWord } from "@/lib/roleHome";
 import { todayInJohannesburg } from "@/lib/todaysJobs";
 import { formatRand } from "@/utils/formatRand";
@@ -77,6 +78,8 @@ export interface YardJob extends HomeJob {
   en_route_at?: string | null;
   assignee_name?: string | null;
   address?: string | null;
+  description?: string | null;
+  quote_id?: string | null;
   /** Ignored. Two Johans are not one person, and attribution is not rewritten here. */
   created_by?: string | null;
 }
@@ -96,6 +99,10 @@ export interface YardLead {
   archived_at?: string | null;
   dismissed_at?: string | null;
   closed_at?: string | null;
+  /** Display only. A lead has no house link; the address and the note are the place. */
+  customer_address?: string | null;
+  job_info?: string | null;
+  notes?: string | null;
 }
 
 export type PaymentTone = "expected" | "due" | "completion" | "none";
@@ -199,6 +206,9 @@ export interface YardJobInfo {
   status: string;
   /** Suburb from the job address. Empty when the job has no address. */
   area: string | null;
+  /** Project and house, else the job title, else a short address. */
+  place: string | null;
+  detail: HomeRowDetail;
 }
 
 export interface YardStageView {
@@ -209,14 +219,49 @@ export interface YardStageView {
   jobs: YardJobInfo[];
 }
 
-export function groupYard(jobs: YardJob[], companyId: string, now = new Date(), presence: YardPresence[] = []): YardStageView[] {
+function quoteAmountLabel(quote: HomeQuote): string | null {
+  if (quote.total == null || quote.total === "" || !Number.isFinite(Number(quote.total))) return null;
+  return fmtHomeRand(Number(quote.total));
+}
+
+function placed(source: HomeRowSource): { place: string | null; detail: HomeRowDetail } {
+  return { place: homeRowSubtitle(source), detail: buildHomeRowDetail(source) };
+}
+
+function quoteTitleOf(quote: HomeQuote): string | null {
+  return quotePlaceTitle({
+    clientSummary: quote.client_summary,
+    reference: quote.reference_text,
+    notes: quote.notes,
+    areaNames: quote.area_names,
+    quoteNumber: quote.quote_number,
+  });
+}
+
+export function groupYard(jobs: YardJob[], companyId: string, now = new Date(), presence: YardPresence[] = [], quotes: HomeQuote[] = []): YardStageView[] {
   const today = jhbRanges(now).today;
   const byJob = pickPresence(presence);
+  const byQuote = new Map(quotes.map((quote) => [quote.id, quote]));
   const buckets: Record<YardStage, YardJobInfo[]> = { waiting: [], en_route: [], on_site: [], done: [] };
   const sorted = [...jobs].sort((a, b) => String(a.scheduled_for || a.started_at || "").localeCompare(String(b.scheduled_for || b.started_at || "")) || a.id.localeCompare(b.id));
   for (const job of sorted) {
     const stage = yardStage(job, companyId, today, byJob.get(job.id));
     if (!stage) continue;
+    const quote = job.quote_id ? byQuote.get(job.quote_id) : undefined;
+    const info = placed({
+      client: job.customer_name || "Client",
+      projectName: quote?.project_name,
+      houseNo: quote?.house_no,
+      title: usefulJobTitle(job.title, job.job_type) || (quote ? quoteTitleOf(quote) : null) || job.description,
+      siteAddress: job.address || quote?.site_address,
+      ref: quote?.quote_number,
+      amount: quote ? quoteAmountLabel(quote) : null,
+      status: yardStatusLine(job, stage),
+      sentAt: quote?.sent_at,
+      viewedAt: quote?.viewed_at,
+      createdAt: job.created_at || quote?.created_at,
+      lineNames: quote?.line_names,
+    });
     buckets[stage].push({
       id: job.id,
       href: YARD_LINKS.job(job.id),
@@ -226,6 +271,8 @@ export function groupYard(jobs: YardJob[], companyId: string, now = new Date(), 
       assignee: job.assignee_name || "Unassigned",
       status: yardStatusLine(job, stage),
       area: job.address?.trim() ? areaFromAddress(job.address, job.title) : null,
+      place: info.place,
+      detail: info.detail,
     });
   }
   return YARD_STAGE_META.map((meta) => ({ ...meta, count: buckets[meta.key].length, jobs: buckets[meta.key] }));
@@ -487,6 +534,9 @@ export interface OpenLeadRow {
   ownerId: string | null;
   lastActivityAt: string | null;
   stale: boolean;
+  /** Project and house, else the quote title, else a short site address. */
+  place: string | null;
+  detail: HomeRowDetail;
 }
 
 const SERVICE = "service";
@@ -568,6 +618,13 @@ export function countSales(input: {
     .sort((a, b) => (a.customer_name || "").localeCompare(b.customer_name || "") || a.id.localeCompare(b.id))
     .map((lead) => {
       const lastActivityAt = latestLeadActivity(lead);
+      const info = placed({
+        client: lead.customer_name || "Client",
+        title: lead.job_info || lead.notes,
+        siteAddress: lead.customer_address,
+        status: "New lead",
+        createdAt: lead.created_at,
+      });
       return {
         id: `lead:${lead.id}`,
         kind: "lead" as const,
@@ -584,6 +641,8 @@ export function countSales(input: {
         ownerId: lead.assigned_agent_id || null,
         lastActivityAt,
         stale: openLeadIsStale(lastActivityAt, now, input.warnAfterDays),
+        place: info.place,
+        detail: info.detail,
       };
     });
   const stageRank: Record<OpenLeadStage, number> = { "New lead": 0, Quoting: 1, "Waiting on customer": 2, Accepted: 3 };
@@ -594,6 +653,20 @@ export function countSales(input: {
     .sort((a, b) => stageRank[a.stage] - stageRank[b.stage] || (a.deal.quote.customer_name || "").localeCompare(b.deal.quote.customer_name || "") || a.deal.quote.id.localeCompare(b.deal.quote.id))
     .map(({ deal, stage }) => {
       const lastActivityAt = quoteActivity(deal.quote);
+      const info = placed({
+        client: deal.quote.customer_name || "Client",
+        projectName: deal.quote.project_name,
+        houseNo: deal.quote.house_no,
+        title: quoteTitleOf(deal.quote),
+        siteAddress: deal.quote.site_address,
+        ref: deal.quote.quote_number,
+        amount: moneyOf(deal.quote),
+        status: stage,
+        sentAt: deal.quote.sent_at,
+        viewedAt: deal.quote.viewed_at,
+        createdAt: deal.quote.created_at,
+        lineNames: deal.quote.line_names,
+      });
       return {
         id: `quote:${deal.quote.id}`,
         kind: "quote" as const,
@@ -610,6 +683,8 @@ export function countSales(input: {
         ownerId: deal.quote.sales_engineer_id || null,
         lastActivityAt,
         stale: openLeadIsStale(lastActivityAt, now, input.warnAfterDays),
+        place: info.place,
+        detail: info.detail,
       };
     });
   const openLeadRows = [...freshRows, ...dealRows];
@@ -812,7 +887,7 @@ export function buildYardHome(input: {
     openLeads: { count: sales.openLeads, href: YARD_LINKS.openLeads },
     openLeadRows: sales.openLeadRows,
     jobs: { ...periods, todayHref: YARD_LINKS.jobsToday, weekHref: YARD_LINKS.jobsWeek, monthHref: YARD_LINKS.jobsMonth },
-    stages: groupYard(input.jobs || [], input.companyId, now, input.presence),
+    stages: groupYard(input.jobs || [], input.companyId, now, input.presence, input.quotes || []),
     sales: sales.boxes,
     warnAfterDays: input.warnAfterDays ?? 30,
     today: range.today,

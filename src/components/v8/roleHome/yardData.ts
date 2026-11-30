@@ -9,6 +9,7 @@ import { todayInJohannesburg } from "@/lib/todaysJobs";
 import type { OpenLeadInvoice } from "@/lib/openLeads";
 import { fetchPayExpect } from "@/lib/payExpectApi";
 import type { ExpectQuote } from "@/lib/expectedPayDates";
+import { enrichQuoteDisplay, type HouseLookup, type SiteLookup } from "@/lib/homeRowPlace";
 import { assigneeName, buildYardHome, yardFetchFrom, type YardHomeModel, type YardJob, type YardLead, type YardPresence } from "@/lib/yardView";
 import type { Allocation, BankAccount, BankBalance, Commitment, Receipt } from "@/lib/cashHealth";
 import { refreshOnVisit } from "@/lib/queryDefaults";
@@ -22,7 +23,7 @@ function customerName(row: { customers?: { name?: string | null } | { name?: str
   return name || null;
 }
 
-const JOB_COLS = "id, company_id, job_type, title, status, scheduled_for, started_at, completed_at, en_route_at, created_at, created_by, address, customers(name), assignments(status, created_at, profiles!assignments_profile_id_fkey(full_name))";
+const JOB_COLS = "id, company_id, job_type, title, description, quote_id, status, scheduled_for, started_at, completed_at, en_route_at, created_at, created_by, address, customers(name), assignments(status, created_at, profiles!assignments_profile_id_fkey(full_name))";
 
 function asJob(row: Record<string, unknown>): YardJob {
   return {
@@ -38,6 +39,8 @@ function asJob(row: Record<string, unknown>): YardJob {
     created_at: (row.created_at as string | null) ?? null,
     created_by: (row.created_by as string | null) ?? null,
     address: (row.address as string | null) ?? null,
+    description: (row.description as string | null) ?? null,
+    quote_id: (row.quote_id as string | null) ?? null,
     customer_name: customerName(row as { customers?: { name?: string | null } | null }),
     assignee_name: assigneeName(row.assignments as Parameters<typeof assigneeName>[0]),
   };
@@ -65,7 +68,30 @@ async function loadJobs(companyId: string): Promise<{ jobs: YardJob[]; presence:
   return { jobs: [...merged.values()], presence };
 }
 
-const LEAD_COLS = "id, company_id, status, customer_name, primary_intent, service_type, deleted_at, merged_into_id, assigned_agent_id, created_at, last_activity_at";
+const LEAD_COLS = "id, company_id, status, customer_name, customer_address, job_info, notes, primary_intent, service_type, deleted_at, merged_into_id, assigned_agent_id, created_at, last_activity_at";
+
+type QuotePlaceRow = { id: string; project_house_id?: string | null; location_id?: string | null };
+
+/** Houses, sites, area names, and the first line names. A failed lookup leaves the quote list as it was. */
+export async function enrichQuotesFromDb<T extends QuotePlaceRow>(quotes: T[]): Promise<T[]> {
+  if (!quotes.length) return quotes;
+  const houseIds = [...new Set(quotes.map((quote) => quote.project_house_id).filter((id): id is string => !!id))];
+  const locIds = [...new Set(quotes.map((quote) => quote.location_id).filter((id): id is string => !!id))];
+  const quoteIds = quotes.map((quote) => quote.id);
+  const [housesRes, sitesRes, areasRes, itemsRes] = await Promise.all([
+    houseIds.length ? db.from("project_houses").select("id, house_no, project:projects(name)").in("id", houseIds) : Promise.resolve({ data: [], error: null }),
+    locIds.length ? db.from("customer_locations").select("id, address, label").in("id", locIds) : Promise.resolve({ data: [], error: null }),
+    db.from("quote_areas").select("quote_id, name, sort_order").in("quote_id", quoteIds).limit(2000),
+    db.from("quote_items").select("quote_id, item_name, item_type, sort_order").in("quote_id", quoteIds).limit(4000),
+  ]);
+  return enrichQuoteDisplay(
+    quotes,
+    housesRes.error ? [] : (housesRes.data || []) as HouseLookup[],
+    sitesRes.error ? [] : (sitesRes.data || []) as SiteLookup[],
+    areasRes.error ? [] : (areasRes.data || []) as { quote_id?: string | null; name?: string | null; sort_order?: number | null }[],
+    itemsRes.error ? [] : (itemsRes.data || []) as { quote_id?: string | null; item_name?: string | null; item_type?: string | null; sort_order?: number | null }[],
+  );
+}
 
 /** Pending leads. archived_at is optional until the lead-archive migration is applied. */
 async function loadPendingLeads(companyId: string): Promise<YardLead[]> {
@@ -82,7 +108,7 @@ async function loadSales(companyId: string): Promise<{ leads: YardLead[]; quotes
   const jobCols = "id, quote_id, lead_id, invoice_id, status, company_id, created_at";
   const invCols = "id, quote_id, lead_id, status, archived_at";
   const [quotesRes, leads, jobsByQuote, jobsByInvoice, invByQuote, invByLead] = await Promise.all([
-    db.from("quotes").select("id, company_id, status, total, created_at, sent_at, viewed_at, accepted_at, declined_at, updated_at, valid_until, lead_id, sales_engineer_id, quote_number, customer_name, customer_id, archived_at, option_group_id, option_label, option_chosen_id, payment_plan").eq("company_id", companyId).is("archived_at", null).neq("status", "superseded").limit(1000),
+    db.from("quotes").select("id, company_id, status, total, created_at, sent_at, viewed_at, accepted_at, declined_at, updated_at, valid_until, lead_id, sales_engineer_id, quote_number, customer_name, customer_id, archived_at, option_group_id, option_label, option_chosen_id, payment_plan, project_house_id, location_id, client_summary, reference_text, notes").eq("company_id", companyId).is("archived_at", null).neq("status", "superseded").limit(1000),
     loadPendingLeads(companyId),
     db.from("jobs").select(jobCols).eq("company_id", companyId).not("quote_id", "is", null).limit(2000),
     db.from("jobs").select(jobCols).eq("company_id", companyId).not("invoice_id", "is", null).limit(2000),
@@ -102,7 +128,7 @@ async function loadSales(companyId: string): Promise<{ leads: YardLead[]; quotes
   for (const row of [...(jobsByQuote.data || []), ...(jobsByInvoice.data || [])] as { id: string; quote_id: string | null; lead_id: string | null; invoice_id: string | null; status: string | null; company_id: string; created_at?: string | null }[]) {
     jobRows.set(row.id, row);
   }
-  const quotes = (quotesRes.data || []) as HomeQuote[];
+  const quotes = await enrichQuotesFromDb((quotesRes.data || []) as QuotePlaceRow[]);
   const leadIds = [...new Set(quotes.map((quote) => quote.lead_id).filter((id): id is string => !!id))];
   let leadIntent: Record<string, string | null> = {};
   let leadService: Record<string, string | null> = {};

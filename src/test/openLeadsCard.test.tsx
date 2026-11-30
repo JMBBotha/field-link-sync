@@ -27,6 +27,8 @@ const row = (over: Partial<OpenLeadRow> & { id: string }): OpenLeadRow => ({
   ownerId: null,
   lastActivityAt: "2026-08-01T00:00:00Z",
   stale: true,
+  place: null,
+  detail: null,
   ...over,
 });
 
@@ -79,6 +81,53 @@ describe("Open leads card", () => {
     expect(confirmBulkSend).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId("bulk-clear"));
     expect(screen.queryByTestId("open-lead-bulk")).not.toBeInTheDocument();
+  });
+
+  it("shows the house under the client and opens details on touch without dropping the link", () => {
+    const previous = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener() {},
+      removeListener() {},
+      addEventListener() {},
+      removeEventListener() {},
+      dispatchEvent() { return false; },
+    })) as typeof window.matchMedia;
+    renderCard(undefined, [row({
+      id: "quote:old",
+      customer: "CAPE ESTATES PAARL (Pty) Ltd",
+      place: "Paarl Estate · House 18 with a very long description that should stay on one line",
+      detail: {
+        client: "CAPE ESTATES PAARL (Pty) Ltd",
+        projectHouse: "Paarl Estate · House 18",
+        siteAddress: "18 Estate Road, Paarl",
+        ref: "0000086",
+        amount: "R76 427",
+        status: "Quoting",
+        sentOn: null,
+        viewedOn: null,
+        createdOn: "1 Aug",
+        lines: ["12 000 BTU midwall"],
+        linesLabel: "Lines",
+      },
+    })]);
+    const place = screen.getByTestId("open-lead-place");
+    expect(place).toHaveTextContent("Paarl Estate · House 18");
+    expect(place).toHaveClass("rh-sub");
+    fireEvent.click(place);
+    const peek = screen.getByTestId("home-row-peek");
+    expect(peek).toHaveTextContent("Paarl Estate · House 18");
+    expect(peek).toHaveTextContent("18 Estate Road, Paarl");
+    expect(peek).toHaveTextContent("0000086");
+    expect(peek).toHaveTextContent("R76 427");
+    expect(peek).toHaveTextContent("Quoting");
+    expect(peek).toHaveTextContent("1 Aug");
+    expect(peek).toHaveTextContent("12 000 BTU midwall");
+    expect(screen.getByTestId("open-lead-row")).toHaveAttribute("href", "/admin/estimates/old");
+    expect(screen.getByTestId("open-lead-send")).toBeInTheDocument();
+    window.matchMedia = previous;
   });
 
   it("hides archive when this person cannot archive the row", () => {

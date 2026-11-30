@@ -185,7 +185,7 @@ export function CashPie({ slices, onOpen, onInfo, cashHref = ADMIN_HOME_ROUTES.c
 export function RowLink({ to, children, testId }: { to: string; children: ReactNode; testId?: string }) {
   return (
     <Link to={to} className="rh-row" data-testid={testId}>
-      <div style={{ minWidth: 0, flex: 1 }}>{children}</div>
+      <div style={{ minWidth: 0, flex: 1, overflow: "hidden" }}>{children}</div>
       <span className="rh-arrow">›</span>
     </Link>
   );

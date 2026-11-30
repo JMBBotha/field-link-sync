@@ -10,6 +10,7 @@ import { useUserCompanyId } from "@/hooks/useUserCompanyId";
 import { countAdminHome, inSignedInCompany, type CountFigure } from "@/lib/adminHomeCount";
 import { loadEntries, todayInJohannesburg } from "@/lib/todaysJobs";
 import { johannesburgDayBounds, mergeTodayCrew, type TodayJobRow } from "@/lib/todayCrew";
+import { enrichQuotesFromDb } from "./yardData";
 import { useAdminHomeFigures, type AdminHomeSource } from "@/components/v8/AdminHomeFigures";
 import { refreshOnVisit } from "@/lib/queryDefaults";
 
@@ -69,7 +70,7 @@ export function useAdminRoleData() {
       const entries = await loadEntries({ date: today });
       const entryIds = [...new Set(entries.map((e) => e.job_id).filter(Boolean))] as string[];
       const agentIds = [...new Set(entries.map((e) => e.agent_id).filter(Boolean))] as string[];
-      const cols = "id, job_type, title, company_id, status, scheduled_for, started_at, completed_at, address, customers(name)";
+      const cols = "id, job_type, title, description, quote_id, company_id, status, scheduled_for, started_at, completed_at, address, customers(name)";
       const window = (col: "scheduled_for" | "started_at" | "completed_at") =>
         supabase.from("jobs").select(cols).eq("company_id", companyId as string).gte(col, start).lt(col, end).limit(200);
       const [bySchedule, byStart, byDone, byEntry, peopleRes] = await Promise.all([
@@ -88,18 +89,41 @@ export function useAdminRoleData() {
         const c = row.customers;
         return (Array.isArray(c) ? c[0]?.name : c?.name) || null;
       };
-      const jobs = [...(bySchedule.data || []), ...(byStart.data || []), ...(byDone.data || []), ...(byEntry.data || [])].map((j) => ({
-        id: j.id as string,
-        company_id: j.company_id as string | null,
-        status: j.status as string | null,
-        job_type: j.job_type as string | null,
-        title: j.title as string | null,
-        scheduled_for: j.scheduled_for as string | null,
-        started_at: j.started_at as string | null,
-        completed_at: j.completed_at as string | null,
-        address: (j as { address?: string | null }).address || null,
-        customer_name: customerName(j as { customers?: { name?: string | null } | { name?: string | null }[] | null }),
-      }));
+      const rawJobs = [...(bySchedule.data || []), ...(byStart.data || []), ...(byDone.data || []), ...(byEntry.data || [])] as {
+        id: string; company_id: string | null; status: string | null; job_type: string | null; title: string | null;
+        description?: string | null; quote_id?: string | null; scheduled_for: string | null; started_at: string | null;
+        completed_at: string | null; address?: string | null;
+        customers?: { name?: string | null } | { name?: string | null }[] | null;
+      }[];
+      const quoteIds = [...new Set(rawJobs.map((job) => job.quote_id).filter((id): id is string => !!id))];
+      const quoteRes = quoteIds.length
+        ? await supabase.from("quotes").select("id, project_house_id, location_id, client_summary, reference_text, notes, quote_number, sent_at, viewed_at").in("id", quoteIds)
+        : { data: [] as { id: string }[], error: null };
+      const quoteRows = quoteRes.error ? [] : await enrichQuotesFromDb((quoteRes.data || []) as { id: string; project_house_id?: string | null; location_id?: string | null; quote_number?: string | null; sent_at?: string | null; viewed_at?: string | null }[]);
+      const quoteById = new Map(quoteRows.map((quote) => [quote.id, quote]));
+      const jobs: TodayJobRow[] = rawJobs.map((j) => {
+        const quote = j.quote_id ? quoteById.get(j.quote_id) : undefined;
+        return {
+          id: j.id,
+          company_id: j.company_id,
+          status: j.status,
+          job_type: j.job_type,
+          title: j.title,
+          description: j.description || null,
+          scheduled_for: j.scheduled_for,
+          started_at: j.started_at,
+          completed_at: j.completed_at,
+          address: j.address || null,
+          customer_name: customerName(j),
+          project_name: quote?.project_name || null,
+          house_no: quote?.house_no || null,
+          site_address: quote?.site_address || null,
+          line_names: quote?.line_names || null,
+          quote_number: quote?.quote_number || null,
+          sent_at: quote?.sent_at || null,
+          viewed_at: quote?.viewed_at || null,
+        };
+      });
       return mergeTodayCrew({
         companyId: companyId as string,
         day: today,

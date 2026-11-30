@@ -6,6 +6,8 @@ import type { CashSlice } from "@/lib/roleHome";
 import { ADMIN_HOME_ROUTES } from "@/lib/roleHome";
 import type { YardHomeModel } from "@/lib/yardView";
 import { CashPie, Chip, Glass, IntroCard, InvoiceBanner, RowLink } from "./chrome";
+import { HomeRowPeek } from "./HomeRowPeek";
+import type { HomeRowDetail } from "@/lib/homeRowPlace";
 import { OpenLeadsCard, type OpenLeadActions } from "./OpenLeadsCard";
 import { YardHome, YardMoneyStrip, YardWork } from "./YardHome";
 import type { ExpectedDraft, InvoiceChoice } from "./ExpectedMoneyBand";
@@ -50,6 +52,8 @@ export interface TodayCrew {
   type: string;
   where: string;
   client: string;
+  place?: string | null;
+  detail?: HomeRowDetail | null;
 }
 
 function SummaryChip({ check }: { check: MaterialCheck | null }) {
@@ -343,7 +347,10 @@ function FollowOnLists({ model, leadActions }: { model: YardHomeModel; leadActio
         {jobs.length === 0 && <p className="rh-muted" data-testid="jobs-being-done-empty">There are no jobs being done today.</p>}
         {jobs.map((job) => (
           <RowLink key={job.id} to={job.href} testId="jobs-being-done-row">
-            <b>{job.customer} · {job.type}</b>
+            <HomeRowPeek detail={job.detail}>
+              <b>{job.customer} · {job.type}</b>
+              {job.place && job.place !== job.area && <div className="rh-sub" data-testid="job-place">{job.place}</div>}
+            </HomeRowPeek>
             {job.area && <div className="rh-muted">{job.area}</div>}
             <div className="rh-muted">{job.when} · {job.assignee}</div>
             <div className="rh-muted">{job.status}</div>
@@ -430,7 +437,10 @@ export function AdminHomeScreen({
           {crew.slice(0, 5).map((c) => (
             <RowLink key={c.id} to={c.href} testId="admin-today-job">
               <b>{c.who} · {c.type}</b>
-              <div className="rh-muted">{c.where} · {c.client}</div>
+              <HomeRowPeek detail={c.detail}>
+                <div className="rh-muted">{c.where} · {c.client}</div>
+                {c.place && c.place !== c.where && c.place !== c.client && <div className="rh-sub" data-testid="today-job-place">{c.place}</div>}
+              </HomeRowPeek>
             </RowLink>
           ))}
           {crew.length > 5 && <Link to={jobsHref} className="rh-muted">View all {crew.length} jobs →</Link>}

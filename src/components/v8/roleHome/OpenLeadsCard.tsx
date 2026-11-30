@@ -12,6 +12,7 @@ import { bulkSendLine, markSentSplit, sendableLines, type BulkSendLine } from "@
 import { reasonOk } from "@/lib/quoteDeleteArchive";
 import { OPEN_LEAD_STALE_DAYS, type OpenLeadRow } from "@/lib/yardView";
 import { Glass } from "./chrome";
+import { HomeRowPeek } from "./HomeRowPeek";
 
 export type OpenLeadActions = {
   canArchive?: (row: OpenLeadRow) => boolean;
@@ -29,6 +30,8 @@ export type OpenLeadActions = {
   initialSelected?: string[];
   /** Harness: open the send review with these lines. Nothing is emailed. */
   previewReview?: BulkSendLine[];
+  /** Harness: keep this row's detail card open for a screenshot. */
+  forcePeekId?: string | null;
 };
 
 const SEND_STATUS = new Set(["draft", "sent", "viewed", "expired"]);
@@ -123,7 +126,10 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
           <div key={row.id} className="rh-row open-lead-line">
             <Checkbox data-no-min className="mt-1" data-testid="open-lead-tick" checked={picked.includes(row.id)} onCheckedChange={() => toggle(row.id)} aria-label={`Select ${row.customer}`} onClick={stop} />
             <Link to={row.href} className="open-lead-main" data-testid="open-lead-row">
-              <b>{row.customer}</b>
+              <HomeRowPeek detail={row.detail} forceOpen={actions?.forcePeekId === row.id}>
+                <b>{row.customer}</b>
+                {row.place && <div className="rh-sub" data-testid="open-lead-place">{row.place}</div>}
+              </HomeRowPeek>
               <div className="rh-muted">{row.stage}{row.typeLabel ? ` · ${row.typeLabel}` : ""}</div>
               {(row.quoteRef || row.amountLabel) && <div className="rh-muted">{[row.quoteRef, row.amountLabel].filter(Boolean).join(" · ")}</div>}
               {row.stale && <div className="rh-old" data-testid="open-lead-old">Old — archive?</div>}
