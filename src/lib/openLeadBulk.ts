@@ -1,3 +1,4 @@
+import { classifySkip, type MarkSentTarget } from "@/lib/bulkMarkSent";
 import type { OpenLeadRow } from "@/lib/yardView";
 
 export type BulkSendLine = {
@@ -19,10 +20,19 @@ export function isDraftQuote(row: OpenLeadRow): boolean {
   return row.kind === "quote" && !!row.quoteId && String(row.docStatus || "").toLowerCase() === DRAFT;
 }
 
+export function leadToMarkTarget(row: OpenLeadRow): MarkSentTarget {
+  return {
+    id: row.kind === "quote" && row.quoteId ? row.quoteId : "",
+    status: row.docStatus,
+    kind: row.kind === "quote" ? "quote" : "lead",
+    label: row.quoteRef || row.customer,
+  };
+}
+
 export function markSentSplit(rows: OpenLeadRow[]): { drafts: OpenLeadRow[]; skipped: OpenLeadRow[] } {
   const drafts: OpenLeadRow[] = [];
   const skipped: OpenLeadRow[] = [];
-  for (const row of rows) (isDraftQuote(row) ? drafts : skipped).push(row);
+  for (const row of rows) (classifySkip(leadToMarkTarget(row)) === "mark" ? drafts : skipped).push(row);
   return { drafts, skipped };
 }
 

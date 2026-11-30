@@ -71,9 +71,11 @@ describe("Open leads card", () => {
     expect(screen.getByTestId("open-leads-selected-count")).toHaveTextContent("2 selected");
     expect(screen.getByTestId("open-lead-bulk")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("bulk-mark-sent"));
-    expect(screen.getByTestId("bulk-mark-dialog")).toHaveTextContent("1 of 2 are drafts");
+    expect(screen.getByTestId("bulk-mark-dialog")).toHaveTextContent("Mark 1 quote as sent?");
+    expect(screen.getByTestId("bulk-mark-dialog")).toHaveTextContent("This doesn't email the client.");
+    expect(screen.getByTestId("bulk-mark-dialog")).toHaveTextContent("1 already sent, accepted, or paid was skipped.");
     fireEvent.click(screen.getByTestId("bulk-mark-confirm"));
-    expect(onBulkMarkSent).toHaveBeenCalledWith([expect.objectContaining({ id: "a" })], "email");
+    expect(onBulkMarkSent).toHaveBeenCalledWith([expect.objectContaining({ id: "a" })], "email", { already: 1, other: 0 });
     fireEvent.click(screen.getAllByTestId("open-lead-tick")[0]);
     fireEvent.click(screen.getByTestId("bulk-send"));
     expect(screen.getByTestId("bulk-send-review")).toBeInTheDocument();

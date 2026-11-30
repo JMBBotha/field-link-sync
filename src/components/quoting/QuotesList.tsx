@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { SentManuallyBadge } from "@/components/documents/MarkSentManually";
+import { MarkSentManuallyButton, SentManuallyBadge } from "@/components/documents/MarkSentManually";
+import { BulkMarkSentDialog } from "@/components/documents/BulkMarkSentDialog";
+import { bulkMarkSentResultCopy, invalidateAfterMarkSent, listDocToTarget, runBulkMarkSent, splitMarkSent } from "@/lib/bulkMarkSent";
 import { useSearchParams } from "react-router-dom";
 import { parseQuoteParams, filterQuoteDocs, clearParams } from "@/lib/drilldown";
 import FilterChips from "@/components/shared/FilterChips";
@@ -94,6 +96,10 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
   const [converting, setConverting] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [bundleOpen, setBundleOpen] = useState(false);
+  const [markOpen, setMarkOpen] = useState(false);
+  const [markChannel, setMarkChannel] = useState("email");
+  const [markBusy, setMarkBusy] = useState(false);
+  const [markOne, setMarkOne] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<any[] | null>(null);
   const { toast } = useToast();
@@ -104,6 +110,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
   const deleteArchive = useQuoteDeleteArchive();
   const { isAdmin: roleAdmin, isDispatcher: roleDispatcher } = useRole();
   const canDeleteDocs = roleAdmin; // staff can't delete quotes/invoices (Johan 29 Oct; DB enforces)
+  const canMarkSent = roleAdmin || roleDispatcher;
   const { isSalesRep: roleSalesRep } = useSalesRep();
   // Invoicing a quote the client has not accepted: office only (admins + non-sales dispatchers). DB trigger enforces it too.
   const canInvoiceUnaccepted = (roleAdmin || roleDispatcher) && !roleSalesRep;
@@ -260,6 +267,8 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
   const selectedDrafts = draftDocs.filter((d) => selected.includes(d.id));
   // Send together (Johan 13 Oct 14:58): non-draft quotes of one client, one email.
   const selectedDocs = docs.filter((d) => selected.includes(d.id));
+  const markTargets = selectedDocs.map((d) => listDocToTarget({ id: d.id, kind: d.kind, status: d.status, archived: (d as { archived?: boolean }).archived, ref: d.ref }));
+  const markSplit = splitMarkSent(markTargets);
   const selectedEstimates = selectedDocs.filter((d) => d.kind === "estimate");
   // Red "Needs: …" chip per draft quote (Johan 27 Oct): what's left before it can be sent.
   const draftNeeds = useDraftNeeds(draftDocs.filter((d) => d.kind === "estimate").map((d) => ({ id: d.id, customer_id: d.raw?.customer_id })));
@@ -353,6 +362,25 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
   };
 
 
+  const refreshMarked = () => invalidateAfterMarkSent(qc);
+  const confirmMarkSent = async () => {
+    setMarkBusy(true);
+    try {
+      const result = await runBulkMarkSent(markTargets, markChannel, (args) => (supabase.rpc as any)("mark_document_sent", args));
+      refreshMarked();
+      const copy = bulkMarkSentResultCopy(result.marked.length, result.already, result.other, result.failed.length);
+      toast({
+        title: copy.title,
+        description: result.failed.length ? `${copy.description} ${result.failed.map((f) => f.label).join(", ")}` : copy.description,
+        variant: copy.ok ? "default" : "destructive",
+      });
+      setMarkOpen(false);
+      if (result.marked.length) setSelected((prev) => prev.filter((id) => !result.marked.includes(id)));
+    } finally {
+      setMarkBusy(false);
+    }
+  };
+
   const openDoc = (doc: (typeof docs)[number]) => {
     if (doc.kind === "proposal") navigate(legacyProposalRoute(doc));
     else navigate(`/admin/estimates/${doc.id}`);
@@ -373,6 +401,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                                   const digits = String(doc.clientPhone || "").replace(/\D/g, "").replace(/^0/, "27");
                                   window.open(`https://wa.me/${digits}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
                                 } },
+                                { label: "Mark sent", hidden: !canMarkSent || doc.kind !== "estimate" || String(quote.status || "").toLowerCase() !== "draft" || !!quote.archived_at, onSelect: () => setMarkOne(quote.id) },
                                 ...staffActions.itemsFor(quote),
                                 ...deleteArchive.itemsFor(quote),
                                 { label: quote.status === "accepted" ? "Convert to invoice" : "Convert to invoice (without client acceptance)", hidden: quote.status === "declined" || quote.status === "expired" || (quote.status !== "accepted" && !canInvoiceUnaccepted), disabled: converting === quote.id, onSelect: () => { if (quote.status !== "accepted" && !window.confirm("The client has not accepted this quote. Create a full invoice for the company anyway?")) return; handleConvertToInvoice(quote.id); }, separatorBefore: true },
@@ -456,6 +485,18 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                 <Mail className="mr-2 h-4 w-4" /> Send together
               </Button>
             ) : null}
+            extra={(
+              <>
+                {canMarkSent && (
+                  <Button type="button" size="sm" data-testid="quotes-mark-sent" className="min-h-11 bg-[#C2410C] text-white hover:bg-[#9a3412]" onClick={() => { setMarkChannel("email"); setMarkOpen(true); }}>
+                    Mark sent
+                  </Button>
+                )}
+                <Button type="button" size="sm" variant="outline" data-testid="quotes-clear-selection" className="min-h-11 border-white/70 bg-white text-[#14324d] hover:bg-white/90" onClick={() => setSelected([])}>
+                  Clear
+                </Button>
+              </>
+            )}
           />
         )}
         <SendQuotesTogetherDialog open={bundleOpen} onOpenChange={setBundleOpen} quoteIds={selectedDocs.map((d) => d.id)} onSent={() => setSelected([])} />
@@ -516,6 +557,18 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
           </div>
         </div>
 
+        {docs.length > 0 && (
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground" data-testid="quotes-select-all">
+            <Checkbox
+              data-no-min
+              checked={allSelected ? true : selected.length > 0 ? "indeterminate" : false}
+              onCheckedChange={(v) => setSelected(v === true ? docs.map((d) => d.id) : [])}
+              aria-label="Select all visible"
+            />
+            Select all visible
+          </label>
+        )}
+
         <FilterChips
           shown={docs.length}
           chips={[
@@ -543,7 +596,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
             {docs.map((doc) => (
               <div key={`${doc.kind}-${doc.id}`}>
               <ListCard onOpen={() => openDoc(doc)}
-                leading={<span className="flex h-11 w-11 items-center justify-center"><Checkbox checked={selected.includes(doc.id)} onCheckedChange={() => toggleOne(doc.id)} aria-label={`Select ${doc.ref || ""}`} /></span>}
+                leading={<span className="flex h-11 w-11 items-center justify-center"><Checkbox data-no-min checked={selected.includes(doc.id)} onCheckedChange={() => toggleOne(doc.id)} aria-label={`Select ${doc.ref || ""}`} /></span>}
                 title={doc.clientName || "No customer"}
                 chip={<span className="inline-flex flex-wrap items-center gap-1"><StatusPill status={doc.status} /><DraftNeedsChip needs={draftNeeds[doc.id]} /></span>}
                 amount={formatZAR(doc.total)}
@@ -565,9 +618,10 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                   <TableRow>
                     <TableHead className="w-10">
                       <Checkbox
+                        data-no-min
                         checked={allSelected}
                         onCheckedChange={toggleAll}
-                        aria-label="Select all documents"
+                        aria-label="Select all visible"
                       />
                     </TableHead>
                     <TableHead>Type</TableHead>
@@ -589,11 +643,14 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                     return (
                       <TableRow key={`${doc.kind}-${doc.id}`} className="cursor-pointer" onClick={() => openDoc(doc)}>
                         <TableCell onClick={(e) => e.stopPropagation()}>
-                          <Checkbox
-                            checked={selected.includes(doc.id)}
-                            onCheckedChange={() => toggleOne(doc.id)}
-                            aria-label={`Select ${doc.ref || ""}`}
-                          />
+                          <label className="flex h-11 w-11 items-center justify-center" onClick={(e) => e.stopPropagation()}>
+                            <Checkbox
+                              data-no-min
+                              checked={selected.includes(doc.id)}
+                              onCheckedChange={() => toggleOne(doc.id)}
+                              aria-label={`Select ${doc.ref || ""}`}
+                            />
+                          </label>
                         </TableCell>
                         <TableCell>
                           <span className="inline-flex items-center gap-0.5 rounded-full border px-1.5 py-px text-[10px] font-semibold capitalize leading-4 text-muted-foreground">
@@ -746,6 +803,30 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
       </div>
 
       {bulkPdf.portal}
+      <BulkMarkSentDialog
+        open={markOpen}
+        onOpenChange={setMarkOpen}
+        markCount={markSplit.mark.length}
+        already={markSplit.already}
+        other={markSplit.other}
+        channel={markChannel}
+        onChannel={setMarkChannel}
+        busy={markBusy}
+        onConfirm={() => void confirmMarkSent()}
+        testId="quotes-mark-dialog"
+      />
+      {markOne && (
+        <MarkSentManuallyButton
+          anyRole
+          hideTrigger
+          forceOpen
+          kind="quote"
+          id={markOne}
+          status="draft"
+          onDone={() => { setMarkOne(null); refreshMarked(); }}
+          onForceClose={() => setMarkOne(null)}
+        />
+      )}
       {staffActions.dialogs}
       {deleteArchive.dialogs}
       {dupQuote && (

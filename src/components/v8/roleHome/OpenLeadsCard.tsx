@@ -7,8 +7,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { SENT_CHANNELS } from "@/components/documents/MarkSentManually";
-import { bulkSendLine, markSentSplit, sendableLines, type BulkSendLine } from "@/lib/openLeadBulk";
+import { BulkMarkSentDialog } from "@/components/documents/BulkMarkSentDialog";
+import { bulkSendLine, leadToMarkTarget, markSentSplit, sendableLines, type BulkSendLine } from "@/lib/openLeadBulk";
+import { splitMarkSent } from "@/lib/bulkMarkSent";
 import { reasonOk } from "@/lib/quoteDeleteArchive";
 import { OPEN_LEAD_STALE_DAYS, type OpenLeadRow } from "@/lib/yardView";
 import { Glass } from "./chrome";
@@ -20,7 +21,7 @@ export type OpenLeadActions = {
   onMarkSent?: (row: OpenLeadRow) => void;
   onArchive?: (row: OpenLeadRow) => void;
   onArchiveStale?: (rows: OpenLeadRow[]) => void;
-  onBulkMarkSent?: (drafts: OpenLeadRow[], channel: string) => Promise<void> | void;
+  onBulkMarkSent?: (drafts: OpenLeadRow[], channel: string, skipped: { already: number; other: number }) => Promise<void> | void;
   onBulkArchive?: (rows: OpenLeadRow[], reason: string) => Promise<void> | void;
   prepareBulkSend?: (rows: OpenLeadRow[]) => Promise<BulkSendLine[]>;
   confirmBulkSend?: (lines: BulkSendLine[]) => Promise<{ customer: string; ok: boolean; detail: string }[]>;
@@ -30,6 +31,8 @@ export type OpenLeadActions = {
   initialSelected?: string[];
   /** Harness: open the send review with these lines. Nothing is emailed. */
   previewReview?: BulkSendLine[];
+  /** Harness: open the mark-sent question. Nothing is marked. */
+  previewMark?: boolean;
   /** Harness: keep this row's detail card open for a screenshot. */
   forcePeekId?: string | null;
 };
@@ -48,7 +51,7 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
   const navigate = useNavigate();
   const [confirm, setConfirm] = useState(false);
   const [picked, setPicked] = useState<string[]>(actions?.initialSelected || []);
-  const [markOpen, setMarkOpen] = useState(false);
+  const [markOpen, setMarkOpen] = useState(!!actions?.previewMark);
   const [channel, setChannel] = useState("email");
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiveReason, setArchiveReason] = useState("");
@@ -61,12 +64,13 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
   const selected = rows.filter((row) => picked.includes(row.id));
   const allOn = rows.length > 0 && selected.length === rows.length;
   const split = markSentSplit(selected);
+  const sentSplit = splitMarkSent(selected.map(leadToMarkTarget));
   const archivable = selected.filter(allow);
   const toggle = (id: string) => setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
   const clearPick = () => setPicked([]);
   const runMark = async () => {
     setBusy(true);
-    try { await actions?.onBulkMarkSent?.(split.drafts, channel); setMarkOpen(false); clearPick(); }
+    try { await actions?.onBulkMarkSent?.(split.drafts, channel, { already: sentSplit.already, other: sentSplit.other }); setMarkOpen(false); clearPick(); }
     finally { setBusy(false); }
   };
   const runArchive = async () => {
@@ -117,6 +121,17 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
           <span className="rh-count" data-testid="open-leads-count">{rows.length}</span>
         </span>
       </div>
+      {selected.length > 0 && (
+        <div className="open-lead-bulk" data-testid="open-lead-bulk">
+          <b data-testid="open-lead-bulk-count">{selected.length} selected</b>
+          <button type="button" className="open-lead-mark" data-testid="bulk-mark-sent" onClick={() => { setChannel("email"); setMarkOpen(true); }}>Mark sent</button>
+          {archivable.length > 0 && (
+            <button type="button" className="open-lead-archive" data-testid="bulk-archive" onClick={() => { setArchiveReason(""); setArchiveOpen(true); }}>Archive</button>
+          )}
+          <button type="button" className="open-lead-archive" data-testid="bulk-send" onClick={() => void openReview()}>Send</button>
+          <button type="button" className="open-lead-quick" data-testid="bulk-clear" onClick={clearPick}>Clear</button>
+        </div>
+      )}
       {rows.length === 0 && <p className="rh-muted" data-testid="open-leads-empty">There are no open leads.</p>}
       {rows.map((row) => {
         const send = canSend(row);
@@ -124,7 +139,9 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
         const archive = allow(row);
         return (
           <div key={row.id} className="rh-row open-lead-line">
-            <Checkbox data-no-min className="mt-1" data-testid="open-lead-tick" checked={picked.includes(row.id)} onCheckedChange={() => toggle(row.id)} aria-label={`Select ${row.customer}`} onClick={stop} />
+            <label className="open-lead-tick" onClick={stop} onKeyDown={stop}>
+              <Checkbox data-no-min data-testid="open-lead-tick" checked={picked.includes(row.id)} onCheckedChange={() => toggle(row.id)} aria-label={`Select ${row.customer}`} />
+            </label>
             <Link to={row.href} className="open-lead-main" data-testid="open-lead-row">
               <HomeRowPeek detail={row.detail} forceOpen={actions?.forcePeekId === row.id}>
                 <b>{row.customer}</b>
@@ -162,34 +179,17 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
           </div>
         );
       })}
-      {selected.length > 0 && (
-        <div className="open-lead-bulk" data-testid="open-lead-bulk">
-          <b>{selected.length} selected</b>
-          <button type="button" className="open-lead-quick" style={{ display: "inline-flex" }} data-testid="bulk-mark-sent" onClick={() => { setChannel("email"); setMarkOpen(true); }}>Mark sent</button>
-          {archivable.length > 0 && (
-            <button type="button" className="open-lead-archive" data-testid="bulk-archive" onClick={() => { setArchiveReason(""); setArchiveOpen(true); }}>Archive</button>
-          )}
-          <button type="button" className="open-lead-archive" data-testid="bulk-send" onClick={() => void openReview()}>Send</button>
-          <button type="button" className="open-lead-quick" style={{ display: "inline-flex" }} data-testid="bulk-clear" onClick={clearPick}>Clear selection</button>
-        </div>
-      )}
-      <Dialog open={markOpen} onOpenChange={setMarkOpen}>
-        <DialogContent className="sm:max-w-md" data-testid="bulk-mark-dialog">
-          <DialogHeader>
-            <DialogTitle>Mark drafts as sent?</DialogTitle>
-            <DialogDescription>{split.drafts.length} of {selected.length} are drafts. The others stay as they are. Nothing is emailed.</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-wrap gap-2">
-            {SENT_CHANNELS.map((item) => (
-              <Button key={item.k} type="button" size="sm" variant={channel === item.k ? "default" : "outline"} onClick={() => setChannel(item.k)}>{item.label}</Button>
-            ))}
-          </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setMarkOpen(false)}>Cancel</Button>
-            <Button className="bg-[#C2410C] text-white hover:bg-[#9a3412]" disabled={split.drafts.length === 0 || busy} data-testid="bulk-mark-confirm" onClick={() => void runMark()}>Mark {split.drafts.length} sent</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <BulkMarkSentDialog
+        open={markOpen}
+        onOpenChange={setMarkOpen}
+        markCount={sentSplit.mark.length}
+        already={sentSplit.already}
+        other={sentSplit.other}
+        channel={channel}
+        onChannel={setChannel}
+        busy={busy}
+        onConfirm={() => void runMark()}
+      />
       <Dialog open={archiveOpen} onOpenChange={(next) => { if (!busy) setArchiveOpen(next); }}>
         <DialogContent className="sm:max-w-md" data-testid="bulk-archive-dialog">
           <DialogHeader>

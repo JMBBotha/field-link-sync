@@ -20,6 +20,7 @@ export default function QuotePdfSelectionBar({
   onDownload,
   onCancel,
   sendTogether,
+  extra,
 }: {
   selectedCount: number;
   quoteCount: number;
@@ -31,6 +32,8 @@ export default function QuotePdfSelectionBar({
   onDownload: () => void;
   onCancel: () => void;
   sendTogether?: ReactNode;
+  /** Mark sent and Clear. Kept out of the PDF flow. */
+  extra?: ReactNode;
 }) {
   const overCap = quoteCount > BULK_QUOTE_PDF_CAP;
   const disabled = busy || quoteCount < 1 || overCap;
@@ -38,7 +41,7 @@ export default function QuotePdfSelectionBar({
   return (
     <div
       data-testid="quotes-selection-bar"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#3D9BEB] px-3 py-2 text-white"
+      className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#3D9BEB] px-3 py-2 text-white"
     >
       <div className="min-w-0">
         <p className="break-words text-sm text-white/90">
@@ -75,6 +78,7 @@ export default function QuotePdfSelectionBar({
           <Download className="mr-2 h-4 w-4" /> {label}
         </Button>
         {sendTogether}
+        {extra}
       </div>
     </div>
   );

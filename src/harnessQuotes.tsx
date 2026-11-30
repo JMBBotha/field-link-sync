@@ -1,10 +1,14 @@
-// Screenshot harness. Sample quote rows only. Nothing is downloaded and no client record is read.
+// Screenshot harness. Sample quote rows only. Nothing is marked, downloaded, or read from a client record.
 import "./index.css";
 import "./components/v8/v8.css";
+import { useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { BulkMarkSentDialog } from "@/components/documents/BulkMarkSentDialog";
 import QuotePdfSelectionBar from "@/components/quoting/QuotePdfSelectionBar";
 import { combinedQuotePdfName } from "@/lib/bulkQuotePdf";
+import { listDocToTarget, splitMarkSent } from "@/lib/bulkMarkSent";
 
 const rows = [
   { ref: "Q-2026-9001", client: "Demo Client A", status: "Sent", amount: "R 12 400,00" },
@@ -14,8 +18,11 @@ const rows = [
   { ref: "Q-2026-9005", client: "Demo Client A", status: "Sent", amount: "R 9 750,00" },
 ];
 
-const progress = new URLSearchParams(window.location.search).get("progress") === "1";
+const params = new URLSearchParams(window.location.search);
+const progress = params.get("progress") === "1";
+const showDialog = params.get("dialog") === "1";
 const fileName = combinedQuotePdfName(rows.map((r) => r.client), new Date("2026-11-12T10:00:00Z"));
+const markSplit = splitMarkSent(rows.map((row) => listDocToTarget({ id: row.ref, kind: "estimate", status: row.status.toLowerCase(), ref: row.ref })));
 
 function RowCheck({ label }: { label: string }) {
   return (
@@ -26,6 +33,7 @@ function RowCheck({ label }: { label: string }) {
 }
 
 function QuotesHarness() {
+  const [channel, setChannel] = useState("email");
   return (
     <main className="v8-scope min-h-screen bg-background p-3 sm:p-6" data-testid="quotes-pdf-harness">
       <p className="mb-3 rounded-lg bg-[#3D9BE8] px-3 py-2 text-sm font-semibold text-white">
@@ -35,6 +43,10 @@ function QuotesHarness() {
         <h1 className="text-2xl font-bold tracking-tight">Estimates and Proposals</h1>
         <p className="mt-1 text-sm">5 documents · sample file {fileName}</p>
       </div>
+      <label className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold" data-testid="quotes-select-all">
+        <Checkbox data-no-min checked aria-label="Select all visible" />
+        Select all visible
+      </label>
       <QuotePdfSelectionBar
         selectedCount={rows.length}
         quoteCount={rows.length}
@@ -42,6 +54,23 @@ function QuotesHarness() {
         progress={progress ? { current: 3, total: 5 } : null}
         onDownload={() => undefined}
         onCancel={() => undefined}
+        extra={(
+          <>
+            <Button type="button" size="sm" data-testid="quotes-mark-sent" className="min-h-11 bg-[#C2410C] text-white hover:bg-[#9a3412]">Mark sent</Button>
+            <Button type="button" size="sm" variant="outline" data-testid="quotes-clear-selection" className="min-h-11 border-white/70 bg-white text-[#14324d]">Clear</Button>
+          </>
+        )}
+      />
+      <BulkMarkSentDialog
+        open={showDialog}
+        onOpenChange={() => undefined}
+        markCount={markSplit.mark.length}
+        already={markSplit.already}
+        other={markSplit.other}
+        channel={channel}
+        onChannel={setChannel}
+        onConfirm={() => undefined}
+        testId="quotes-mark-dialog"
       />
       <div className="mt-4 space-y-2 lg:hidden" data-testid="quotes-list-cards">
         {rows.map((row) => (

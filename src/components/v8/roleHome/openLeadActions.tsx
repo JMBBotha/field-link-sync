@@ -14,6 +14,7 @@ import { useQuoteDeleteArchive } from "@/components/quoting/QuoteDeleteArchive";
 import SendQuoteDialog from "@/components/quoting/SendQuoteDialog";
 import { canArchiveOpenLead, OPEN_LEAD_STALE_DAYS } from "@/lib/openLeads";
 import { bulkSendLine, type BulkSendLine } from "@/lib/openLeadBulk";
+import { bulkMarkSentResultCopy, invalidateAfterMarkSent } from "@/lib/bulkMarkSent";
 import { reasonOk } from "@/lib/quoteDeleteArchive";
 import { assertQuotePriced } from "@/lib/quoteSend";
 import { assertQuoteUnitImages } from "@/lib/findProductImage";
@@ -62,8 +63,7 @@ export function useOpenLeadActions(): { actions: OpenLeadActions; dialogs: React
   const [busy, setBusy] = useState(false);
 
   const refresh = () => {
-    qc.invalidateQueries({ queryKey: ["yard-sales"] });
-    qc.invalidateQueries({ queryKey: ["quotes"] });
+    invalidateAfterMarkSent(qc);
     qc.invalidateQueries({ queryKey: ["leads"] });
   };
 
@@ -126,17 +126,18 @@ export function useOpenLeadActions(): { actions: OpenLeadActions; dialogs: React
       setLead(row);
     },
     onArchiveStale,
-    onBulkMarkSent: async (drafts, ch) => {
+    onBulkMarkSent: async (drafts, ch, skipped = { already: 0, other: 0 }) => {
       const failed: string[] = [];
       for (const row of drafts) {
         const { error } = await rpc("mark_document_sent", { p_kind: "quote", p_id: row.quoteId, p_channel: ch, p_note: null });
         if (error) failed.push(row.quoteRef || row.customer);
       }
       refresh();
+      const copy = bulkMarkSentResultCopy(drafts.length - failed.length, skipped.already, skipped.other, failed.length);
       toast({
-        title: failed.length ? "Some drafts were not marked" : `${drafts.length} marked as sent`,
-        description: failed.length ? failed.join(", ") : "Nothing was emailed.",
-        variant: failed.length ? "destructive" : "default",
+        title: copy.title,
+        description: failed.length ? `${copy.description} ${failed.join(", ")}` : copy.description,
+        variant: copy.ok ? "default" : "destructive",
       });
     },
     onBulkArchive: async (list, why) => {
