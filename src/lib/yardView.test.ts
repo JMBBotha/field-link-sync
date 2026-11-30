@@ -338,6 +338,56 @@ describe("sales strip", () => {
   });
 });
 
+describe("home row place on the lists", () => {
+  it("names each house under the same client and leaves the count alone", () => {
+    const sales = countSales({
+      companyId: CT,
+      now: NOW,
+      quotes: [
+        quote({ id: "h18", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", project_name: "Paarl Estate", house_no: "18", client_summary: "Lounge", site_address: "18 Estate Road, Paarl", line_names: ["12 000 BTU midwall"], quote_number: "0000086", total: 76427 }),
+        quote({ id: "h32", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", project_name: "Paarl Estate", house_no: "32", quote_number: "0000091" }),
+        quote({ id: "title", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", client_summary: "New office split", site_address: "14 Main Road, Stellenbosch" }),
+        quote({ id: "addr", customer_name: "Other client", site_address: "9 Long Street, Cape Town" }),
+      ],
+    });
+    expect(sales.openLeads).toBe(4);
+    expect(sales.boxes.find((box) => box.key === "quoting")?.count).toBe(4);
+    const byId = Object.fromEntries(sales.openLeadRows.map((row) => [row.id, row]));
+    expect(byId["quote:h18"].place).toBe("Paarl Estate · House 18");
+    expect(byId["quote:h32"].place).toBe("Paarl Estate · House 32");
+    expect(byId["quote:title"].place).toBe("New office split");
+    expect(byId["quote:addr"].place).toBe("9 Long Street");
+    expect(byId["quote:h18"].detail.lines).toEqual(["12 000 BTU midwall"]);
+    expect(byId["quote:h18"].detail.ref).toBe("0000086");
+    expect(byId["quote:h18"].amountLabel).toBe(byId["quote:h18"].detail.amount);
+    expect(byId["quote:h18"].customer).toBe("CAPE ESTATES PAARL (Pty) Ltd");
+  });
+
+  it("uses the linked quote's house on a job, and the title or street when there is no house", () => {
+    const model = buildYardHome({
+      companyId: CT,
+      now: NOW,
+      jobs: [
+        job({ id: "j18", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", title: "Install", quote_id: "h18", address: "18 Estate Road, Paarl", scheduled_for: "2026-11-07T08:00:00+02:00" }),
+        job({ id: "jtitle", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", title: "Installation — Paarl Estate House 32", address: "32 Estate Road, Paarl", scheduled_for: "2026-11-07T09:00:00+02:00" }),
+        job({ id: "jstreet", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", title: "Install", address: "9 Long Street, Cape Town", scheduled_for: "2026-11-07T10:00:00+02:00" }),
+      ],
+      quotes: [
+        quote({ id: "h18", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", project_name: "Paarl Estate", house_no: "18", quote_number: "0000086", total: 76427, status: "accepted" }),
+      ],
+    });
+    const jobs = model.stages.flatMap((stage) => stage.jobs);
+    expect(jobs).toHaveLength(3);
+    expect(model.jobs.today).toBe(3);
+    const byId = Object.fromEntries(jobs.map((row) => [row.id, row]));
+    expect(byId.j18.place).toBe("Paarl Estate · House 18");
+    expect(byId.j18.detail.ref).toBe("0000086");
+    expect(byId.jtitle.place).toBe("Installation — Paarl Estate House 32");
+    expect(byId.jstreet.place).toBe("9 Long Street");
+    expect(byId.j18.area).toBe("Paarl");
+  });
+});
+
 describe("who can archive", () => {
   const admin = { isAdmin: true, isSalesRep: false, userId: "admin" };
   const rep = { isAdmin: false, isSalesRep: true, userId: "rep" };

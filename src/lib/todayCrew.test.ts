@@ -63,6 +63,23 @@ describe("jobs being done today (Africa/Johannesburg)", () => {
     expect(mergeTodayCrew({ companyId: CT, day: DAY, schedule: [], jobs: week })).toEqual([]);
   });
 
+  it("names the house, or the street, under two jobs for the same client", () => {
+    const cards = mergeTodayCrew({
+      companyId: CT,
+      day: DAY,
+      schedule: [],
+      jobs: [
+        job({ id: "h18", scheduled_for: "2026-11-07T08:00:00+02:00", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", project_name: "Paarl Estate", house_no: "18", address: "18 Estate Road, Paarl", quote_number: "0000086" }),
+        job({ id: "street", scheduled_for: "2026-11-07T09:00:00+02:00", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", address: "32 Estate Road, Paarl" }),
+      ],
+    });
+    expect(cards.map((card) => card.id)).toEqual(["h18", "street"]);
+    expect(cards[0].place).toBe("Paarl Estate · House 18");
+    expect(cards[0].detail.ref).toBe("0000086");
+    expect(cards[1].place).toBe("32 Estate Road");
+    expect(cards[0].client).toBe(cards[1].client);
+  });
+
   it("drops cancelled jobs and other companies", () => {
     const cards = mergeTodayCrew({
       companyId: CT,

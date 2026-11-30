@@ -6,6 +6,7 @@
  */
 import { inSignedInCompany } from "@/lib/adminHomeCount";
 import { jhbDate } from "@/lib/drilldown";
+import { buildHomeRowDetail, homeRowSubtitle, usefulJobTitle, type HomeRowDetail } from "@/lib/homeRowPlace";
 
 const CANCELLED = new Set(["cancelled", "canceled", "resolved_before_visit"]);
 
@@ -20,7 +21,16 @@ export interface TodayJobRow {
   completed_at?: string | null;
   customer_name?: string | null;
   address?: string | null;
+  description?: string | null;
   assignee?: string | null;
+  /** From the linked quote, when that quote already names a project house. */
+  project_name?: string | null;
+  house_no?: string | null;
+  site_address?: string | null;
+  line_names?: string[] | null;
+  quote_number?: string | null;
+  sent_at?: string | null;
+  viewed_at?: string | null;
 }
 
 export interface TodayScheduleRow {
@@ -37,6 +47,8 @@ export interface TodayCrewCard {
   type: string;
   where: string;
   client: string;
+  place: string | null;
+  detail: HomeRowDetail;
 }
 
 export function nextCalendarDay(day: string): string {
@@ -81,13 +93,30 @@ export function mergeTodayCrew(input: {
   const push = (job: TodayJobRow, over?: { who?: string | null; where?: string | null; client?: string | null }) => {
     if (seen.has(job.id)) return;
     seen.add(job.id);
+    const client = (over?.client || job.customer_name || "Client").trim() || "Client";
+    const where = (over?.where || job.address || job.title || "Job").trim() || "Job";
+    const info = {
+      client,
+      projectName: job.project_name,
+      houseNo: job.house_no,
+      title: usefulJobTitle(job.title, job.job_type) || job.description,
+      siteAddress: job.site_address || job.address || over?.where,
+      ref: job.quote_number,
+      status: job.status,
+      sentAt: job.sent_at,
+      viewedAt: job.viewed_at,
+      createdAt: job.scheduled_for || job.started_at || job.completed_at,
+      lineNames: job.line_names,
+    };
     out.push({
       id: job.id,
       href: `/admin/jobs/${job.id}`,
       who: (over?.who || job.assignee || "").trim() || "Unassigned",
       type: job.job_type || job.title || "Job",
-      where: (over?.where || job.address || job.title || "Job").trim() || "Job",
-      client: (over?.client || job.customer_name || "Client").trim() || "Client",
+      where,
+      client,
+      place: homeRowSubtitle(info),
+      detail: buildHomeRowDetail(info),
     });
   };
   for (const row of input.schedule) {

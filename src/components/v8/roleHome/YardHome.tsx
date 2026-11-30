@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import brandedVan from "@/assets/branded-van.png";
 import type { YardHomeModel, YardMoneyTile, YardStage, YardStageView } from "@/lib/yardView";
-import { homeMoneyFigures, type HomeMoneyFigure } from "@/lib/homeMoneyList";
+import { homeMoneyFigures, type HomeMoneyFigure, type HomeMoneyLine } from "@/lib/homeMoneyList";
+import { HomeRowPeek } from "./HomeRowPeek";
 import { narrowHousePicture } from "@/lib/expectedMoneyHouses";
 import { filterLiabilityPicture } from "@/lib/liabilityLines";
 import { ADMIN_HOME_ROUTES } from "@/lib/roleHome";
@@ -183,13 +184,16 @@ export function YardMoneyStrip({
   );
 }
 
-function LineList({ lines }: { lines: { id: string; label: string; amountLabel: string; dateLabel: string; href: string }[] }) {
+function LineList({ lines }: { lines: HomeMoneyLine[] }) {
   return (
     <ul className="yard-lines">
       {lines.map((line) => (
         <li key={line.id}>
           <Link to={line.href} data-testid={`yard-money-line-${line.id}`}>
-            <span>{line.label}</span>
+            <HomeRowPeek detail={line.detail}>
+              <span>{line.label}</span>
+              {line.place ? <span className="yard-line-meta rh-sub">{line.place}</span> : null}
+            </HomeRowPeek>
             {line.dateLabel ? <span className="yard-line-meta">{line.dateLabel}</span> : null}
             {line.amountLabel ? <b>{line.amountLabel}</b> : null}
           </Link>
@@ -311,7 +315,10 @@ export function YardWork({ model, yardPageHref }: { model: YardHomeModel; yardPa
                 {stage.jobs.map((job) => (
                   <li key={job.id}>
                     <Link to={job.href} data-testid={`yard-job-${job.id}`}>
-                      <span><b>{job.customer}</b> · {job.type}</span>
+                      <HomeRowPeek detail={job.detail}>
+                        <span><b>{job.customer}</b> · {job.type}</span>
+                        {job.place && job.place !== job.area && <span className="yard-line-meta rh-sub">{job.place}</span>}
+                      </HomeRowPeek>
                       <span className="yard-line-meta">{job.when} · {job.assignee}</span>
                       <span className="yard-line-meta">{job.status}</span>
                     </Link>

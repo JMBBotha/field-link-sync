@@ -7,7 +7,7 @@ const NOW = new Date("2026-11-16T08:00:00+02:00");
 const row = (over: Partial<OpenLeadRow> & { id: string }): OpenLeadRow => ({
   kind: "quote", customer: "Client", stage: "Quoting", typeLabel: null, quoteRef: "Q-1", amountLabel: "R10",
   href: "/admin/estimates/q", quoteId: "q", leadId: null, customerId: "c", docStatus: "draft", ownerId: null,
-  lastActivityAt: "2026-11-01", stale: false, ...over,
+  lastActivityAt: "2026-11-01", stale: false, place: null, detail: null, ...over,
 });
 
 describe("bulk open leads", () => {

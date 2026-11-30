@@ -8,6 +8,7 @@ import { fmtDay } from "@/lib/balanceDue";
 import { fmtHomeRand } from "@/lib/adminHomeCount";
 import type { ExpectedRow } from "@/lib/expectedMoney";
 import type { LiabilityLineView } from "@/lib/liabilityLines";
+import type { HomeRowDetail } from "@/lib/homeRowPlace";
 import type { YardHomeModel, YardMoneyLine, YardMoneyTile } from "@/lib/yardView";
 
 export interface HomeMoneyLine {
@@ -16,6 +17,9 @@ export interface HomeMoneyLine {
   amountLabel: string;
   dateLabel: string;
   href: string;
+  /** House, title, or short address. The label above it is unchanged. */
+  place?: string | null;
+  detail?: HomeRowDetail | null;
 }
 
 export type HomeMoneyPanel =
@@ -172,6 +176,8 @@ function leadLines(model: YardHomeModel): HomeMoneyLine[] {
     amountLabel: row.amountLabel || "",
     dateLabel: row.typeLabel || "",
     href: row.href,
+    place: row.place,
+    detail: row.detail,
   }));
 }
 

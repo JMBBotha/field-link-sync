@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { countAdminHome, type HomeInvoice, type HomePayment } from "@/lib/adminHomeCount";
 import { ADMIN_HOME_ROUTES, cashProjectionSlices } from "@/lib/roleHome";
 import { buildMaterialCheck, type SourceLine, type StockHand } from "@/lib/materialCheck";
+import { buildHomeRowDetail, homeRowSubtitle, type HomeRowSource } from "@/lib/homeRowPlace";
 import { buildYardHome, type YardJob } from "@/lib/yardView";
 import RoleMapFrame from "@/components/v8/roleHome/RoleMapFrame";
 import { OpenLeadsCard } from "@/components/v8/roleHome/OpenLeadsCard";
@@ -97,13 +98,21 @@ function inv045Case(which: "deposit" | "final") {
 const harnessJob = (over: Partial<YardJob> & { id: string }): YardJob => ({
   company_id: DEMO, status: "scheduled", title: "Install", job_type: "installation", customer_name: "Demo client", ...over,
 });
+function crewCard(id: string, who: string, type: string, where: string, client: string, projectName: string, houseNo: string, siteAddress: string) {
+  const source: HomeRowSource = { client, projectName, houseNo, siteAddress, status: "scheduled" };
+  return {
+    id, href: `/admin/jobs/demo-${id}`, who, type, where, client,
+    place: homeRowSubtitle(source),
+    detail: buildHomeRowDetail(source),
+  };
+}
 const yard = buildYardHome({
   companyId: DEMO,
   now: HARNESS_NOW,
   invoices: harnessInvoices,
   jobs: [
-    harnessJob({ id: "leave-1", customer_name: "Demo client A", scheduled_for: "2026-11-07T06:30:00+02:00", assignee_name: "Tech A", address: "24 Demo Lane, Claremont" }),
-    harnessJob({ id: "leave-2", customer_name: "Demo client B", scheduled_for: "2026-11-07T08:00:00+02:00", assignee_name: "Tech B", job_type: "service", title: "Service", address: "1 Demo Road, Observatory" }),
+    harnessJob({ id: "leave-1", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", scheduled_for: "2026-11-07T06:30:00+02:00", assignee_name: "Tech A", address: "18 Estate Road, Paarl", quote_id: "h18", title: "Install" }),
+    harnessJob({ id: "leave-2", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", scheduled_for: "2026-11-07T08:00:00+02:00", assignee_name: "Tech B", job_type: "service", title: "Service", address: "32 Estate Road, Paarl", quote_id: "h32" }),
     harnessJob({ id: "road-1", customer_name: "Demo client C", status: "dispatched", en_route_at: "2026-11-07T07:10:00+02:00", scheduled_for: "2026-11-07T07:00:00+02:00", assignee_name: "Tech A", address: "8 Demo Street, Sea Point" }),
     harnessJob({ id: "done-1", customer_name: "Demo client D", status: "completed", completed_at: "2026-11-07T09:00:00+02:00", scheduled_for: "2026-11-07T05:00:00+02:00", assignee_name: "Tech B", address: "3 Demo Avenue, Wynberg" }),
   ],
@@ -112,8 +121,10 @@ const yard = buildYardHome({
     { id: "n2", company_id: DEMO, status: "pending", customer_name: "Demo Client 2", primary_intent: "sales", service_type: "service" },
   ],
   quotes: [
-    { id: "qd", company_id: DEMO, status: "draft", total: 1000, created_at: "2026-11-01", customer_name: "Demo Client 3", quote_number: "D-1", lead_id: "lead-3" },
-    { id: "qs", company_id: DEMO, status: "sent", total: 2000, created_at: "2026-11-01", sent_at: "2026-11-02", customer_name: "Demo Client 4", quote_number: "S-1", lead_id: "lead-4" },
+    { id: "qd", company_id: DEMO, status: "draft", total: 1000, created_at: "2026-11-01", customer_name: "Demo Client 3", quote_number: "D-1", lead_id: "lead-3", client_summary: "Office split" },
+    { id: "qs", company_id: DEMO, status: "sent", total: 2000, created_at: "2026-11-01", sent_at: "2026-11-02", customer_name: "Demo Client 4", quote_number: "S-1", lead_id: "lead-4", site_address: "4 Harbour Road, Observatory" },
+    { id: "h18", company_id: DEMO, status: "draft", total: 76427, created_at: "2026-11-01", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", quote_number: "0000086", project_name: "Paarl Estate", house_no: "18", site_address: "18 Estate Road, Paarl", client_summary: "Lounge and bedrooms", line_names: ["12 000 BTU midwall", "18 000 BTU cassette"] },
+    { id: "h32", company_id: DEMO, status: "sent", total: 81200, created_at: "2026-11-01", sent_at: "2026-11-02", viewed_at: "2026-11-03", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", quote_number: "0000091", project_name: "Paarl Estate", house_no: "32", site_address: "32 Estate Road, Paarl", line_names: ["24 000 BTU cassette"] },
   ],
   leadService: { "lead-3": "installation", "lead-4": "repair" },
   bankState: "ready",
@@ -174,11 +185,12 @@ const leadsYard = buildYardHome({
   now: HARNESS_NOW,
   invoices: harnessInvoices,
   quotes: [
-    { id: "old", company_id: DEMO, status: "draft", total: 76427, created_at: "2026-08-01T08:00:00+02:00", updated_at: "2026-08-20T08:00:00+02:00", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", quote_number: "0000086" },
-    { id: "newq", company_id: DEMO, status: "draft", total: 991005, created_at: "2026-11-01T08:00:00+02:00", updated_at: "2026-11-02T08:00:00+02:00", customer_name: "Built Construction Solutions (Pty) Ltd", quote_number: "Q-2026-0043" },
+    { id: "old", company_id: DEMO, status: "draft", total: 76427, created_at: "2026-08-01T08:00:00+02:00", updated_at: "2026-08-20T08:00:00+02:00", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", quote_number: "0000086", project_name: "Paarl Estate", house_no: "18", site_address: "18 Estate Road, Paarl", client_summary: "Lounge and bedrooms", line_names: ["12 000 BTU midwall", "18 000 BTU cassette", "Piping kit"] },
+    { id: "old32", company_id: DEMO, status: "sent", total: 81200, created_at: "2026-10-20T08:00:00+02:00", updated_at: "2026-11-02T08:00:00+02:00", sent_at: "2026-11-02T08:00:00+02:00", viewed_at: "2026-11-03T08:00:00+02:00", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", quote_number: "0000091", project_name: "Paarl Estate", house_no: "32", site_address: "32 Estate Road, Paarl", line_names: ["24 000 BTU cassette"] },
+    { id: "newq", company_id: DEMO, status: "draft", total: 991005, created_at: "2026-11-01T08:00:00+02:00", updated_at: "2026-11-02T08:00:00+02:00", customer_name: "Built Construction Solutions (Pty) Ltd", quote_number: "Q-2026-0043", client_summary: "New office split for the first-floor boardroom and the server room", site_address: "14 Main Road, Stellenbosch" },
   ],
   leads: [
-    { id: "n1", company_id: DEMO, status: "pending", customer_name: "New enquiry", primary_intent: "sales", service_type: "installation", created_at: "2026-11-06T08:00:00+02:00" },
+    { id: "n1", company_id: DEMO, status: "pending", customer_name: "New enquiry", primary_intent: "sales", service_type: "installation", created_at: "2026-11-06T08:00:00+02:00", customer_address: "9 Long Street, Cape Town" },
   ],
   bankState: "ready",
   bank: { accounts: [], balances: [] },
@@ -295,6 +307,7 @@ export default function RoleHomeHarness() {
           warnDays={30}
           actions={{
             forceMenuId: sp.get("menu") === "1" ? "quote:old" : null,
+            forcePeekId: sp.get("peek") === "1" ? "quote:old" : null,
             canArchive: () => true,
             initialSelected: sp.get("select") === "1" || sp.get("review") === "1" ? ["quote:old", "quote:newq"] : undefined,
             previewReview: sp.get("review") === "1" ? [
@@ -386,8 +399,8 @@ export default function RoleHomeHarness() {
         model={home}
         startPanel={panel === "deposits" || panel === "finals" || panel === "cash" || panel === "liabilities" ? panel : undefined}
         crew={[
-          { id: "1", href: "/admin/jobs/demo-1", who: "Tech A", type: "Installation", where: "Claremont", client: "Demo Client 7" },
-          { id: "2", href: "/admin/jobs/demo-2", who: "Tech B", type: "Service", where: "Observatory", client: "Demo Client 4" },
+          crewCard("1", "Tech A", "Installation", "Paarl", "CAPE ESTATES PAARL (Pty) Ltd", "Paarl Estate", "18", "18 Estate Road, Paarl"),
+          crewCard("2", "Tech B", "Service", "Paarl", "CAPE ESTATES PAARL (Pty) Ltd", "Paarl Estate", "32", "32 Estate Road, Paarl"),
         ]}
         levels={[
           { key: "in", name: "Indoor cassettes", detail: "0 in stock · 1 needed this week", short: 1, href: ADMIN_HOME_ROUTES.stock },
