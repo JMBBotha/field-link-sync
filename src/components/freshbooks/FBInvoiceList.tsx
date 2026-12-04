@@ -24,7 +24,7 @@ const statusColors: Record<string, string> = {
   Partial: "bg-blue-50 text-blue-600",
   Paid: "bg-green-100 text-green-700",
   Overdue: "bg-red-100 text-red-700",
-  Archived: "bg-yellow-100 text-yellow-700",
+  Archived: "bg-yellow-100 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-200",
 };
 
 const FBInvoiceList = () => {

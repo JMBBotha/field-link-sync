@@ -39,7 +39,7 @@ export default function ToolDetail({ tool, type, admin, techs = [], companyId, o
   const rows: [string, React.ReactNode][] = [
     ["Label", <b key="l">{tool.label}</b>], ["Bought", fmtDate(tool.purchase_date)], ["Cost", costText(tool)],
     ["Invoice", tool.invoice_path ? <button key="i" className="font-semibold text-[#1590d6] underline" onClick={() => openToolInvoice(tool.invoice_path!).catch((e) => toast.error(e.message))}>View</button>
-      : <span key="i" className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">To attach</span>],
+      : <span key="i" className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-100">To attach</span>],
     ["With", tool.assigned_tech_name ?? "—"], ["Age", ageDays(tool) == null ? "—" : `${ageDays(tool)} days`],
     ...(tool.notes ? [["Notes", tool.notes] as [string, React.ReactNode]] : []),
   ];

@@ -69,7 +69,7 @@ const CustomerSearchSelector = ({
 
   const statusColor: Record<string, string> = {
     active: "bg-emerald-100 text-emerald-700 border-emerald-200",
-    lead: "bg-amber-100 text-amber-700 border-amber-200",
+    lead: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/40",
     inactive: "bg-muted text-muted-foreground",
   };
 

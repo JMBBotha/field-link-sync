@@ -18,9 +18,9 @@ interface AdminAlert {
 }
 
 const severityConfig: Record<string, { icon: any; color: string; bg: string }> = {
-  info: { icon: Bell, color: "text-blue-600", bg: "bg-blue-50" },
-  warning: { icon: AlertTriangle, color: "text-orange-600", bg: "bg-orange-50" },
-  critical: { icon: AlertTriangle, color: "text-red-600", bg: "bg-red-50" },
+  info: { icon: Bell, color: "text-blue-600 dark:text-blue-300", bg: "bg-blue-50 dark:bg-blue-500/15" },
+  warning: { icon: AlertTriangle, color: "text-orange-600 dark:text-orange-300", bg: "bg-orange-50 dark:bg-orange-500/15" },
+  critical: { icon: AlertTriangle, color: "text-red-600 dark:text-red-300", bg: "bg-red-50 dark:bg-red-500/15" },
 };
 
 export default function AdminAlertsPanel() {

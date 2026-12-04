@@ -45,11 +45,11 @@ function DocRow({ d }: { d: ClientDoc }) {
           <div className="text-xs text-muted-foreground">{docTypeLabel(d.doc_type)} {d.id && d.doc_number ? <Link to={supplierDocHref(d.id)} data-testid="sjd-client-doc-link" className="text-[#1590D6] hover:underline">{d.doc_number}</Link> : (d.doc_number ?? "")}{d.doc_date ? ` · ${d.doc_date}` : ""}</div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          {notes.length > 0 && <button type="button" onClick={() => setShowNote((v) => !v)} className="rounded-full bg-orange-100 text-orange-700 px-2 py-0.5 text-xs font-medium" data-testid="sjd-check">check</button>}
+          {notes.length > 0 && <button type="button" onClick={() => setShowNote((v) => !v)} className="rounded-full bg-orange-100 text-orange-700 px-2 py-0.5 text-xs font-medium dark:bg-orange-500/15 dark:text-orange-200" data-testid="sjd-check">check</button>}
           {d.storage_path && <Button size="sm" variant="outline" className="h-7 px-2" onClick={() => openDocFile(d.storage_path).catch((e) => toast.error(e.message))}><FileText className="h-3.5 w-3.5 mr-1" />Open</Button>}
         </div>
       </div>
-      {showNote && <p className="text-xs rounded-lg bg-orange-50 text-orange-800 p-2">{notes.join(" · ")}</p>}
+      {showNote && <p className="text-xs rounded-lg bg-orange-50 text-orange-800 p-2 dark:bg-orange-500/15 dark:text-orange-100">{notes.join(" · ")}</p>}
       {d.lines?.length > 0 && <ul className="text-xs space-y-0.5">
         {d.lines.map((l, i) => <li key={i} className="flex justify-between gap-2"><span className="truncate">{l.model ?? l.description ?? `Line ${l.line_no}`}{l.serial ? <span className="text-muted-foreground"> · S/N {l.serial}</span> : null}</span><span className="text-muted-foreground">×{l.qty}</span></li>)}
       </ul>}

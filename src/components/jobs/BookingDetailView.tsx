@@ -64,20 +64,20 @@ export default function BookingDetailView({
   const assigned = isAssigned(b);
   const label = assignedLabel(b.tech_name, b.date, b.time);
   const st = bookingStatus(b.status, b.lead_status, assigned);
-  const stCls = { green: "bg-[#E8F5E9] text-[#1B5E20]", amber: "bg-[#FFF3E0] text-[#8A3B00]", red: "bg-[#FDECEA] text-[#B71C1C]", blue: "bg-[#E3F2FD] text-[#0D47A1]" }[st.tone];
+  const stCls = { green: "bg-[#E8F5E9] text-[#1B5E20] dark:bg-emerald-500/15 dark:text-emerald-200", amber: "bg-[#FFF3E0] text-[#8A3B00] dark:bg-amber-500/15 dark:text-amber-100", red: "bg-[#FDECEA] text-[#B71C1C] dark:bg-red-500/15 dark:text-red-200", blue: "bg-[#E3F2FD] text-[#0D47A1] dark:bg-sky-500/15 dark:text-sky-200" }[st.tone];
   const map = mapHref({ lat: b.latitude, lng: b.longitude, notes: b.notes, address: b.customer_address });
   const canEdit = !!(b.perms?.admin || b.perms?.rep);
   const quotes = b.quotes ?? [];
-  const pillCls = `inline-block rounded-full px-2.5 py-1 text-left text-xs font-semibold ${assigned ? "bg-[#E8F5E9] text-[#1B5E20]" : "bg-[#FFF3E0] text-[#8A3B00]"}`;
+  const pillCls = `inline-block rounded-full px-2.5 py-1 text-left text-xs font-semibold ${assigned ? "bg-[#E8F5E9] text-[#1B5E20] dark:bg-emerald-500/15 dark:text-emerald-200" : "bg-[#FFF3E0] text-[#8A3B00] dark:bg-amber-500/15 dark:text-amber-100"}`;
   return (
     <div className="v8-scope mx-auto max-w-3xl space-y-3 p-3 sm:p-6" data-testid="booking-detail">
-      <div className="space-y-3 rounded-2xl border bg-white p-4" data-testid="booking-header">
+      <div className="space-y-3 rounded-2xl border bg-white p-4 dark:bg-card dark:text-card-foreground" data-testid="booking-header">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">Booking{b.service_type ? ` · ${b.service_type}` : ""}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#475569] dark:text-muted-foreground">Booking{b.service_type ? ` · ${b.service_type}` : ""}</p>
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${stCls}`} data-testid="booking-status">{st.label}</span>
         </div>
-        <h1 className="break-words text-[24px] font-semibold leading-tight text-[#0F1B2A]">{b.customer_name || "Client"}</h1>
-        {b.customer_address && <p className="flex items-start gap-1 text-sm text-[#334155]"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{b.customer_address}</p>}
+        <h1 className="break-words text-[24px] font-semibold leading-tight text-[#0F1B2A] dark:text-foreground">{b.customer_name || "Client"}</h1>
+        {b.customer_address && <p className="flex items-start gap-1 text-sm text-[#334155] dark:text-muted-foreground"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{b.customer_address}</p>}
         <p data-testid="booking-assigned">
           <button type="button" className={pillCls} data-testid="booking-tech-pill" onClick={onReassign}>
             {assigned ? (label || `Tech: ${b.tech_name}`) : (b.date ? `${friendlyWhen(b.date, b.time)} · No technician yet` : "No technician yet")}
@@ -140,9 +140,9 @@ export default function BookingDetailView({
       <CancelVisitDialog open={cancelOpen} onOpenChange={onCancelOpen} busy={cancelBusy} onConfirm={onConfirmCancel} />
       {confirmOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" data-testid="confirm-booking-dialog">
-          <div className="w-full max-w-md space-y-3 rounded-2xl border bg-white p-4">
-            <p className="text-lg font-semibold text-[#0F1B2A]">Confirm booking</p>
-            <p className="text-sm text-[#334155]">This visit stays booked. No call-out fee and no invoice are created.</p>
+          <div className="w-full max-w-md space-y-3 rounded-2xl border bg-white p-4 dark:bg-card dark:text-card-foreground">
+            <p className="text-lg font-semibold text-[#0F1B2A] dark:text-foreground">Confirm booking</p>
+            <p className="text-sm text-[#334155] dark:text-muted-foreground">This visit stays booked. No call-out fee and no invoice are created.</p>
             <button type="button" className="fl-btn-primary px-4" onClick={() => onConfirmOpen(false)}>OK</button>
           </div>
         </div>

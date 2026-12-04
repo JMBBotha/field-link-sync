@@ -186,7 +186,7 @@ export function useQuoteStaffActions(onChanged?: () => void, beforeAccept?: () =
                   <p>Use this when the client accepted by phone or email. No client signature is recorded.</p>
                   <p className="font-medium">A deposit invoice is created automatically and queued to email the client.</p>
                   {!!sib?.length && (
-                    <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-amber-900">
+                    <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100">
                       {who} already has an accepted quote: {sib.map((x) => x.quote_number).join(", ")}.
                       {sib.some((x) => x.option_group_id && x.option_group_id === pending.quote.option_group_id)
                         ? " They are linked options, so the other one is set aside as not chosen." : " Check this isn't the wrong quote."}

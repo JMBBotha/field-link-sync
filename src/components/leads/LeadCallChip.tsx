@@ -20,7 +20,7 @@ export function useLeadCallStatuses() {
   });
 }
 
-const TONE = { green: "bg-emerald-50 text-emerald-700 border-emerald-200", blue: "bg-sky-50 text-sky-700 border-sky-200", amber: "bg-amber-50 text-amber-700 border-amber-200", grey: "bg-slate-50 text-ink-secondary border-slate-200" };
+const TONE = { green: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/40", blue: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-200 dark:border-sky-400/40", amber: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/40", grey: "bg-slate-50 text-ink-secondary border-slate-200 dark:bg-slate-500/15 dark:text-slate-200 dark:border-slate-400/40" };
 
 export default function LeadCallChip({ leadId }: { leadId: string }) {
   const { data } = useLeadCallStatuses();

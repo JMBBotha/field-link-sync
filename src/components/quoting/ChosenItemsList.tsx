@@ -32,7 +32,7 @@ export default function ChosenItemsList({ basket, onChange, refs, compact = fals
                 {hits.length ? hits.map((h) => (
                   <button key={h.lineId} type="button" data-testid="chosen-area-chip" onClick={(e) => { e.stopPropagation(); jumpToQuoteLine(h.lineId); }}
                     className="rounded-full bg-sky-50 px-2 py-0.5 text-xs text-[var(--fl-b2,#1590D6)]">↳ {h.areaName}</button>
-                )) : <span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs text-orange-700" data-testid="chosen-not-in-quote">Not in quote yet</span>}
+                )) : <span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs text-orange-700 dark:bg-orange-500/15 dark:text-orange-200" data-testid="chosen-not-in-quote">Not in quote yet</span>}
               </div>
             </div>
             <div className="text-right" onClick={(e) => e.stopPropagation()}>

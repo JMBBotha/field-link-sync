@@ -12,21 +12,21 @@ export default function ReceiveReconTable({ recon }: { recon: Recon }) {
           <span>Note line → item</span><span className="text-right">Qty</span><span>Bucket / job</span><span className="text-right">Cost excl</span>
         </div>
         {recon.lines.map((l) => (
-          <div key={l.index} data-testid="recon-line" className={`grid grid-cols-[1fr_auto] sm:grid-cols-[1.7fr_.5fr_1.4fr_.9fr] gap-x-2 gap-y-0.5 px-2 py-1.5 border-t first:border-t-0 ${l.issue ? "bg-red-50 text-red-900" : ""}`}>
+          <div key={l.index} data-testid="recon-line" className={`grid grid-cols-[1fr_auto] sm:grid-cols-[1.7fr_.5fr_1.4fr_.9fr] gap-x-2 gap-y-0.5 px-2 py-1.5 border-t first:border-t-0 ${l.issue ? "bg-red-50 text-red-900 dark:bg-red-500/15 dark:text-red-100" : ""}`}>
             <div className="min-w-0"><div className="truncate font-medium">{l.item}</div>
               <div className="text-[11px] text-muted-foreground truncate">{l.model}{l.half ? ` · ${l.half}` : ""}</div>
-              {l.issue && <div className="text-[11px] font-medium text-red-700">{l.issue}</div>}</div>
+              {l.issue && <div className="text-[11px] font-medium text-red-700 dark:text-red-200">{l.issue}</div>}</div>
             <div className="text-right sm:order-none">× {l.qty}</div>
-            <div className={`text-xs sm:text-sm ${l.target_kind === "none" ? "text-red-700 font-semibold" : "text-muted-foreground sm:text-foreground"}`}>{l.target}</div>
+            <div className={`text-xs sm:text-sm ${l.target_kind === "none" ? "text-red-700 font-semibold dark:text-red-200" : "text-muted-foreground sm:text-foreground"}`}>{l.target}</div>
             <div className="text-right">{R(l.line_cost)}</div>
           </div>
         ))}
       </div>
       <div className="rounded-xl border text-sm" data-testid="recon-jobs">
         {recon.jobs.map((g) => (
-          <div key={g.job_id ?? g.label} className={`px-2 py-1.5 border-t first:border-t-0 ${g.issues.length ? "bg-red-50" : ""}`}>
+          <div key={g.job_id ?? g.label} className={`px-2 py-1.5 border-t first:border-t-0 ${g.issues.length ? "bg-red-50 dark:bg-red-500/15" : ""}`}>
             <div className="flex justify-between gap-2"><span className="font-medium truncate">{g.label} <span className="text-[11px] text-muted-foreground">({g.lines} line{g.lines === 1 ? "" : "s"})</span></span><span className="font-medium">{R(g.cost)}</span></div>
-            {g.issues.map((i, k) => <div key={k} className="text-[11px] font-medium text-red-700">{i}</div>)}
+            {g.issues.map((i, k) => <div key={k} className="text-[11px] font-medium text-red-700 dark:text-red-200">{i}</div>)}
           </div>
         ))}
         <div className="flex justify-between px-2 py-1.5 border-t font-semibold"><span>Total</span><span>{R(recon.total)}</span></div>

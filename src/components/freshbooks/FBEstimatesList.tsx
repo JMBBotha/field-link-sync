@@ -23,7 +23,7 @@ const statusColors: Record<string, string> = {
   viewed: "bg-purple-100 text-purple-700",
   accepted: "bg-green-100 text-green-700",
   declined: "bg-red-100 text-red-700",
-  archived: "bg-yellow-100 text-yellow-700",
+  archived: "bg-yellow-100 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-200",
 };
 
 const FBEstimatesList = () => {

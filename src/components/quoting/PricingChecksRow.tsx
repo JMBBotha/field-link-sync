@@ -124,7 +124,7 @@ export default function PricingChecksRow({ settings, discount, onApplyDiscount }
   return (
     <div data-testid="pricing-checks" data-html2canvas-ignore className="flex flex-wrap gap-1.5 print:hidden">
       {gp.belowTarget && (
-        <span className={`${chip} border-amber-300 bg-amber-50 text-amber-800`}>
+        <span className={`${chip} border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100`}>
           <AlertTriangle className="h-3 w-3" /> GP {gp.gpPercent?.toFixed(1)}% below target {gp.target}%
           <button type="button" className="ml-1 font-semibold underline" onClick={() => void priceToTarget()}>Price to target</button>
         </span>
@@ -133,13 +133,13 @@ export default function PricingChecksRow({ settings, discount, onApplyDiscount }
         <span className={`${chip} border-border text-muted-foreground`}><Info className="h-3 w-3" /> {gp.notPriced} line{gp.notPriced === 1 ? "" : "s"} not priced</span>
       )}
       {missing.map((m) => (
-        <span key={`m-${m.areaId}`} className={`${chip} border-sky-300 bg-sky-50 text-sky-800`}>
+        <span key={`m-${m.areaId}`} className={`${chip} border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-100`}>
           <Package className="h-3 w-3" /> {areaName(m.areaId)}: no {m.missing.map((g) => GROUP_LABEL[g]).join(", ")}
           <button type="button" className="ml-1 font-semibold underline" onClick={() => void addMissing(m)}>Add standard</button>
         </span>
       ))}
       {gaps.map((g) => (
-        <span key={`l-${g.areaId}`} className={`${chip} border-violet-300 bg-violet-50 text-violet-800`} title={g.parts.join(" + ")}>
+        <span key={`l-${g.areaId}`} className={`${chip} border-violet-300 bg-violet-50 text-violet-800 dark:border-violet-400/40 dark:bg-violet-500/15 dark:text-violet-100`} title={g.parts.join(" + ")}>
           <Clock className="h-3 w-3" /> {areaName(g.areaId)}: labour {g.hours}h below norm {g.norm}h
           {g.areaId && <button type="button" className="ml-1 font-semibold underline" onClick={() => void setLabour(g)}>Set {g.norm}h</button>}
         </span>

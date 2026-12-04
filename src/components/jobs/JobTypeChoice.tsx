@@ -24,7 +24,7 @@ export function JobTypeChoice({ value, onChange, compact = false, label = "What 
                   k === "service" ? "bg-blue-100 text-blue-800" : "bg-green-100 text-green-800")}>Request type: {m.requestLabel}</span>
                 <div className="text-xs text-muted-foreground mt-1">{m.hint}</div>
                 <div className={cn("text-xs mt-2 rounded-lg border p-2",
-                  k === "service" ? "bg-orange-50 border-orange-300" : "bg-green-50 border-green-300")}>{m.note}</div>
+                  k === "service" ? "bg-orange-50 border-orange-300 dark:bg-orange-500/15 dark:border-orange-400/40" : "bg-green-50 border-green-300 dark:bg-emerald-500/15 dark:border-emerald-400/40")}>{m.note}</div>
                 <div className="text-[11px] text-muted-foreground mt-1">{m.next}</div>
               </>}
             </button>

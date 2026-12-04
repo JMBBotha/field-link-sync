@@ -21,7 +21,7 @@ type CompanyStatus = "active" | "on_hold" | "archived";
 const statusConfig: Record<CompanyStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline"; className: string }> = {
   active: { label: "Active", variant: "default", className: "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))] border-[hsl(var(--success))]/30" },
   on_hold: { label: "On Hold", variant: "secondary", className: "bg-[hsl(var(--warning))]/15 text-[hsl(var(--warning))] border-[hsl(var(--warning))]/30" },
-  archived: { label: DORMANT_BADGE, variant: "outline", className: "bg-amber-50 text-amber-950 border-amber-300" },
+  archived: { label: DORMANT_BADGE, variant: "outline", className: "bg-amber-50 text-amber-950 border-amber-300 dark:bg-amber-500/15 dark:text-amber-100 dark:border-amber-400/40" },
 };
 
 const CompanyManagement = () => {

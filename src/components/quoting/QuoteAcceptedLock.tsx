@@ -129,7 +129,7 @@ export function ClientDetailsDialog({ open, onOpenChange, quoteId, lock, onDone 
               <div key={f.key} className={`space-y-1 ${f.full ? "sm:col-span-2" : ""}`}>
                 <Label htmlFor={`cd-${f.key}`}>{f.label}</Label>
                 <Input id={`cd-${f.key}`} value={vals[f.key] ?? ""} onChange={(e) => setVals((v) => ({ ...v, [f.key]: e.target.value }))}
-                  className={(vals[f.key] ?? "") !== (orig[f.key] ?? "") ? "border-amber-400 bg-amber-50" : ""} />
+                  className={(vals[f.key] ?? "") !== (orig[f.key] ?? "") ? "border-amber-400 bg-amber-50 dark:border-amber-300" : ""} />
               </div>
             ))}
             <div className="space-y-1 sm:col-span-2">
@@ -176,8 +176,8 @@ export default function QuoteAcceptedLock({ quoteId, lock, onChanged, compact }:
     if (r?.quote_id) { setDlg(null); onChanged(); navigate(`/admin/estimates/${r.quote_id}`); }
   };
 
-  const tone = lock.state === "invoiced" ? "border-slate-300 bg-slate-100 text-slate-900"
-    : lock.can_edit ? "border-amber-300 bg-amber-50 text-amber-950" : "border-emerald-300 bg-emerald-50 text-emerald-950";
+  const tone = lock.state === "invoiced" ? "border-slate-300 bg-slate-100 text-slate-900 dark:border-slate-500/40 dark:bg-slate-500/15 dark:text-slate-100"
+    : lock.can_edit ? "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100" : "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-100";
   const btn = "h-9 gap-1";
   return (
     <div className="space-y-2 print:hidden" data-html2canvas-ignore data-pdf-hide>

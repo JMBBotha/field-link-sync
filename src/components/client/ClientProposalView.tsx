@@ -481,8 +481,8 @@ const ClientProposalView = () => {
         )}
 
         {isActionable && changeState?.open && (
-          <Card className="rounded-2xl border-0 shadow-md bg-amber-50 border-t-4 border-t-amber-500 print:hidden">
-            <CardContent className="p-5 text-center text-sm text-amber-800">
+          <Card className="rounded-2xl border-0 shadow-md bg-amber-50 border-t-4 border-t-amber-500 print:hidden dark:bg-amber-500/15">
+            <CardContent className="p-5 text-center text-sm text-amber-800 dark:text-amber-100">
               Changes requested on {new Date(changeState.requested_at).toLocaleDateString("en-ZA", { day: "numeric", month: "short" })}. Your consultant will update the quote and send it again.
             </CardContent>
           </Card>

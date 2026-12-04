@@ -23,7 +23,7 @@ export default function InvoiceDueBanner() {
   const r = red || amber;
   const more = s.ownerCalls.length + s.urgent.length - 1;
   return (
-    <div role="status" data-testid="invoice-due-banner" className={`flex flex-wrap items-center gap-3 px-4 py-2 text-[13px] font-semibold lg:px-6 ${red ? "bg-[#C62828] text-white" : "bg-[#FFF4E0] text-[#8A5300]"}`}>
+    <div role="status" data-testid="invoice-due-banner" className={`flex flex-wrap items-center gap-3 px-4 py-2 text-[13px] font-semibold lg:px-6 ${red ? "bg-[#C62828] text-white" : "bg-[#FFF4E0] text-[#8A5300] dark:bg-amber-500/15 dark:text-amber-100"}`}>
       <span className="min-w-0 flex-1">
         {red ? "Phone the client" : "Invoice overdue"} · {r.customer_name || r.invoice_number} · {randShort(r.amount_due)} · {r.days} days late{more > 0 ? ` · +${more} more` : ""}
       </span>

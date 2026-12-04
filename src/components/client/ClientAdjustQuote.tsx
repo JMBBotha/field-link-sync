@@ -109,7 +109,7 @@ export default function ClientAdjustQuote({ token, defaultName, onEditingChange,
           {!open && <Button size="sm" variant="outline" className="text-[#0B4FA8]" onClick={() => setOpen(true)}>{hasAlternatives ? "Compare" : "Adjust"}</Button>}
         </div>
         {data.pending && (
-          <div className="rounded-lg bg-amber-50 text-amber-800 text-sm p-3">
+          <div className="rounded-lg bg-amber-50 text-amber-800 text-sm p-3 dark:bg-amber-500/15 dark:text-amber-100">
             Your revised quote ({fmtZAR(Number(data.pending.total))}) is waiting for approval. Your original quote stays valid until then.
           </div>
         )}

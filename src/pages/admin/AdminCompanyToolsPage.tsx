@@ -47,7 +47,7 @@ export default function AdminCompanyToolsPage() {
             <div className="text-xs text-muted-foreground">Spend: <b>{s.tbc && !s.spend_cents ? "TBC" : `${rands(s.spend_cents)}${s.tbc ? " (TBC)" : ""}`}</b></div>
           </button>
         ))}
-        <button className={`${card} border-orange-100 bg-orange-50 text-left`} onClick={() => setF({ status: "all" })}>
+        <button className={`${card} border-orange-100 bg-orange-50 text-left dark:border-orange-400/30 dark:bg-orange-500/15`} onClick={() => setF({ status: "all" })}>
           <div className="text-sm text-muted-foreground">Needs attention</div><div className="text-2xl font-bold text-[#C2410C]">{attention.length}</div>
           <div className="text-xs text-muted-foreground">broken · lost · no invoice</div></button>
       </div>
@@ -65,17 +65,17 @@ export default function AdminCompanyToolsPage() {
           <div className="overflow-x-auto"><table className="w-full text-sm" data-testid="tools-table">
             <thead className="text-left text-xs uppercase text-muted-foreground"><tr>{["Tool", "Type", "Supplier", "Bought", "Cost", "Invoice", "With", "Status"].map((h) => <th key={h} className="px-2 py-2 font-semibold">{h}</th>)}</tr></thead>
             <tbody>{list.map((t) => (
-              <tr key={t.id} className="cursor-pointer border-t hover:bg-slate-50" onClick={() => setOpen(t.id)}>
+              <tr key={t.id} className="cursor-pointer border-t hover:bg-slate-50 dark:hover:bg-white/5" onClick={() => setOpen(t.id)}>
                 <td className="px-2 py-2.5 font-semibold">{t.label} <span className="font-normal text-muted-foreground">{t.name}</span></td>
                 <td className="px-2">{typeOf(t.tool_type_id)?.name ?? "—"}</td><td className="px-2">{t.supplier_name ?? "—"}</td><td className="px-2">{fmtDate(t.purchase_date)}</td>
                 <td className="px-2">{costText(t)}</td>
-                <td className="px-2">{t.invoice_path ? "✓" : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">To attach</span>}</td>
+                <td className="px-2">{t.invoice_path ? "✓" : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-100">To attach</span>}</td>
                 <td className="px-2">{t.assigned_tech_name ?? "—"}</td><td className="px-2"><StatusPill s={t.status} /></td>
               </tr>))}</tbody></table></div>)}
         <p className="mt-2 text-xs text-muted-foreground">Retired, broken and lost tools stay in history (filter “Show retired too”). Editing: admin/owner only.</p>
       </div>
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <SheetContent className="w-full overflow-y-auto bg-slate-50 sm:max-w-md">{open && <ToolDetail tool={open} type={typeOf(open.tool_type_id)} admin={canEdit} techs={techs} companyId={companyId} />}</SheetContent>
+        <SheetContent className="w-full overflow-y-auto bg-slate-50 dark:bg-card dark:text-card-foreground sm:max-w-md">{open && <ToolDetail tool={open} type={typeOf(open.tool_type_id)} admin={canEdit} techs={techs} companyId={companyId} />}</SheetContent>
       </Sheet>
       {companyId && <AddToolsDialog open={adding} onClose={() => setAdding(false)} companyId={companyId} types={types} existing={tools.map((t) => t.label)} />}
     </div>

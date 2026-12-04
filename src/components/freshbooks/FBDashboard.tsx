@@ -265,12 +265,12 @@ const FBDashboard = () => {
           ) : (
             <div className="space-y-3">
               {overdueInvoices.slice(0, 5).map((inv: any) => (
-                <div key={inv.id} className="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-100">
+                <div key={inv.id} className="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-100 dark:border-red-400/30 dark:bg-red-500/15">
                   <div>
                     <p className="text-sm font-medium text-foreground">{inv.invoice_number}</p>
-                    <p className="text-xs text-red-600">Due: {inv.due_date}</p>
+                    <p className="text-xs text-red-600 dark:text-red-300">Due: {inv.due_date}</p>
                   </div>
-                  <span className="text-sm font-bold text-red-700">{fmt(Number(inv.total_amount))}</span>
+                  <span className="text-sm font-bold text-red-700 dark:text-red-200">{fmt(Number(inv.total_amount))}</span>
                 </div>
               ))}
             </div>
@@ -309,10 +309,10 @@ const FBDashboard = () => {
           ) : (
             <div className="space-y-2">
               {upcomingDue.map((inv: any) => (
-                <div key={inv.id} className={`flex items-center justify-between p-3 rounded-lg border ${isWithin7Days(inv.due_date) ? "bg-blue-50 border-blue-200" : "bg-muted/50 border-transparent"}`}>
+                <div key={inv.id} className={`flex items-center justify-between p-3 rounded-lg border ${isWithin7Days(inv.due_date) ? "bg-blue-50 border-blue-200 dark:border-sky-400/40 dark:bg-sky-500/15" : "bg-muted/50 border-transparent"}`}>
                   <div>
                     <p className="text-sm font-medium text-foreground">{inv.invoice_number}</p>
-                    <p className={`text-xs ${isWithin7Days(inv.due_date) ? "text-blue-600 font-medium" : "text-muted-foreground"}`}>
+                    <p className={`text-xs ${isWithin7Days(inv.due_date) ? "text-blue-600 font-medium dark:text-sky-300" : "text-muted-foreground"}`}>
                       Due: {inv.due_date} {isWithin7Days(inv.due_date) && "⚠️"}
                     </p>
                   </div>

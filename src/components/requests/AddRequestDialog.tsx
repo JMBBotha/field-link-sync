@@ -28,7 +28,7 @@ export default function AddRequestDialog({ open, onOpenChange, onCreated }: { op
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Request type">
             {REQUEST_TYPES.map((t) => (
               <button key={t.v} role="radio" aria-checked={type === t.v} onClick={() => setType(t.v)}
-                className={cn("min-h-14 rounded-xl border-2 px-3 text-left", type === t.v ? "border-[#1590D6] bg-[#E3F2FD]" : "")}>
+                className={cn("min-h-14 rounded-xl border-2 px-3 text-left", type === t.v ? "border-[#1590D6] bg-[#E3F2FD] dark:bg-sky-500/20" : "")}>
                 <div className="text-[15px] font-semibold">{t.l}</div><div className="text-[12px] text-muted-foreground">{t.hint}</div>
               </button>
             ))}

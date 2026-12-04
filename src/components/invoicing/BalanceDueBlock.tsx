@@ -76,7 +76,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
         <p className="min-w-0 text-lg font-bold leading-tight text-[#F97316] sm:text-xl">{rand(b.balance)} outstanding{overdue ? ` · ${rand(b.balance)} overdue` : b.due ? "" : expected ? ` · expected ${fmtDay(expected)}` : " · due on completion"}</p>
         <div className="flex gap-2">
           {onRecordPayment && <button type="button" data-testid="strip-add-payment" onClick={onRecordPayment} className="min-h-11 rounded-xl bg-[#F97316] px-4 text-sm font-semibold text-white hover:bg-[#EA580C]">+ Add payment</button>}
-          {canRemind && <button type="button" data-testid="strip-send-reminder" onClick={() => setRemind(true)} className="min-h-11 rounded-xl border border-[#F97316] bg-white px-4 text-sm font-semibold text-[#C2410C] hover:bg-[#FFEDD5]">Send reminder</button>}
+          {canRemind && <button type="button" data-testid="strip-send-reminder" onClick={() => setRemind(true)} className="min-h-11 rounded-xl border border-[#F97316] bg-white px-4 text-sm font-semibold text-[#C2410C] hover:bg-[#FFEDD5] dark:bg-transparent dark:hover:bg-orange-500/15">Send reminder</button>}
         </div>
       </div>)}
     <div data-testid="balance-due-block" data-stage={stage?.key} className={cn("rounded-2xl border border-[#BFE3F8] bg-[#F3FAFE] p-3 dark:bg-sky-500/10", stage && cn("border-l-4", stage.edge), className)}>
@@ -123,7 +123,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
           <p className="text-xs text-muted-foreground">Change is logged.</p>
         </div>)}
       {b.reminder_due && !closed && (
-        <div data-testid="reminder-alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#F5C2C3] bg-[#FDECEC] px-3 py-2 text-sm text-[#8A1F23]">
+        <div data-testid="reminder-alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#F5C2C3] bg-[#FDECEC] px-3 py-2 text-sm text-[#8A1F23] dark:border-red-400/40 dark:bg-red-500/15 dark:text-red-100">
           <AlertTriangle className="h-4 w-4" />Still unpaid {b.days ?? 2} days after completion.
           <span className="w-full text-xs sm:ml-auto sm:w-auto">Send a friendly reminder now.</span>
           <button type="button" data-testid="reminder-send-now" onClick={() => setRemind(true)} className="min-h-11 rounded-xl bg-[#1AA7EC] px-3 py-1.5 font-semibold text-white">Send reminder now</button>
