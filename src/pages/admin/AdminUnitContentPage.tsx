@@ -11,6 +11,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { QuoteUnitCardsView, ensureUnitContent } from "@/components/quoting/QuoteUnitCards";
 import { normalizeModelCode, type ProductMedia } from "@/lib/unitCards";
+import {
+  countUnitContent,
+  filterUnitContent,
+  hasReviewPhoto,
+  unitContentEmptyMessage,
+  unitContentTabForRow,
+  type UnitContentFilter,
+} from "@/lib/unitContentReview";
 
 /** Admin > Unit content (Massair admins): review, edit and approve quote unit cards. Drafts never reach clients. */
 
@@ -23,6 +31,13 @@ const SPEC_FIELDS: [string, string][] = [
 ];
 const ICONS = ["windfree", "ai", "fast", "protect", "inverter", "filter", "wifi", "quiet"];
 
+const TABS: { id: UnitContentFilter; label: string }[] = [
+  { id: "todo", label: "To approve" },
+  { id: "needs_photo", label: "Needs a photo" },
+  { id: "approved", label: "Approved" },
+  { id: "all", label: "All" },
+];
+
 const isAlphaPng = async (f: File) => {
   const b = new Uint8Array(await f.slice(0, 26).arrayBuffer());
   return b[0] === 0x89 && b[1] === 0x50 && (b[25] === 6 || b[25] === 4);
@@ -30,7 +45,7 @@ const isAlphaPng = async (f: File) => {
 
 export default function AdminUnitContentPage() {
   const qc = useQueryClient();
-  const [filter, setFilter] = useState<"todo" | "approved" | "all">("todo");
+  const [filter, setFilter] = useState<UnitContentFilter>("todo");
   const [sel, setSel] = useState<ProductMedia | null>(null);
   const [params] = useSearchParams();
   const wantModel = params.get("model");
@@ -49,7 +64,7 @@ export default function AdminUnitContentPage() {
   useEffect(() => {
     if (opened.current || !wantModel || !rows.length) return;
     const hit = rows.find((r) => r.model_key === wantModel);
-    if (hit) { opened.current = true; setSel(hit); setFilter(hit.status === "approved" ? "all" : "todo"); }
+    if (hit) { opened.current = true; setSel(hit); setFilter(unitContentTabForRow(hit)); }
   }, [rows, wantModel]);
   // Seed images ship with the app (/product-media/seed/*.png); move them into our own storage bucket on first admin visit.
   const moving = useRef(false);
@@ -72,21 +87,18 @@ export default function AdminUnitContentPage() {
     })();
   }, [rows, qc]);
 
-  const counts = useMemo(() => ({
-    todo: rows.filter((r) => r.status !== "approved").length,
-    approved: rows.filter((r) => r.status === "approved").length,
-    all: rows.length,
-  }), [rows]);
-  const shown = rows.filter((r) => filter === "all" || (filter === "approved" ? r.status === "approved" : r.status !== "approved"));
+  const counts = useMemo(() => countUnitContent(rows), [rows]);
+  const shown = useMemo(() => filterUnitContent(rows, filter), [rows, filter]);
   const refresh = () => qc.invalidateQueries({ queryKey: ["product_media_admin"] });
 
   const save = async (patch: Partial<ProductMedia> & Record<string, any>) => {
-    if (!sel) return;
+    if (!sel) return false;
     const { error } = await (supabase.from("product_media" as never) as any).update(patch).eq("model_key", sel.model_key);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return false; }
     setSel({ ...sel, ...patch });
     refresh();
     toast.success("Saved");
+    return true;
   };
 
   const upload = async (f: File) => {
@@ -96,7 +108,8 @@ export default function AdminUnitContentPage() {
     const up = await supabase.storage.from("product-media").upload(path, f, { contentType: "image/png", upsert: true });
     if (up.error) return toast.error(up.error.message);
     const url = supabase.storage.from("product-media").getPublicUrl(path).data.publicUrl + `?v=${Date.now()}`;
-    await save({ image_url: url, image_status: "ready", image_path: path } as any);
+    const ok = await save({ image_url: url, image_status: "ready", image_path: path } as any);
+    if (ok && sel.status !== "approved") setFilter("todo");
   };
 
   const refetch = async (key: string) => {
@@ -125,6 +138,15 @@ export default function AdminUnitContentPage() {
 
   const s = (sel?.specs || {}) as Record<string, any>;
   const h = (sel?.feature_highlight || { title: "", text: "", icon: "inverter" }) as any;
+  const editorRef = useRef<HTMLDivElement>(null);
+  const selKey = sel?.model_key ?? "";
+  const selNeedsPhoto = !!sel && !hasReviewPhoto(sel);
+  // On a phone the editor sits under the list. Bring the existing Cut-out PNG control into view.
+  useEffect(() => {
+    if (!selNeedsPhoto) return;
+    if (typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches) return;
+    editorRef.current?.scrollIntoView({ block: "start" });
+  }, [selKey, selNeedsPhoto]);
 
   return (
     <div className="v8-scope space-y-4 p-4 md:p-6">
@@ -137,10 +159,10 @@ export default function AdminUnitContentPage() {
           {batch ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{batch.done}/{batch.total}</> : <><Wand2 className="mr-2 h-4 w-4" />Pre-fill Samsung (draft)</>}
         </Button>
       </div>
-      <div className="flex gap-2">
-        {(["todo", "approved", "all"] as const).map((f) => (
-          <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>
-            {f === "todo" ? "To approve" : f === "approved" ? "Approved" : "All"} ({counts[f]})
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Unit content">
+        {TABS.map((tab) => (
+          <Button key={tab.id} size="sm" variant={filter === tab.id ? "default" : "outline"} onClick={() => setFilter(tab.id)} aria-pressed={filter === tab.id} data-testid={`unit-content-tab-${tab.id}`}>
+            {tab.label} ({counts[tab.id]})
           </Button>
         ))}
       </div>
@@ -158,16 +180,17 @@ export default function AdminUnitContentPage() {
                 <Badge variant={r.status === "approved" ? "default" : r.status === "failed" ? "destructive" : "secondary"}>{r.status}</Badge>
               </button>
             ))}
-            {!isLoading && !shown.length && <p className="p-3 text-sm text-muted-foreground">Nothing here.</p>}
+            {!isLoading && !shown.length && <p className="p-3 text-sm text-muted-foreground" data-testid="unit-content-empty">{unitContentEmptyMessage(filter)}</p>}
           </CardContent>
         </Card>
         {sel ? (
+          <div ref={editorRef} className="min-w-0">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
               <CardTitle className="text-lg">{sel.model_code}</CardTitle>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => refetch(sel.model_key)}><RefreshCw className="mr-1 h-4 w-4" />Re-fetch</Button>
-                <label className="inline-flex cursor-pointer items-center rounded-md border px-3 text-sm"><Upload className="mr-1 h-4 w-4" />Cut-out PNG<input type="file" accept="image/png" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
+                <label id="unit-content-cutout" className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-input bg-background px-3 text-sm text-foreground"><Upload className="mr-1 h-4 w-4" />Cut-out PNG<input type="file" accept="image/png" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
                 {sel.status === "approved"
                   ? <Button size="sm" variant="outline" onClick={() => save({ status: "draft", approved_at: null } as any)}><Undo2 className="mr-1 h-4 w-4" />Back to draft</Button>
                   : <Button size="sm" onClick={async () => { const { data } = await supabase.auth.getUser(); save({ status: "approved", approved_at: new Date().toISOString(), approved_by: data.user?.id } as any); }}><Check className="mr-1 h-4 w-4" />Approve</Button>}
@@ -177,6 +200,7 @@ export default function AdminUnitContentPage() {
               {(sel as any).fetch_error && <p className="rounded bg-red-50 dark:bg-red-500/15 p-2 text-sm text-red-700 dark:text-red-300">Fetch error: {(sel as any).fetch_error}</p>}
               {(sel as any).notes && <p className="rounded bg-amber-50 dark:bg-amber-500/15 p-2 text-sm text-amber-800 dark:text-amber-300">{(sel as any).notes}</p>}
               {sel.image_status === "needs_cutout" && <p className="rounded bg-amber-50 dark:bg-amber-500/15 p-2 text-sm text-amber-800 dark:text-amber-300">The source image has a background. Upload a transparent PNG cut-out (source: <a className="underline" href={(sel as any).image_source_url} target="_blank" rel="noreferrer">image</a>).</p>}
+              {!hasReviewPhoto(sel) && <p className="rounded bg-sky-50 p-2 text-sm text-sky-950 dark:bg-sky-500/15 dark:text-sky-100">No photo on this draft yet. Use Cut-out PNG above to add one. It then shows under To approve.</p>}
               <div className="grid gap-3 sm:grid-cols-2">
                 {([["display_name", "Name"], ["subtitle", "Subtitle"], ["product_url", "Product page URL"], ["support_url", "Support page URL"], ["source_label", "Source label"], ["family", "Family"]] as const).map(([k, label]) => (
                   <label key={k} className="text-xs text-muted-foreground">{label}
@@ -218,6 +242,7 @@ export default function AdminUnitContentPage() {
               </div>
             </CardContent>
           </Card>
+          </div>
         ) : (
           <Card><CardContent className="p-6 text-sm text-muted-foreground">Pick a model to review it.</CardContent></Card>
         )}
