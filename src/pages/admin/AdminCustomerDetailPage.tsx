@@ -501,7 +501,7 @@ const AdminCustomerDetailPage = () => {
           </div>
           <div className="flex gap-2">
             <Button data-testid="strip-add-payment" onClick={() => openPay(unpaid)} className="h-11 rounded-xl bg-[#F97316] font-semibold text-white hover:bg-[#EA580C]"><Plus className="mr-1 h-4 w-4" /> Add payment</Button>
-            {remindable.length > 0 && <Button data-testid="strip-send-reminder" variant="outline" onClick={() => openRem(remindable)} className="h-11 rounded-xl border-[#F97316] font-semibold text-[#C2410C] hover:bg-[#FFEDD5]"><Mail className="mr-1 h-4 w-4" /> Send reminder</Button>}
+            {remindable.length > 0 && <Button data-testid="strip-send-reminder" variant="outline" onClick={() => openRem(remindable)} className="h-11 rounded-xl border-[#F97316] font-semibold text-[#C2410C] hover:bg-[#FFEDD5] dark:hover:bg-orange-500/15"><Mail className="mr-1 h-4 w-4" /> Send reminder</Button>}
           </div>
         </div>
       )}

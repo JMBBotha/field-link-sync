@@ -61,7 +61,7 @@ export default function TechJobTypePanel({ jobId, jobType, leadId, onClosed }: {
             <div className="font-semibold">{techJobTypeLabel(jobType)}</div>
             {current === "service" && <div className="text-xs text-muted-foreground">R680 excl. VAT call-out · this visit</div>}
             {pending && (
-              <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900" data-testid="type-change-waiting">
+              <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100" data-testid="type-change-waiting">
                 ⏳ Waiting for admin: change to {JOB_KIND_META[pending.to_type as JobKind]?.title ?? pending.to_type}
               </div>
             )}
@@ -101,7 +101,7 @@ export default function TechJobTypePanel({ jobId, jobType, leadId, onClosed }: {
           {saleMode === "pick" ? (
             <div className="mt-3 space-y-2">
               {current === "service" && (
-                <button type="button" data-testid="sales-opt-not-viable" onClick={() => setSaleMode("not_viable")} className="w-full rounded-xl border-2 border-orange-300 bg-orange-50 p-3 text-left">
+                <button type="button" data-testid="sales-opt-not-viable" onClick={() => setSaleMode("not_viable")} className="w-full rounded-xl border-2 border-orange-300 bg-orange-50 p-3 text-left dark:border-orange-400/40 dark:bg-orange-500/15">
                   <div className="font-semibold">🛑 Unit not viable → needs replacement quote</div>
                   <div className="text-xs text-muted-foreground">Closes this job as a call-out (R680 excl. VAT, never deducted) and sends a replacement quote to sales.</div>
                 </button>
@@ -122,7 +122,7 @@ export default function TechJobTypePanel({ jobId, jobType, leadId, onClosed }: {
           ) : (
             <div className="mt-3 space-y-3">
               {saleMode === "not_viable" ? (
-                <div className="rounded-lg border border-orange-300 bg-orange-50 p-2 text-sm" data-testid="not-viable-warning">
+                <div className="rounded-lg border border-orange-300 bg-orange-50 p-2 text-sm dark:border-orange-400/40 dark:bg-orange-500/15" data-testid="not-viable-warning">
                   This closes the job now as a call-out only. {CALL_OUT_NOTE} No repair is done. A replacement quote lead is created for the client.
                 </div>
               ) : <p className="text-sm text-muted-foreground">Creates a New sale lead straight away for this client and address. No approval needed.</p>}

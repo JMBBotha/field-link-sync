@@ -55,7 +55,7 @@ export default function CashHealthView({ data: raw, actions, companyName, tab: t
         <Btn variant="outline" onClick={() => safe(actions.resync(), "Updated from invoices and jobs")}><RefreshCw className="h-4 w-4" />Refresh</Btn>
       </div>
       {preLive && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="cash-prelive">
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100" data-testid="cash-prelive">
           Live forecast starts {new Date(today).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })}. Figures are set up from that date; the opening bank balance is editable below.
         </div>
       )}
@@ -193,7 +193,7 @@ function Summary({ data, f }: { data: CashHealthData; f: Forecast }) {
         <div className="flex items-center gap-2"><span className={cn("h-6 w-6 rounded-full", h.dot)} data-testid="cash-summary-light" /><span className={cn("text-lg font-semibold", h.text)}>{h.label}</span></div>
         <div className={cn("ml-auto rounded-xl border-2 px-3 py-1.5 text-right", lowTone === "red" ? "border-red-600 bg-red-50 dark:bg-red-500/10" : lowTone === "amber" ? "border-amber-500 bg-amber-50 dark:bg-amber-500/10" : "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10")} data-testid="cash-summary-low">
           <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Lowest bank balance</div>
-          <div className={cn("text-2xl font-bold", lowTone === "red" ? "text-red-700" : lowTone === "amber" ? "text-amber-700" : "text-emerald-700")}>{rand0(s.low.value)}</div>
+          <div className={cn("text-2xl font-bold", lowTone === "red" ? "text-red-700 dark:text-red-300" : lowTone === "amber" ? "text-amber-700 dark:text-amber-200" : "text-emerald-700 dark:text-emerald-300")}>{rand0(s.low.value)}</div>
           <div className="text-[11px] text-ink-muted">week of {s.low.week}</div>
         </div>
       </div>

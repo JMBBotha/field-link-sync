@@ -1451,7 +1451,7 @@ function UnifiedQuoteBuilderInner({ mode = "admin", bridgeRef, tabRef, onRemount
           <Button type="button" size="sm" variant="destructive" onClick={() => window.location.reload()}>Reload builder</Button>
         </div>
       ) : otherEditors.length > 0 && (
-        <div role="status" className="border-b border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <div role="status" className="border-b border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100">
           {otherEditors[0].name} also has this quote open on the {otherEditors[0].surface === "estimate" ? "estimate page" : "builder"}. Builder saving is paused so their changes aren't overwritten.
           {takenOver ? " They took over editing — reload to see their changes." : (
             <Button type="button" size="sm" variant="outline" className="ml-2 h-7" data-testid="take-over-editing"

@@ -22,7 +22,7 @@ export default function ReceivePreviewTable({ rows, jobs, isInvoice, onChange }:
         const needsJob = r.bucket === "job_unit";
         const actions = r.bucket === "material_pool" || (r.match.product && r.match.product.product_type !== "ac_unit") ? POOL_ACTIONS : UNIT_ACTIONS;
         return (
-          <div key={i} className={`rounded-xl border p-2 sm:grid sm:grid-cols-[1.5fr_.55fr_.85fr_1.15fr_1.35fr] sm:gap-2 sm:items-center space-y-2 sm:space-y-0 ${r.price.level === "warn" ? "border-amber-400 bg-amber-50/60" : ""}`}>
+          <div key={i} className={`rounded-xl border p-2 sm:grid sm:grid-cols-[1.5fr_.55fr_.85fr_1.15fr_1.35fr] sm:gap-2 sm:items-center space-y-2 sm:space-y-0 ${r.price.level === "warn" ? "border-amber-400 bg-amber-50/60 dark:border-amber-400/50 dark:bg-amber-500/15" : ""}`}>
             <div className="min-w-0">
               <div className="font-medium text-sm truncate">{r.match.product?.short_name || r.match.product?.name || r.line.description}</div>
               <div className="text-xs text-muted-foreground truncate">{r.line.model_number}{r.half ? ` · ${r.half}` : ""} {r.match.product ? "" : "· not matched"}</div>

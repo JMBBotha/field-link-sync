@@ -951,7 +951,7 @@ const CreateLeadDialog = ({ open, onOpenChange, customerId: prefillCustomerId }:
             <div className="space-y-3 text-sm">
               <div className="font-semibold">🔧 Service call-out booked for scheduling</div>
               <div className="text-xs text-muted-foreground">Request type: Service</div>
-              <div className="rounded-lg border border-orange-300 bg-orange-50 p-3"><b>Tell the client now:</b> {CALL_OUT_NOTE}</div>
+              <div className="rounded-lg border border-orange-300 bg-orange-50 p-3 dark:border-orange-400/40 dark:bg-orange-500/15 dark:text-orange-100"><b>Tell the client now:</b> {CALL_OUT_NOTE}</div>
               <div className="text-xs text-muted-foreground">Booking SMS / email text (includes the call-out line):</div>
               <div className="rounded-lg border bg-muted/40 p-2 text-xs">{bookingSms({ kind: "service", day: saved.day || "the booked day", time: saved.time })}</div>
             </div>
@@ -959,7 +959,7 @@ const CreateLeadDialog = ({ open, onOpenChange, customerId: prefillCustomerId }:
             <div className="space-y-2 text-sm">
               <div className="font-semibold">❄️ Installation lead created</div>
               <div className="text-xs text-muted-foreground">Request type: New sale · shows as Quote until the quote is accepted</div>
-              <div className="rounded-lg border border-green-300 bg-green-50 p-3">Free sales site visit → rep offer (or the client's own rep) → quote → deposit</div>
+              <div className="rounded-lg border border-green-300 bg-green-50 p-3 dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-100">Free sales site visit → rep offer (or the client's own rep) → quote → deposit</div>
             </div>
           )}
           <Button onClick={() => setSaved(null)}>Done</Button>

@@ -871,7 +871,7 @@ const CreateInvoicePage = ({
               <p>No quote is linked to this job. This client has:</p>
               <div className="flex flex-wrap gap-1.5">
                 {autofill.suggestions.map((q) => (
-                  <button key={q.id} type="button" onClick={() => setQuoteChoice(q.id)} className="rounded border border-amber-400 bg-white px-2 py-0.5 hover:bg-amber-100">
+                  <button key={q.id} type="button" onClick={() => setQuoteChoice(q.id)} className="rounded border border-amber-400 bg-white px-2 py-0.5 hover:bg-amber-100 dark:border-amber-400/60 dark:bg-transparent dark:hover:bg-amber-500/20">
                     {q.quote_number || "Quote"} {formatCurrency(q.total)} ({q.status}) – use
                   </button>
                 ))}

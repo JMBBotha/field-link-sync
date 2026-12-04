@@ -58,7 +58,7 @@ const sectionBgColors: Record<string, string> = {
   cover: "bg-primary text-white",
   pricing: "bg-primary/5",
   terms: "bg-muted/50",
-  warranty: "bg-green-50",
+  warranty: "bg-green-50 dark:bg-emerald-500/15",
   about: "bg-muted/30",
 };
 
@@ -76,12 +76,12 @@ const ProposalPreview = ({ open, onOpenChange, sections, quote }: ProposalPrevie
     }));
 
   const categoryColors: Record<string, string> = {
-    installation: "border-blue-400 bg-blue-50",
-    repair: "border-orange-400 bg-orange-50",
-    maintenance: "border-green-400 bg-green-50",
-    duct_cleaning: "border-purple-400 bg-purple-50",
-    vrv_vrf: "border-cyan-400 bg-cyan-50",
-    other: "border-gray-400 bg-gray-50",
+    installation: "border-blue-400 bg-blue-50 dark:border-sky-400/50 dark:bg-sky-500/15",
+    repair: "border-orange-400 bg-orange-50 dark:border-orange-400/50 dark:bg-orange-500/15",
+    maintenance: "border-green-400 bg-green-50 dark:border-emerald-400/50 dark:bg-emerald-500/15",
+    duct_cleaning: "border-purple-400 bg-purple-50 dark:border-purple-400/50 dark:bg-purple-500/15",
+    vrv_vrf: "border-cyan-400 bg-cyan-50 dark:border-cyan-400/50 dark:bg-cyan-500/15",
+    other: "border-gray-400 bg-gray-50 dark:border-slate-400/40 dark:bg-slate-500/15",
   };
 
   return (

@@ -193,7 +193,7 @@ const AssignTechDialog = ({ jobId, onClose, availableOnly = false, dayCounts = {
             <DialogDescription>Select a technician to assign to this job</DialogDescription>
           </DialogHeader>
           {surveyBlock && (
-            <p className="rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-800" data-testid="assign-survey-block">
+            <p className="rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-100" data-testid="assign-survey-block">
               {surveyBlock.reason}{surveyBlock.leadId && <> <a className="underline" href={`/admin/visits/${surveyBlock.leadId}/survey`}>Open the survey</a></>}
             </p>
           )}

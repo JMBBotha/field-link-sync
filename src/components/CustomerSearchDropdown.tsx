@@ -123,7 +123,7 @@ const CustomerSearchDropdown = ({
                 </div>
                 <div className="shrink-0">
                 {client.source === "lead" ? (
-                    <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-200 group-hover:bg-primary-foreground/20 group-hover:text-primary-foreground group-hover:border-primary-foreground/30">
+                    <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/40 group-hover:bg-primary-foreground/20 group-hover:text-primary-foreground group-hover:border-primary-foreground/30">
                       <Briefcase className="h-2.5 w-2.5 mr-0.5" />
                       Lead
                     </Badge>

@@ -528,7 +528,7 @@ export default function EstimateBuilder({
       );
     }
     return (
-      <div role="alert" data-testid="quote-load-error" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-6 text-center text-amber-950">
+      <div role="alert" data-testid="quote-load-error" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-6 text-center text-amber-950 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100">
         <p className="font-semibold">This quote didn't load</p>
         <p className="mt-1 text-sm">Nothing was changed. The saved areas and prices are still there.</p>
         <Button type="button" className="mt-4 bg-[#C2410C] font-semibold text-white hover:bg-[#9A3412]" onClick={() => void refetch()}>Try again</Button>
@@ -539,7 +539,7 @@ export default function EstimateBuilder({
   return (
     <div className="space-y-4">
       {builderEditor && (
-        <div role="status" className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden" data-pdf-hide data-html2canvas-ignore>
+        <div role="status" className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100" data-pdf-hide data-html2canvas-ignore>
           {builderEditor.name} has this quote open in the builder. Their builder won't save over your changes.
         </div>
       )}

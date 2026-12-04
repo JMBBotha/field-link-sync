@@ -100,7 +100,7 @@ export default function AdminStockCountPage() {
       </div>
       <p className="text-xs text-muted-foreground">System quantity is what is actually here. Invoiced goods that have not been delivered stay off this count. Posting writes one adjustment per line that differs, with a reason. Past movements are not edited.</p>
       {(awaiting.data ?? []).length > 0 && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm">
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100">
           <div className="font-medium">Awaiting delivery (not in the count)</div>
           {(awaiting.data ?? []).map((a, i) => <div key={i} className="text-xs">{a.item_label} · {a.qty}{a.doc_number ? ` · ${a.doc_number}` : ""}</div>)}
         </div>

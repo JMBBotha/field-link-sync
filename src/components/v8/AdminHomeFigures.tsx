@@ -60,13 +60,13 @@ export function HowCountedSheet({ figure, onClose }: { figure: CountFigure; onCl
   return createPortal(
     <div className="fixed inset-0 z-[80]" data-testid="how-counted-sheet" role="dialog" aria-modal="true" aria-label="How this was counted">
       <button type="button" aria-label="Dimmed home" className="absolute inset-0 bg-[#0F1B2A]/45" onClick={onClose} />
-      <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white px-4 pb-3 pt-2 text-[#0F1B2A] shadow-[0_-6px_20px_rgba(0,0,0,.2)]">
-        <div className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-[#CBD5E1]" />
+      <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white px-4 pb-3 pt-2 text-[#0F1B2A] shadow-[0_-6px_20px_rgba(0,0,0,.2)] dark:bg-card dark:text-card-foreground">
+        <div className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-[#CBD5E1] dark:bg-white/30" />
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <h2 className="text-base font-extrabold leading-tight">How this was counted</h2>
-          <button type="button" data-no-min data-testid="how-counted-close" onClick={onClose} className="h-8 shrink-0 rounded-lg border border-[#E3E8EF] px-2 text-[13px] font-bold leading-none">✕ Close</button>
+          <button type="button" data-no-min data-testid="how-counted-close" onClick={onClose} className="h-8 shrink-0 rounded-lg border border-[#E3E8EF] px-2 text-[13px] font-bold leading-none dark:border-white/20">✕ Close</button>
         </div>
-        <div className="mb-1.5 rounded-lg border-l-4 border-[#F97316] bg-[#FFF7ED] px-2.5 py-1.5 text-[13px] leading-snug">
+        <div className="mb-1.5 rounded-lg border-l-4 border-[#F97316] bg-[#FFF7ED] px-2.5 py-1.5 text-[13px] leading-snug dark:bg-orange-500/15">
           <b>{figure.title}: {figureHeadline(figure)}</b>
           <div>{figure.rule}</div>
         </div>
@@ -78,17 +78,17 @@ export function HowCountedSheet({ figure, onClose }: { figure: CountFigure; onCl
         )}
         <ul>
           {lines.map((line) => (
-            <li key={line.id} className="border-b border-[#E3E8EF]">
+            <li key={line.id} className="border-b border-[#E3E8EF] dark:border-white/15">
               <Link to={line.href} data-testid={`how-counted-line-${line.id}`} className="flex items-center justify-between gap-2 py-1.5 text-[13px] leading-snug hover:text-[#1478C8]" onClick={onClose}>
                 <span className="min-w-0 flex-1">
                   {line.label}
-                  {line.finalLabel ? <span className="mt-0.5 block text-[12px] font-semibold text-[#4e6d86]" data-testid={`how-counted-final-${line.id}`}>{line.finalLabel}</span> : null}
+                  {line.finalLabel ? <span className="mt-0.5 block text-[12px] font-semibold text-[#4e6d86] dark:text-muted-foreground" data-testid={`how-counted-final-${line.id}`}>{line.finalLabel}</span> : null}
                 </span>
                 <b className="shrink-0 tabular-nums">{figure.unit === "jobs" ? "1" : moneyText(line.amount)}</b>
               </Link>
             </li>
           ))}
-          {lines.length === 0 && <li className="py-1.5 text-[13px] text-[#5B6B7F]">Nothing in this figure.</li>}
+          {lines.length === 0 && <li className="py-1.5 text-[13px] text-[#5B6B7F] dark:text-muted-foreground">Nothing in this figure.</li>}
           <li className="flex items-center justify-between py-1.5 text-[13px] font-extrabold">
             <span>Total</span>
             <span className="tabular-nums">{figure.unit === "jobs" ? figure.count : moneyText(figure.total)}</span>

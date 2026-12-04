@@ -32,7 +32,7 @@ export const requestHref = (r: RequestRow, _salesRep?: boolean) => cardHref(r) ?
 type Filter = "open" | "sorting" | RequestType | "done" | "red" | "new" | "contacted";
 const FILTER_KEYS = ["open", "sorting", "new_sale", "service", "move", "admin", "done", "red", "new", "contacted"];
 const TYPE_TONE: Record<string, string> = {
-  new_sale: "bg-[#E3F2FD] text-[#0D47A1]", service: "bg-[#E8F5E9] text-[#1B5E20]", move: "bg-[#F3E5F5] text-[#4A148C]", admin: "bg-[#FFF8E1] text-[#7A4F01]",
+  new_sale: "bg-[#E3F2FD] text-[#0D47A1] dark:bg-sky-500/15 dark:text-sky-200", service: "bg-[#E8F5E9] text-[#1B5E20] dark:bg-emerald-500/15 dark:text-emerald-200", move: "bg-[#F3E5F5] text-[#4A148C] dark:bg-purple-500/15 dark:text-purple-200", admin: "bg-[#FFF8E1] text-[#7A4F01] dark:bg-amber-500/15 dark:text-amber-100",
 };
 
 /** Requests inbox (Field Lynk Flow, 29 Oct): one funnel for every request, sorted by type. Tablet-first for sales/admin. */
@@ -146,7 +146,7 @@ export function requestStatus(r: RequestRow): { text: string; tone: "red" | "gre
   if (who) return { text: `With ${who} · not scheduled`, tone: r.unscheduled_nudge ? "red" : "amber" };
   return { text: `Contacted${r.contact_channel ? ` (${r.contact_channel === "whatsapp" ? "WhatsApp" : r.contact_channel})` : ""} · not scheduled`, tone: r.unscheduled_nudge ? "red" : "amber" };
 }
-const STATUS_TONE = { red: "text-[#C62828]", green: "text-[#1B5E20]", amber: "text-[#E65100]", muted: "text-muted-foreground" };
+const STATUS_TONE = { red: "text-[#C62828] dark:text-red-300", green: "text-[#1B5E20] dark:text-emerald-300", amber: "text-[#E65100] dark:text-amber-300", muted: "text-muted-foreground" };
 const waLink = (p: string) => `https://wa.me/${p.replace(/[^\d]/g, "").replace(/^0/, "27")}`;
 const SEC = "inline-flex min-h-11 items-center rounded-xl border px-3 text-[14px] font-semibold";
 
@@ -158,7 +158,7 @@ export function RequestCard({ r, isAdmin = false, changing, onChange, onType, on
   const isOpen = r.status === "open";
   if (r.masked) return (
     <li className="rounded-2xl border bg-card p-3 text-[14px] text-muted-foreground" data-testid="request-masked">
-      <span className={cn("mr-2 rounded-full px-2 py-0.5 text-[12px] font-semibold", r.type ? TYPE_TONE[r.type] : "bg-[#FFF3E0] text-[#E65100]")}>{typeLabel(r.type)}</span>
+      <span className={cn("mr-2 rounded-full px-2 py-0.5 text-[12px] font-semibold", r.type ? TYPE_TONE[r.type] : "bg-[#FFF3E0] text-[#E65100] dark:bg-amber-500/15 dark:text-amber-200")}>{typeLabel(r.type)}</span>
       Open request{r.area ? ` · ${r.area}` : ""} · details hidden (POPIA)
     </li>
   );
@@ -178,7 +178,7 @@ export function RequestCard({ r, isAdmin = false, changing, onChange, onType, on
     : null;
   return (
     <li data-testid="request-card" data-type={r.type ?? "sorting"}
-      className={cn("rounded-2xl border-2 bg-card p-3 lg:p-4", sorting && isOpen ? "border-[#E65100] bg-[#FFF8F1]" : "border-border", r.not_contacted_red && "border-l-8 border-l-[#C62828]")}>
+      className={cn("rounded-2xl border-2 bg-card p-3 lg:p-4", sorting && isOpen ? "border-[#E65100] bg-[#FFF8F1] dark:border-amber-400 dark:bg-amber-950/45 dark:text-amber-50" : "border-border", r.not_contacted_red && "border-l-8 border-l-[#C62828]")}>
       <div className="flex items-start justify-between gap-2">
         <button onClick={onOpenClient} className="min-w-0 text-left text-[18px] font-semibold leading-tight break-words">{r.customer_name || "Unknown caller"}</button>
         {/* Johan 2 Nov 18:05: no orange chip on done requests; open + untyped says "Pick a type" and opens the picker. */}

@@ -182,7 +182,7 @@ export default function BulkInvoiceEmailDialog({
           </div>
         ) : (
           <div className="space-y-3">
-            {problem && <p className="break-words rounded-lg bg-amber-50 p-2 text-sm text-amber-900" data-testid="bulk-email-problem">{problem}</p>}
+            {problem && <p className="break-words rounded-lg bg-amber-50 p-2 text-sm text-amber-900 dark:bg-amber-500/15 dark:text-amber-100" data-testid="bulk-email-problem">{problem}</p>}
             <div className="space-y-1.5">
               <label htmlFor="bulk-email-to" className="text-sm font-medium">Email to</label>
               <Input id="bulk-email-to" data-testid="bulk-email-to" type="email" inputMode="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="client@example.com" className="h-11" />

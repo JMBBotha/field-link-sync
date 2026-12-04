@@ -867,7 +867,7 @@ const SupplierDocumentsTab = ({ supplierId, supplierName, focusUpload = false }:
                 ) : r.products > 0 ? (
                   <Badge className="text-xs shrink-0 bg-green-100 text-green-800 hover:bg-green-100">Imported · {r.products} products</Badge>
                 ) : (
-                  <Badge className="text-xs shrink-0 bg-amber-100 text-amber-800 hover:bg-amber-100">Not imported yet</Badge>
+                  <Badge className="text-xs shrink-0 bg-amber-100 text-amber-800 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-100 dark:hover:bg-amber-500/20">Not imported yet</Badge>
                 )}
               </div>
               <p className="text-xs text-muted-foreground break-words">

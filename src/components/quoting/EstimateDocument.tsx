@@ -911,7 +911,7 @@ const EstimateDocument = ({
                               <div><SpecialChip cost={line.special.cost} endDate={line.special.endDate} pdfPath={line.special.pdfPath} applied={line.special.applied} stock={line.special.stock} /></div>
                             )}
                             {line.priceWarn && (
-                              <div data-html2canvas-ignore data-testid="markup-warn" data-tone={line.priceWarnTone ?? "orange"} title={line.priceWarn} className={`mt-0.5 inline-flex max-w-full items-center gap-0.5 whitespace-nowrap rounded-full border px-1 py-0 text-xs leading-[14px] print:hidden ${line.priceWarnTone === "green" ? "border-green-500 bg-green-50 text-green-800" : line.priceWarnTone === "red" ? "border-red-500 bg-red-50 text-red-800" : "border-amber-400 bg-amber-50 text-amber-800"}`}>{line.priceWarnTone === "green" ? "✓" : "⚠"}<span className="truncate">{line.priceWarnShort ?? line.priceWarn}</span></div>
+                              <div data-html2canvas-ignore data-testid="markup-warn" data-tone={line.priceWarnTone ?? "orange"} title={line.priceWarn} className={`mt-0.5 inline-flex max-w-full items-center gap-0.5 whitespace-nowrap rounded-full border px-1 py-0 text-xs leading-[14px] print:hidden ${line.priceWarnTone === "green" ? "border-green-500 bg-green-50 text-green-800 dark:border-emerald-400/50 dark:bg-emerald-500/15 dark:text-emerald-100" : line.priceWarnTone === "red" ? "border-red-500 bg-red-50 text-red-800 dark:border-red-400/50 dark:bg-red-500/15 dark:text-red-100" : "border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-400/50 dark:bg-amber-500/15 dark:text-amber-100"}`}>{line.priceWarnTone === "green" ? "✓" : "⚠"}<span className="truncate">{line.priceWarnShort ?? line.priceWarn}</span></div>
                             )}
                             {line.isService && !line.unit_price && (
                               <div className="text-xs italic text-ink-muted print:hidden">price not set</div>
@@ -1017,7 +1017,7 @@ const EstimateDocument = ({
             {editing.labourModeToggle}
 
             {!!editing.unassignedLabour?.length && (
-              <div className="border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 print:hidden" data-testid="unassigned-labour">
+              <div className="border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 print:hidden dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100" data-testid="unassigned-labour">
                 <p className="mb-2 font-semibold">Unassigned labour</p>
                 {editing.unassignedLabour.map((line) => (
                   <div key={line.id} className="grid items-center gap-2 border-t border-amber-200 py-2 first:border-0 sm:grid-cols-[1fr_100px_120px_auto]">

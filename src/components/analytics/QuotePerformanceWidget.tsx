@@ -11,9 +11,9 @@ import { BarChart3, Mail, MousePointerClick } from "lucide-react";
 type DateFilter = "last_30" | "all_time";
 
 function ctrColor(ctr: number): string {
-  if (ctr > 8) return "bg-green-100 text-green-700";
-  if (ctr >= 3) return "bg-amber-100 text-amber-700";
-  return "bg-red-100 text-red-700";
+  if (ctr > 8) return "bg-green-100 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-200";
+  if (ctr >= 3) return "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200";
+  return "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-200";
 }
 
 const QuotePerformanceWidget = () => {

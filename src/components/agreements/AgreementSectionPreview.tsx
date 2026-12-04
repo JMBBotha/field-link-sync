@@ -6,7 +6,7 @@ const Inline = ({ text, fields }: { text: string; fields?: FieldValues }) => (
     {parseInline(fields ? fillFields(text, fields) : text).map((r, i) => {
       const parts = r.text.split(/(\{\{[^}]+\}\}|\[[a-z_.]+\])/gi);
       const inner = parts.map((p, j) => /^(\{\{[^}]+\}\}|\[[a-z_.]+\])$/i.test(p)
-        ? <span key={j} className="rounded bg-orange-100 px-0.5 text-orange-800">{p}</span> : p);
+        ? <span key={j} className="rounded bg-orange-100 px-0.5 text-orange-800 dark:bg-orange-500/15 dark:text-orange-200">{p}</span> : p);
       return r.bold ? <b key={i} className="text-ink">{inner}</b> : <span key={i}>{inner}</span>;
     })}
   </>

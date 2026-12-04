@@ -24,7 +24,7 @@ export default function RequestsTodayStrip({ blue }: { blue?: boolean } = {}) {
   );
 }
 function Tile({ label, big, sub, tone, blue, onClick }: { label: string; big: number; sub?: string; tone?: "warn" | "red"; blue?: boolean; onClick: () => void }) {
-  const cls = tone === "red" ? "border-[#C62828] bg-[#FFEBEE] text-[#C62828]" : tone === "warn" ? "border-[#E65100] bg-[#FFF3E0] text-[#E65100]" : blue ? "border-white/25 bg-white/10 text-white hover:bg-white/20" : "";
+  const cls = tone === "red" ? "border-[#C62828] bg-[#FFEBEE] text-[#C62828] dark:border-red-400/50 dark:bg-red-500/15 dark:text-red-200" : tone === "warn" ? "border-[#E65100] bg-[#FFF3E0] text-[#E65100] dark:border-amber-400/50 dark:bg-amber-500/15 dark:text-amber-100" : blue ? "border-white/25 bg-white/10 text-white hover:bg-white/20" : "";
   return (
     <button type="button" data-testid="requests-tile" onClick={onClick} className={`min-h-16 rounded-xl border-2 p-2 text-left ${cls}`}>
       <div className="text-[13px] font-semibold">{label}</div>

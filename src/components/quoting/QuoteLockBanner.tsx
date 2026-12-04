@@ -52,7 +52,7 @@ export default function QuoteLockBanner({ quoteId, lockedAt, lockedReason, isVar
         </div>
       )}
       {isVariation && !lockedAt && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-orange-300 bg-orange-50 px-3 py-2 text-sm text-orange-900" data-testid="variation-banner">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-orange-300 bg-orange-50 px-3 py-2 text-sm text-orange-900 dark:border-orange-400/40 dark:bg-orange-500/15 dark:text-orange-100" data-testid="variation-banner">
           <Wrench className="h-4 w-4" />
           <span className="min-w-0 flex-1">
             <b>Updated quote from the site check.</b>{" "}

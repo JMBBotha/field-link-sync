@@ -14,10 +14,10 @@ interface SearchItem {
 }
 
 const typeConfig = {
-  quote: { icon: FileText, color: "bg-blue-100 text-blue-700", label: "Quote" },
-  invoice: { icon: Receipt, color: "bg-emerald-100 text-emerald-700", label: "Invoice" },
-  customer: { icon: Users, color: "bg-purple-100 text-purple-700", label: "Customer" },
-  lead: { icon: Briefcase, color: "bg-amber-100 text-amber-700", label: "Job" },
+  quote: { icon: FileText, color: "bg-blue-100 text-blue-700 dark:bg-sky-500/15 dark:text-sky-200", label: "Quote" },
+  invoice: { icon: Receipt, color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-200", label: "Invoice" },
+  customer: { icon: Users, color: "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-200", label: "Customer" },
+  lead: { icon: Briefcase, color: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200", label: "Job" },
 };
 
 const FuzzySearchBar = () => {

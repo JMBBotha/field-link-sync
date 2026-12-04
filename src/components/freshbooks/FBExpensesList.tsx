@@ -172,7 +172,7 @@ const FBExpensesList = () => {
             <div>
               <Label>Receipt</Label>
               <div
-                className={`mt-1 border-2 border-dashed rounded-lg p-4 transition-colors cursor-pointer ${dragging ? "border-blue-500 bg-blue-50" : "border-border hover:bg-muted/50"}`}
+                className={`mt-1 border-2 border-dashed rounded-lg p-4 transition-colors cursor-pointer ${dragging ? "border-blue-500 bg-blue-50 dark:bg-sky-500/15" : "border-border hover:bg-muted/50"}`}
                 onDragOver={e => { e.preventDefault(); setDragging(true); }}
                 onDragLeave={() => setDragging(false)}
                 onDrop={handleDrop}

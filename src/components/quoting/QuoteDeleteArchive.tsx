@@ -172,7 +172,7 @@ export function useQuoteDeleteArchive(opts: { onDeleted?: (id: string) => void; 
             </DialogDescription>
           </DialogHeader>
           {open?.kind === "archive" && !!open.reasons?.length && (
-            <div className="rounded-md border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900" data-testid="archive-only-reasons">
+            <div className="rounded-md border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100" data-testid="archive-only-reasons">
               <p className="font-medium">This quote can only be archived, not deleted:</p>
               <ul className="mt-1 list-disc pl-5">{open.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
             </div>
@@ -203,7 +203,7 @@ export function ArchivedQuoteBanner({ quote, onUnarchive }: {
 }) {
   if (!quote.archived_at) return null;
   return (
-    <div role="status" data-testid="archived-banner" className="flex flex-wrap items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden">
+    <div role="status" data-testid="archived-banner" className="flex flex-wrap items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100">
       <Archive className="h-4 w-4 shrink-0" />
       <span className="min-w-0 flex-1 break-words">
         <strong>Archived</strong> {format(new Date(quote.archived_at), "dd MMM yyyy")}

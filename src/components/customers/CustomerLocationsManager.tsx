@@ -114,7 +114,7 @@ const CustomerLocationsManager = ({ customerId, companyId }: Props) => {
                     <MapPin className="h-4 w-4 text-primary" />
                     <span className="font-semibold text-sm">{loc.label}</span>
                     {loc.is_primary && (
-                      <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-200">
+                      <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/40">
                         <Star className="h-3 w-3 mr-0.5" /> Primary
                       </Badge>
                     )}

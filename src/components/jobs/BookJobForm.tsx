@@ -55,7 +55,7 @@ export function WorkIntent({ value, onChange }: { value: Doing; onChange: (d: Do
           const on = value === c.id;
           return (
             <button key={c.id} type="button" role="radio" aria-checked={on} data-testid={`doing-${c.id}`} onClick={() => onChange(c.id)}
-              className={cn("min-h-11 rounded-xl border-2 p-3 text-left", on ? "border-[#C2410C] bg-orange-50 ring-2 ring-orange-200" : "border-border bg-card")}>
+              className={cn("min-h-11 rounded-xl border-2 p-3 text-left", on ? "border-[#C2410C] bg-orange-50 ring-2 ring-orange-200 dark:bg-orange-500/20 dark:ring-orange-400/40" : "border-border bg-card")}>
               <div className="font-semibold">{c.title}</div>
               <div className="text-xs text-muted-foreground">{c.hint}</div>
             </button>
@@ -89,7 +89,7 @@ export function VisitKindMenu({ value, onChange, customLabel = "", onCustomLabel
           {VISIT_KINDS.map((c) => {
             const on = value.includes(c.id);
             return (
-              <label key={c.id} data-testid={`visit-kind-${c.id}`} className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2", on && "bg-orange-50")}>
+              <label key={c.id} data-testid={`visit-kind-${c.id}`} className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2", on && "bg-orange-50 dark:bg-orange-500/20")}>
                 <input type="checkbox" checked={on} onChange={() => onChange(toggleKind(value, c.id))} />
                 <span className="font-semibold">{c.title}</span>
               </label>
@@ -172,7 +172,7 @@ export function VisitList({ visits, correctId, onCorrect }: { visits: VisitView[
         );
         return onCorrect ? (
           <button key={v.id} type="button" data-testid="saved-visit" aria-pressed={on} onClick={() => onCorrect(v.id)}
-            className={cn("w-full rounded-xl border p-2.5 text-left text-sm", on ? "border-[#C2410C] bg-orange-50" : "border-border")}>{body}</button>
+            className={cn("w-full rounded-xl border p-2.5 text-left text-sm", on ? "border-[#C2410C] bg-orange-50 dark:bg-orange-500/20" : "border-border")}>{body}</button>
         ) : (
           <div key={v.id} data-testid="saved-visit" className="rounded-xl border p-2.5 text-sm">{body}</div>
         );
@@ -183,7 +183,7 @@ export function VisitList({ visits, correctId, onCorrect }: { visits: VisitView[
 
 export function HouseFirstFitLine({ done, inStep }: { done: boolean; inStep: boolean }) {
   return (
-    <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950" data-testid="house-first-fit">
+    <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100" data-testid="house-first-fit">
       First fit {done ? "done" : "not yet"}{inStep ? " · in step with the visit" : ""}
     </p>
   );
@@ -293,7 +293,7 @@ export function BookJobForm(props: {
       {p.showHouseFit && <HouseFirstFitLine done={!!p.firstFitDone} inStep={!!p.firstFitInStep} />}
 
       {logging && !p.canLogPast && (
-        <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" data-testid="past-admin-only">
+        <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100" data-testid="past-admin-only">
           Only an admin can log or update a past visit.
         </p>
       )}

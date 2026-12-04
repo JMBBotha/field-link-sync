@@ -521,7 +521,7 @@ const LocationPicker = ({ latitude, longitude, onLocationChange, addressHint }: 
         style={{ bottom: isFullscreen ? `calc(${fsBottom} + 0.75rem)` : "0.5rem" }}
       >
         {pinWarning ? (
-          <div role="alert" className="rounded-md border border-amber-300 bg-amber-50 text-amber-900 px-3 py-2 text-xs shadow">
+          <div role="alert" className="rounded-md border border-amber-300 bg-amber-50 text-amber-900 px-3 py-2 text-xs shadow dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100">
             <div className="flex gap-2 items-start">
               <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
               <span>{pinWarning}</span>
