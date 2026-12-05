@@ -10,7 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Menu, Sun, Moon, Search, Sparkle } from "lucide-react";
+import { Menu, Sun, Moon, Sparkle } from "lucide-react";
+import HeaderSearchButton from "@/components/shared/HeaderSearchButton";
 import { useTheme } from "@/hooks/useTheme";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import { StatusUndoButton } from "@/components/shared/StatusUndo";
@@ -251,17 +252,7 @@ const AdminLayout = () => {
 
           <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
             <IdentityBadge />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSearchOpen(true)}
-              className="text-blue-100 hover:bg-white/10 hover:text-primary-foreground gap-1.5 h-9 w-9 px-0 sm:w-auto sm:px-3"
-              title="Search (⌘K)"
-            >
-              <Search className="h-4 w-4" />
-              <span className="text-xs hidden sm:inline">Search</span>
-              <kbd className="ml-1 rounded border border-white/30 bg-white/10 px-1.5 py-0.5 text-xs hidden sm:inline">⌘K</kbd>
-            </Button>
+            <HeaderSearchButton onSearch={() => setSearchOpen(true)} />
 
             <Button
               variant="ghost"

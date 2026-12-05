@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { Menu, Sun, Moon, Search, Sparkle, Plus, MoreVertical, FileText, Receipt, Bell as BellIcon } from "lucide-react";
+import { Menu, Sun, Moon, Sparkle, Plus, MoreVertical, FileText, Receipt, Bell as BellIcon } from "lucide-react";
+import HeaderSearchButton from "@/components/shared/HeaderSearchButton";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import NotificationBell from "@/components/notifications/NotificationBell";
@@ -35,6 +36,7 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
 
 
       <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5 shrink-0">
+        <HeaderSearchButton onSearch={onSearch} />
         <Button variant="ghost" size="sm" onClick={() => openMandyVoice()} className={`hidden sm:inline-flex gap-1.5 ${ghost}`} title="Talk to the operations assistant">
           <Sparkle className="h-4 w-4" /><span className="text-xs">Ask Mandy</span>
         </Button>
