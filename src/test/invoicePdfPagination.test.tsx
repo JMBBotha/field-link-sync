@@ -37,4 +37,9 @@ describe("invoice PDF pagination markers", () => {
     expect(src).toMatch(/reflowTermsForPdf\(captureElement, pagePx, closingReservePx\)/);
     expect(src).toMatch(/forcedCuts, 8, keepRanges, 0\.5\)/);
   });
+  it("invoice T&Cs are 9.5px (~6.6pt on A4), and quote compact T&Cs stay at 11px", () => {
+    const css = readFileSync("src/index.css", "utf8");
+    expect(css).toMatch(/\.bd\.invoice-document \.fl-terms-compact p\{font-size:9\.5px;line-height:1\.22\}/);
+    expect(css).toMatch(/\.fl-terms-compact p\{font-size:11px;line-height:1\.45\}/);
+  });
 });
