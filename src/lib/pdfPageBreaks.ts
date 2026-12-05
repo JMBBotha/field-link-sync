@@ -62,6 +62,8 @@ export function computePageCuts(
   minRun = 1,
   /** Row ranges [top, bottom] that must not be split (data-pdf-keep, e.g. the totals table). */
   keep: [number, number][] = [],
+  /** A forced break is skipped when the page it would end is less than this share full (no half-empty pages). */
+  minForcedFill = 0.15,
 ): number[] {
   const cuts: number[] = [];
   let start = 0;
@@ -70,8 +72,8 @@ export function computePageCuts(
   while (height - start > pageRows || must.some((f) => f > start)) {
     if (height - start <= pageRows && !must.some((f) => f > start)) break;
     let next = must.find((f) => f > start);
-    // A forced break just below a normal page cut would leave a near-empty page: skip it.
-    if (next !== undefined && cuts.length > 0 && next - start < pageRows * 0.15) {
+    // A forced break that would end a page that is barely used leaves a near-empty page: skip it.
+    if (next !== undefined && cuts.length > 0 && next - start < pageRows * minForcedFill) {
       must.splice(must.indexOf(next), 1);
       next = must.find((f) => f > start);
     }

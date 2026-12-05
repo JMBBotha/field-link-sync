@@ -344,7 +344,7 @@ export default function BrandDocument(p: BrandDocumentProps) {
         )}
         {/* Closing cards flow straight on under the totals (Johan 2 Nov: no forced page break); each card is kept whole so a heading never strands from its body. */}
         {closing && p.cards.length > 0 && (
-          <div className="closing" data-testid="doc-closing" data-pdf-keep-group="quote-close">
+          <div className="closing" data-testid="doc-closing" {...(p.docType === "invoice" ? {} : { "data-pdf-keep-group": "quote-close" })}>
             <div className="notes wide">{p.cards.map((c, i) => <div data-pdf-keep className={`note${p.cards.length % 2 === 1 && i === p.cards.length - 1 ? " full" : ""}`} key={c.title}><h4>{c.title}</h4><div>{c.body}</div></div>)}</div>
           </div>
         )}

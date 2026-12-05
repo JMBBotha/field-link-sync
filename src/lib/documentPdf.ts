@@ -406,7 +406,13 @@ async function buildDocumentPdfBytes(opts: DocumentPdfOptions): Promise<Uint8Arr
     const prevDisplay = bottomEls.map((el) => el.style.display);
     bottomEls.forEach((el) => { el.style.display = "none"; });
     const pagePx = termsPageContentPx(captureElement.scrollWidth || 820, headPx, footPx);
-    const restoreTerms = reflowTermsForPdf(captureElement, pagePx);
+    // The invoice sign-off (replaces the small footer) is pinned to the bottom of the last page. It needs
+    // more room than the footer does, so the terms leave that difference free on their last page; otherwise
+    // the sign-off lands alone on an extra, otherwise blank page.
+    const pxPerMmCapture = Math.max(1, captureElement.scrollWidth || 820) / 200;
+    const signOffPx = bottomEls.reduce((n, el, i) => (el.hasAttribute("data-pdf-replaces-foot") && bottomCanvases[i] ? Math.max(n, bottomCanvases[i].height / 2) : n), 0);
+    const closingReservePx = signOffPx ? Math.max(0, Math.ceil(signOffPx + 4 * pxPerMmCapture - (footPx + 3 * pxPerMmCapture))) : 0;
+    const restoreTerms = reflowTermsForPdf(captureElement, pagePx, closingReservePx);
     const offSheet = restoreSheet;
     restoreSheet = () => { restoreTerms(); offSheet?.(); };
     await nextFrame();
@@ -500,7 +506,7 @@ async function buildDocumentPdfBytes(opts: DocumentPdfOptions): Promise<Uint8Arr
       const srcCtx = capturedCanvas.getContext("2d");
       const pixels = srcCtx?.getImageData(0, 0, capturedCanvas.width, capturedCanvas.height).data;
       const cuts = pixels
-        ? computePageCuts((y) => isUniformRow(pixels, capturedCanvas.width, y), capturedCanvas.height, pageRows, undefined, forcedCuts, 8, keepRanges)
+        ? computePageCuts((y) => isUniformRow(pixels, capturedCanvas.width, y), capturedCanvas.height, pageRows, undefined, forcedCuts, 8, keepRanges, 0.5)
         : computePageCuts(() => true, capturedCanvas.height, pageRows, 0, forcedCuts);
       let sourceY = 0;
       cuts.forEach((cut, page) => {
@@ -518,7 +524,15 @@ async function buildDocumentPdfBytes(opts: DocumentPdfOptions): Promise<Uint8Arr
         const sliceHeight = (sourceSliceH / capturedCanvas.height) * scaledHeight;
         doc.addImage(sliceCanvas.toDataURL("image/jpeg", 0.85), "JPEG", margin, margin + topReserve + (page > 0 ? contTop : 0), usableWidth, sliceHeight, undefined, "FAST");
         addLinks(sourceY, cut);
-        lastPageUsed = sliceHeight + topReserve + (page > 0 ? contTop : 0);
+        // Last page: measure where the ink really ends. The blank band under the last terms line is capture
+        // padding, and counting it pushed the sign-off onto a page of its own.
+        let usedSlice = sliceHeight;
+        if (page === cuts.length - 1 && pixels) {
+          let y = cut - 1;
+          while (y > sourceY && isUniformRow(pixels, capturedCanvas.width, y)) y--;
+          usedSlice = Math.min(sliceHeight, ((y + 1 + 8 - sourceY) / capturedCanvas.height) * scaledHeight);
+        }
+        lastPageUsed = usedSlice + topReserve + (page > 0 ? contTop : 0);
         sourceY = cut;
       });
     }

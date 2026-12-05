@@ -40,6 +40,16 @@ describe("computePageCuts forced breaks (invoice closing page, Johan 14 Oct)", (
   });
 });
 
+describe("computePageCuts forced breaks never leave a half-empty page", () => {
+  it("skips a forced break that would end a page less than the minimum share full", () => {
+    // Page 1 ends at a normal cut (1000); the forced break at 1300 would leave a 30% page: skipped at 0.5.
+    expect(computePageCuts(() => true, 2000, 1000, 0, [1300], 1, [], 0.5)).toEqual([1000, 2000]);
+  });
+  it("keeps a forced break when the page is full enough", () => {
+    expect(computePageCuts(() => true, 2000, 1000, 0, [1800], 1, [], 0.5)).toEqual([1000, 1797, 2000]);
+  });
+});
+
 describe("quote close stays with the last line", () => {
   it("unions the last line, the totals and the payment boxes into one keep", () => {
     const ranges = unionKeepRanges([
