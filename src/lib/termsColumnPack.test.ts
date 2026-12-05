@@ -66,4 +66,13 @@ describe("packTermsColumns", () => {
     expect(pages.flatMap((p) => [...p.left, ...p.right])).toEqual(heights.map((_, i) => i));
     expect(pages[0].breakBefore).toBe(false);
   });
+
+  it("does not start a new page for the sign-off when the last page already has room", () => {
+    // 8 x 50 balances to 200 per column; 300 page with 60 reserve still has 40 to spare.
+    const heights = Array.from({ length: 8 }, () => 50);
+    const pages = packTermsColumns(heights, 300, 300, 60);
+    expect(pages).toHaveLength(1);
+    const h = (idx: number[]) => idx.reduce((s, i) => s + heights[i], 0);
+    expect(Math.max(h(pages[0].left), h(pages[0].right))).toBeLessThanOrEqual(240);
+  });
 });

@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import InvoiceDocument from "@/components/invoicing/InvoiceDocument";
+import BrandDocument from "@/components/documents/BrandDocument";
+import QuoteTermsPage from "@/components/quoting/QuoteTermsPage";
 import { profileTermsInfo, type CompanyProfile } from "@/lib/companyProfiles";
 import { invoiceStamps } from "@/lib/invoiceStamps";
 import { generateDocumentPdfBlob } from "@/lib/documentPdf";
@@ -51,8 +53,30 @@ const INVOICES: Record<string, any> = {
 };
 
 // Sweep knobs: ?items=N repeats the first line N times, ?extra=N adds N lines to the notes.
+
+function QuoteSample() {
+  const terms = profileTermsInfo(profile)!;
+  return (
+    <BrandDocument
+      docType="quote" captureRoot="estimate" closingPage title="QUOTATION" number="Q-2026-0100"
+      profile={profile} partyLabel="Prepared for" partyName="Sample Client"
+      partyLines={["1 Sample Road, Cape Town", "client@example.com"]}
+      meta={[["Quote No", "Q-2026-0100"], ["Date", "4 Dec 2026"]]}
+      sections={[{ key: "a", title: "Lounge", subtotal: 15000, lines: [{ key: "1", quantity: "1", name: "Samsung 18000 BTU midwall", description: "Supply and install, including pipework", rate: 15000, total: 15000 }] }]}
+      totals={[{ label: "Subtotal excl VAT", value: 15000 }, { label: "VAT 15%", value: 2250 }]}
+      grandLabel="Quote total incl VAT" grandTotal={17250}
+      cards={[{ title: "Payment", body: <p>70% deposit on acceptance, balance on completion.</p> }, { title: "Banking", body: <p>FNB · 63226563591 · Reference Q-2026-0100</p> }]}
+      fullTermsPage={
+        <QuoteTermsPage companyName={terms.companyName} bankName={terms.bankName} accountName={terms.accountName}
+          accountNumber={terms.accountNumber} branchCode={terms.branchCode} accountType={terms.accountType}
+          quoteNumber="Q-2026-0100" rowFlow />
+      }
+    />
+  );
+}
+
 function variant() {
-  const base = INVOICES[which.startsWith("sweep") ? "0010028" : which];
+  const base = INVOICES[which.startsWith("sweep") ? "0010028" : which] || INVOICES.short;
   const n = Number(params.get("items") || 0), extra = Number(params.get("extra") || 0);
   if (!n && !extra) return base;
   const items = n ? Array.from({ length: n }, (_, i) => ({ ...base.items[i % base.items.length], room_label: `Room ${i + 1}` })) : base.items;
@@ -67,11 +91,11 @@ function Page() {
     const t = window.setTimeout(async () => {
       try {
         const blob = await generateDocumentPdfBlob({
-          docType: "Invoice", docNumber: inv.number, companyName: "", customerName: inv.name, customerAddress: inv.address,
+          docType: which === "quote" ? "Quote" : "Invoice", docNumber: which === "quote" ? "Q-2026-0100" : inv.number, companyName: "", customerName: inv.name, customerAddress: inv.address,
           customerEmail: inv.email, issueDate: inv.issue, dueDate: inv.due,
           lineItems: inv.items.map((i: any) => ({ description: i.description, quantity: i.quantity, rate: i.unit_price, amount: i.amount })),
           subtotal: inv.subtotal, taxRate: 15, taxAmount: inv.tax, total: inv.total, notes: inv.notes || undefined,
-          captureSelector: '[data-pdf-capture-root="invoice"]', termsCompany: profileTermsInfo(profile),
+          captureSelector: which === 'quote' ? '[data-pdf-capture-root="estimate"]' : '[data-pdf-capture-root="invoice"]', termsCompany: profileTermsInfo(profile),
         });
         const buf = new Uint8Array(await blob.arrayBuffer());
         let s = ""; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
@@ -83,7 +107,7 @@ function Page() {
   }, []);
   return (
     <div data-status={status} style={{ maxWidth: 820, margin: "0 auto", padding: 8 }}>
-      <InvoiceDocument
+      {which === "quote" ? <QuoteSample /> : <InvoiceDocument
         invoiceNumber={inv.number} status={inv.status} issueDate={inv.issue} dueDate={inv.due}
         customerName={inv.name} customerAddress={inv.address} customerEmail={inv.email}
         items={inv.items} subtotal={inv.subtotal} taxRate={15} taxAmount={inv.tax} grandTotal={inv.total}
@@ -91,7 +115,7 @@ function Page() {
         depositAmount={inv.dep} depositType={inv.dep ? "percent" : null} depositValue={inv.dep ? 70 : null}
         stamps={invoiceStamps({ status: inv.status, sent_at: inv.sent_at, grand_total: inv.total, deposit_amount: inv.dep } as any,
           inv.paid ? [{ amount: inv.paid, status: "paid", payment_date: "2026-11-26", created_at: "2026-11-26T08:00:00Z" } as any] : [], 0)}
-      />
+      /> }
     </div>
   );
 }

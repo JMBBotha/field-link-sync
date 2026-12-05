@@ -46,11 +46,19 @@ export function packTermsColumns(heights: number[], firstHeight: number, pageHei
     const right: number[] = [];
     i = fillColumn(heights, i, budget, left);
     i = fillColumn(heights, i, budget, right);
-    // Everything just fitted, but with no room left for the sign-off: hand the last section to a final
-    // page so the sign-off sits under some terms instead of alone on an otherwise blank page.
+    // Everything just fitted: only move the last section to a new page if the columns actually
+    // leave no room for the sign-off. Otherwise re-balance so the sign-off sits under even columns.
     if (closingReserve > 0 && i >= heights.length && left.length + right.length > 1) {
-      (right.length ? right : left).pop();
-      i--;
+      const colH = (idx: number[]) => idx.reduce((s, j) => s + Math.max(1, heights[j]), 0);
+      if (Math.max(colH(left), colH(right)) > Math.max(40, budget - closingReserve)) {
+        (right.length ? right : left).pop();
+        i--;
+      } else {
+        const all = [...left, ...right];
+        const even = balancedSplit(all.map((j) => heights[j]));
+        left.splice(0, left.length, ...all.slice(0, even.k));
+        right.splice(0, right.length, ...all.slice(even.k));
+      }
     }
     if (!left.length && !right.length) {
       left.push(i);
@@ -128,7 +136,7 @@ export function reflowTermsForPdf(capture: HTMLElement, pagePx: number, closingR
   // finish just above the footer.
   // Extra slack under the measured columns. html2canvas draws the last line a
   // little lower than offsetHeight, which used to leave a one-line widow page.
-  const pad = 44;
+  const pad = 28;
   const packed = packTermsColumns(heights, Math.max(80, remain - pad), Math.max(80, pagePx - pad), closingReservePx);
   if (!packed.length) return () => {};
 

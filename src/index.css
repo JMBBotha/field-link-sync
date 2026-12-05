@@ -1434,12 +1434,28 @@ button[role="switch"] > span {
 .bd.invoice-document .closing{padding:4px 0 8px}
 .bd.invoice-document .notes.wide{gap:8px 24px}
 .bd.invoice-document .foot{margin-top:10px}
-.bd.invoice-document .fl-terms-page{margin-top:20px;padding-top:0}
-.bd.invoice-document .fl-terms-compact p{font-size:10.5px;line-height:1.4}
-.bd.invoice-document .fl-terms-compact .mt-4{margin-top:.5rem}
-.bd.invoice-document .fl-terms-compact .space-y-4>:not([hidden])~:not([hidden]){margin-top:.5rem}
-.bd.invoice-document .fl-terms-compact .gap-y-4{row-gap:.5rem}
-.bd.invoice-document .fl-terms-compact .mt-1\.5{margin-top:.375rem}
+.bd.invoice-document .fl-terms-page{margin-top:8px;padding-top:0}
+/* Invoice T&Cs only (Johan 5 Dec): smaller print so 0010028 is 3 pages. Wording unchanged.
+   9.5px on the 820px sheet scales to ~6.6pt on A4 (200mm content width). Floor is 6.5–7pt. */
+.bd.invoice-document .fl-terms-compact{font-size:9.5px;line-height:1.22}
+.bd.invoice-document .fl-terms-compact p{font-size:9.5px;line-height:1.22}
+.bd.invoice-document .fl-terms-compact h4,
+.bd.invoice-document .fl-terms-compact .text-xs{font-size:9px;line-height:1.15}
+.bd.invoice-document .fl-terms-compact .text-base{font-size:11.5px;line-height:1.2}
+.bd.invoice-document .fl-terms-compact .terms-num{width:18px;height:18px;min-width:18px;line-height:18px}
+.bd.invoice-document .fl-terms-compact .terms-num-label{top:-3px;height:18px;font-size:8px;line-height:18px}
+.bd.invoice-document .fl-terms-compact .mt-4,
+.bd.invoice-document .fl-terms-compact .mt-3{margin-top:.3rem}
+.bd.invoice-document .fl-terms-compact .space-y-4>:not([hidden])~:not([hidden]){margin-top:.22rem}
+.bd.invoice-document .fl-terms-compact .gap-y-4{row-gap:.22rem}
+.bd.invoice-document .fl-terms-compact .mt-1\.5{margin-top:.18rem}
+.bd.invoice-document .fl-terms-compact .pb-2{padding-bottom:.15rem}
+.bd.invoice-document .fl-terms-compact .pb-1{padding-bottom:1px}
+.bd.invoice-document .fl-terms-compact .gap-2{gap:.3rem}
+.bd.invoice-document .fl-terms-compact .pb-6{padding-bottom:.5rem}
+.bd.invoice-document .fl-terms-packed{column-gap:1rem;padding-bottom:6px}
+.bd.invoice-document .fl-terms-packed .terms-atom{margin-top:.06rem}
+.bd.invoice-document .fl-terms-packed .terms-atom-start{margin-top:.14rem}
 /* Invoice paper only: a little air in the header, and the amount-due bar clear of the row above it. */
 .bd.invoice-document .hco{line-height:1.7}
 .bd.invoice-document .accent{margin-top:18px}
