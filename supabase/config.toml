@@ -133,3 +133,7 @@ verify_jwt = false
 # One-time product photo lookup. requireUser checks the JWT. Writes image fields only.
 [functions.find-product-image]
 verify_jwt = false
+
+# "Find photos" on Admin > Unit content. requireUser + is_platform_owner check inside. Writes image fields only, never status or prices.
+[functions.find-unit-photo]
+verify_jwt = false
