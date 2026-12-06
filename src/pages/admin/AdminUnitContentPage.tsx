@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, RefreshCw, Upload, Undo2, Wand2, Loader2 } from "lucide-react";
+import { Check, RefreshCw, Upload, Undo2, Wand2, Loader2, ImageDown, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { QuoteUnitCardsView, ensureUnitContent } from "@/components/quoting/QuoteUnitCards";
 import { normalizeModelCode, type ProductMedia } from "@/lib/unitCards";
+import { isLinkedPhoto, photoSourceLabel, summariseFindPhotos, type FindUnitPhotoResult } from "@/lib/unitPhotoSource";
 import {
   countUnitContent,
   filterUnitContent,
@@ -31,6 +32,9 @@ const SPEC_FIELDS: [string, string][] = [
 ];
 const ICONS = ["windfree", "ai", "fast", "protect", "inverter", "filter", "wifi", "quiet"];
 
+type ReviewRow = ProductMedia & { image_source_url?: string | null; needs_review?: boolean | null };
+type FindResponse = { error?: string; results?: (FindUnitPhotoResult & { image_url?: string })[] };
+
 const TABS: { id: UnitContentFilter; label: string }[] = [
   { id: "todo", label: "To approve" },
   { id: "needs_photo", label: "Needs a photo" },
@@ -50,6 +54,8 @@ export default function AdminUnitContentPage() {
   const [params] = useSearchParams();
   const wantModel = params.get("model");
   const [batch, setBatch] = useState<{ done: number; total: number } | null>(null);
+  const [finding, setFinding] = useState<{ done: number; total: number } | null>(null);
+  const [rehosting, setRehosting] = useState(false);
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["product_media_admin"],
@@ -136,6 +142,60 @@ export default function AdminUnitContentPage() {
     toast.success(`Pre-filled ${keys.length} Samsung models as drafts`);
   };
 
+  /** "Find photos": exact-model photo lookup, one batch at a time. Results are drafts under To approve with the source shown. */
+  const callFindPhoto = async (keys: string[], action: "find" | "rehost" = "find"): Promise<(FindUnitPhotoResult & { image_url?: string })[]> => {
+    const { data, error } = await supabase.functions.invoke("find-unit-photo", { body: { model_keys: keys, action } });
+    const res = data as FindResponse | null;
+    if (error || res?.error) {
+      const msg = res?.error || error?.message || "Photo lookup failed";
+      return keys.map((model_key) => ({ model_key, status: "error", reason: msg }));
+    }
+    return res?.results || [];
+  };
+
+  const findPhotos = async (only?: string[]) => {
+    const keys = only ?? rows.filter((r) => r.status !== "approved" && !hasReviewPhoto(r)).map((r) => r.model_key);
+    if (!keys.length) return toast.info("No units need a photo.");
+    setFinding({ done: 0, total: keys.length });
+    const all: FindUnitPhotoResult[] = [];
+    for (let i = 0; i < keys.length; i += 2) {
+      all.push(...(await callFindPhoto(keys.slice(i, i + 2))));
+      setFinding({ done: Math.min(i + 2, keys.length), total: keys.length });
+    }
+    setFinding(null);
+    refresh();
+    const found = all.filter((r) => r.status === "found").length;
+    (found ? toast.success : toast.info)(summariseFindPhotos(all));
+    if (found) setFilter("todo");
+  };
+
+  /** Copies a photo that only links to another website into our own storage. Returns the new address, or null. */
+  const saveLinkedPhoto = async (key: string): Promise<string | null> => {
+    setRehosting(true);
+    const [res] = await callFindPhoto([key], "rehost");
+    setRehosting(false);
+    const url = res?.image_url;
+    if (!res || (res.status !== "rehosted" && res.status !== "skipped") || !url) {
+      toast.error("Could not save this photo to our storage. Try Cut-out PNG instead.");
+      return null;
+    }
+    return url;
+  };
+
+  const approve = async () => {
+    if (!sel) return;
+    const { data } = await supabase.auth.getUser();
+    const patch: Record<string, unknown> = { status: "approved", approved_at: new Date().toISOString(), approved_by: data.user?.id };
+    if (isLinkedPhoto(sel.image_url)) {
+      const url = await saveLinkedPhoto(sel.model_key);
+      if (!url) return;
+      Object.assign(patch, { image_url: url, image_status: "ready", needs_review: false });
+    } else if ((sel as ReviewRow).needs_review) {
+      patch.needs_review = false;
+    }
+    save(patch as Partial<ProductMedia>);
+  };
+
   const s = (sel?.specs || {}) as Record<string, any>;
   const h = (sel?.feature_highlight || { title: "", text: "", icon: "inverter" }) as any;
   const editorRef = useRef<HTMLDivElement>(null);
@@ -155,9 +215,14 @@ export default function AdminUnitContentPage() {
           <h1 className="text-2xl font-bold">Unit content</h1>
           <p className="text-sm text-muted-foreground">Pictures, specs and highlights for the "units in this quote" cards. Only approved content reaches clients; until then a simple card shows.</p>
         </div>
-        <Button variant="outline" onClick={prefillSamsung} disabled={!!batch}>
-          {batch ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{batch.done}/{batch.total}</> : <><Wand2 className="mr-2 h-4 w-4" />Pre-fill Samsung (draft)</>}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => findPhotos()} disabled={!!finding || !!batch} data-testid="find-photos">
+            {finding ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Finding {finding.done}/{finding.total}</> : <><ImageDown className="mr-2 h-4 w-4" />Find photos</>}
+          </Button>
+          <Button variant="outline" onClick={prefillSamsung} disabled={!!batch || !!finding}>
+            {batch ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{batch.done}/{batch.total}</> : <><Wand2 className="mr-2 h-4 w-4" />Pre-fill Samsung (draft)</>}
+          </Button>
+        </div>
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Unit content">
         {TABS.map((tab) => (
@@ -167,12 +232,12 @@ export default function AdminUnitContentPage() {
         ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
-        <Card>
+        <Card className="min-w-0">
           <CardContent className="max-h-[70vh] space-y-1 overflow-auto p-2">
             {isLoading && <p className="p-3 text-sm text-muted-foreground">Loading…</p>}
             {shown.map((r) => (
               <button key={r.model_key} onClick={() => setSel(r)} className={`flex w-full items-center gap-3 rounded-md p-2 text-left hover:bg-muted ${sel?.model_key === r.model_key ? "bg-muted" : ""}`}>
-                <div className="flex h-10 w-14 items-center justify-center rounded bg-sky-50 dark:bg-sky-500/15">{r.image_status === "ready" && r.image_url ? <img src={r.image_url} alt="" className="max-h-9 max-w-12" /> : <span className="text-xs text-muted-foreground">no image</span>}</div>
+                <div className="flex h-10 w-14 shrink-0 items-center justify-center rounded bg-sky-50 dark:bg-sky-500/15">{hasReviewPhoto(r) ? <img src={r.image_url!} alt="" className="max-h-9 max-w-12" /> : <span className="text-xs text-muted-foreground">no image</span>}</div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium">{r.display_name || r.model_code}</div>
                   <div className="truncate text-xs text-muted-foreground">{r.model_code}</div>
@@ -193,14 +258,35 @@ export default function AdminUnitContentPage() {
                 <label id="unit-content-cutout" className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-input bg-background px-3 text-sm text-foreground"><Upload className="mr-1 h-4 w-4" />Cut-out PNG<input type="file" accept="image/png" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
                 {sel.status === "approved"
                   ? <Button size="sm" variant="outline" onClick={() => save({ status: "draft", approved_at: null } as any)}><Undo2 className="mr-1 h-4 w-4" />Back to draft</Button>
-                  : <Button size="sm" onClick={async () => { const { data } = await supabase.auth.getUser(); save({ status: "approved", approved_at: new Date().toISOString(), approved_by: data.user?.id } as any); }}><Check className="mr-1 h-4 w-4" />Approve</Button>}
+                  : <Button size="sm" onClick={approve} disabled={rehosting}>{rehosting ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Check className="mr-1 h-4 w-4" />}Approve</Button>}
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
               {(sel as any).fetch_error && <p className="rounded bg-red-50 dark:bg-red-500/15 p-2 text-sm text-red-700 dark:text-red-300">Fetch error: {(sel as any).fetch_error}</p>}
               {(sel as any).notes && <p className="rounded bg-amber-50 dark:bg-amber-500/15 p-2 text-sm text-amber-800 dark:text-amber-300">{(sel as any).notes}</p>}
-              {sel.image_status === "needs_cutout" && <p className="rounded bg-amber-50 dark:bg-amber-500/15 p-2 text-sm text-amber-800 dark:text-amber-300">The source image has a background. Upload a transparent PNG cut-out (source: <a className="underline" href={(sel as any).image_source_url} target="_blank" rel="noreferrer">image</a>).</p>}
-              {!hasReviewPhoto(sel) && <p className="rounded bg-sky-50 p-2 text-sm text-sky-950 dark:bg-sky-500/15 dark:text-sky-100">No photo on this draft yet. Use Cut-out PNG above to add one. It then shows under To approve.</p>}
+              {sel.image_status === "needs_cutout" && !isLinkedPhoto(sel.image_url) && <p className="rounded bg-amber-50 dark:bg-amber-500/15 p-2 text-sm text-amber-800 dark:text-amber-300">The source image has a background. Upload a transparent PNG cut-out (source: <a className="underline" href={(sel as any).image_source_url} target="_blank" rel="noreferrer">image</a>).</p>}
+              {!hasReviewPhoto(sel) && (
+                <div className="flex flex-wrap items-center gap-2 rounded bg-sky-50 p-2 text-sm text-sky-950 dark:bg-sky-500/15 dark:text-sky-100">
+                  <span className="min-w-0 flex-1">No photo on this draft yet. Use Cut-out PNG above to add one, or let Find photo look by exact model. It then shows under To approve.</span>
+                  <Button size="sm" variant="outline" className="min-h-11" disabled={!!finding} onClick={() => findPhotos([sel.model_key])} data-testid="find-photo-one">
+                    {finding ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <ImageDown className="mr-1 h-4 w-4" />}Find photo
+                  </Button>
+                </div>
+              )}
+              {hasReviewPhoto(sel) && (sel as ReviewRow).image_source_url && (
+                <div className="space-y-2 rounded border bg-white p-3 text-sm dark:bg-transparent" data-testid="photo-source">
+                  <div className="flex items-start gap-3">
+                    <img src={sel.image_url!} alt="" className="h-20 w-28 shrink-0 rounded border bg-sky-50 object-contain dark:bg-sky-500/15" />
+                    <div className="min-w-0">
+                      <p className="font-medium">Photo source: {photoSourceLabel((sel as ReviewRow).image_source_url)}</p>
+                      <a className="inline-flex min-h-11 items-center gap-1 break-all text-sky-700 underline dark:text-sky-300" href={(sel as ReviewRow).image_source_url ?? undefined} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4 shrink-0" />Open the source page</a>
+                    </div>
+                  </div>
+                  {isLinkedPhoto(sel.image_url) && (
+                    <p className="text-xs text-muted-foreground">This photo is only linked from that website. Approving saves a copy to our own storage first, so clients never load it from there.</p>
+                  )}
+                </div>
+              )}
               <div className="grid gap-3 sm:grid-cols-2">
                 {([["display_name", "Name"], ["subtitle", "Subtitle"], ["product_url", "Product page URL"], ["support_url", "Support page URL"], ["source_label", "Source label"], ["family", "Family"]] as const).map(([k, label]) => (
                   <label key={k} className="text-xs text-muted-foreground">{label}
