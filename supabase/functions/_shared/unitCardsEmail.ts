@@ -55,7 +55,7 @@ export async function loadUnitCardsStripHtml(supabase: any, quoteId?: string | n
     const groups = groupUnitSeries(rows).slice(0, 4);
     const cells = groups.map(({ row: m, sizes }: any) => {
       // No outside links in client emails (Johan 13 Oct 10:57); only our own brochure page (Johan 13 Oct 11:53, approved rows only).
-      const img = `<img src="${esc(m.image_url)}" alt="${esc(m.model_code)}" width="120" style="display:block;margin:0 auto 6px;max-width:120px;height:auto;border:0;">`;
+      const img = `<img src="${esc(m.image_url)}" alt="${esc(m.model_code)}" width="136" style="display:block;margin:0 auto 6px;max-width:136px;height:auto;border:0;">`;
       return `<td align="center" valign="top" style="padding:8px;width:${Math.floor(100 / groups.length)}%;">
         <div style="background:#eaf6fd;border-radius:8px;padding:10px 6px;">${img}</div>
         <div style="font-size:12px;font-weight:700;color:#0B4FA8;margin-top:6px;">${esc(sizes.length > 1 ? String(m.display_name || m.model_code).replace(/\s*\b\d{1,2}\s*K\b(\s*BTU(\/H)?)?|\s*\b\d{1,2}[ ,]?000\s*BTU(\/H)?/gi, "").trim() : (m.display_name || m.model_code))}</div>

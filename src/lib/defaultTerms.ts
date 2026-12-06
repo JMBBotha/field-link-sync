@@ -1,5 +1,5 @@
 import { REMOTE_QUOTE_HEADING, remoteQuoteParagraphs } from "./remoteQuoteClause";
-import { ORIGINAL_TERMS_TEXT } from "./originalTerms";
+import { ORIGINAL_TERMS_TEXT, PRODUCT_IMAGES_CLAUSE } from "./originalTerms";
 /**
  * Structured terms data for formatted PDF rendering.
  * Each block has a type that controls how it renders in the PDF:
@@ -108,6 +108,7 @@ export const buildTermsBlocks = (company: TermsCompanyInfo = {}): TermsBlock[] =
     { type: "heading", text: "Scope of Work:" },
     { type: "paragraph", text: `1.1 Thank you for considering ${name}. By accepting this quotation, you appoint us to supply and install the air conditioning equipment and services described above, in accordance with the terms and conditions below.` },
     { type: "paragraph", text: "1.2 The services will be carried out by experienced technicians in a professional manner, adhering to industry standards and safety guidelines." },
+    { type: "paragraph", text: PRODUCT_IMAGES_CLAUSE },
     { type: "spacer", text: "" },
 
     { type: "heading", text: "Pricing and Payment:" },

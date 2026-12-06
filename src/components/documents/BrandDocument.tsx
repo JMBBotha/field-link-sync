@@ -297,7 +297,7 @@ export default function BrandDocument(p: BrandDocumentProps) {
                   {hasCode && <td className="code c-code">{l.code || ""}</td>}
                   <td className="c-desc">{l.imageUrl
                     ? <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                        <img src={sameOriginAsset(l.imageUrl) ?? undefined} alt="" data-testid="doc-line-photo" style={{ width: 40, height: 40, objectFit: "contain", flexShrink: 0, background: "#fff" }} />
+                        <img src={sameOriginAsset(l.imageUrl) ?? undefined} alt="" data-testid="doc-line-photo" style={{ width: 46, height: 46, objectFit: "contain", flexShrink: 0, background: "#fff" }} />
                         <div style={{ minWidth: 0 }}><b>{l.name}</b>{detail ? <><br /><small>{detail}</small></> : null}</div>
                       </div>
                     : <><b>{l.name}</b>{detail ? <><br /><small>{detail}</small></> : null}</>}</td>

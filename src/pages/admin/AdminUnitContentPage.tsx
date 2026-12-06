@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { QuoteUnitCardsView, ensureUnitContent } from "@/components/quoting/QuoteUnitCards";
 import { normalizeModelCode, type ProductMedia } from "@/lib/unitCards";
-import { isLinkedPhoto, photoSourceLabel, summariseFindPhotos, type FindUnitPhotoResult } from "@/lib/unitPhotoSource";
+import { isLinkedPhoto, isPhotoLookupDue, photoSourceLabel, summariseFindPhotos, type FindUnitPhotoResult } from "@/lib/unitPhotoSource";
 import {
   countUnitContent,
   filterUnitContent,
@@ -32,7 +32,11 @@ const SPEC_FIELDS: [string, string][] = [
 ];
 const ICONS = ["windfree", "ai", "fast", "protect", "inverter", "filter", "wifi", "quiet"];
 
-type ReviewRow = ProductMedia & { image_source_url?: string | null; needs_review?: boolean | null };
+type ReviewRow = ProductMedia & {
+  image_source_url?: string | null; needs_review?: boolean | null;
+  /** Internal only (this screen and the re-search rule); never rendered on quotes, invoices, client views or PDFs. */
+  photo_confidence?: string | null; photo_origin?: string | null; photo_source_kind?: string | null; last_checked_at?: string | null;
+};
 type FindResponse = { error?: string; results?: (FindUnitPhotoResult & { image_url?: string })[] };
 
 const TABS: { id: UnitContentFilter; label: string }[] = [
@@ -114,7 +118,8 @@ export default function AdminUnitContentPage() {
     const up = await supabase.storage.from("product-media").upload(path, f, { contentType: "image/png", upsert: true });
     if (up.error) return toast.error(up.error.message);
     const url = supabase.storage.from("product-media").getPublicUrl(path).data.publicUrl + `?v=${Date.now()}`;
-    const ok = await save({ image_url: url, image_status: "ready", image_path: path } as any);
+    // A photo uploaded by hand is never replaced by the automatic finder.
+    const ok = await save({ image_url: url, image_status: "ready", image_path: path, photo_origin: "manual", photo_confidence: "exact", needs_review: false } as any);
     if (ok && sel.status !== "approved") setFilter("todo");
   };
 
@@ -154,7 +159,8 @@ export default function AdminUnitContentPage() {
   };
 
   const findPhotos = async (only?: string[]) => {
-    const keys = only ?? rows.filter((r) => r.status !== "approved" && !hasReviewPhoto(r)).map((r) => r.model_key);
+    // Units with no finished photo, plus "not sure" auto photos (looked at again). Hand-uploaded or hand-approved photos are never touched.
+    const keys = only ?? (rows as ReviewRow[]).filter((r) => isPhotoLookupDue(r, new Date(), true)).map((r) => r.model_key);
     if (!keys.length) return toast.info("No units need a photo.");
     setFinding({ done: 0, total: keys.length });
     const all: FindUnitPhotoResult[] = [];
@@ -166,7 +172,8 @@ export default function AdminUnitContentPage() {
     refresh();
     const found = all.filter((r) => r.status === "found").length;
     (found ? toast.success : toast.info)(summariseFindPhotos(all));
-    if (found) setFilter("todo");
+    // Found photos are cut out and approved straight away, so they now sit under Approved.
+    if (found) setFilter("approved");
   };
 
   /** Copies a photo that only links to another website into our own storage. Returns the new address, or null. */
@@ -176,7 +183,7 @@ export default function AdminUnitContentPage() {
     setRehosting(false);
     const url = res?.image_url;
     if (!res || (res.status !== "rehosted" && res.status !== "skipped") || !url) {
-      toast.error("Could not save this photo to our storage. Try Cut-out PNG instead.");
+      toast.error("Could not cut this photo out cleanly, so it was not approved. Use Cut-out PNG instead.");
       return null;
     }
     return url;
@@ -185,7 +192,9 @@ export default function AdminUnitContentPage() {
   const approve = async () => {
     if (!sel) return;
     const { data } = await supabase.auth.getUser();
+    // Approved by hand: the finder never replaces this photo.
     const patch: Record<string, unknown> = { status: "approved", approved_at: new Date().toISOString(), approved_by: data.user?.id };
+    if (hasReviewPhoto(sel)) Object.assign(patch, { photo_origin: "manual", photo_confidence: "exact" });
     if (isLinkedPhoto(sel.image_url)) {
       const url = await saveLinkedPhoto(sel.model_key);
       if (!url) return;
@@ -273,6 +282,9 @@ export default function AdminUnitContentPage() {
                   </Button>
                 </div>
               )}
+              {hasReviewPhoto(sel) && (sel as ReviewRow).photo_origin === "manual" && (
+                <p className="rounded bg-emerald-50 p-2 text-sm text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-200" data-testid="photo-pinned">This photo was set by hand, so the automatic finder will not replace it.</p>
+              )}
               {hasReviewPhoto(sel) && (sel as ReviewRow).image_source_url && (
                 <div className="space-y-2 rounded border bg-white p-3 text-sm dark:bg-transparent" data-testid="photo-source">
                   <div className="flex items-start gap-3">
@@ -282,6 +294,11 @@ export default function AdminUnitContentPage() {
                       <a className="inline-flex min-h-11 items-center gap-1 break-all text-sky-700 underline dark:text-sky-300" href={(sel as ReviewRow).image_source_url ?? undefined} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4 shrink-0" />Open the source page</a>
                     </div>
                   </div>
+                  {(sel as ReviewRow).photo_confidence === "not_sure" && (sel as ReviewRow).photo_origin !== "manual" && (
+                    <p className="text-xs text-amber-800 dark:text-amber-300" data-testid="photo-not-sure">
+                      Not sure this is the exact model (staff only, clients never see this). It is searched again when the unit is next quoted, at most every 30 days{(sel as ReviewRow).last_checked_at ? `, last checked ${new Date((sel as ReviewRow).last_checked_at!).toLocaleDateString("en-ZA")}` : ""}.
+                    </p>
+                  )}
                   {isLinkedPhoto(sel.image_url) && (
                     <p className="text-xs text-muted-foreground">This photo is only linked from that website. Approving saves a copy to our own storage first, so clients never load it from there.</p>
                   )}

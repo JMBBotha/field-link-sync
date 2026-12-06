@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import qrcode from "@/vendor/qrcodeGenerator";
 import { unitBrochureUrl } from "@/lib/unitBrochure";
 import { sameOriginAsset } from "@/lib/captureImages";
+import { autoFindUnitPhotos } from "@/lib/unitPhotoAuto";
+import { isPhotoLookupDue } from "@/lib/unitPhotoSource";
 import {
   buildUnitCards, missingModelKeys, specChips, unitLineModelKey,
   type FeatureHighlight, type ProductMedia, type UnitCard, type UnitCardLine,
@@ -113,18 +115,18 @@ function Card({ card, variant, companyId }: { card: UnitCard; variant: DocVarian
   const where = card.rooms.length ? `${card.rooms.join(", ")} ×${card.quantity}` : `×${card.quantity}`;
   return (
     <div data-pdf-keep data-testid="unit-card" data-model={card.modelKey} className="uc" style={{
-      display: "grid", gridTemplateColumns: qr ? "150px 1fr 84px" : "150px 1fr", gap: 16, padding: 14, marginBottom: 12,
+      display: "grid", gridTemplateColumns: qr ? "170px 1fr 84px" : "170px 1fr", gap: 16, padding: 14, marginBottom: 12,
       borderRadius: 8, breakInside: "avoid", pageBreakInside: "avoid",
       border: bold ? "none" : "1px solid #e3eaf2", borderTop: bold ? "none" : `3px solid ${SKY}`,
       borderLeft: bold ? `6px solid ${ORANGE}` : undefined,
       background: bold ? "#eef3f9" : "#fff",
     }}>
       <div className="uc-img" style={{
-        borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", minHeight: 120,
+        borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", minHeight: 136,
         background: bold ? `linear-gradient(160deg, ${BLUE_SOFT}, ${SKY})` : "linear-gradient(160deg,#eaf6fd,#f7fbff)",
       }}>
         {img
-          ? <img src={sameOriginAsset(img) ?? undefined} alt={card.modelCode} crossOrigin="anonymous" style={{ maxWidth: 138, maxHeight: 108, objectFit: "contain", filter: "drop-shadow(0 6px 8px rgba(11,79,168,.22))" }} />
+          ? <img src={sameOriginAsset(img) ?? undefined} alt={card.modelCode} crossOrigin="anonymous" style={{ maxWidth: 156, maxHeight: 122, width: "auto", height: "auto", objectFit: "contain", filter: "drop-shadow(0 6px 8px rgba(11,79,168,.22))" }} />
           : <PhotoPlaceholder modelCode={card.modelCode} bold={bold} />}
       </div>
       <div style={{ minWidth: 0 }}>
@@ -170,10 +172,10 @@ export function QuoteUnitCardsView({ cards, variant = "light", companyId = null,
   const sources = [...new Set(cards.map((c) => c.media?.brand).filter(Boolean))];
   return (
     <section data-testid="quote-unit-cards" style={{ marginTop: 28, breakBefore: "auto" }}>
-      {/* Phones (container <=620px; the PDF capture root is 820px so the PDF keeps QR + 150px image): fixed 96px thumbnail, no QR. */}
-      <style>{`@container (max-width: 620px){[data-testid=quote-unit-cards] .uc{grid-template-columns:96px 1fr!important;gap:10px!important;padding:10px!important;align-items:start}
-[data-testid=quote-unit-cards] .uc-img{width:96px;height:96px;min-height:0!important;overflow:hidden}
-[data-testid=quote-unit-cards] .uc-img img{max-width:88px!important;max-height:88px!important}
+      {/* Phones (container <=620px; the PDF capture root is 820px so the PDF keeps QR + 170px image): fixed 108px thumbnail, no QR. */}
+      <style>{`@container (max-width: 620px){[data-testid=quote-unit-cards] .uc{grid-template-columns:108px 1fr!important;gap:10px!important;padding:10px!important;align-items:start}
+[data-testid=quote-unit-cards] .uc-img{width:108px;height:108px;min-height:0!important;overflow:hidden}
+[data-testid=quote-unit-cards] .uc-img img{max-width:100px!important;max-height:100px!important}
 [data-testid=quote-unit-cards] .uc-img svg{width:86px;height:auto}
 [data-testid=quote-unit-cards] .uc-qr{display:none!important}}`}</style>
       <div style={{ borderLeft: `4px solid ${ORANGE}`, paddingLeft: 10, marginBottom: 4, fontSize: 17, fontWeight: 800, color: BLUE }}>
@@ -204,7 +206,7 @@ export function useQuoteUnitCards(lines: UnitCardLine[] | null | undefined, opts
       try {
         const { data } = await (supabase.from("product_media" as never) as any).select("*").in("model_key", keys);
         if (cancelled) return;
-        const map = new Map<string, ProductMedia>(((data || []) as ProductMedia[]).map((r) => [r.model_key, r]));
+        let map = new Map<string, ProductMedia>(((data || []) as ProductMedia[]).map((r) => [r.model_key, r]));
         setMedia(map);
         if (ensure) {
           // Staff-only RLS: drafts are visible to Massair admins; for others only approved rows come back,
@@ -213,7 +215,18 @@ export function useQuoteUnitCards(lines: UnitCardLine[] | null | undefined, opts
           if (missing.length) {
             await ensureUnitContent(missing);
             const { data: refreshed } = await (supabase.from("product_media" as never) as any).select("*").in("model_key", keys);
-            if (!cancelled) setMedia(new Map<string, ProductMedia>(((refreshed || []) as ProductMedia[]).map((r) => [r.model_key, r])));
+            map = new Map<string, ProductMedia>(((refreshed || []) as ProductMedia[]).map((r) => [r.model_key, r]));
+            if (!cancelled) setMedia(map);
+          }
+          // Any unit without a photo (or with a "not sure" one not checked for 30 days) is looked up in the background:
+          // cut out, attached and live on the cards. Never blocks the quote.
+          const due = keys.filter((k) => isPhotoLookupDue(map.get(k) as never));
+          if (due.length) {
+            void autoFindUnitPhotos(due).then(async (res) => {
+              if (cancelled || !res.some((r) => r.status === "found")) return;
+              const { data: after } = await (supabase.from("product_media" as never) as any).select("*").in("model_key", keys);
+              if (!cancelled) setMedia(new Map<string, ProductMedia>(((after || []) as ProductMedia[]).map((r) => [r.model_key, r])));
+            });
           }
         }
       } catch { /* cards are optional */ }

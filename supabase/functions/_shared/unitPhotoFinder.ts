@@ -2,13 +2,14 @@ import { candidateMentionsModel, PREFERRED_HOSTS } from "./productImageSearch.ts
 import { normalizeModelCode } from "./modelCode.ts";
 
 /**
- * Pure rules for "Find photos" on Admin > Unit content (find-unit-photo edge function).
+ * Pure rules for the unit photo finder (find-unit-photo edge function).
  * No network and no Deno APIs here, so vitest can import this file.
  *
- * Safety rules these helpers enforce:
- * - A photo is only taken from a page that names the EXACT model code (pageNamesModel).
- * - The page is where the photo is read from; the caller stores the file in our own bucket.
- * - Nothing here decides approval. Results always land as drafts that staff approve.
+ * Rules these helpers enforce:
+ * - "exact" confidence = the page names the exact model code (pageNamesModel). Anything else (same series, family or
+ *   near match) is "not_sure". The flag is INTERNAL: it only decides when to look again. It is never shown to clients.
+ * - A photo that staff uploaded or approved by hand (photo_origin 'manual', or any older row without an origin) is never replaced.
+ * - A "not_sure" photo is looked at again when the unit is used on a quote, at most once every RECHECK_DAYS days.
  */
 
 export type PhotoSourceKind = "manufacturer" | "dealer";
@@ -189,4 +190,70 @@ export function candidatePages(row: { product_url?: string | null }, searched: s
     out.push(url);
   }
   return out.slice(0, 6);
+}
+
+
+export type PhotoConfidence = "exact" | "not_sure";
+export type PhotoOrigin = "auto" | "manual";
+
+/** A "not sure" photo is searched again at most this often, and only when the unit is used on a quote. */
+export const RECHECK_DAYS = 30;
+/** A unit with no usable photo (nothing found, or the cut-out failed) is tried again after this many hours. */
+export const RETRY_HOURS = 24;
+
+export interface PhotoRowState {
+  image_url?: string | null;
+  image_status?: string | null;
+  photo_origin?: string | null;
+  photo_confidence?: string | null;
+  photo_source_kind?: string | null;
+  last_checked_at?: string | null;
+}
+
+/** A finished photo that client cards can use. */
+export function hasReadyPhoto(row: PhotoRowState): boolean {
+  return !!String(row.image_url || "").trim() && row.image_status === "ready";
+}
+
+/** Same stem for the same series, e.g. "AC160BE4EH/AF" -> "AC160", "AJ040TXJ2KH/EA" -> "AJ040". Null when the code is too short to be a series. */
+export function familyStem(code: string): string | null {
+  const c = String(normalizeModelCode(code) || code || "").toUpperCase();
+  const m = c.match(/^[A-Z]{2,6}\d{2,3}/);
+  if (m) return m[0];
+  const flatCode = flat(c);
+  return flatCode.length >= 7 ? flatCode.slice(0, 5) : null;
+}
+
+/** True when the page text carries the unit's series stem (near match). */
+export function pageNamesFamily(html: string, modelCode: string): boolean {
+  const stem = familyStem(modelCode);
+  if (!stem || flat(stem).length < 4) return false;
+  const title = String(html || "").match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "";
+  return flat(`${title} ${visibleText(html)}`).includes(flat(stem));
+}
+
+/** Should a lookup run now for this unit? `force` is the admin "Find photos" button, which ignores the waiting time. */
+export function isDueForCheck(row: PhotoRowState, now: Date, force = false): boolean {
+  const last = row.last_checked_at ? new Date(row.last_checked_at).getTime() : 0;
+  const ageH = (now.getTime() - last) / 3_600_000;
+  if (hasReadyPhoto(row)) {
+    if (row.photo_origin !== "auto") return false; // uploaded or approved by hand, or an older row: never touched
+    if (row.photo_confidence !== "not_sure") return false;
+    return force || !last || ageH >= RECHECK_DAYS * 24;
+  }
+  if (row.photo_origin === "manual" && String(row.image_url || "").trim()) return false;
+  return force || !last || ageH >= RETRY_HOURS;
+}
+
+/** May a found photo take the place of what the unit has now? Never over a manual or an exact photo. */
+export function shouldReplacePhoto(row: PhotoRowState, cand: { confidence: PhotoConfidence; kind: PhotoSourceKind }): boolean {
+  if (!hasReadyPhoto(row)) return !(row.photo_origin === "manual" && String(row.image_url || "").trim());
+  if (row.photo_origin !== "auto" || row.photo_confidence !== "not_sure") return false;
+  if (cand.confidence === "exact") return true;
+  return cand.kind === "manufacturer" && row.photo_source_kind !== "manufacturer";
+}
+
+/** Storage path of a finished cut-out (always a transparent PNG). */
+export function cutoutStoragePath(modelKey: string): string {
+  return photoStoragePath(modelKey, "image/png", true);
 }

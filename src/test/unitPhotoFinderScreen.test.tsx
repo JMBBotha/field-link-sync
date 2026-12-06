@@ -44,8 +44,14 @@ describe("Unit content: Find photos", () => {
   beforeAll(() => { Element.prototype.scrollIntoView = () => {}; });
   beforeEach(() => { mediaRows.splice(0); updates.length = 0; invoke.mockReset(); });
 
-  it("Find photos only asks about units that need a photo, 2 at a time, and never sends prices or client data", async () => {
-    mediaRows.push(row("NEED-1"), row("NEED-2"), row("NEED-3"), row("HAS", { image_url: "https://x/y.png", image_status: "ready" }), row("OK", { status: "approved" }));
+  it("Find photos only asks about units that need a photo (or hold a not-sure one), 2 at a time, and never sends prices or client data", async () => {
+    mediaRows.push(
+      row("NEED-1"), row("NEED-2"), row("NEED-3"),
+      row("HAS", { image_url: "https://x/y.png", image_status: "ready" }),
+      row("HAND", { image_url: "https://x/z.png", image_status: "ready", photo_origin: "manual", photo_confidence: "exact" }),
+      row("NOTSURE", { image_url: "https://x/n.png", image_status: "ready", photo_origin: "auto", photo_confidence: "not_sure" }),
+      row("EXACT", { image_url: "https://x/e.png", image_status: "ready", photo_origin: "auto", photo_confidence: "exact" }),
+    );
     invoke.mockResolvedValue({ data: { results: [{ model_key: "NEED-1", status: "found" }, { model_key: "NEED-2", status: "not_found" }] }, error: null });
     renderPage();
     await screen.findByRole("button", { name: "Needs a photo (3)" });
@@ -53,7 +59,7 @@ describe("Unit content: Find photos", () => {
     await waitFor(() => expect(invoke).toHaveBeenCalledTimes(2));
     expect(invoke.mock.calls[0][0]).toBe("find-unit-photo");
     expect(invoke.mock.calls[0][1]).toEqual({ body: { model_keys: ["NEED-1", "NEED-2"], action: "find" } });
-    expect(invoke.mock.calls[1][1]).toEqual({ body: { model_keys: ["NEED-3"], action: "find" } });
+    expect(invoke.mock.calls[1][1]).toEqual({ body: { model_keys: ["NEED-3", "NOTSURE"], action: "find" } });
   });
 
   it("shows the source of a found photo and its kind", async () => {
@@ -62,6 +68,27 @@ describe("Unit content: Find photos", () => {
     fireEvent.click(await screen.findByText("Unit AR40"));
     expect(await screen.findByText("Photo source: Manufacturer · samsung.com")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /open the source page/i })).toHaveAttribute("href", "https://www.samsung.com/za/ar40/");
+  });
+
+  it("shows the not-sure flag to staff only on this screen, and a hand-set photo as pinned", async () => {
+    mediaRows.push(
+      row("NS", { image_url: "https://x.supabase.co/storage/v1/object/public/product-media/cutouts/ns.png", image_status: "ready", image_source_url: "https://www.aermart.co.za/p/ns", photo_origin: "auto", photo_confidence: "not_sure", last_checked_at: "2026-12-06T10:00:00Z" }),
+      row("HAND", { image_url: "https://x.supabase.co/storage/v1/object/public/product-media/cutouts/h.png", image_status: "ready", photo_origin: "manual", photo_confidence: "exact" }),
+    );
+    renderPage();
+    fireEvent.click(await screen.findByText("Unit NS"));
+    expect(await screen.findByTestId("photo-not-sure")).toHaveTextContent(/staff only, clients never see this/i);
+    fireEvent.click(screen.getByText("Unit HAND"));
+    expect(await screen.findByTestId("photo-pinned")).toBeInTheDocument();
+  });
+
+  it("a photo approved by hand is pinned: the finder is told it is manual", async () => {
+    mediaRows.push(row("PIN", { image_url: "https://x.supabase.co/storage/v1/object/public/product-media/cutouts/p.png", image_status: "ready", image_source_url: "https://www.samsung.com/za/p/", photo_origin: "auto", photo_confidence: "not_sure" }));
+    renderPage();
+    fireEvent.click(await screen.findByText("Unit PIN"));
+    fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
+    await waitFor(() => expect(updates).toHaveLength(1));
+    expect(updates[0]).toMatchObject({ status: "approved", photo_origin: "manual", photo_confidence: "exact" });
   });
 
   it("approving a linked photo saves it to our storage first, and never approves when that fails", async () => {

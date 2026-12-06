@@ -5,7 +5,7 @@ import jsPDF from "jspdf";
 import { fetchCompanyProfileSafe } from "@/lib/companyProfileSafe";
 import { assembleQuoteWithBrochures, type BrochureAttachment } from "./pdfMerger";
 import { buildTermsBlocks, type TermsCompanyInfo } from "./defaultTerms";
-import { ORIGINAL_TERMS_TEXT } from "./originalTerms";
+import { ORIGINAL_TERMS_TEXT, withProductImagesClause } from "./originalTerms";
 import { supabase } from "@/integrations/supabase/client";
 import { inlineCaptureImages } from "./captureImages";
 import { lockPdfClone, pdfCaptureWindow, pinPdfCaptureSheet } from "./pdfCaptureLayout";
@@ -264,7 +264,7 @@ export function originalTermsPdfBytes(text: string = ORIGINAL_TERMS_TEXT): Uint8
   const limit = doc.internal.pageSize.getHeight() - 16;
   let y = 22;
   const headingLine = (line: string) => line.endsWith(":") || /^importance of servicing ac units$/i.test(line) || /^for commercial air conditioning units,?$/i.test(line);
-  for (const raw of text.replace(/\r\n/g, "\n").split("\n")) {
+  for (const raw of withProductImagesClause(text).replace(/\r\n/g, "\n").split("\n")) {
     const line = raw.trim();
     if (!line) { y += 2.5; continue; }
     const heading = headingLine(line);

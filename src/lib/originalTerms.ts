@@ -78,6 +78,16 @@ g. preventing costly breakdowns and major repairs that could disrupt your operat
 Regular servicing plays a vital role in minimizing the risk of premature system failure and the need for costly replacements.
 Please note that Service recommendations are provided in a manner to emphasize the benefits of regular servicing and the potential cost savings. However, it is important to be aware that neglecting servicing results in reduced performance, increased energy consumption, higher daily running costs, and potential system malfunctions.`;
 
+/** Johan 6 Dec 2026: one line on every quote and invoice, as clause 1.3 under Scope of Work. All other wording is unchanged. */
+export const PRODUCT_IMAGES_CLAUSE_TEXT = "Product images are for illustration only and may differ slightly from the unit supplied; we use the most recent manufacturer or supplier image available.";
+export const PRODUCT_IMAGES_CLAUSE = `1.3 ${PRODUCT_IMAGES_CLAUSE_TEXT}`;
+
+/** Adds clause 1.3 straight after clause 1.2 once. Text without a 1.2 clause is returned unchanged. */
+export function withProductImagesClause(text: string): string {
+  if (text.includes(PRODUCT_IMAGES_CLAUSE_TEXT)) return text;
+  return text.replace(/^(1\.2 [^\n]*)$/m, `$1\n${PRODUCT_IMAGES_CLAUSE}`);
+}
+
 const CLAUSE = /^(\d+\.\d+|[a-z]\.)\s+/;
 
 export interface OriginalSection {
@@ -100,7 +110,7 @@ function isHeading(line: string): boolean {
 export function originalTermsSections(text: string = ORIGINAL_TERMS_TEXT): OriginalSection[] {
   const sections: OriginalSection[] = [];
   let current: OriginalSection | null = null;
-  for (const raw of text.replace(/\r\n/g, "\n").split("\n")) {
+  for (const raw of withProductImagesClause(text).replace(/\r\n/g, "\n").split("\n")) {
     const line = raw.trim();
     if (!line) continue;
     if (isHeading(line)) {

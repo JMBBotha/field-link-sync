@@ -51,15 +51,50 @@ export interface FindUnitPhotoResult {
   reason?: string | null;
   source_kind?: PhotoSourceKind | null;
   source_page?: string | null;
+  confidence?: PhotoConfidence | null;
+  approved?: boolean;
 }
 
 export function summariseFindPhotos(results: FindUnitPhotoResult[]): string {
   const found = results.filter((r) => r.status === "found" || r.status === "rehosted").length;
   const none = results.filter((r) => r.status === "not_found").length;
+  const cutFailed = results.filter((r) => r.status === "cutout_failed").length;
   const failed = results.filter((r) => r.status === "error").length;
   if (!results.length) return "No units need a photo.";
-  const parts = [found ? `Found ${found} photo${found === 1 ? "" : "s"}. They are under To approve with the source shown` : "No photos found"];
-  if (none) parts.push(`${none} had no page naming the exact model, add those by hand`);
+  const parts = [found ? `Found ${found} photo${found === 1 ? "" : "s"}, cut out and added to the quote cards` : "No new photos found"];
+  if (none) parts.push(`${none} had no page to take a photo from, it will try again when quoted`);
+  if (cutFailed) parts.push(`${cutFailed} had a photo that could not be cut out cleanly, kept under To approve and tried again later`);
   if (failed) parts.push(`${failed} failed, try again`);
   return `${parts.join(". ")}.`;
+}
+
+/** Internal flag only: "exact" = the source page names the exact model code, "not_sure" = same series or near match. Never shown to clients. */
+export type PhotoConfidence = "exact" | "not_sure";
+
+/** A not-sure photo is searched again at most this often, and only when the unit is used on a quote. */
+export const RECHECK_DAYS = 30;
+/** A unit with no usable photo is tried again after this many hours. */
+export const RETRY_HOURS = 24;
+
+export interface PhotoRowState {
+  image_url?: string | null;
+  image_status?: string | null;
+  photo_origin?: string | null;
+  photo_confidence?: string | null;
+  last_checked_at?: string | null;
+}
+
+/**
+ * Should the app ask the server for a photo lookup now? Mirrors isDueForCheck in
+ * supabase/functions/_shared/unitPhotoFinder.ts (the server decides again). A unit with no row yet counts as due.
+ * Photos uploaded or approved by hand, and exact photos, are never looked up again. `force` (the admin Find photos button) skips the waiting time only.
+ */
+export function isPhotoLookupDue(row: PhotoRowState | null | undefined, now: Date = new Date(), force = false): boolean {
+  if (!row) return true;
+  const last = row.last_checked_at ? new Date(row.last_checked_at).getTime() : 0;
+  const ageH = (now.getTime() - last) / 3_600_000;
+  const ready = !!String(row.image_url || "").trim() && row.image_status === "ready";
+  if (ready) return row.photo_origin === "auto" && row.photo_confidence === "not_sure" && (force || !last || ageH >= RECHECK_DAYS * 24);
+  if (row.photo_origin === "manual" && String(row.image_url || "").trim()) return false;
+  return force || !last || ageH >= RETRY_HOURS;
 }

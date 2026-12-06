@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   appendNote,
   candidatePages,
+  familyStem,
+  isDueForCheck,
+  pageNamesFamily,
+  shouldReplacePhoto,
   classifyPhotoSource as edgeClassify,
   extractPagePhotos,
   isFetchablePublicUrl,
@@ -10,6 +14,7 @@ import {
   photoStoragePath,
   sniffImage,
 } from "../../supabase/functions/_shared/unitPhotoFinder";
+import { isPhotoLookupDue } from "@/lib/unitPhotoSource";
 import { classifyPhotoSource, isLinkedPhoto, isOwnPhoto, photoSourceLabel, summariseFindPhotos } from "@/lib/unitPhotoSource";
 
 const SAMSUNG_PAGE = `<html><head><title>AR40 Wall-Mount Digital Inverter AC AR40F09C0AG/FA | Samsung South Africa</title></head><body>
@@ -116,14 +121,84 @@ describe("storage rules", () => {
 });
 
 describe("Find photos summary", () => {
-  it("says what landed, what was skipped and that it is under To approve", () => {
+  it("says what landed, what was skipped and what will be tried again", () => {
     expect(summariseFindPhotos([])).toBe("No units need a photo.");
     const msg = summariseFindPhotos([
-      { model_key: "A", status: "found" }, { model_key: "B", status: "found" }, { model_key: "C", status: "not_found" }, { model_key: "D", status: "error" },
+      { model_key: "A", status: "found" }, { model_key: "B", status: "found" }, { model_key: "C", status: "not_found" },
+      { model_key: "D", status: "error" }, { model_key: "E", status: "cutout_failed" },
     ]);
-    expect(msg).toContain("Found 2 photos");
-    expect(msg).toContain("To approve");
-    expect(msg).toContain("1 had no page naming the exact model");
+    expect(msg).toContain("Found 2 photos, cut out and added to the quote cards");
+    expect(msg).toContain("1 had no page to take a photo from");
+    expect(msg).toContain("1 had a photo that could not be cut out cleanly");
     expect(msg).toContain("1 failed");
+  });
+});
+
+const NOW = new Date("2026-12-06T12:00:00Z");
+const daysAgo = (d: number) => new Date(NOW.getTime() - d * 86_400_000).toISOString();
+const ready = { image_url: "https://x/cutouts/a.png", image_status: "ready" };
+
+describe("when a lookup is due (30 days for not sure, never over hand-set or exact photos)", () => {
+  it("never looks again for a hand-set photo, an older row without an origin, or an exact photo", () => {
+    expect(isDueForCheck({ ...ready, photo_origin: "manual", photo_confidence: "not_sure" }, NOW, true)).toBe(false);
+    expect(isDueForCheck({ ...ready }, NOW, true)).toBe(false);
+    expect(isDueForCheck({ ...ready, photo_origin: "auto", photo_confidence: "exact" }, NOW, true)).toBe(false);
+  });
+  it("looks again for a not-sure auto photo at most once every 30 days", () => {
+    const base = { ...ready, photo_origin: "auto", photo_confidence: "not_sure" };
+    expect(isDueForCheck({ ...base, last_checked_at: daysAgo(10) }, NOW)).toBe(false);
+    expect(isDueForCheck({ ...base, last_checked_at: daysAgo(29) }, NOW)).toBe(false);
+    expect(isDueForCheck({ ...base, last_checked_at: daysAgo(31) }, NOW)).toBe(true);
+    expect(isDueForCheck({ ...base, last_checked_at: null }, NOW)).toBe(true);
+    expect(isDueForCheck({ ...base, last_checked_at: daysAgo(1) }, NOW, true)).toBe(true); // admin Find photos
+  });
+  it("tries a unit with no usable photo straight away, then at most daily", () => {
+    expect(isDueForCheck({ image_url: null, image_status: "none" }, NOW)).toBe(true);
+    expect(isDueForCheck({ image_url: null, image_status: "none", last_checked_at: daysAgo(0.2) }, NOW)).toBe(false);
+    expect(isDueForCheck({ image_url: null, image_status: "none", last_checked_at: daysAgo(2) }, NOW)).toBe(true);
+    expect(isDueForCheck({ image_url: "https://x/y.jpg", image_status: "needs_cutout" }, NOW)).toBe(true);
+    expect(isDueForCheck({ image_url: "https://x/y.jpg", image_status: "needs_cutout", photo_origin: "manual" }, NOW)).toBe(false);
+  });
+  it("the app's check agrees with the server's", () => {
+    const rows = [
+      { ...ready, photo_origin: "manual", photo_confidence: "not_sure" }, { ...ready }, { ...ready, photo_origin: "auto", photo_confidence: "exact" },
+      { ...ready, photo_origin: "auto", photo_confidence: "not_sure", last_checked_at: daysAgo(10) },
+      { ...ready, photo_origin: "auto", photo_confidence: "not_sure", last_checked_at: daysAgo(40) },
+      { image_url: null, image_status: "none" }, { image_url: null, image_status: "none", last_checked_at: daysAgo(0.3) },
+      { image_url: "https://x/y.jpg", image_status: "needs_cutout", photo_origin: "manual" },
+    ];
+    for (const r of rows) for (const force of [false, true]) expect(isPhotoLookupDue(r, NOW, force)).toBe(isDueForCheck(r, NOW, force));
+    expect(isPhotoLookupDue(null, NOW)).toBe(true);
+  });
+});
+
+describe("what may replace a photo", () => {
+  const auto = (kind: string, conf = "not_sure") => ({ ...ready, photo_origin: "auto", photo_confidence: conf, photo_source_kind: kind });
+  it("fills a unit with no usable photo, but never replaces a hand-set or exact one", () => {
+    expect(shouldReplacePhoto({ image_url: null, image_status: "none" }, { confidence: "not_sure", kind: "dealer" })).toBe(true);
+    expect(shouldReplacePhoto({ ...ready, photo_origin: "manual" }, { confidence: "exact", kind: "manufacturer" })).toBe(false);
+    expect(shouldReplacePhoto({ ...ready }, { confidence: "exact", kind: "manufacturer" })).toBe(false);
+    expect(shouldReplacePhoto(auto("dealer", "exact"), { confidence: "exact", kind: "manufacturer" })).toBe(false);
+  });
+  it("swaps a not-sure photo for an exact one, or a dealer photo for a manufacturer one, and nothing else", () => {
+    expect(shouldReplacePhoto(auto("dealer"), { confidence: "exact", kind: "dealer" })).toBe(true);
+    expect(shouldReplacePhoto(auto("dealer"), { confidence: "not_sure", kind: "manufacturer" })).toBe(true);
+    expect(shouldReplacePhoto(auto("manufacturer"), { confidence: "not_sure", kind: "manufacturer" })).toBe(false);
+    expect(shouldReplacePhoto(auto("manufacturer"), { confidence: "not_sure", kind: "dealer" })).toBe(false);
+  });
+});
+
+describe("near matches", () => {
+  it("finds the series stem of a code", () => {
+    expect(familyStem("AC160BE4EH/AF")).toBe("AC160");
+    expect(familyStem("AJ040TXJ2KH/EA")).toBe("AJ040");
+    expect(familyStem("INVEXT-09-R32")).toBe("INVEX");
+    expect(familyStem("X1")).toBeNull();
+  });
+  it("a near page names the series but not the exact code", () => {
+    const html = "<title>Samsung AC160BN4DEH/AF 4-way cassette</title><body>AC160BN4DEH/AF</body>";
+    expect(pageNamesModel(html, "AC160BE4EH/AF")).toBe(false);
+    expect(pageNamesFamily(html, "AC160BE4EH/AF")).toBe(true);
+    expect(pageNamesFamily("<title>Samsung AJ026 duct</title>", "AC160BE4EH/AF")).toBe(false);
   });
 });
