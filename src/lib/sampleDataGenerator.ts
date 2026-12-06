@@ -95,7 +95,6 @@ export async function generateSampleData(userId: string): Promise<SampleDataResu
     description: p.desc,
     category: p.category,
     cost_price: p.cost,
-    selling_price: p.sell,
     btu_rating: p.btu,
     refrigerant_type: p.btu ? "R410A" : null,
     is_active: true,

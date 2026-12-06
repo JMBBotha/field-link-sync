@@ -9,7 +9,7 @@ import { todayInJohannesburg } from "@/lib/todaysJobs";
 import type { OpenLeadInvoice } from "@/lib/openLeads";
 import { fetchPayExpect } from "@/lib/payExpectApi";
 import type { ExpectQuote } from "@/lib/expectedPayDates";
-import { enrichQuoteDisplay, type HouseLookup, type SiteLookup } from "@/lib/homeRowPlace";
+import { enrichQuoteDisplay, type HouseLookup, type QuoteDisplayFields, type SiteLookup } from "@/lib/homeRowPlace";
 import { assigneeName, buildYardHome, yardFetchFrom, type YardHomeModel, type YardJob, type YardLead, type YardPresence } from "@/lib/yardView";
 import type { Allocation, BankAccount, BankBalance, Commitment, Receipt } from "@/lib/cashHealth";
 import { refreshOnVisit } from "@/lib/queryDefaults";
@@ -73,8 +73,8 @@ const LEAD_COLS = "id, company_id, status, customer_name, customer_address, job_
 type QuotePlaceRow = { id: string; project_house_id?: string | null; location_id?: string | null };
 
 /** Houses, sites, area names, and the first line names. A failed lookup leaves the quote list as it was. */
-export async function enrichQuotesFromDb<T extends QuotePlaceRow>(quotes: T[]): Promise<T[]> {
-  if (!quotes.length) return quotes;
+export async function enrichQuotesFromDb<T extends QuotePlaceRow>(quotes: T[]): Promise<(T & QuoteDisplayFields)[]> {
+  if (!quotes.length) return quotes as (T & QuoteDisplayFields)[];
   const houseIds = [...new Set(quotes.map((quote) => quote.project_house_id).filter((id): id is string => !!id))];
   const locIds = [...new Set(quotes.map((quote) => quote.location_id).filter((id): id is string => !!id))];
   const quoteIds = quotes.map((quote) => quote.id);
@@ -128,7 +128,7 @@ async function loadSales(companyId: string): Promise<{ leads: YardLead[]; quotes
   for (const row of [...(jobsByQuote.data || []), ...(jobsByInvoice.data || [])] as { id: string; quote_id: string | null; lead_id: string | null; invoice_id: string | null; status: string | null; company_id: string; created_at?: string | null }[]) {
     jobRows.set(row.id, row);
   }
-  const quotes = await enrichQuotesFromDb((quotesRes.data || []) as QuotePlaceRow[]);
+  const quotes = await enrichQuotesFromDb((quotesRes.data || []) as HomeQuote[]);
   const leadIds = [...new Set(quotes.map((quote) => quote.lead_id).filter((id): id is string => !!id))];
   let leadIntent: Record<string, string | null> = {};
   let leadService: Record<string, string | null> = {};
