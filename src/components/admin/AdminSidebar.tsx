@@ -431,7 +431,7 @@ const AdminSidebar = ({
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-gradient-to-b from-[#1AA7EC] to-[#1590D6] dark:from-[#0b1a2e] dark:to-[#08111f]">
+    <div className="flex flex-col h-full bg-[var(--brand-bar)]">
       {/* Company switcher */}
       <div
         className={cn(
@@ -678,7 +678,7 @@ const AdminSidebar = ({
 
       <aside
         className={cn(
-          "flex flex-col shrink-0 transition-all duration-300 z-50 bg-[#1590D6] dark:bg-[#08111f] border-r border-white/10",
+          "flex flex-col shrink-0 transition-all duration-300 z-50 bg-[var(--brand-bar)] border-r border-white/10",
           "hidden lg:flex h-full",
           collapsed ? "w-[64px]" : "w-[232px]",
         )}
@@ -689,7 +689,7 @@ const AdminSidebar = ({
       <aside
         style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-[264px] transform transition-transform duration-300 lg:hidden shadow-2xl bg-[#1590D6] dark:bg-[#08111f]",
+          "fixed inset-y-0 left-0 z-50 w-[264px] transform transition-transform duration-300 lg:hidden shadow-2xl bg-[var(--brand-bar)]",
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >

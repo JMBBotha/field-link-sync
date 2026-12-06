@@ -16,8 +16,9 @@ describe("richer-halo tablet and desktop sidebar", () => {
   const frame = src("src/components/v8/roleHome/RoleMapFrame.tsx");
   const layout = src("src/components/admin/AdminLayout.tsx");
 
-  it("paints option 5 on #3D9BEB and leaves the rejected washes out", () => {
-    expect(css).toContain("background-color: #3D9BEB");
+  it("paints option 5 on --brand-bar and leaves the rejected washes out", () => {
+    expect(css).toContain("background-color: var(--brand-bar)");
+    expect(css).toContain("--brand-bar:#3D9BEB");
     expect(css).toContain(RICHER_HALO);
     expect(css).not.toContain("rgba(255,255,255,.055)");
     expect(css).not.toContain("rgba(255,255,255,.035)");

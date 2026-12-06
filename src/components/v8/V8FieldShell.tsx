@@ -22,7 +22,7 @@ export default function V8FieldShell({ children }: { children: React.ReactNode }
   if (isClassic || role !== "tech") return <>{children}</>;
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-background" data-testid="v8-field-shell">
-      <header data-testid="v8-field-top-bar" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }} className="v8-bar-over-halo v8-bar-hdr shrink-0 border-b z-20 bg-[var(--v8-bar)] border-[var(--v8-bar-bd)] dark:bg-[#0b1a2e] dark:border-white/10">
+      <header data-testid="v8-field-top-bar" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }} className="v8-bar-over-halo v8-bar-hdr shrink-0 border-b z-20 bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
         <div className={V8_HEADER_ROW_CLASS}>
           {!isRootPath(pathname) && <BackButton />}
           <CompanyLogo data-testid="header-logo" className={V8_HEADER_LOGO_CLASS} />

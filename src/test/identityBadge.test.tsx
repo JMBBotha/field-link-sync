@@ -72,12 +72,12 @@ describe("IdentityBadge", () => {
     expect(screen.getByTestId("identity-badge").className).toContain(cls as string);
   });
 
-  it("role accent strip and bottom navs use the shared role colours", () => {
+  it("role accent strip uses the shared role colours; bottom navs use brand-bar white labels", () => {
     expect(adminLayoutSource).toContain("<RoleAccentStrip />");
     expect(fieldAgentSource).toContain("<RoleAccentStrip />");
     expect(fieldShellSource).toContain("<RoleAccentStrip />");
-    expect(fieldNavSource).toContain("useRoleColours");
-    expect(adminNavSource).toContain("useRoleColours");
+    expect(adminNavSource).toContain("v8-tabs");
+    expect(fieldNavSource).toContain("bg-[var(--brand-bar)]");
   });
 
   it("shows first name on phones with the role chip", async () => {

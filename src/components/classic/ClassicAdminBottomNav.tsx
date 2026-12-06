@@ -1,7 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { Home, Briefcase, Map, Menu, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useRoleColours } from "@/hooks/useSignedInIdentity";
 import { useSalesRep } from "@/hooks/useSalesRep";
 import { jobsTabFor } from "@/lib/visits";
 
@@ -18,7 +17,6 @@ const tabs = [
 const ClassicAdminBottomNav = ({ onOpenMenu }: AdminBottomNavProps) => {
   const { pathname } = useLocation();
   const { isSalesRep } = useSalesRep();
-  const { colours } = useRoleColours();
   // Reps: Map is hidden (step 2); its slot becomes the read-only PDF price lists.
   const visibleTabs = isSalesRep
     ? [
@@ -36,7 +34,7 @@ const ClassicAdminBottomNav = ({ onOpenMenu }: AdminBottomNavProps) => {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t border-slate-700/60 bg-gradient-to-b from-slate-800 to-slate-900 text-slate-100 backdrop-blur-md [--muted-foreground:215_20%_75%] [--foreground:210_40%_98%]"
+      className="v8-tabs lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t text-white"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className={cn("grid h-full", gridCols)}>
@@ -47,11 +45,11 @@ const ClassicAdminBottomNav = ({ onOpenMenu }: AdminBottomNavProps) => {
               key={tab.to}
               to={tab.to}
               className={cn(
-                "flex flex-col items-center justify-center gap-0.5 min-h-[48px] transition-colors",
-                active ? (colours?.navText ?? "text-primary") : "text-muted-foreground hover:text-foreground"
+                "relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] transition-colors",
+                active ? "text-white" : "text-white/75 hover:text-white"
               )}
             >
-              {active && <span className={cn("absolute top-1 h-1 w-8 rounded-full", colours?.navBar ?? "bg-primary")} />}
+              {active && <span className="absolute top-1 h-1 w-8 rounded-full bg-white" />}
               <tab.icon className="h-5 w-5" />
               <span className="text-xs font-medium">{tab.label}</span>
             </NavLink>
@@ -60,7 +58,7 @@ const ClassicAdminBottomNav = ({ onOpenMenu }: AdminBottomNavProps) => {
         <button
           type="button"
           onClick={onOpenMenu}
-          className="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-muted-foreground hover:text-foreground transition-colors"
+          className="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-white/75 hover:text-white transition-colors"
         >
           <Menu className="h-5 w-5" />
           <span className="text-xs font-medium">Menu</span>

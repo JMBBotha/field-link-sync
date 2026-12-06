@@ -19,8 +19,8 @@ describe("HeaderSearchButton", () => {
     const { getByTestId } = render(<HeaderSearchButton onSearch={() => undefined} />);
     const btn = getByTestId("header-search");
     expect(btn.className).toContain("rounded-full");
-    expect(btn.className).toContain("bg-white/15");
-    expect(btn.className).toContain("hover:bg-white/25");
+    expect(btn.className).toContain("bg-[var(--brand-bar-pill)]");
+    expect(btn.className).toContain("hover:bg-[var(--brand-bar-pill-hover)]");
     expect(btn.className).toContain("h-10");
     expect(btn.className).toContain("w-10");
     expect(btn.className).toContain("sm:h-8");

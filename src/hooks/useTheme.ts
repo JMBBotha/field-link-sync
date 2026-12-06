@@ -18,12 +18,29 @@ const readStored = (): Theme => {
   return "system";
 };
 
+export const BRAND_BAR = { light: "#3D9BEB", dark: "#0B1A2E" } as const;
+
+/** Keep the iPhone status bar (theme-color) on the same --brand-bar as the top and bottom chrome. */
+export const syncThemeColor = (resolved: ResolvedTheme) => {
+  if (typeof document === "undefined") return;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue("--brand-bar").trim();
+  const color = raw || BRAND_BAR[resolved];
+  let meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.setAttribute("name", "theme-color");
+    document.head.appendChild(meta);
+  }
+  meta.setAttribute("content", color);
+};
+
 const applyTheme = (theme: Theme) => {
   const resolved: ResolvedTheme = theme === "system" ? getSystemTheme() : theme;
   const root = document.documentElement;
   root.classList.remove("light", "dark");
   root.classList.add(resolved);
   root.style.colorScheme = resolved;
+  syncThemeColor(resolved);
 };
 
 export const useTheme = () => {
