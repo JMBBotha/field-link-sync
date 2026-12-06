@@ -3,7 +3,6 @@ import { NavLink, useLocation } from "react-router-dom";
 import { Home, ClipboardList, CalendarDays, Map, CloudOff, RefreshCw, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useOfflineContext } from "@/contexts/OfflineContext";
-import { useRoleColours } from "@/hooks/useSignedInIdentity";
 import { useContext } from "react";
 import { V8BarContext } from "@/components/v8/v8BarContext";
 import { useIsSalaried } from "@/hooks/usePayType";
@@ -25,7 +24,6 @@ const FieldAgentBottomNav = () => {
   const { pathname, search } = useLocation();
   const { isOnline, syncStatus } = useOfflineContext();
   const pending = syncStatus?.pendingCount ?? 0;
-  const { colours } = useRoleColours();
   // New layout: pure techs get the V8 bar (Today / Schedule / Earnings / More) from V8FieldShell, so this old bar hides.
   const v8Bar = useContext(V8BarContext);
   const salaried = useIsSalaried();
@@ -60,7 +58,7 @@ const FieldAgentBottomNav = () => {
       )}
 
       {!v8Bar && <nav
-        className="fixed bottom-0 left-0 right-0 z-50 border-t border-blue-400/20 bg-gradient-to-r from-[#0a1628]/95 via-[#0f2240]/95 to-[#0a1628]/95 backdrop-blur-md md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--brand-bar-bd)] bg-[var(--brand-bar)] text-white md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className={cn("grid h-[68px]", shown.length === 5 ? "grid-cols-5" : "grid-cols-4")}>
@@ -71,12 +69,12 @@ const FieldAgentBottomNav = () => {
                 key={tab.label}
                 to={tab.to}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 relative transition-colors active:scale-[0.96]",
-                  active ? (colours?.navText ?? "text-primary") : "text-muted-foreground"
+                  "relative flex flex-col items-center justify-center gap-1 transition-colors active:scale-[0.96]",
+                  active ? "text-white" : "text-white/75"
                 )}
               >
                 {active && (
-                  <span className={cn("absolute top-1 h-1 w-8 rounded-full", colours?.navBar ?? "bg-primary")} />
+                  <span className="absolute top-1 h-1 w-8 rounded-full bg-white" />
                 )}
                 <tab.icon className="h-6 w-6" strokeWidth={active ? 2.4 : 2} />
                 <span className="text-xs font-medium leading-none">{tab.label}</span>

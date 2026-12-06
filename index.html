@@ -11,6 +11,15 @@
     <link rel="manifest" href="/site.webmanifest?v=c3" />
     <meta name="apple-mobile-web-app-title" content="Field Lynk" />
     <meta name="theme-color" content="#3D9BEB" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          var dark = t === "dark" || ((t === "system" || !t) && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0B1A2E");
+        } catch (e) {}
+      })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="mobile-web-app-capable" content="yes" />

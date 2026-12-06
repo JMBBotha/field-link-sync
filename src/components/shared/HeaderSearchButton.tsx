@@ -23,7 +23,7 @@ export default function HeaderSearchButton({ onSearch, className }: { onSearch: 
       title={`Search (${shortcut})`}
       aria-label={`Search (${shortcut})`}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-white/15 text-white/90 hover:bg-white/25 hover:text-white",
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--brand-bar-pill)] text-white/90 hover:bg-[var(--brand-bar-pill-hover)] hover:text-white",
         "h-10 w-10 sm:h-8 sm:w-auto sm:gap-1.5 sm:px-3",
         className,
       )}

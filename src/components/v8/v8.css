@@ -1,7 +1,34 @@
-/* App top bar + phone tab bar colour (light mode): --v8-bar. */
-/* Field Lynk v8 Simple shell. One calm accent (#1590D6/#1AA7EC); orange only for alerts. */
-:root{--v8-bar:#3D9BEB;--v8-bar-bd:#2F86D1;--v8-b1:#1AA7EC;--v8-b2:#1590D6;--v8-side:#F4F8FB;--v8-bd:#DCE7F0;--v8-in:#EAF2F8;--v8-tx:#0F1B2A;--v8-mu:#5D7086}
-.dark{--v8-side:#0B1626;--v8-bd:#1F3550;--v8-in:#122238;--v8-tx:#EAF2FA;--v8-mu:#8CA2BA}
+/* App chrome (top bar, desktop footer, phone tabs, iOS status bar, halo sidebar).
+   Light is Johan's sky blue #3D9BEB (1 Nov 2026; not the rejected #1478C8).
+   Dark is #0B1A2E, the deep blue already used on V8/Classic dark headers and the classic sidebar.
+   --v8-bar / --v8-top alias --brand-bar so existing classes stay in sync. */
+/* Field Lynk v8 Simple shell. Accent links stay #1590D6/#1AA7EC; orange only for alerts and primary buttons. */
+:root{
+  --brand-bar:#3D9BEB;
+  --brand-bar-hover:#2F86D1;
+  --brand-bar-active:#2F86D1;
+  --brand-bar-bd:#2F86D1;
+  --brand-bar-pill:rgba(255,255,255,.15);
+  --brand-bar-pill-hover:rgba(255,255,255,.25);
+  --v8-bar:var(--brand-bar);
+  --v8-bar-bd:var(--brand-bar-bd);
+  --v8-top:var(--brand-bar);
+  --v8-top-bd:var(--brand-bar-bd);
+  --v8-b1:#1AA7EC;--v8-b2:#1590D6;--v8-side:#F4F8FB;--v8-bd:#DCE7F0;--v8-in:#EAF2F8;--v8-tx:#0F1B2A;--v8-mu:#5D7086
+}
+.dark{
+  --brand-bar:#0B1A2E;
+  --brand-bar-hover:#153258;
+  --brand-bar-active:#153258;
+  --brand-bar-bd:#1F3550;
+  --brand-bar-pill:rgba(255,255,255,.15);
+  --brand-bar-pill-hover:rgba(255,255,255,.25);
+  --v8-bar:var(--brand-bar);
+  --v8-bar-bd:var(--brand-bar-bd);
+  --v8-top:var(--brand-bar);
+  --v8-top-bd:var(--brand-bar-bd);
+  --v8-side:#0B1626;--v8-bd:#1F3550;--v8-in:#122238;--v8-tx:#EAF2FA;--v8-mu:#8CA2BA
+}
 .v8-side,.v8-drawer{background:var(--v8-side);color:var(--v8-tx)}
 .v8-border{border-color:var(--v8-bd)}
 .v8-logo-light{display:block}.v8-logo-dark{display:none}
@@ -21,10 +48,9 @@
 .v8-leads.tone-green{background:#16a34a}.v8-leads.tone-amber{background:#EAB308;color:#111827}.v8-leads.tone-grey{background:#6b7280}
 .v8-leads.tone-red{background:#DC2626;animation:v8pulse 1.6s infinite}
 @keyframes v8pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}
-.v8-tabs{background:var(--v8-bar);border-color:var(--v8-bar-bd);color:rgba(255,255,255,.9)}.v8-tabs .v8-tab,.v8-bar-hdr{font-weight:700;color:#fff}
-.dark .v8-tabs{background:var(--v8-side);border-color:var(--v8-bd);color:var(--v8-mu)}
+.v8-tabs{background:var(--brand-bar);border-color:var(--brand-bar-bd);color:rgba(255,255,255,.9)}.v8-tabs .v8-tab,.v8-bar-hdr{font-weight:700;color:#fff}
 .v8-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;min-height:48px}
-.v8-tab.is-active{color:#fff;box-shadow:inset 0 3px 0 #fff}.dark .v8-tab.is-active{box-shadow:none}.dark .v8-tab.is-active{color:var(--v8-b1)}
+.v8-tab.is-active{color:#fff;box-shadow:inset 0 3px 0 #fff}
 .v8-page{animation:v8in .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes v8in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.v8-page{animation:v8fade .12s}.v8-leads.tone-red{animation:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #DC2626}}
@@ -109,11 +135,11 @@
 .v8-navy [role="tab"]{color:rgba(255,255,255,.85)}
 .v8-navy [role="tab"][data-state="active"]{background:#fff;color:#0F2A44}
 .v8-scope :is(.rounded-lg.border.bg-card){border-radius:16px}
-/* Bars stay flat sky blue #3D9BEB with bold white labels (Johan 1 Nov 2026 21:20; replaces the #1478C8 polish). Top bar + iOS status-bar zone: flat, same as the bottom tabs, no gradient/blur/fade, light and dark. */
-:root{--v8-top:#3D9BEB;--v8-top-bd:#2F86D1}
-.v8-bar-hdr,.dark .v8-bar-hdr{background:var(--v8-top)!important;background-image:none!important;border-color:var(--v8-top-bd)!important;color:#fff;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+/* Bars stay flat --brand-bar with bold white labels (Johan 1 Nov 2026 21:20; not #1478C8).
+   Top bar, footer, phone tabs and the iOS status-bar zone share the token: sky blue in light, #0B1A2E in dark. No gradient/blur/fade. */
+.v8-bar-hdr{background:var(--brand-bar)!important;background-image:none!important;border-color:var(--brand-bar-bd)!important;color:#fff;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 .v8-bar-hdr::before,.v8-bar-hdr::after{background:none!important;background-image:none!important}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#3D9BEB;z-index:2147483000;pointer-events:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--brand-bar);z-index:2147483000;pointer-events:none}
 
 /* UI polish (Johan 1 Nov 20:56): primary = orange. White on #F97316 is 2.80:1 (fails AA even for large text), so the filled primary uses #C2410C (white 5.18:1, AA normal text); pressed #9A3412. #F97316 stays for calendar tints. */
 :root{--fl-primary:#C2410C;--fl-primary-pressed:#9A3412;--fl-link:#0F63A8;--fl-btn2-bd:#CFD8E3;--fl-muted:#5B6B7F}
@@ -134,7 +160,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 /* Approved richer-halo side menu (option 5). Opaque chrome blue under a luminous
    inner-edge glow and a deeper bottom. The phone drawer does not use this class. */
 .v8-richer-halo {
-  background-color: #3D9BEB;
+  background-color: var(--brand-bar);
   background-image: radial-gradient(ellipse 125px 500px at 100% 35%, rgba(255,255,255,.27), transparent 100%), linear-gradient(180deg, transparent, rgba(0,0,0,.13));
   color: #fff;
 }
@@ -207,8 +233,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
   .v8-drawer button.v8-group,
   .v8-drawer button.v8-leads { min-height: 40px; }
 }
-/* Full-width v8 bar sits on the halo at lg+. Same #3D9BEB, so the join has no darker rule. Phones keep the existing bar edge. */
+/* Full-width v8 bar sits on the halo at lg+. Same --brand-bar, so the join has no darker rule. Phones keep the existing bar edge. */
 @media (min-width: 1024px) {
-  .v8-bar-hdr.v8-bar-over-halo,
-  .dark .v8-bar-hdr.v8-bar-over-halo { border-bottom-color: #3D9BEB !important; }
+  .v8-bar-hdr.v8-bar-over-halo { border-bottom-color: var(--brand-bar) !important; }
 }
