@@ -296,6 +296,8 @@ const QuoteBuilderTab = ({ onBasketsChange, pdfSelection, onPopOutSelected, area
   // Fetch products
   const { data: products = [], isLoading } = useQuery({
     queryKey: ["quote-builder-products"],
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
     queryFn: async () => {
       const { data, error } = await fetchAllPages<any>((from, to) => liveProducts()
         .select("id, product_code, short_name, brand, product_category, category, cost_price, cost_excl_vat, selling_price, description, is_pinned, pin_order, page_number, pdf_upload_id, price_per_metre, sold_in_length, unit_length, pipe_size, pipe_liquid, pipe_gas, is_material_favorite, suggested_consumables, pack_qty, default_markup_percent, btu_rating, kw, unit_type, price_per_unit_qty, price_per_unit_label, allows_decimal_qty, qty_step, min_qty, search_aliases, search_tags, suppliers(name, supplier_type)")
