@@ -63,6 +63,7 @@ import { useRole } from "@/hooks/useRole";
 import DocumentStyleSwitch from "@/components/quoting/DocumentStyleSwitch";
 import { useQuoteUnitCards } from "@/components/quoting/QuoteUnitCards";
 import { requestProductImages, reviewProductImage, uploadReplacementImage, usePendingProductImages } from "@/lib/findProductImage";
+import { uploadQuoteLineImage } from "@/lib/quoteLinePhoto";
 import { useLivePreviewPref, useIsWideScreen } from "@/hooks/useLivePreviewPref";
 import { useAuth } from "@/contexts/AuthContext";
 import QuoteQuickEditor from "@/components/quoting/QuoteQuickEditor";
@@ -318,6 +319,7 @@ export default function EstimateBuilder({
     labourAuto: (i.metadata as any)?.labour_auto === true,
     acUnitCount: 0,
     isAcUnit: isAcUnitLine({ item_name: i.item_name, item_type: i.item_type, is_bundle: (i as any).is_bundle, metadata: i.metadata as any, isLabour: isLabourItem(i) }, i.product_id ? (productImages as Record<string, any>)[i.product_id] : null),
+    showLinePhoto: !isLabourItem(i) && !(i as any).is_bundle && !(i.metadata as any)?.kit && !(i.metadata as any)?.labour && !(i.metadata as any)?.section_note && !(i.metadata as any)?.provisional && (isAcUnitLine({ item_name: i.item_name, item_type: i.item_type, is_bundle: (i as any).is_bundle, metadata: i.metadata as any, isLabour: isLabourItem(i) }, i.product_id ? (productImages as Record<string, any>)[i.product_id] : null) || !!(i as any).image_url || ((i as any).source === "custom" || (i as any).source === "manual") && Number(i.unit_price || 0) > 0),
     isInstallMaterial: !!(i as any).is_bundle || !!(i.metadata as any)?.kit || /^(consumables|installation kit)$/i.test(String(i.item_type || "").trim()),
     displayName: (() => {
       const dl = { item_name: i.item_name, quantity: Number(i.quantity || 0), unit_price: Number(i.unit_price || 0), length: (i as any).length ?? null, metadata: i.metadata as any };
@@ -674,6 +676,14 @@ export default function EstimateBuilder({
                 void qc.invalidateQueries({ queryKey: ["quote-item-product-info"] });
                 toast({ title: "Photo updated" });
               }).catch((err) => toast({ title: "Could not replace the photo", description: err?.message, variant: "destructive" }));
+            },
+            onReplaceLineImage: (id, file) => {
+              const companyId = meta?.company_id;
+              if (!companyId) { toast({ title: "Could not add the photo", description: "Missing company.", variant: "destructive" }); return; }
+              void uploadQuoteLineImage(id, companyId, file).then(() => {
+                void qc.invalidateQueries();
+                toast({ title: "Photo added" });
+              }).catch((err) => toast({ title: "Could not add the photo", description: err?.message, variant: "destructive" }));
             },
             onDeleteLine: (id) => {
               const cur = items.find((i) => i.id === id);

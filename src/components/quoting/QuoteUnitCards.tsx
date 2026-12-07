@@ -8,8 +8,10 @@ import { autoFindUnitPhotos } from "@/lib/unitPhotoAuto";
 import { isPhotoLookupDue } from "@/lib/unitPhotoSource";
 import {
   buildUnitCards, missingModelKeys, specChips, unitLineModelKey,
+  indexProductMedia, mediaForModelKey,
   type FeatureHighlight, type ProductMedia, type UnitCard, type UnitCardLine,
 } from "@/lib/unitCards";
+import { baseModelCode } from "@/lib/modelCode";
 
 /**
  * "The units in this quote" (Johan 13 Oct 08:32): one card per quoted model, printed after
@@ -204,9 +206,11 @@ export function useQuoteUnitCards(lines: UnitCardLine[] | null | undefined, opts
     let cancelled = false;
     (async () => {
       try {
-        const { data } = await (supabase.from("product_media" as never) as any).select("*").in("model_key", keys);
+        const bases = [...new Set(keys.map((k) => baseModelCode(k)).filter((k): k is string => !!k))];
+        const or = [...new Set([...keys, ...bases].flatMap((k) => [`model_key.eq.${k}`, `model_key.ilike.${k}/%`]))].join(",");
+        const { data } = await (supabase.from("product_media" as never) as any).select("*").or(or);
         if (cancelled) return;
-        let map = new Map<string, ProductMedia>(((data || []) as ProductMedia[]).map((r) => [r.model_key, r]));
+        let map = indexProductMedia((data || []) as ProductMedia[]);
         setMedia(map);
         if (ensure) {
           // Staff-only RLS: drafts are visible to Massair admins; for others only approved rows come back,
@@ -214,18 +218,18 @@ export function useQuoteUnitCards(lines: UnitCardLine[] | null | undefined, opts
           const missing = missingModelKeys(lines || [], map.keys());
           if (missing.length) {
             await ensureUnitContent(missing);
-            const { data: refreshed } = await (supabase.from("product_media" as never) as any).select("*").in("model_key", keys);
-            map = new Map<string, ProductMedia>(((refreshed || []) as ProductMedia[]).map((r) => [r.model_key, r]));
+            const { data: refreshed } = await (supabase.from("product_media" as never) as any).select("*").or(or);
+            map = indexProductMedia((refreshed || []) as ProductMedia[]);
             if (!cancelled) setMedia(map);
           }
           // Any unit without a photo (or with a "not sure" one not checked for 30 days) is looked up in the background:
           // cut out, attached and live on the cards. Never blocks the quote.
-          const due = keys.filter((k) => isPhotoLookupDue(map.get(k) as never));
+          const due = keys.filter((k) => isPhotoLookupDue(mediaForModelKey(k, map) as never));
           if (due.length) {
             void autoFindUnitPhotos(due).then(async (res) => {
               if (cancelled || !res.some((r) => r.status === "found")) return;
-              const { data: after } = await (supabase.from("product_media" as never) as any).select("*").in("model_key", keys);
-              if (!cancelled) setMedia(new Map<string, ProductMedia>(((after || []) as ProductMedia[]).map((r) => [r.model_key, r])));
+              const { data: after } = await (supabase.from("product_media" as never) as any).select("*").or(or);
+              if (!cancelled) setMedia(indexProductMedia((after || []) as ProductMedia[]));
             });
           }
         }

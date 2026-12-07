@@ -44,6 +44,7 @@ export function useQuoteDocumentActions(quoteId: string | null | undefined, opts
   const closePdfView = () => setPdfView((v) => { if (v) URL.revokeObjectURL(v.url); return null; });
   const [missingLabour, setMissingLabour] = useState<{ id: string; name: string }[]>([]);
   const [missingImages, setMissingImages] = useState<MissingUnitImage[]>([]);
+  const [pendingPdfMode, setPendingPdfMode] = useState<"download" | "print" | null>(null);
 
   const { data: quote } = useQuery({
     queryKey: ["quote-document", id],
@@ -149,6 +150,19 @@ export function useQuoteDocumentActions(quoteId: string | null | undefined, opts
   const handlePdf = async (mode: "download" | "print" = "download") => {
     await flush();
     if (!await checkLabour()) return "Remember labour before generating the PDF.";
+    // Internal warning only (never printed on the quote). Lists units still without a photo
+    // and kicks off find-unit-photo in the background.
+    try {
+      const missing = await fetchMissingUnitImages(id);
+      if (missing.length && pendingPdfMode !== mode) {
+        setMissingImages(missing);
+        setPendingPdfMode(mode);
+        const modelKeys = missing.map((row) => row.itemNumber).filter((k): k is string => !!k);
+        if (modelKeys.length) void import("@/lib/unitPhotoAuto").then((m) => m.autoFindUnitPhotos(modelKeys)).catch(() => {});
+        return "These units need a photo. The list is on this screen only and is not printed on the quote. You can continue without photos.";
+      }
+      setPendingPdfMode(null);
+    } catch { /* still allow the PDF if the check itself fails */ }
     setBusy("pdf");
     let abandoned = false;
     try {
@@ -202,7 +216,9 @@ export function useQuoteDocumentActions(quoteId: string | null | undefined, opts
       <SendQuoteDialog open={sendOpen} onOpenChange={setSendOpen} quoteId={id} quoteNumber={quote?.quote_number || "Draft"} customerId={quote?.customer_id ?? null} customerName={customer.name || quote?.customer_name || "Customer"} />
       <MissingUnitImagesDialog
         lines={missingImages}
-        onOpenChange={(open) => { if (!open) setMissingImages([]); }}
+        allowContinue={!!pendingPdfMode}
+        onContinue={() => { const mode = pendingPdfMode; setMissingImages([]); if (mode) void handlePdf(mode); }}
+        onOpenChange={(open) => { if (!open) { setMissingImages([]); setPendingPdfMode(null); } }}
         onDone={async () => { setMissingImages(await fetchMissingUnitImages(id)); qc.invalidateQueries({ queryKey: ["quote-item-product-info"] }); }}
       />
       <Dialog open={missingLabour.length > 0} onOpenChange={(open) => { if (!open) setMissingLabour([]); }}>

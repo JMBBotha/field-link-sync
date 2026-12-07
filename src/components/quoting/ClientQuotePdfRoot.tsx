@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import EstimateDocument, { type EstimateDocLineItem } from "./EstimateDocument";
 import { QuoteUnitCardsView, ensureUnitContent } from "./QuoteUnitCards";
+import { indexProductMedia } from "@/lib/unitCards";
+import { baseModelCode } from "@/lib/modelCode";
 import type { BrochureCompany } from "@/lib/unitBrochure";
 import { buildUnitCards, missingModelKeys, unitLineModelKey, type ProductMedia, type UnitCard } from "@/lib/unitCards";
 import { buildClientRollup, clientDiscount, lineQtyText, rollupLineFromRow, type ClientRollupArea } from "@/lib/clientQuoteRollup";
@@ -79,7 +81,7 @@ const ClientQuotePdfRoot = ({ quoteId }: { quoteId: string }) => {
             .maybeSingle(),
           (supabase.from("quote_items") as any)
             .select(
-              "id, item_name, description, quantity, unit_price, total_price, sort_order, product_id, area_id, item_type, item_number, is_bundle, parent_item_id, supplier_products(image_url, category, brand, btu_rating, capacity_btu, kw, ai_sales_description, product_code)",
+              "id, item_name, description, quantity, unit_price, total_price, sort_order, product_id, area_id, item_type, item_number, is_bundle, parent_item_id, source, image_url, metadata, supplier_products(image_url, category, brand, btu_rating, capacity_btu, kw, ai_sales_description, product_code)",
             )
             .eq("quote_id", quoteId)
             .is("parent_item_id", null)
@@ -130,9 +132,14 @@ const ClientQuotePdfRoot = ({ quoteId }: { quoteId: string }) => {
           const { data: flag } = await (supabase.from("quotes") as any).select("show_unit_cards").eq("id", quoteId).maybeSingle();
           if (flag?.show_unit_cards !== false) {
             const keys = [...new Set(lines.map((l: any) => unitLineModelKey(l)).filter(Boolean))] as string[];
-            if (keys.length) {
-              const { data: media } = await (supabase.from("product_media" as never) as any).select("*").in("model_key", keys);
-              const map = new Map<string, ProductMedia>(((media || []) as ProductMedia[]).map((m) => [m.model_key, m]));
+            if (keys.length || lines.length) {
+              let map = new Map<string, ProductMedia>();
+              if (keys.length) {
+                const bases = [...new Set(keys.map((k) => baseModelCode(k)).filter((k): k is string => !!k))];
+                const or = [...new Set([...keys, ...bases].flatMap((k) => [`model_key.eq.${k}`, `model_key.ilike.${k}/%`]))].join(",");
+                const { data: media } = await (supabase.from("product_media" as never) as any).select("*").or(or);
+                map = indexProductMedia((media || []) as ProductMedia[]);
+              }
               unitCards = buildUnitCards(lines as any, map);
               const missing = missingModelKeys(lines as any, map.keys());
               if (missing.length) void ensureUnitContent(missing);

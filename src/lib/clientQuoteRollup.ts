@@ -37,6 +37,7 @@ export interface RollupLine {
   image_url?: string | null;
   ai_sales_description?: string | null;
   sort_order?: number | null;
+  source?: string | null;
 }
 
 export interface RollupArea {
@@ -337,7 +338,9 @@ export function rollupLineFromRow(r: any, areaNames?: Map<string, string>): Roll
     item_type: r.item_type ?? null,
     item_number: r.item_number ?? null,
     is_bundle: r.is_bundle ?? null,
-    image_url: sp.image_url ?? null,
+    image_url: r.image_url || (r.metadata && r.metadata.image_url) || sp.image_url || null,
+    source: r.source ?? null,
+    metadata: r.metadata ?? null,
     category: sp.category ?? null,
     brand: sp.brand ?? null,
     btu_rating: sp.btu_rating ?? null,

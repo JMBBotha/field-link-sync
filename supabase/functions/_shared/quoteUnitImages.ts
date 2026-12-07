@@ -4,7 +4,7 @@ import { isAcUnitLine, type AcUnitLineInput, type AcUnitProductInput } from "./a
  * Edge copy of src/lib/quoteUnitImages.ts. send-quote-email bundles this file.
  * The unit-line rule comes from ./acUnitLine.ts, the edge copy of isAcUnitLine.
  *
- * Which quote lines must have a photo before Send or Email.
+Which quote lines must have a photo before Send or Email.
  * Uses the same unit-line rule as the quote (isAcUnitLine): labour, kits,
  * consumables, and accessories such as remotes are not blocked.
  */
@@ -13,6 +13,10 @@ export interface QuoteImageLine extends AcUnitLineInput {
   id?: string | null;
   product_id?: string | null;
   item_number?: string | null;
+  source?: string | null;
+  image_url?: string | null;
+  unit_price?: number | string | null;
+  metadata?: Record<string, any> | null;
 }
 
 export interface QuoteImageProduct extends AcUnitProductInput {
@@ -24,6 +28,7 @@ export interface MissingUnitImage {
   id: string;
   name: string;
   productId: string | null;
+  itemNumber?: string | null;
 }
 
 export function linesMissingUnitImages(
@@ -37,11 +42,22 @@ export function linesMissingUnitImages(
   const missing: MissingUnitImage[] = [];
   for (const line of lines || []) {
     const product = line.product_id ? byId.get(line.product_id) ?? null : null;
-    if (!isAcUnitLine(line, product)) continue;
-    const image = String(product?.image_url || "").trim();
+    const linePhoto = String(line.image_url || (line.metadata as any)?.image_url || "").trim();
+    const productPhoto = String(product?.image_url || "").trim();
+    const mediaPhoto = String((line as any).media_image_url || "").trim();
+    const isCustomEquipment = !isAcUnitLine(line, product)
+      && !line.is_bundle
+      && !(line.metadata as any)?.kit
+      && !(line.metadata as any)?.labour
+      && !(line.metadata as any)?.section_note
+      && !(line.metadata as any)?.provisional
+      && (String(line.source || "").toLowerCase() === "custom" || String(line.source || "").toLowerCase() === "manual")
+      && Number((line as any).unit_price || 0) > 0;
+    if (!isAcUnitLine(line, product) && !isCustomEquipment) continue;
+    const image = linePhoto || productPhoto || mediaPhoto;
     if (image) continue;
     const name = String(line.item_name || line.item_number || "Unit").trim() || "Unit";
-    missing.push({ id: String(line.id || name), name, productId: line.product_id || null });
+    missing.push({ id: String(line.id || name), name, productId: line.product_id || null, itemNumber: line.item_number || null });
   }
   return missing;
 }

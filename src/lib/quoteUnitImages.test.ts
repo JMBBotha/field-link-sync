@@ -15,13 +15,24 @@ const product = { id: "p1", image_url: null as string | null, category: "Air Con
 describe("quote unit image guard", () => {
   it("blocks a unit with no photo and names it", () => {
     const missing = linesMissingUnitImages([unit], [product]);
-    expect(missing).toEqual([{ id: "line-1", name: "Midea 48K INV Under Ceiling", productId: "p1" }]);
+    expect(missing).toEqual([{ id: "line-1", name: "Midea 48K INV Under Ceiling", productId: "p1", itemNumber: null }]);
     expect(missingUnitImageMessage(missing.map((row) => row.name), { hint: false })).toContain("Midea 48K INV Under Ceiling");
     expect(missingUnitImageMessage(missing.map((row) => row.name))).toContain("Find images");
   });
 
   it("lets a unit through once it has a photo", () => {
     expect(linesMissingUnitImages([unit], [{ ...product, image_url: "https://cdn.example/midea.png" }])).toEqual([]);
+  });
+
+
+  it("blocks a priced custom line with no photo and lets a R0 note through", () => {
+    const priced = { id: "fa1", item_name: "Fresh Air Supply FA-1A", source: "custom", item_type: "product", unit_price: 12000 };
+    const note = { id: "n1", item_name: "Fans: S&P TD SILENT as specified", source: "custom", item_type: "product", unit_price: 0, metadata: { section_note: true } };
+    const fume = { id: "f1", item_name: "Solder fume extraction", source: "custom", item_type: "product", unit_price: 0, metadata: { provisional: true } };
+    expect(linesMissingUnitImages([priced], [])).toEqual([{ id: "fa1", name: "Fresh Air Supply FA-1A", productId: null, itemNumber: null }]);
+    expect(linesMissingUnitImages([note, fume], [])).toEqual([]);
+    const withPhoto = { ...priced, image_url: "/fan.png" };
+    expect(linesMissingUnitImages([withPhoto], [])).toEqual([]);
   });
 
   it("does not block labour, a piping kit, or a remote", () => {

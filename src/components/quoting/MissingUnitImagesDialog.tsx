@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { missingUnitImageMessage, type MissingUnitImage } from "@/lib/quoteUnitImages";
 import { requestProductImages } from "@/lib/findProductImage";
+import { autoFindUnitPhotos } from "@/lib/unitPhotoAuto";
 import { useToast } from "@/hooks/use-toast";
 
 /** Blocks Send and Email until every unit line has a photo, and can look the photos up. */
@@ -11,26 +12,33 @@ export default function MissingUnitImagesDialog({
   lines,
   onOpenChange,
   onDone,
+  allowContinue,
+  onContinue,
 }: {
   lines: MissingUnitImage[];
   onOpenChange: (open: boolean) => void;
   onDone: () => void | Promise<void>;
+  /** PDF / print only. Send and Email stay blocked until every unit has a photo. */
+  allowContinue?: boolean;
+  onContinue?: () => void;
 }) {
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
   const open = lines.length > 0;
   const names = lines.map((line) => line.name);
-  const canSearch = lines.some((line) => line.productId);
+  const canSearch = lines.some((line) => line.productId || line.itemNumber);
 
   const find = async () => {
     const ids = lines.map((line) => line.productId).filter((id): id is string => !!id);
-    if (!ids.length) {
-      toast({ title: "No catalogue product", description: "These lines have no product to search. Add a photo on the catalogue item, or swap in a catalogue unit.", variant: "destructive" });
+    const modelKeys = lines.map((line) => line.itemNumber).filter((k): k is string => !!k);
+    if (!ids.length && !modelKeys.length) {
+      toast({ title: "No catalogue product", description: "These lines have no product to search. Add a photo on the line or the catalogue item.", variant: "destructive" });
       return;
     }
     setBusy(true);
     try {
-      const results = await requestProductImages(ids, { retry: true });
+      if (modelKeys.length) void autoFindUnitPhotos(modelKeys);
+      const results = ids.length ? await requestProductImages(ids, { retry: true }) : [];
       const blocked = results.find((row) => row.status === "not_configured");
       const failed = results.filter((row) => row.status === "not_found" || row.status === "error");
       if (blocked?.error) toast({ title: "Image search is not set up", description: blocked.error, variant: "destructive" });
@@ -55,6 +63,9 @@ export default function MissingUnitImagesDialog({
         </ul>
         <DialogFooter className="gap-2 sm:gap-2">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Close</Button>
+          {allowContinue && onContinue ? (
+            <Button type="button" variant="outline" data-testid="continue-without-photos" onClick={onContinue} disabled={busy}>Continue without photos</Button>
+          ) : null}
           <Button type="button" variant="brand" data-testid="find-unit-images" onClick={() => void find()} disabled={busy || !canSearch}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Find images

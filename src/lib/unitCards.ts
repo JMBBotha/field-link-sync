@@ -1,7 +1,7 @@
 import { isAcUnitLine } from "@/lib/lineDisplay";
-import { normalizeModelCode, primaryModelCode } from "@/lib/modelCode";
+import { normalizeModelCode, primaryModelCode, baseModelCode } from "@/lib/modelCode";
 
-export { normalizeModelCode, primaryModelCode };
+export { normalizeModelCode, primaryModelCode, baseModelCode };
 
 /** Quote "units in this quote" cards (Johan 13 Oct 08:32). Pure helpers; no I/O. */
 
@@ -33,6 +33,7 @@ export interface ProductMedia {
 }
 
 export interface UnitCardLine {
+  id?: string | null;
   item_name?: string | null;
   item_type?: string | null;
   item_number?: string | null;
@@ -47,6 +48,9 @@ export interface UnitCardLine {
   capacity_btu?: number | null;
   kw?: number | null;
   refrigerant_type?: string | null;
+  source?: string | null;
+  image_url?: string | null;
+  unit_price?: number | string | null;
 }
 
 export interface UnitCard {
@@ -64,6 +68,32 @@ export interface UnitCard {
 
 const CODE_LIKE = /^[A-Z0-9][A-Z0-9/\-:*.]{4,}$/;
 
+
+/** Prefer an exact model_key, then a single product_media row that shares the same base code (suffix stripped). */
+export function mediaForModelKey(key: string, media: Map<string, ProductMedia> | Record<string, ProductMedia>): ProductMedia | undefined {
+  const get = (k: string) => (media instanceof Map ? media.get(k) : (media as Record<string, ProductMedia>)[k]);
+  const exact = get(key);
+  if (exact) return exact;
+  const base = baseModelCode(key);
+  if (!base) return undefined;
+  const hit = get(base);
+  if (hit) return hit;
+  const rows = [...(media instanceof Map ? media.values() : Object.values(media))];
+  const same = rows.filter((row) => baseModelCode(row.model_key) === base);
+  return same.length === 1 ? same[0] : undefined;
+}
+
+export function indexProductMedia(rows: ProductMedia[] | null | undefined): Map<string, ProductMedia> {
+  const map = new Map<string, ProductMedia>();
+  for (const row of rows || []) {
+    if (!row?.model_key) continue;
+    map.set(row.model_key, row);
+    const base = baseModelCode(row.model_key);
+    if (base && base !== row.model_key && !map.has(base)) map.set(base, row);
+  }
+  return map;
+}
+
 /** Model key for a quote line, or null when the line must not get a card (fans, materials, labour, services). */
 export function unitLineModelKey(line: UnitCardLine): string | null {
   const type = String(line.item_type || "").toLowerCase();
@@ -74,6 +104,27 @@ export function unitLineModelKey(line: UnitCardLine): string | null {
   return key && CODE_LIKE.test(key) ? key : null;
 }
 
+
+/** Photo attached to a custom / lump-sum line (column or metadata fallback). */
+export function customLineImageUrl(line: UnitCardLine): string | null {
+  const direct = String(line.image_url || "").trim();
+  if (direct) return direct;
+  const fromMeta = String((line.metadata as any)?.image_url || "").trim();
+  return fromMeta || null;
+}
+
+/** Priced custom/lump-sum equipment lines can appear on the brochure once they have a photo. */
+export function isCustomPhotoLine(line: UnitCardLine): boolean {
+  if (unitLineModelKey(line)) return false;
+  const type = String(line.item_type || "").toLowerCase();
+  if (/labour|service|material|consumable|kit/.test(type)) return false;
+  if (line.is_bundle || (line.metadata as any)?.kit || (line.metadata as any)?.labour) return false;
+  if ((line.metadata as any)?.section_note || (line.metadata as any)?.provisional) return false;
+  if (String(line.source || "").toLowerCase() !== "custom" && String(line.source || "").toLowerCase() !== "manual") return false;
+  return Number(line.unit_price || 0) > 0;
+}
+
+
 /** One card per model (deduped across rooms), in first-seen order. */
 export function buildUnitCards(lines: UnitCardLine[], media: Map<string, ProductMedia> | Record<string, ProductMedia>): UnitCard[] {
   const get = (k: string) => (media instanceof Map ? media.get(k) : (media as Record<string, ProductMedia>)[k]);
@@ -82,7 +133,7 @@ export function buildUnitCards(lines: UnitCardLine[], media: Map<string, Product
     const key = unitLineModelKey(l);
     if (!key) continue;
     const qty = Math.max(1, Number(l.quantity) || 1);
-    const m = get(key);
+    const m = mediaForModelKey(key, media);
     const approved = m && (m.status ?? "approved") === "approved" ? m : null;
     const card = out.get(key) ?? {
       modelKey: key,
@@ -99,6 +150,28 @@ export function buildUnitCards(lines: UnitCardLine[], media: Map<string, Product
     const room = (l.area_name || "").trim();
     if (room && !card.rooms.includes(room)) card.rooms.push(room);
     out.set(key, card);
+  }
+  for (const l of lines || []) {
+    if (!isCustomPhotoLine(l) && !customLineImageUrl(l)) continue;
+    if (unitLineModelKey(l)) continue;
+    if (!isCustomPhotoLine(l) && !customLineImageUrl(l)) continue;
+    if (!customLineImageUrl(l) && !isCustomPhotoLine(l)) continue;
+    const url = customLineImageUrl(l);
+    if (!url) continue; // brochure shows the photo when present; the export guard lists ones still missing
+    const key = l.id ? `line:${l.id}` : `line:${String(l.item_name || "custom")}`;
+    if (out.has(key)) continue;
+    const qty = Math.max(1, Number(l.quantity) || 1);
+    out.set(key, {
+      modelKey: key,
+      modelCode: String(l.item_number || "").trim() || "Custom",
+      quantity: qty,
+      rooms: (l.area_name || "").trim() ? [(l.area_name || "").trim()] : [],
+      media: { model_key: key, model_code: String(l.item_number || ""), display_name: String(l.item_name || "Item"), image_url: url, image_status: "ready", status: "approved" },
+      brand: l.brand || null,
+      btu: null,
+      refrigerant: null,
+      name: String(l.item_name || "Item"),
+    });
   }
   return [...out.values()];
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildUnitCards, missingModelKeys, normalizeModelCode, primaryModelCode, specChips, unitLineModelKey } from "./unitCards";
+import { buildUnitCards, missingModelKeys, normalizeModelCode, primaryModelCode, baseModelCode, mediaForModelKey, unitLineModelKey, specChips } from "./unitCards";
 
 const ar70 = { item_name: "AR70 WindFree 12000 BTU", item_type: "product", product_code: "AR70F12C1FW/FA", btu_rating: 12000, category: "Air Conditioners", brand: "Samsung", quantity: 1, area_name: "Main bedroom" };
 
@@ -64,5 +64,26 @@ describe("unit cards", () => {
   it("builds spec chips and a catalogue fallback", () => {
     expect(specChips({ cool_kw: 3.5, heat_kw: 3.8, eer: 3.21, cop: 3.41, noise_in_db: "38/22", refrigerant: "R32", wifi: true })).toEqual(["3.5 kW cool", "3.8 kW heat", "EER 3.21 · COP 3.41", "38/22 dBA indoor", "R32", "Wi-Fi"]);
     expect(specChips(null, { btu: 9000, refrigerant: "R410A" })).toEqual(["9,000 BTU/h", "R410A"]);
+  });
+});
+
+describe("base model code and photo lookup", () => {
+  it("strips a region suffix and keeps the quoted code otherwise", () => {
+    expect(baseModelCode("ac052tnxdkg/eu")).toBe("AC052TNXDKG");
+    expect(baseModelCode("AC160BECEH/AF")).toBe("AC160BECEH");
+    expect(baseModelCode("AR70F12C1FW/FA")).toBe("AR70F12C1FW");
+    expect(baseModelCode("FCMI-12")).toBe("FCMI-12");
+  });
+  it("finds a photo stored under a different region suffix", () => {
+    const media = { "AC052TNXDKG/EU": { model_key: "AC052TNXDKG/EU", model_code: "AC052TNXDKG/EU", display_name: "AC052", image_url: "/p.png", image_status: "ready" as const, status: "approved" as const } };
+    expect(mediaForModelKey("AC052TNXDKG", media)?.image_url).toBe("/p.png");
+    expect(mediaForModelKey("AC052TNXDKG/EU", media)?.image_url).toBe("/p.png");
+  });
+  it("puts a custom line with a photo on the brochure", () => {
+    const line = { id: "fa1", item_name: "Fresh Air Supply FA-1A", source: "custom", item_type: "product", unit_price: 100, quantity: 1, image_url: "/fan.png", area_name: "Fresh air systems" };
+    const cards = buildUnitCards([line as any], new Map());
+    expect(cards).toHaveLength(1);
+    expect(cards[0].media?.image_url).toBe("/fan.png");
+    expect(cards[0].name).toMatch(/FA-1A/);
   });
 });
