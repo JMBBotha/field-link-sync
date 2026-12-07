@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import EstimateDocument, { type EstimateDocLineItem } from "./EstimateDocument";
 import { QuoteUnitCardsView } from "./QuoteUnitCards";
-import { buildUnitCards, unitLineModelKey, type ProductMedia } from "@/lib/unitCards";
+import { buildUnitCards, unitLineModelKey, indexProductMedia, isCustomPhotoLine, customLineImageUrl, type ProductMedia } from "@/lib/unitCards";
+import { baseModelCode } from "@/lib/modelCode";
 import { buildClientRollup, clientDiscount, lineQtyText, rollupLineFromRow } from "@/lib/clientQuoteRollup";
 import { quoteVatAndTotal } from "@/utils/quoteTransformers";
 import { useDocumentCompanyProfile } from "@/hooks/useDocumentCompanyProfile";
@@ -112,17 +113,20 @@ export default function LiveClientPreview(props: LiveClientPreviewProps) {
 
   const showCards = quoteExtra?.show_unit_cards !== false;
   const modelKeys = useMemo(() => (showCards ? [...new Set(lines.map((l: any) => unitLineModelKey(l)).filter(Boolean))].sort() as string[] : []), [lines, showCards]);
+  const hasCustomPhotos = useMemo(() => showCards && lines.some((l: any) => customLineImageUrl(l) || isCustomPhotoLine(l)), [lines, showCards]);
   const { data: media } = useQuery({
     queryKey: ["live-preview-media", modelKeys.join("|")],
     enabled: modelKeys.length > 0,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data } = await (supabase.from("product_media" as never) as any).select("*").in("model_key", modelKeys);
-      return new Map<string, ProductMedia>(((data || []) as ProductMedia[]).map((m) => [m.model_key, m]));
+      const bases = [...new Set(modelKeys.map((k) => baseModelCode(k)).filter((k): k is string => !!k))];
+      const or = [...new Set([...modelKeys, ...bases].flatMap((k) => [`model_key.eq.${k}`, `model_key.ilike.${k}/%`]))].join(",");
+      const { data } = await (supabase.from("product_media" as never) as any).select("*").or(or);
+      return indexProductMedia((data || []) as ProductMedia[]);
     },
   });
   // buildUnitCards keeps approved media only, so drafts show the plain fallback exactly like the client link.
-  const unitCards = useMemo(() => (showCards && modelKeys.length ? buildUnitCards(lines as any, media ?? new Map()) : []), [lines, media, showCards, modelKeys.length]);
+  const unitCards = useMemo(() => (showCards && (modelKeys.length || hasCustomPhotos) ? buildUnitCards(lines as any, media ?? new Map()) : []), [lines, media, showCards, modelKeys.length, hasCustomPhotos]);
   const variant = (record as any)?.document_style === "bold" ? "bold" : "light";
 
   // Scale the A4-width document to fit the pane.

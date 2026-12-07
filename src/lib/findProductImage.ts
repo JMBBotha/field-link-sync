@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { indexProductMedia, mediaForModelKey, type ProductMedia } from "@/lib/unitCards";
+import { baseModelCode } from "@/lib/modelCode";
 import { linesMissingUnitImages, missingUnitImageMessage, type MissingUnitImage } from "@/lib/quoteUnitImages";
 
 export type FindImageResult = {
@@ -94,7 +96,7 @@ export async function uploadReplacementImage(productId: string, file: File) {
 }
 
 export async function fetchMissingUnitImages(quoteId: string): Promise<MissingUnitImage[]> {
-  const { data: lines, error } = await supabase.from("quote_items").select("id, item_name, item_type, item_number, is_bundle, metadata, product_id").eq("quote_id", quoteId);
+  const { data: lines, error } = await supabase.from("quote_items").select("id, item_name, item_type, item_number, is_bundle, metadata, product_id, source, image_url, unit_price").eq("quote_id", quoteId);
   if (error) throw error;
   const ids = [...new Set((lines || []).map((line) => line.product_id).filter((id): id is string => !!id))];
   let products: { id: string; image_url: string | null; product_category?: string | null; category?: string | null; subcategory?: string | null; product_type?: string | null; unit_type?: string | null; capacity_btu?: number | null; btu_rating?: number | null; kw?: number | null }[] = [];
@@ -103,7 +105,21 @@ export async function fetchMissingUnitImages(quoteId: string): Promise<MissingUn
     if (productError) throw productError;
     products = data || [];
   }
-  return linesMissingUnitImages(lines || [], products);
+  // Brochure photos live on product_media (approved + ready). A supplier_products URL alone is not enough.
+  const keys = [...new Set((lines || []).map((line) => line.item_number).filter((k): k is string => !!k))];
+  let mediaByKey = new Map<string, ProductMedia>();
+  if (keys.length) {
+    const bases = [...new Set(keys.map((k) => baseModelCode(k)).filter((k): k is string => !!k))];
+    const or = [...new Set([...keys, ...bases].flatMap((k) => [`model_key.eq.${k}`, `model_key.ilike.${k}/%`]))].join(",");
+    const { data: media } = await (supabase.from("product_media") as any).select("model_key, image_url, status, image_status").or(or);
+    mediaByKey = indexProductMedia((media || []) as ProductMedia[]);
+  }
+  const enriched = (lines || []).map((line) => {
+    const row = line.item_number ? mediaForModelKey(line.item_number, mediaByKey) : null;
+    const ready = row && row.status === "approved" && row.image_status === "ready" && row.image_url;
+    return { ...line, media_image_url: ready ? row.image_url : null };
+  });
+  return linesMissingUnitImages(enriched as any, products as any);
 }
 
 export class QuoteUnitImagesError extends Error {

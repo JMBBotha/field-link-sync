@@ -162,6 +162,8 @@ export interface EstimateEditing {
   onRejectProductImage?: (lineId: string) => void;
   /** Upload a staff photo for this unit line's catalogue product. */
   onReplaceProductImage?: (lineId: string, file: File) => void;
+  /** Custom / lump-sum line photo (stored on quote_items.image_url). */
+  onReplaceLineImage?: (lineId: string, file: File) => void;
   /** Swap an install bracket line to another live bracket code. */
   onSwapBracket?: (id: string, code: string) => void;
   bracketOptions?: { code: string; label: string }[];
@@ -782,7 +784,7 @@ const EstimateDocument = ({
                         >
                           <td className="py-2 pr-4">
                             <div className="flex items-start gap-2">
-                              {line.isAcUnit && (line.imageNeedsReview || line.imagePending || !line.imageUrl) ? (
+                              {((line as any).showLinePhoto || line.isAcUnit) ? (
                                 <UnitLinePhoto
                                   name={line.displayName || line.name}
                                   imageUrl={line.imageUrl}
@@ -790,7 +792,7 @@ const EstimateDocument = ({
                                   needsReview={line.imageNeedsReview}
                                   onKeep={line.productId && editing.onKeepProductImage ? () => editing.onKeepProductImage?.(line.id) : undefined}
                                   onReject={line.productId && editing.onRejectProductImage ? () => editing.onRejectProductImage?.(line.id) : undefined}
-                                  onReplace={line.productId && editing.onReplaceProductImage ? (file) => editing.onReplaceProductImage?.(line.id, file) : undefined}
+                                  onReplace={(line.productId && editing.onReplaceProductImage) ? (file) => editing.onReplaceProductImage?.(line.id, file) : editing.onReplaceLineImage ? (file) => editing.onReplaceLineImage?.(line.id, file) : undefined}
                                 />
                               ) : line.imageUrl ? (
                                 <img

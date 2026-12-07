@@ -11856,6 +11856,7 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          image_url: string | null
           is_bundle: boolean
           item_name: string
           item_number: string | null
@@ -11886,6 +11887,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          image_url?: string | null
           is_bundle?: boolean
           item_name: string
           item_number?: string | null
@@ -11915,6 +11917,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          image_url?: string | null
           is_bundle?: boolean
           item_name?: string
           item_number?: string | null
