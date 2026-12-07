@@ -4,11 +4,25 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchVisualCatalogAllowlist, filterToVisualCatalog } from "@/lib/catalogSoT";
 import { fetchAllPages } from "@/lib/fetchAllPages";
+import { useOptionalQuoteContext } from "@/contexts/QuoteContext";
 import type { PaletteProduct } from "@/components/catalog/QuoteBuilderTab";
 
-export function useQuoteBuilderProducts() {
+/**
+ * Live catalogue for the quote builder.
+ *
+ * On a quote page this waits until QuoteContext.serverReady so the heavy
+ * live_supplier_products read cannot run in parallel with quote / quote_items
+ * / quote_lock_state (those timed out at 1.6–4s per catalog call).
+ * Callers outside a QuoteProvider still fetch immediately.
+ */
+export function useQuoteBuilderProducts(opts?: { enabled?: boolean }) {
+  const quote = useOptionalQuoteContext();
+  const quoteReady = !quote || quote.serverReady;
   const { data: products = [], isLoading } = useQuery<PaletteProduct[]>({
     queryKey: ["quote-builder-products"],
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    enabled: (opts?.enabled ?? true) && quoteReady,
     queryFn: async () => {
       const allowPromise = fetchVisualCatalogAllowlist();
       const { data, error } = await fetchAllPages<any>((from, to) => liveProducts()

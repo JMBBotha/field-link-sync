@@ -438,6 +438,8 @@ function UnifiedQuoteBuilderInner({ mode = "admin", bridgeRef, tabRef, onRemount
   // Fetch products for Visual + Area builders (must be declared before useMemo that references it)
   const { data: products = [] } = useQuery({
     queryKey: ["quote-builder-products"],
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
     queryFn: async () => {
       const { data, error } = await fetchAllPages<any>((from, to) => liveProducts()
         .select("id, product_code, short_name, brand, product_category, category, cost_price, cost_excl_vat, selling_price, description, is_pinned, pin_order, price_per_metre, sold_in_length, unit_length, pipe_size, pipe_liquid, pipe_gas, is_material_favorite, suggested_consumables, pack_qty, default_markup_percent, is_active, pdf_upload_id, btu_rating, kw, search_tags, suppliers(name, supplier_type)")
@@ -466,7 +468,6 @@ function UnifiedQuoteBuilderInner({ mode = "admin", bridgeRef, tabRef, onRemount
         default_markup_percent: resolveProductMarkupPercent(p as any),
       })) as PaletteProduct[];
     },
-    staleTime: 60000
   });
 
   const areaFilteredProducts = useMemo(() => {

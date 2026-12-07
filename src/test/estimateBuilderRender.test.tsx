@@ -27,7 +27,7 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 vi.mock("@/contexts/AuthContext", () => { const v = { user: { id: "u1" }, session: { user: { id: "u1" } }, loading: false }; return { useAuth: () => v, AuthProvider: ({ children }: any) => children }; });
 vi.mock("@/hooks/useRole", () => { const v = { roles: ["admin"], isAdmin: true, isLoading: false, loading: false }; return { useRole: () => v }; });
-vi.mock("@/contexts/QuoteContext", () => ({ useQuoteContext: () => ctx, trackQuoteWrite: (p: any) => p, usePendingQuoteWrites: () => 0, waitForQuoteWrites: async () => true, QuoteProvider: ({ children }: any) => children }));
+vi.mock("@/contexts/QuoteContext", () => ({ useQuoteContext: () => ctx, useOptionalQuoteContext: () => ctx, trackQuoteWrite: (p: any) => p, usePendingQuoteWrites: () => 0, waitForQuoteWrites: async () => true, QuoteProvider: ({ children }: any) => children }));
 
 import EstimateBuilder from "@/components/quoting/EstimateBuilder";
 
