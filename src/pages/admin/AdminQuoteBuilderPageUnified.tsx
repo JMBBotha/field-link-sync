@@ -468,7 +468,6 @@ function UnifiedQuoteBuilderInner({ mode = "admin", bridgeRef, tabRef, onRemount
         default_markup_percent: resolveProductMarkupPercent(p as any),
       })) as PaletteProduct[];
     },
-    staleTime: 60000
   });
 
   const areaFilteredProducts = useMemo(() => {

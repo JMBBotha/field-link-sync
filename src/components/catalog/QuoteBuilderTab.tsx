@@ -327,7 +327,6 @@ const QuoteBuilderTab = ({ onBasketsChange, pdfSelection, onPopOutSelected, area
         cost_price: p.cost_price ?? p.cost_excl_vat ?? 0,
       })) as PaletteProduct[];
     },
-    staleTime: 60000
   });
 
   const { ids: favorites, toggle: toggleFavorite } = useQuoteFavourites();
