@@ -1,4 +1,4 @@
--- MANUAL ROLLBACK - DO NOT RUN AS A MIGRATION
+-- MANUAL ROLLBACK - DO NOT RUN AS MIGRATION
 -- Restores unwrapped can_read_master_catalog() on the three catalogue read policies.
 
 DROP POLICY IF EXISTS "Master catalogue read" ON public.supplier_products;

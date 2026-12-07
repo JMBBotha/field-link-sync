@@ -24,7 +24,7 @@ const ctx: any = {
   areas: [{ id: "a1", name: "Lounge", sort_order: 0 }, { id: "a2", name: "Bedroom", sort_order: 1 }],
   updateQuote: noop, addArea: noop, updateArea: noop, deleteArea: noop, addItem: noop, updateItem: noop, deleteItem: noop, refetch: noop,
 };
-vi.mock("@/contexts/QuoteContext", () => ({ useQuoteContext: () => ctx, trackQuoteWrite: (p: any) => p, usePendingQuoteWrites: () => 0, waitForQuoteWrites: async () => true, QuoteProvider: ({ children }: any) => children }));
+vi.mock("@/contexts/QuoteContext", () => ({ useQuoteContext: () => ctx, useOptionalQuoteContext: () => ctx, trackQuoteWrite: (p: any) => p, usePendingQuoteWrites: () => 0, waitForQuoteWrites: async () => true, QuoteProvider: ({ children }: any) => children }));
 
 import EstimateBuilder from "@/components/quoting/EstimateBuilder";
 import AreaLabourRow from "@/components/quoting/AreaLabourRow";
