@@ -47,16 +47,29 @@ export function isProductImagePending(productId: string | null | undefined): boo
   return !!productId && pendingSnapshot.has(productId);
 }
 
+/** Call the function as a method (supabase-js reads this.region, so a detached call crashes). One refresh and retry on a 401. */
 async function invoke(body: Record<string, unknown>): Promise<FindImageResult> {
-  const call = supabase.functions?.invoke;
-  if (!call) return { product_id: String(body.product_id || ""), status: "error", error: "Image lookup is not available" };
-  const { data, error } = await call("find-product-image", { body });
-  if (error) {
-    return { product_id: String(body.product_id || ""), status: "error", error: error.message || "Image lookup failed" };
+  const productId = String(body.product_id || "");
+  if (!supabase.functions?.invoke) return { product_id: productId, status: "error", error: "Image lookup is not available" };
+  try {
+    let { data, error } = await supabase.functions.invoke("find-product-image", { body });
+    const status = (error as { context?: { status?: number } } | null)?.context?.status;
+    if (error && status === 401 && supabase.auth?.refreshSession) {
+      const refreshed = await supabase.auth.refreshSession();
+      if (refreshed.error || !refreshed.data?.session) {
+        return { product_id: productId, status: "error", error: "Your session has expired. Please sign in again." };
+      }
+      ({ data, error } = await supabase.functions.invoke("find-product-image", { body }));
+    }
+    if (error) {
+      return { product_id: productId, status: "error", error: error.message || "Image lookup failed" };
+    }
+    const row = (data as { results?: FindImageResult[] } | null)?.results?.[0] ?? (data as FindImageResult | null);
+    if (row?.product_id) return row;
+    return { product_id: productId, status: "error", error: "No result" };
+  } catch (err) {
+    return { product_id: productId, status: "error", error: err instanceof Error ? err.message : "Image lookup failed" };
   }
-  const row = (data as { results?: FindImageResult[] } | null)?.results?.[0] ?? (data as FindImageResult | null);
-  if (row?.product_id) return row;
-  return { product_id: String(body.product_id || ""), status: "error", error: "No result" };
 }
 
 /** One lookup per product at a time. retry is only for the Find images button. */
