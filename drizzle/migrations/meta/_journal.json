@@ -211,6 +211,13 @@
       "when": 1796883972674,
       "tag": "0029_update_entity_requires_company",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796884202114,
+      "tag": "0030_map_reference_table_read_only",
+      "breakpoints": true
     }
   ]
 }
