@@ -204,6 +204,13 @@
       "when": 1796883177532,
       "tag": "0028_security_findings_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796883972674,
+      "tag": "0029_update_entity_requires_company",
+      "breakpoints": true
     }
   ]
 }
