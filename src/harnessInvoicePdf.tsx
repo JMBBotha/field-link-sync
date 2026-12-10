@@ -14,6 +14,8 @@ import { generateDocumentPdfBlob } from "@/lib/documentPdf";
 
 const params = new URLSearchParams(location.search);
 const which = params.get("inv") || "0010028";
+// ?font=arial: Johan's Mac has no Montserrat and prints Arial/Helvetica; the box has Montserrat installed, so force the real-world font for checks.
+if (params.get("font") === "arial") { const st = document.createElement("style"); st.textContent = ".bd, .bd *{font-family:Arimo,Arial,Helvetica,sans-serif !important}"; document.head.appendChild(st); }
 
 const profile = {
   id: "p", company_id: "c", legal_name: "Massair CT (Pty) Ltd", trading_name: "0800-BE-COOL", vat_number: "4630313080",
@@ -75,6 +77,45 @@ function QuoteSample() {
   );
 }
 
+/** Q-2026-0074 shape (5 lines incl. two photo lines, 7.5% discount, Overview/Payment/Banking cards, tall unit cards after the totals). ?which=quote74 */
+function Quote74Sample() {
+  const terms = profileTermsInfo(profile)!;
+  const photo = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92"><rect x="4" y="22" width="84" height="40" rx="6" fill="#eef3f8" stroke="#9fb3c8"/></svg>');
+  const line = (k: string, q: string, code: string, name: string, desc: string, rate: number, img?: string) => ({ key: k, quantity: q, code, name, description: desc, rate, total: rate * Number(q), imageUrl: img ?? null });
+  // ?lines=N pads the quote with extra copies of the last line (sweeps the page-1 break point).
+  const extraLines = Number(params.get("lines") || 0);
+  const base = [
+    line("1", "2", "MSE-12HFN8-E1A", "Midea Unicool E1A 12,000 BTU inverter midwall", "INVERTER 12000 BTU HEATPUMP MIDWALL - R32 - UNICOOL E1A", 6830.41, photo),
+    line("2", "1", "INVEXT-36", "Midea 36,000 BTU inverter midwall", "INVERTER 36000 BTU HEATPUMP MIDWALL - R410A", 22376.32, photo),
+    line("3", "2", "INST-B2B-12K", "Back-to-back installation, 12,000 BTU (labour and materials)", "Standard back-to-back installation per unit, labour and standard installation materials.", 3043.48),
+    line("4", "1", "INST-B2B-36K", "Back-to-back installation, 36,000 BTU (labour and materials)", "Standard back-to-back installation per unit, labour and standard installation materials.", 3043.48),
+    line("5", "1", "ELEC-ISO-DB-ALLOW", "Electrical point from DB board for the 36,000 BTU unit", "Dedicated electrical isolator point fed from the DB board, cable run up to 15 m.", 1304.35),
+  ];
+  const lines = [...base, ...Array.from({ length: extraLines }, (_, i) => line(`x${i}`, "1", "EXTRA", `Extra line ${i + 1}`, "Standard back-to-back installation per unit, labour and standard installation materials.", 1000))];
+  return (
+    <BrandDocument
+      docType="quote" captureRoot="estimate" title="QUOTATION" number="Q-2026-0074"
+      profile={profile} partyLabel="Prepared for" partyName="Walter Warner"
+      partyLines={["27A Upper Bosman Street, Hoog-en-Droog, Paarl", "walterwarner140@gmail.com"]}
+      meta={[["Quote No", "Q-2026-0074"], ["Date", "09 Dec 2026"], ["Valid until", "08 Jan 2027"]]}
+      sections={[{ key: "a", lines }]}
+      totals={[{ label: "Subtotal excl VAT", value: 46471.93 }, { label: "Discount (7.5%)", value: 3485.39, negative: true }, { label: "VAT 15%", value: 6447.98 }]}
+      grandLabel="Quote total incl VAT" grandTotal={49434.52}
+      afterTotals={<div style={{ marginTop: 24 }}>{[0, 1].map((i) => <div key={i} style={{ height: 230, border: "1px solid #d6e3f0", borderRadius: 8, marginBottom: 16, padding: 16 }}>Unit card {i + 1} (placeholder)</div>)}</div>}
+      cards={[
+        { title: "Overview", body: <p>Preliminary quote: supply and back-to-back installation of 2 x Midea 12,000 BTU and 1 x Midea 36,000 BTU wall-mounted inverter units, plus one electrical point from the DB board for the 36,000 BTU unit.</p> },
+        { title: "Payment", body: <p>A 70% deposit is payable on acceptance; the balance is due on completion.</p> },
+        { title: "Banking", body: <p>Massair CT (Pty) Ltd · FNB · Cheque account · 63226563591 · Branch 250 655. Reference: quote number.</p> },
+      ]}
+      fullTermsPage={
+        <QuoteTermsPage companyName={terms.companyName} bankName={terms.bankName} accountName={terms.accountName}
+          accountNumber={terms.accountNumber} branchCode={terms.branchCode} accountType={terms.accountType}
+          quoteNumber="Q-2026-0074" rowFlow />
+      }
+    />
+  );
+}
+
 function variant() {
   const base = INVOICES[which.startsWith("sweep") ? "0010028" : which] || INVOICES.short;
   const n = Number(params.get("items") || 0), extra = Number(params.get("extra") || 0);
@@ -91,11 +132,11 @@ function Page() {
     const t = window.setTimeout(async () => {
       try {
         const blob = await generateDocumentPdfBlob({
-          docType: which === "quote" ? "Quote" : "Invoice", docNumber: which === "quote" ? "Q-2026-0100" : inv.number, companyName: "", customerName: inv.name, customerAddress: inv.address,
+          docType: which.startsWith("quote") ? "Quote" : "Invoice", docNumber: which.startsWith("quote") ? "Q-2026-0100" : inv.number, companyName: "", customerName: inv.name, customerAddress: inv.address,
           customerEmail: inv.email, issueDate: inv.issue, dueDate: inv.due,
           lineItems: inv.items.map((i: any) => ({ description: i.description, quantity: i.quantity, rate: i.unit_price, amount: i.amount })),
           subtotal: inv.subtotal, taxRate: 15, taxAmount: inv.tax, total: inv.total, notes: inv.notes || undefined,
-          captureSelector: which === 'quote' ? '[data-pdf-capture-root="estimate"]' : '[data-pdf-capture-root="invoice"]', termsCompany: profileTermsInfo(profile),
+          captureSelector: which.startsWith("quote") ? '[data-pdf-capture-root="estimate"]' : '[data-pdf-capture-root="invoice"]', termsCompany: profileTermsInfo(profile),
         });
         const buf = new Uint8Array(await blob.arrayBuffer());
         let s = ""; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
@@ -107,7 +148,7 @@ function Page() {
   }, []);
   return (
     <div data-status={status} style={{ maxWidth: 820, margin: "0 auto", padding: 8 }}>
-      {which === "quote" ? <QuoteSample /> : <InvoiceDocument
+      {which === "quote74" ? <Quote74Sample /> : which === "quote" ? <QuoteSample /> : <InvoiceDocument
         invoiceNumber={inv.number} status={inv.status} issueDate={inv.issue} dueDate={inv.due}
         customerName={inv.name} customerAddress={inv.address} customerEmail={inv.email}
         items={inv.items} subtotal={inv.subtotal} taxRate={15} taxAmount={inv.tax} grandTotal={inv.total}
