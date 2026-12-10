@@ -123,8 +123,10 @@ const CSS = `
 .bd .tot{margin:14px 0 0 auto;border-collapse:collapse;min-width:300px}.bd .tot td{padding:5px 8px}.bd .tot td+td{text-align:right}
 /* Grand total. html2canvas paints these glyphs low and clips them on the blue bar.
    Even padding, a line box as tall as the text, and a small lift put the letters back in the middle. */
-.bd .tot .g td{font-weight:800;font-size:14.5px;color:#fff;background:var(--b2);box-sizing:border-box;padding:8px 10px;vertical-align:middle;overflow:visible;line-height:22px}
+.bd .tot .g td{font-weight:800;font-size:14.5px;color:#fff;background:var(--b2);box-sizing:border-box;padding:11px 12px;vertical-align:middle;overflow:visible;line-height:22px}
 .bd .tot .g td:first-child{border-left:5px solid var(--or)}
+/* Clear air between the VAT row and the blue grand-total bar (a real row: a margin/border here collapses in html2canvas). */
+.bd .tot tr.tot-gap td{height:14px;padding:0;border:0;background:transparent;line-height:0;font-size:0}
 .bd .tot .g .tot-g-label{display:inline-block;position:relative;top:-10px;height:22px;line-height:22px;overflow:visible}
 .bd .notes{margin-top:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 22px;font-size:11px}
 .bd .note h4{color:var(--or)}.bd .note p,.bd .note div{margin:0;line-height:1.45;color:#3a4859}
@@ -315,10 +317,8 @@ export default function BrandDocument(p: BrandDocumentProps) {
 
         <table className="tot" data-pdf-keep data-pdf-keep-group="quote-close" data-testid="estimate-totals"><tbody>
           {p.totals.map((t) => <tr key={t.label}><td>{t.label}</td><td>{t.negative ? "-" : ""}{money(t.value)}</td></tr>)}
-          {/* Invoice only: a real row, because a transparent border on the blue bar collapses in html2canvas. */}
-          {/\binvoice-document\b/.test(p.className || "") && (
-            <tr className="tot-gap" aria-hidden="true"><td colSpan={2} /></tr>
-          )}
+          {/* A real spacer row (quotes and invoices), because a transparent border on the blue bar collapses in html2canvas. */}
+          <tr className="tot-gap" aria-hidden="true"><td colSpan={2} /></tr>
           <tr className="g"><td><span className="tot-g-label">{p.grandLabel}</span></td><td><span className="tot-g-label">{money(p.grandTotal)}</span></td></tr>
         </tbody></table>
         {p.afterTotalsAction}
@@ -344,7 +344,7 @@ export default function BrandDocument(p: BrandDocumentProps) {
         )}
         {/* Closing cards flow straight on under the totals (Johan 2 Nov: no forced page break); each card is kept whole so a heading never strands from its body. */}
         {closing && p.cards.length > 0 && (
-          <div className="closing" data-testid="doc-closing" {...(p.docType === "invoice" ? {} : { "data-pdf-keep-group": "quote-close" })}>
+          <div className="closing" data-testid="doc-closing">
             <div className="notes wide">{p.cards.map((c, i) => <div data-pdf-keep className={`note${p.cards.length % 2 === 1 && i === p.cards.length - 1 ? " full" : ""}`} key={c.title}><h4>{c.title}</h4><div>{c.body}</div></div>)}</div>
           </div>
         )}

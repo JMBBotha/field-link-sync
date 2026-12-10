@@ -127,6 +127,8 @@ describe("quote line columns", () => {
     expect(container.querySelector("small")?.textContent).toBe("Wall mount inverter.");
     const close = container.querySelectorAll("[data-pdf-keep-group='quote-close']");
     expect(close.length).toBeGreaterThanOrEqual(3);
+    // the closing cards are NOT in the group (they pushed the last line + totals off page 1, 10 Dec 2026)
+    expect(container.querySelector("[data-testid='doc-closing']")?.hasAttribute("data-pdf-keep-group")).toBe(false);
     expect(container.querySelector("[data-testid='estimate-totals']")?.getAttribute("data-pdf-keep-group")).toBe("quote-close");
   });
 });
