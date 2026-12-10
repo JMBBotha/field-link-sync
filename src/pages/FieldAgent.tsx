@@ -60,6 +60,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTechOffers } from "@/hooks/useTechOffers";
 import { applyTechOffers, type TechOffer } from "@/lib/leadOffers";
 import InstallOfferCards from "@/components/field/InstallOfferCards";
+import { escapeHtml } from "@/lib/safeText";
 
 interface Lead {
   id: string;
@@ -866,10 +867,10 @@ const FieldAgent = () => {
         <div style="min-width: 200px; font-family: system-ui, -apple-system, sans-serif;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
             <div>
-              <div style="font-weight: 600; font-size: 14px; color: #1f2937;">${lead.customer_name}</div>
-              <div style="font-size: 11px; color: #6b7280;">${lead.service_type}</div>
+              <div style="font-weight: 600; font-size: 14px; color: #1f2937;">${escapeHtml(lead.customer_name)}</div>
+              <div style="font-size: 11px; color: #6b7280;">${escapeHtml(lead.service_type)}</div>
             </div>
-            <span style="background: ${popupStatusColor}; color: white; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 9999px; text-transform: capitalize;">${statusLabel}</span>
+            <span style="background: ${popupStatusColor}; color: white; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 9999px; text-transform: capitalize;">${escapeHtml(statusLabel)}</span>
           </div>
           <div style="display: flex; align-items: center; gap: 4px; font-size: 11px; color: #6b7280;">
             <span>${distance}km away</span>

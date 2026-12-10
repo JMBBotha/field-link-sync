@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/safeText";
 import { useInvoiceDue } from "@/hooks/useInvoiceDue";
 import { useRole } from "@/hooks/useRole";
 import { useSalesHeartbeat } from "@/hooks/useSalesHeartbeat";
@@ -171,7 +172,7 @@ const AdminCustomersPage = () => {
         String(outstandingByCustomer.get(c.id) || 0),
       ]),
     ];
-    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = rows.map(r => r.map(csvCell).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url; a.download = `customers-${today}.csv`; a.click();

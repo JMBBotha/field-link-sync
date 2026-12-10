@@ -290,7 +290,12 @@ Deno.serve(async (req) => {
       } catch { /* logging must not block the reply */ }
       return json({ stale_client: true, text: STALE_TEXT, action: null, args: {}, confidence: 1, tool_call: null });
     }
-    const messages = Array.isArray(body.messages) ? (body.messages as Msg[]).slice(-40) : [];
+    // Only conversation turns and tool results come from the app; instruction roles (system/developer) are never accepted.
+    const messages = Array.isArray(body.messages)
+      ? (body.messages as Msg[])
+        .filter((m) => m && typeof m === "object" && ["user", "assistant", "tool"].includes(String((m as Msg).role)))
+        .slice(-40)
+      : [];
     const rawTools = Array.isArray(body.tools) ? (body.tools as unknown[]).slice(0, 60) : [];
     const { kept: tools, dropped } = filterTools(mctx.tier, rawTools, mctx.parent);
     if (!messages.length) return json({ error: "No messages." }, 400);

@@ -1,6 +1,7 @@
 // Consumes public.entity_outbox — the server-side side-effect pipeline for entity edits.
 // Runs regardless of which popup made the change and survives the popup closing.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import { requireCronOrUser } from "../_shared/auth.ts";
 import { sendWhatsApp, isWhatsAppConfigured, toE164 } from "../_shared/whatsapp.ts";
 import { companyIsActive } from "../_shared/companyActive.ts";
 
@@ -208,6 +209,10 @@ async function handle(ev: OutboxEvent) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  // Only the scheduler (or an admin) may drain the queue: it sends customer messages.
+  const auth = await requireCronOrUser(req);
+  if (!auth.ok) return auth.response;
 
   try {
     const { data: events, error } = await admin

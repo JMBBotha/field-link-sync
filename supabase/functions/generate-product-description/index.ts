@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { requireUser, STAFF_ROLES, OFFICE_ROLES } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -46,8 +47,18 @@ function buildUserPrompt(product: Record<string, unknown>) {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  // Staff only: this reads the catalogue and saves the generated text on the product.
+  const auth = await requireUser(req, STAFF_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
-    const { productId, regenerate } = await req.json();
+    const body = await req.json();
+    const productId = body?.productId;
+    // Overwriting a saved description is an office action.
+    const regenerate = body?.regenerate === true && (auth.userId === null || auth.roles.some((r) => OFFICE_ROLES.includes(r)));
+    if (productId && !/^[0-9a-f-]{36}$/i.test(String(productId))) {
+      return new Response(JSON.stringify({ error: "productId is not valid" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     if (!productId) {
       return new Response(JSON.stringify({ error: "productId is required" }), {
         status: 400,

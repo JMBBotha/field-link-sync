@@ -108,9 +108,12 @@ serve(async (req) => {
 
     const { to, body } = await req.json().catch(() => ({}));
     if (!to) return json({ ok: false, error: "`to` (phone number) is required" }, 400);
+    if (!/^\+?\d{9,15}$/.test(String(to).replace(/[\s()-]/g, ""))) {
+      return json({ ok: false, error: "Enter a valid phone number" }, 400);
+    }
 
     const message =
-      body ||
+      (typeof body === "string" && body.trim() ? `[Test] ${body.replace(/\s+/g, " ").trim().slice(0, 300)}` : "") ||
       "✅ Test message from 0800-BE-COOL. If you can read this, the WhatsApp integration is working.";
 
     const result = await sendWhatsApp({

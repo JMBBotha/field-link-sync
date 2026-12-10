@@ -1050,7 +1050,7 @@ export async function executeTool(
       if (args.date_from) q = q.gte("created_at", `${args.date_from}T00:00:00Z`);
       if (args.date_to) q = q.lte("created_at", `${args.date_to}T23:59:59Z`);
       if (args.location) {
-        const pat = `%${args.location}%`;
+        const pat = `%${String(args.location).replace(/[,()"\\%*:]/g, " ").replace(/\s+/g, " ").trim()}%`;
         q = q.or(`normalized_address.ilike.${pat},customer_address.ilike.${pat}`);
       }
       const { data, error } = await q;
@@ -1613,6 +1613,7 @@ export async function executeTool(
     }
 
     case "assign_job": {
+      if (!isOpsRole(ctx.roles)) throw new Error("Only an admin or dispatcher can assign jobs.");
       const { data: job, error: jobErr } = await db.from("jobs")
         .select("id, company_id").eq("id", args.job_id).maybeSingle();
       if (jobErr) throw jobErr;

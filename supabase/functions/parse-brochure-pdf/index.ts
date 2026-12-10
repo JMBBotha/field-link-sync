@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
+import { requireUser, OFFICE_ROLES, promptSafe } from "../_shared/auth.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -10,8 +11,13 @@ serve(async (req) => {
   if (req.method === "OPTIONS")
     return new Response(null, { headers: corsHeaders });
 
+  const auth = await requireUser(req, OFFICE_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
-    const { pdfBase64, fileName } = await req.json();
+    const { pdfBase64, fileName: rawFileName } = await req.json();
+    // The file name ends up inside the AI prompt: keep it to a plain, short name.
+    const fileName = promptSafe(rawFileName, 120);
     if (!pdfBase64) {
       return new Response(JSON.stringify({ error: "pdfBase64 is required" }), {
         status: 400,

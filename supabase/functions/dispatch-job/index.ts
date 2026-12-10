@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { callerCanUseCompany } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireDispatcher } from "../_shared/dispatch.ts";
 import { companyIsActive } from "../_shared/companyActive.ts";
@@ -64,6 +65,11 @@ serve(async (req) => {
         JSON.stringify({ error: "Job not found" }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    // A dispatcher may only dispatch jobs of their own company.
+    if (!(await callerCanUseCompany(auth.userId, job.company_id))) {
+      return new Response(JSON.stringify({ error: "Job not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     if (!(await companyIsActive(supabase, job.company_id))) {

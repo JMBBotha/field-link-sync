@@ -753,6 +753,9 @@ async function createEstimate(db: any, member: CallerContext, params: any): Prom
 
   const custScope = await resolveScope(db, member.userId, member.companyId, member.roles, member.email);
   if (!customerId && customerName) {
+    // Keep the name as plain search text: no filter syntax.
+    customerName = customerName.replace(/[,()"\\%*:]/g, " ").replace(/\s+/g, " ").trim();
+    if (!customerName) throw new Error("A customer name is required.");
     let q = db
       .from("customers")
       .select("id, first_name, last_name, company_name")

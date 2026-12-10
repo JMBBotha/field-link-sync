@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { requireUser, OFFICE_ROLES } from "../_shared/auth.ts";
 import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
 
 const corsHeaders = {
@@ -14,6 +15,9 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
+
+  const auth = await requireUser(req, OFFICE_ROLES);
+  if (!auth.ok) return auth.response;
 
   try {
     const apiKey = Deno.env.get("DEEP_IMAGE_API_KEY");

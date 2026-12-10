@@ -3,6 +3,7 @@
 // Populates supplier_products.row_bbox / price_bbox / page_number for matching SKUs.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireUser, ADMIN_ROLES } from "../_shared/auth.ts";
 import { PDFDocument } from "https://esm.sh/pdf-lib@1.17.1";
 
 const corsHeaders = {
@@ -31,6 +32,9 @@ Return JSON: {"products":[{product_code, price_value, row_bbox, price_bbox}]}`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const auth = await requireUser(req, ADMIN_ROLES);
+  if (!auth.ok) return auth.response;
 
   try {
     const url = new URL(req.url);

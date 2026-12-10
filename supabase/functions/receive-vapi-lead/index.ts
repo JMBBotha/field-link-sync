@@ -68,6 +68,8 @@ serve(async (req) => {
     // (Twilio Studio) may omit it — the endpoint only inserts a lead row.
     const apiKey = req.headers.get("x-api-key");
     const expectedKey = Deno.env.get("VAPI_WEBHOOK_SECRET");
+    // A caller without the key can still log a lead, but can never trigger a customer message or learn who the customer is.
+    const trusted = Boolean(expectedKey) && apiKey === expectedKey;
     if (expectedKey && apiKey && apiKey !== expectedKey) {
       console.error("[receive-vapi-lead] Invalid API key");
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -375,7 +377,7 @@ serve(async (req) => {
     async function finalizeEnriched(leadId: string, custId: string | null) {
       await notifyCompanyOfLead(leadId, customerName, mergedServiceType);
       let whatsappQueued = false;
-      const shouldSendWhatsapp = whatsapp_consent !== false &&
+      const shouldSendWhatsapp = trusted && whatsapp_consent !== false &&
         (call_duration_seconds === undefined || call_duration_seconds > 15);
       if (shouldSendWhatsapp && custId) {
         // Only queue if we don't already have a pending confirmation for this lead.
@@ -411,7 +413,7 @@ serve(async (req) => {
         success: true,
         enriched: true,
         lead_id: leadId,
-        customer_id: custId,
+        customer_id: trusted ? custId : undefined,
         whatsapp_queued: whatsappQueued,
       }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
@@ -469,7 +471,7 @@ serve(async (req) => {
 
     // --- Step 3: Queue WhatsApp confirmation ---
     let whatsappQueued = false;
-    const shouldSendWhatsapp = whatsapp_consent !== false && 
+    const shouldSendWhatsapp = trusted && whatsapp_consent !== false && 
       (call_duration_seconds === undefined || call_duration_seconds > 15);
 
     if (shouldSendWhatsapp && customerId) {
@@ -522,7 +524,7 @@ serve(async (req) => {
 
     console.log("[receive-vapi-lead] Success:", JSON.stringify(response));
 
-    return new Response(JSON.stringify(response), {
+    return new Response(JSON.stringify(trusted ? response : { success: true, lead_id: newLead.id }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

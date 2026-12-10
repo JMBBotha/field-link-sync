@@ -8,7 +8,7 @@
  * must not be used to publish a new brochure book for a brand.
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { requireUser } from "../_shared/auth.ts";
+import { requireUser, promptSafe } from "../_shared/auth.ts";
 import { pipePairFromText } from "./pipeSizes.ts";
 import { buildManualIndex, findManual } from "./pipeLock.ts";
 
@@ -36,7 +36,9 @@ Deno.serve(async (req) => {
   if (!auth.ok) return auth.response;
 
   try {
-    const { csv_text, supplier_id, supplier_name } = await req.json();
+    const { csv_text, supplier_id, supplier_name: rawSupplierName } = await req.json();
+    // Goes into the AI prompt: plain one-line name only.
+    const supplier_name = promptSafe(rawSupplierName, 80);
 
     if (!csv_text || !supplier_id) {
       return new Response(JSON.stringify({ error: "csv_text and supplier_id required" }), {

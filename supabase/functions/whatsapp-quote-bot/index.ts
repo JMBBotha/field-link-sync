@@ -30,7 +30,7 @@ serve(async (req: Request) => {
   const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   const whatsappToken = Deno.env.get("WHATSAPP_TOKEN") ?? "";
   const whatsappPhoneId = Deno.env.get("WHATSAPP_PHONE_ID") ?? "";
-  const verifyToken = Deno.env.get("WHATSAPP_VERIFY_TOKEN") || "becool-whatsapp-verify-2026";
+  const verifyToken = Deno.env.get("WHATSAPP_VERIFY_TOKEN") ?? "";
 
   // Webhook verification (GET from Meta)
   if (req.method === "GET") {
@@ -39,9 +39,9 @@ serve(async (req: Request) => {
     const token = url.searchParams.get("hub.verify_token");
     const challenge = url.searchParams.get("hub.challenge");
 
-    console.log("Verification request:", { mode, token, challenge });
+    console.log("Verification request:", { mode });
 
-    if (mode === "subscribe" && token === verifyToken) {
+    if (mode === "subscribe" && verifyToken && token === verifyToken) {
       console.log("Webhook verified successfully");
       return new Response(challenge, { status: 200, headers: corsHeaders });
     }
@@ -53,8 +53,18 @@ serve(async (req: Request) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     try {
-      const body = await req.json();
-      console.log("Incoming webhook:", JSON.stringify(body));
+      const rawBody = await req.text();
+      // Meta signs every delivery with the app secret; when it is configured, unsigned or forged posts are refused.
+      const appSecret = Deno.env.get("WHATSAPP_APP_SECRET");
+      if (appSecret) {
+        const sent = (req.headers.get("x-hub-signature-256") ?? "").replace(/^sha256=/, "");
+        const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(appSecret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+        const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
+        const expected = Array.from(new Uint8Array(mac)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        if (!sent || sent !== expected) return new Response("Invalid signature", { status: 401, headers: corsHeaders });
+      }
+      const body = JSON.parse(rawBody);
+      console.log("Incoming webhook received");
 
       const entry = body.entry?.[0];
       const change = entry?.changes?.[0];

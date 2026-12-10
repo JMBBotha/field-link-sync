@@ -536,6 +536,7 @@ export type Database = {
         Row: {
           call_report_token: string | null
           created_at: string
+          cron_token: string
           email_webhook_token: string
           id: number
           lead_call_token: string | null
@@ -544,6 +545,7 @@ export type Database = {
         Insert: {
           call_report_token?: string | null
           created_at?: string
+          cron_token?: string
           email_webhook_token?: string
           id?: number
           lead_call_token?: string | null
@@ -551,6 +553,7 @@ export type Database = {
         Update: {
           call_report_token?: string | null
           created_at?: string
+          cron_token?: string
           email_webhook_token?: string
           id?: number
           lead_call_token?: string | null

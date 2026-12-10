@@ -320,13 +320,8 @@ serve(async (req) => {
         customerId = newCustomer.id;
         console.log(`[receive-website-lead] Created new customer: ${customerId}`);
       }
-    } else if (email) {
-      await supabase
-        .from("customers")
-        .update({ email })
-        .eq("id", customerId)
-        .is("email", null);
     }
+    // An existing client record is never changed from the public form: the email typed here stays on the lead only.
 
     const geo = await geocode(address, mapboxToken);
 

@@ -1,3 +1,5 @@
+import { csvSafeText } from "@/lib/safeText";
+
 export const exportToCSV = (data: Record<string, any>[], filename: string) => {
   if (!data.length) return;
   const headers = Object.keys(data[0]);
@@ -7,7 +9,7 @@ export const exportToCSV = (data: Record<string, any>[], filename: string) => {
       headers
         .map((h) => {
           const val = row[h] ?? "";
-          const str = String(val).replace(/"/g, '""');
+          const str = csvSafeText(val).replace(/"/g, '""');
           return str.includes(",") || str.includes('"') || str.includes("\n") ? `"${str}"` : str;
         })
         .join(",")

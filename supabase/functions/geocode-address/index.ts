@@ -1,9 +1,14 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { requireUser, STAFF_ROLES } from '../_shared/auth.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
+
+  // Uses the paid map lookup: signed-in staff only.
+  const auth = await requireUser(req, STAFF_ROLES)
+  if (!auth.ok) return auth.response
 
   try {
     const token = Deno.env.get('MAPBOX_ACCESS_TOKEN')

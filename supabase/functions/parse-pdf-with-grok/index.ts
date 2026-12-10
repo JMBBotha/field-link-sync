@@ -1,3 +1,4 @@
+import { requireUser, OFFICE_ROLES, promptSafe } from "../_shared/auth.ts";
 // ─── Shared config values ───
 const SHARED_VAT_RATE = 0.15;
 const SHARED_MIN_PRICE = 0.01;
@@ -205,9 +206,13 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const auth = await requireUser(req, OFFICE_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await req.json();
-    const { supplier_id, supplier_name, supplier_type, chunk_index, chunk_total } = body;
+    const { supplier_id, supplier_type, chunk_index, chunk_total } = body;
+    const supplier_name = promptSafe(body.supplier_name, 80);
     // Optional vision mode (2026-10-07): one page image instead of text.
     const pageImageUrl: string | null =
       typeof body.page_image_url === "string" && /^(https:\/\/|data:image\/)/.test(body.page_image_url)

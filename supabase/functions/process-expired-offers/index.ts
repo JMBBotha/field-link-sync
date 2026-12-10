@@ -1,9 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { requireCronOrUser } from "../_shared/auth.ts";
 import { admin, corsHeaders, createNextOffer, escalate, json } from "../_shared/dispatch.ts";
 
 /** Cron: expires stale offers and cascades to the next candidate. */
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const auth = await requireCronOrUser(req);
+  if (!auth.ok) return auth.response;
   try {
     const db = admin();
 

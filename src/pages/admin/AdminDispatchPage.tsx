@@ -59,6 +59,7 @@ import DayCards, { BusyBlock } from "@/components/calendar/DayCards";
 import { hoursLabel, calendarText, salesCalendarPeople, mergedMinutes, type WorkWindow, type BlockedTime } from "@/components/calendar/calendarModel";
 import { TimeInput24 } from "@/components/ui/time-input-24";
 import AvailabilityPicker from "@/components/scheduling/AvailabilityPicker";
+import { escapeHtml } from "@/lib/safeText";
 
 // ─── Types ───
 interface Lead {
@@ -982,7 +983,7 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
       const marker = new mapboxgl.Marker(el)
         .setLngLat([lead.longitude, lead.latitude])
         .setPopup(new mapboxgl.Popup({ offset: 10 }).setHTML(
-          `<div style="font-size:12px;"><strong>${lead.customer_name}</strong><br/>${lead.service_type}<br/><span style="color:#888">${getSuburb(lead.customer_address)}</span></div>`
+          `<div style="font-size:12px;"><strong>${escapeHtml(lead.customer_name)}</strong><br/>${escapeHtml(lead.service_type)}<br/><span style="color:#888">${escapeHtml(getSuburb(lead.customer_address))}</span></div>`
         ))
         .addTo(mapRef.current!);
       markersRef.current.push(marker);
@@ -997,7 +998,7 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
       const marker = new mapboxgl.Marker(el)
         .setLngLat([loc.longitude, loc.latitude])
         .setPopup(new mapboxgl.Popup({ offset: 10 }).setHTML(
-          `<div style="font-size:12px;"><strong>📍 ${agent?.full_name || "Agent"}</strong><br/><span style="color:#888">Last seen: ${loc.last_updated ? format(new Date(loc.last_updated), "HH:mm") : "N/A"}</span></div>`
+          `<div style="font-size:12px;"><strong>📍 ${escapeHtml(agent?.full_name || "Agent")}</strong><br/><span style="color:#888">Last seen: ${loc.last_updated ? format(new Date(loc.last_updated), "HH:mm") : "N/A"}</span></div>`
         ))
         .addTo(mapRef.current!);
       markersRef.current.push(marker);

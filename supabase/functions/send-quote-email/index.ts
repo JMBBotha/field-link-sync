@@ -221,6 +221,8 @@ serve(async (req) => {
   // Prevent this branded sender from being used as an open relay.
   const auth = await requireUser(req);
   if (!auth.ok) return auth.response;
+  // An account with no staff role may not send mail from the company mailbox.
+  if (auth.userId && !auth.roles.length) return J({ error: "Insufficient permissions" }, 403);
 
   let currentSendId: string | null = null;
   try {
@@ -286,7 +288,10 @@ serve(async (req) => {
       const brand = await loadBrand(sb, b.quote_ids[0]);
       const sender = await loadSignaturePerson(sb, auth.userId);
       const dest = String(to || cust?.email || "").trim();
-      const unsubToken = crypto.randomUUID();
+      const { data: bundlePref } = dest
+        ? await sb.from("email_preferences").select("unsubscribe_token").eq("email", dest.toLowerCase()).maybeSingle()
+        : { data: null };
+      const unsubToken = bundlePref?.unsubscribe_token || crypto.randomUUID();
       const fnUrl = Deno.env.get("SUPABASE_URL")!.replace(".supabase.co", ".supabase.co/functions/v1");
       const unsubscribeUrl = `${fnUrl}/unsubscribe?token=${unsubToken}&email=${encodeURIComponent(dest)}`;
       const html = buildBundleHtml(brand, clientName, rows, url, unsubscribeUrl, renderSignatureHtml(sender, undefined, brand.sig));
@@ -296,7 +301,7 @@ serve(async (req) => {
       if (!dest) return J({ error: "Missing 'to' email address" }, 400);
       const { data: pref } = await sb.from("email_preferences").select("unsubscribed").eq("email", dest.toLowerCase()).maybeSingle();
       if (pref?.unsubscribed) return J({ success: false, skipped: true, reason: "Recipient has unsubscribed from marketing emails." });
-      await sb.from("email_preferences").upsert({ email: dest.toLowerCase(), unsubscribe_token: unsubToken, updated_at: new Date().toISOString() }, { onConflict: "email" });
+      if (!bundlePref?.unsubscribe_token) await sb.from("email_preferences").upsert({ email: dest.toLowerCase(), unsubscribe_token: unsubToken, updated_at: new Date().toISOString() }, { onConflict: "email" });
       const key = Deno.env.get("RESEND_API_KEY");
       if (!key?.trim()) return J({ error: "Email not configured", code: "EMAIL_NOT_CONFIGURED" }, 503);
       const mailbox = Deno.env.get("QUOTES_FROM_EMAIL") || "wcquotes@0800becool.co.za";
@@ -378,6 +383,11 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // A quote email must be for a quote of the sender's own company.
+    if (auth.userId && (!quoteId || !(await loadQuoteForSend(supabase, quoteId, auth.userId)))) {
+      return J({ error: "Quote not found" }, 404);
+    }
+
     // Check if recipient has unsubscribed
     const { data: pref } = await supabase
       .from("email_preferences")
@@ -402,14 +412,22 @@ serve(async (req) => {
     }
 
     // Generate token and upsert into email_preferences
-    const token = unsubscribeToken || crypto.randomUUID();
-
-    await supabase
+    // The opt-out token is made here (never taken from the request) and an existing one is kept,
+    // so nobody can replace another recipient's opt-out link.
+    const { data: prefRow } = await supabase
       .from("email_preferences")
-      .upsert(
-        { email: to.toLowerCase(), unsubscribe_token: token, updated_at: new Date().toISOString() },
-        { onConflict: "email" },
-      );
+      .select("unsubscribe_token")
+      .eq("email", to.toLowerCase())
+      .maybeSingle();
+    const token = prefRow?.unsubscribe_token || crypto.randomUUID();
+    if (!prefRow?.unsubscribe_token && reqBody.previewOnly !== true) {
+      await supabase
+        .from("email_preferences")
+        .upsert(
+          { email: to.toLowerCase(), unsubscribe_token: token, updated_at: new Date().toISOString() },
+          { onConflict: "email" },
+        );
+    }
 
     const supabaseFunctionsUrl = supabaseUrl.replace("https://", "https://").replace(".supabase.co", ".supabase.co/functions/v1");
     const unsubscribeUrl = `${supabaseFunctionsUrl}/unsubscribe?token=${token}&email=${encodeURIComponent(to)}`;

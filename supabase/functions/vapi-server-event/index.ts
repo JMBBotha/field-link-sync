@@ -179,6 +179,25 @@ function isValidLead(durationSeconds: number, messages: any[], transcript: strin
 
 // ─── WhatsApp via Twilio ───────────────────────────────────
 
+/** Confirms with Vapi that this call really took place with this number before anyone is messaged. */
+async function vapiCallMatches(callId: string, phone: string): Promise<boolean> {
+  const key = Deno.env.get("VAPI_PRIVATE_API_KEY");
+  if (!key || !callId) return false;
+  try {
+    const res = await fetch(`https://api.vapi.ai/call/${encodeURIComponent(callId)}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return false;
+    const found = await res.json();
+    const a = String(found?.customer?.number ?? "").replace(/\D/g, "").slice(-9);
+    const b = String(phone ?? "").replace(/\D/g, "").slice(-9);
+    return a.length === 9 && a === b;
+  } catch {
+    return false;
+  }
+}
+
 async function sendWhatsAppConfirmation(
   phone: string,
   customerName: string,
@@ -1505,7 +1524,14 @@ serve(async (req) => {
       // ─── Send WhatsApp confirmation DIRECTLY (no queue) ───
       let whatsappResult: { success: boolean; error?: string } = { success: false, error: "skipped" };
 
-      if (leadResult.success && leadResult.lead_id && durationSeconds > 15) {
+      const callVerified = leadResult.success && leadResult.lead_id && durationSeconds > 15
+        ? await vapiCallMatches(call.id || "", callerPhone)
+        : false;
+      if (leadResult.success && leadResult.lead_id && durationSeconds > 15 && !callVerified) {
+        console.warn("[vapi-server-event] WhatsApp confirmation skipped: the call could not be confirmed with Vapi");
+        whatsappResult = { success: false, error: "call not verified" };
+      }
+      if (callVerified) {
         whatsappResult = await sendWhatsAppConfirmation(
           callerPhone,
           callerName,

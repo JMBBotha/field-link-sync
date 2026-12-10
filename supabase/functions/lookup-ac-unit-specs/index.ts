@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { requireUser } from "../_shared/auth.ts";
+import { requireUser, STAFF_ROLES } from "../_shared/auth.ts";
 import { primaryModelCode as normalizeModelCode } from "../_shared/modelCode.ts";
 
 const corsHeaders = {
@@ -220,6 +220,9 @@ serve(async (req) => {
   try {
     const body = await req.json();
     if (body?.action === "ensure_media" || body?.action === "refetch_media") return await handleMedia(req, body);
+    // The research lookup is a paid service: signed-in staff only.
+    const auth = await requireUser(req, STAFF_ROLES);
+    if (!auth.ok) return auth.response;
     const { query } = body;
     if (!query || typeof query !== "string") {
       return new Response(JSON.stringify({ error: "query (model number or description) is required" }), {

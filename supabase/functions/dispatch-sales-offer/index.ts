@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { callerCanUseCompany } from "../_shared/auth.ts";
 import { admin, corsHeaders, createNextOffer, escalate, json, leadHasLocation, requireDispatcher, DEFAULT_RADIUS_KM } from "../_shared/dispatch.ts";
 import { companyIsActive } from "../_shared/companyActive.ts";
 
@@ -14,6 +15,8 @@ serve(async (req) => {
     const db = admin();
     const { data: leadCo } = await db.from("leads").select("company_id").eq("id", lead_id).maybeSingle();
     if (!leadCo) return json({ error: "Lead not found" }, 404);
+    // A dispatcher may only route leads of their own company.
+    if (!(await callerCanUseCompany(auth.userId, leadCo.company_id))) return json({ error: "Lead not found" }, 404);
     if (!(await companyIsActive(db, leadCo.company_id))) {
       return json({ success: true, skipped: true, reason: "company_archived" });
     }

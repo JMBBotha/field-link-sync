@@ -316,7 +316,10 @@ Deno.serve(async (req) => {
     const provided = req.headers.get("x-api-key");
     // When a shared secret is configured it is mandatory — a missing header
     // must NOT skip the check (previously it did, allowing anonymous ingest).
-    if (expected && provided !== expected) {
+    const bearer = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+    const trustedServer = bearer.length > 0 && bearer === Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    // No shared secret configured means nobody outside the backend may ingest (fail closed).
+    if (!trustedServer && (!expected || provided !== expected)) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

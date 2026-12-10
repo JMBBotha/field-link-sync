@@ -1000,9 +1000,9 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
       const custName = loc.customers?.name || "Customer";
       const popupHTML =
         `<div style="font-family:system-ui;font-size:12px;min-width:180px">
-           <div style="font-weight:600;color:#0066CC">📍 ${loc.label || "Location"}</div>
-           <div style="color:#111;margin-top:2px">${custName}</div>
-           <div style="color:#666;margin-top:2px">${loc.address || ""}</div>
+           <div style="font-weight:600;color:#0066CC">📍 ${escapeHtml(loc.label || "Location")}</div>
+           <div style="color:#111;margin-top:2px">${escapeHtml(custName)}</div>
+           <div style="color:#666;margin-top:2px">${escapeHtml(loc.address || "")}</div>
          </div>`;
 
       let marker = customerLocationMarkersRef.current.get(loc.id);

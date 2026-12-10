@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { callerCanUseCompany } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isWhatsAppConfigured, sendWhatsApp, toE164 } from "../_shared/whatsapp.ts";
 
@@ -42,8 +43,29 @@ serve(async (req) => {
     ]);
     if (!isAdmin && !isAgent && !isDispatcher) return json({ ok: false, error: "Forbidden" }, 403);
 
-    const { quoteId, quoteNumber, to, clientName, totalAmount, pdfBase64 } = await req.json();
+    const { quoteId, to, pdfBase64 } = await req.json();
     if (!to) return json({ ok: false, error: "Recipient number is required" }, 400);
+    if (!/^\+?\d{9,15}$/.test(String(to).replace(/[\s()-]/g, ""))) {
+      return json({ ok: false, error: "Enter a valid WhatsApp number" }, 400);
+    }
+    // The message is built from the saved quote of the sender's own company, never from request text.
+    if (!quoteId || !/^[0-9a-f-]{36}$/i.test(String(quoteId))) {
+      return json({ ok: false, error: "quoteId is required" }, 400);
+    }
+    const { data: quoteRow } = await admin
+      .from("quotes")
+      .select("id, company_id, quote_number, total, customer_id")
+      .eq("id", quoteId)
+      .maybeSingle();
+    if (!quoteRow || !(await callerCanUseCompany(userId, quoteRow.company_id))) {
+      return json({ ok: false, error: "Quote not found" }, 404);
+    }
+    const { data: custRow } = quoteRow.customer_id
+      ? await admin.from("customers").select("name, first_name, company_name").eq("id", quoteRow.customer_id).maybeSingle()
+      : { data: null };
+    const quoteNumber = String(quoteRow.quote_number || "");
+    const clientName = String(custRow?.first_name || custRow?.name || custRow?.company_name || "");
+    const totalAmount = Number(quoteRow.total || 0);
 
     if (!isWhatsAppConfigured()) {
       return json({ ok: false, error: "WhatsApp is not configured (missing Twilio credentials)" }, 400);
@@ -52,8 +74,20 @@ serve(async (req) => {
     // 1. Upload the PDF so Twilio can attach it as media.
     let mediaUrl: string | null = null;
     if (pdfBase64) {
-      const bytes = Uint8Array.from(atob(pdfBase64), (c) => c.charCodeAt(0));
-      const path = `${quoteId || "quote"}/${quoteNumber || "quote"}-${Date.now()}.pdf`;
+      if (typeof pdfBase64 !== "string" || pdfBase64.length > 14_000_000) {
+        return json({ ok: false, error: "The PDF is too large to send (10 MB limit)" }, 413);
+      }
+      let bytes: Uint8Array;
+      try {
+        bytes = Uint8Array.from(atob(pdfBase64), (c) => c.charCodeAt(0));
+      } catch {
+        return json({ ok: false, error: "The attachment is not a valid PDF" }, 400);
+      }
+      // %PDF header: only real PDFs go into storage.
+      if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46)) {
+        return json({ ok: false, error: "The attachment is not a valid PDF" }, 400);
+      }
+      const path = `${quoteRow.id}/${quoteNumber.replace(/[^A-Za-z0-9_-]/g, "_") || "quote"}-${Date.now()}.pdf`;
       const { error: upErr } = await admin.storage
         .from("quote-pdfs")
         .upload(path, bytes, { contentType: "application/pdf", upsert: true });

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { requireCronOrUser, callerCanUseCompany } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { renderReminderSignatureHtml, renderSignatureText } from "../_shared/emailSignature.ts";
 import { loadSignaturePerson, replyToFor } from "../_shared/signaturePerson.ts";
@@ -140,6 +141,10 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Emails clients through the company mail account: scheduler or admin only.
+  const auth = await requireCronOrUser(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -158,6 +163,10 @@ serve(async (req) => {
         .select("*, fb_contacts(name, email)")
         .eq("id", estimate_id)
         .single();
+      // A signed-in admin may only remind on their own company's estimate.
+      if (data && !(await callerCanUseCompany(auth.userId, (data as { company_id?: string | null }).company_id ?? null, auth.roles))) {
+        return new Response(JSON.stringify({ error: "Estimate not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
       if (data) estimates = [data];
     } else {
       // Batch: find estimates expiring in 7 days

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { callerCanUseCompany } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -215,6 +216,7 @@ serve(async (req) => {
       .single();
 
     if (customerError || !customer) throw new Error("Customer not found");
+    if (!(await callerCanUseCompany(userId, customer.company_id))) throw new Error("Customer not found");
 
     if (customer.notification_opt_in === false) {
       return new Response(JSON.stringify({
@@ -247,7 +249,12 @@ serve(async (req) => {
 
     const fullVariables: Record<string, string> = {
       customer_name: customer.name,
-      ...variables,
+      // Template values only: short plain text, no links or free-form messages.
+      ...Object.fromEntries(
+        Object.entries(variables || {})
+          .filter(([k]) => /^[a-z_]{1,40}$/.test(k))
+          .map(([k, v]) => [k, String(v ?? "").replace(/https?:\/\/\S+/gi, "").replace(/\s+/g, " ").trim().slice(0, 120)]),
+      ),
     };
 
     const { data: tokenData } = await supabase.rpc("get_or_create_customer_token", {
