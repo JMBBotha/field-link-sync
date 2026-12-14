@@ -12,7 +12,8 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { ACCEPT_ALERT_TYPE, resultMessage, sendInvoiceNow } from "@/lib/invoiceSendApproval";
 import NotificationsList, { notificationHref } from "./NotificationsList";
-import { alertLeadId, leadIsClosedForAlert, markFollowUpDone } from "./notificationFollowUp";
+import { markFollowUpDone } from "./notificationFollowUp";
+import { applyPatch, reopenPatch, resolvePatch, splitOpenHandled } from "./notificationResolve";
 import { useRole } from "@/hooks/useRole";
 import SoundControls from "./SoundControls";
 import { useHeartbeatAudience } from "@/hooks/useSalesHeartbeat";
@@ -26,7 +27,14 @@ interface Notification {
   read: boolean;
   related_id: string | null;
   created_at: string;
+  metadata?: Record<string, any> | null;
+  resolved_at?: string | null;
+  resolution?: string | null;
+  resolution_note?: string | null;
 }
+
+const OPEN_LIMIT = 50;
+const HANDLED_LIMIT = 30;
 
 const NotificationBell = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -53,38 +61,15 @@ const NotificationBell = () => {
   useEffect(() => {
     if (!userId) return;
 
+    // Open bells (not handled) and the most recently closed ones for the Handled tab.
+    // Bells whose lead / quote has moved on are closed by the database (auto_close_notifications).
     const fetchNotifications = async () => {
-      const { data } = await supabase
-        .from("notifications")
-        .select("*")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(20);
-      let list = (data as Notification[]) || [];
-      const leadIds = [...new Set(list.map((n) => alertLeadId(n)).filter((id): id is string => !!id))];
-      if (leadIds.length) {
-        const { data: leads } = await (supabase.from("leads") as any)
-          .select("id, dismissed_at, closed_at, archived_at, status, lead_status")
-          .in("id", leadIds);
-        const closed = new Set(((leads as any[]) || []).filter((row) => leadIsClosedForAlert(row)).map((row) => row.id as string));
-        if (closed.size) {
-          const toRead = list.filter((n) => !n.read && closed.has(alertLeadId(n) || "")).map((n) => n.id);
-          list = list.map((n) => closed.has(alertLeadId(n) || "")
-            ? { ...n, read: true, metadata: { ...(n as any).metadata, lead_closed: true } }
-            : n);
-          if (toRead.length) {
-            supabase.from("notifications").update({ read: true }).in("id", toRead);
-          }
-        }
-      }
-      // Follow-up nudges for quotes that are accepted / option not chosen / closed no longer show (old data too).
-      const fu = list.filter((n) => n.type === "sales_nudge" && (n as any).metadata?.stage === "followup" && n.related_id);
-      if (fu.length) {
-        const { data: qs } = await (supabase as any).from("quotes").select("id, followup_state, status").in("id", fu.map((n) => n.related_id));
-        const done = new Set(((qs as any[]) || []).filter((q) => q.followup_state === "closed" || ["accepted", "option_not_chosen", "declined", "superseded", "void"].includes(q.status)).map((q) => q.id));
-        list = list.filter((n) => !(fu.includes(n) && done.has(n.related_id!)));
-      }
-      setNotifications(list);
+      const base = () => (supabase.from("notifications") as any).select("*").eq("user_id", userId);
+      const [openRes, doneRes] = await Promise.all([
+        base().is("resolved_at", null).order("created_at", { ascending: false }).limit(OPEN_LIMIT),
+        base().not("resolved_at", "is", null).order("resolved_at", { ascending: false }).limit(HANDLED_LIMIT),
+      ]);
+      setNotifications([...((openRes.data as Notification[]) || []), ...((doneRes.data as Notification[]) || [])]);
     };
 
     fetchNotifications();
@@ -102,7 +87,7 @@ const NotificationBell = () => {
         },
         (payload) => {
           const n = payload.new as Notification;
-          setNotifications((prev) => [n, ...prev].slice(0, 20));
+          setNotifications((prev) => [n, ...prev]);
           // Quote accepted: tell the rep/admin straight away and offer to send the deposit invoice now
           if (n.type === ACCEPT_ALERT_TYPE) {
             const invoiceId = (n as any).metadata?.invoice_id || n.related_id;
@@ -166,7 +151,36 @@ const NotificationBell = () => {
     };
   }, [userId]);
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const { open: openList, handled: handledList } = splitOpenHandled(notifications);
+  const unreadCount = openList.filter((n) => !n.read).length;
+
+  const resolve = async (ids: string[], resolution: "handled" | "dismissed", note?: string) => {
+    if (!userId || ids.length === 0) return;
+    const patch = resolvePatch(resolution, note, userId);
+    setNotifications((prev) => applyPatch(prev, ids, patch));
+    ids.forEach((id) => markFollowUpDone(id));
+    const { error } = await (supabase.from("notifications") as any).update(patch).eq("user_id", userId).in("id", ids);
+    if (error) {
+      toast.error("Couldn't save that. Please try again.");
+      setNotifications((prev) => applyPatch(prev, ids, reopenPatch()));
+      return;
+    }
+    toast.success(ids.length === 1 ? (resolution === "handled" ? "Marked handled" : "Marked not needed") : `${ids.length} marked handled`, {
+      action: { label: "Undo", onClick: () => reopen(ids) },
+    });
+  };
+
+  const reopen = async (idOrIds: string | string[]) => {
+    const ids = Array.isArray(idOrIds) ? idOrIds : [idOrIds];
+    if (!userId || ids.length === 0) return;
+    const before = notifications.filter((n) => ids.includes(n.id));
+    setNotifications((prev) => applyPatch(prev, ids, reopenPatch()));
+    const { error } = await (supabase.from("notifications") as any).update(reopenPatch()).eq("user_id", userId).in("id", ids);
+    if (error) {
+      toast.error("Couldn't reopen that. Please try again.");
+      setNotifications((prev) => prev.map((n) => before.find((x) => x.id === n.id) || n));
+    }
+  };
 
   const markAsRead = async (id: string) => {
     await supabase.from("notifications").update({ read: true }).eq("id", id);
@@ -219,7 +233,10 @@ const NotificationBell = () => {
         onPointerLeave={(e) => { if (e.pointerType === "mouse") setOpen(false); }}
       >
         <NotificationsList
-          notifications={notifications}
+          notifications={openList}
+          handled={handledList}
+          onResolve={resolve}
+          onReopen={reopen}
           hideLeadsFilter={techOnly}
           role={roleRef.current}
           onMarkAsRead={markAsRead}
