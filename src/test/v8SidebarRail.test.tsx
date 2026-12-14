@@ -161,7 +161,7 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     const created = vi.fn(); const asked = vi.fn(); state.mandy = asked;
     show({ onCreateLead: created });
     expect(halo().className).toContain("w-[88px]");
-    for (const name of ["Home", "Jobs", "Stock", "Schedule", "More"]) expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    for (const name of ["Home", "Jobs", "Stock", "More"]) expect(screen.getByRole("button", { name })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Invoices, 2 · R\s12\s345 overdue$/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Create lead" })); expect(created).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Ask Mandy" })); expect(asked).toHaveBeenCalledTimes(1);

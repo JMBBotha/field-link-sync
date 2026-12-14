@@ -78,7 +78,7 @@ describe("richer-halo tablet and desktop sidebar", () => {
 
   it("keeps sales off the company live map and keeps the approved primary labels", () => {
     expect(v8Primary("sales").map((l) => l.label)).toEqual(["Home", "Pipeline", "Quotes", "Schedule", "Clients"]);
-    expect(v8Primary("admin").map((l) => l.label)).toEqual(["Home", "Jobs", "Invoices", "Stock", "Schedule"]);
+    expect(v8Primary("admin").map((l) => l.label)).toEqual(["Home", "Jobs", "Invoices", "Stock"]);
     expect(v8Primary("sales").some((l) => l.path === "/admin/map")).toBe(false);
     expect(v8More("sales").flatMap((g) => g.links).some((l) => l.path === "/admin/map")).toBe(false);
     expect(v8Tabs("sales").some((l) => l.path === "/admin/map")).toBe(false);

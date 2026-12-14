@@ -10,7 +10,7 @@ describe("v8 Simple navigation", () => {
     expect(v8RoleOf({ isAdmin: true, isDispatcher: false, isFieldAgent: false, isSalesRep: false, isMainCo: false })).toBe("owner");
   });
   it("admin pins 6 areas incl. Quotes + Invoices; techs never see leads; owners no Platform", () => {
-    expect(v8Primary("admin").map((l) => l.label)).toEqual(["Home", "Jobs", "Invoices", "Stock", "Schedule"]);
+    expect(v8Primary("admin").map((l) => l.label)).toEqual(["Home", "Jobs", "Invoices", "Stock"]);
     expect(v8Primary("sales").map((l) => l.label)).toEqual(["Home", "Pipeline", "Quotes", "Schedule", "Clients"]);
     expect(all("tech").some((p) => /dispatch|leads|pipeline|customers/.test(p))).toBe(false);
     expect(v8More("owner").some((g) => g.title.startsWith("Platform"))).toBe(false);
@@ -31,9 +31,11 @@ describe("v8 Simple navigation", () => {
     for (const dead of ["/admin/payments", "/admin/projects", "/admin/portal", "/admin/whatsapp", "/admin/dispatch", "/admin/network-agents", "/admin/price-lists", "/admin/consumables", "/admin/brochures", "/admin/analytics", "/admin/cashflow"]) expect(paths).not.toContain(dead);
     const key = (p: string) => (p.includes("tab=") ? p : p.split("?")[0]);
     expect(new Set(paths.map(key)).size).toBe(paths.length);
-    expect(v8Tabs("admin").map((l) => l.label)).toEqual(["Home", "Jobs", "Invoices", "Schedule"]);
+    expect(v8Tabs("admin").map((l) => l.label)).toEqual(["Home", "Jobs", "Invoices"]);
     expect(v8Tabs("sales").map((l) => l.label)).toEqual(["Home", "Pipeline", "Quotes", "Clients"]);
-    expect(v8IsActive(v8Primary("admin").find((l) => l.label === "Schedule")!, "/admin/jobs", "?tab=dispatch")).toBe(true);
+    // Old Schedule links land on /admin/jobs?tab=dispatch, which is the Jobs page: Jobs is highlighted there.
+    expect(v8IsActive(v8Primary("admin").find((l) => l.label === "Jobs")!, "/admin/jobs", "?tab=dispatch")).toBe(true);
+    expect(v8Tabs("tech").map((l) => l.label)).toEqual(["Today", "Schedule", "Earnings"]);
     const mgr = v8More("owner", { manager: true }).flatMap((x) => x.links).map((l) => l.path);
     expect(mgr).not.toContain("/admin/money");
     expect(mgr).not.toContain("/admin/settings");

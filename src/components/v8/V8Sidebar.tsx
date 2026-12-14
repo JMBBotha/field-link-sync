@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import {
   Home, KanbanSquare, CalendarDays, Users, Wallet, Briefcase, MoreHorizontal, Bell, Plus, LogOut, X, ChevronDown,
   MapPin, PenLine, HelpCircle, Settings, BookOpen, FileText, Inbox, Phone, BarChart3, ShoppingBag, Package, Building2, Tag, Upload,
-  Search, Sparkle, PanelLeftClose, PanelLeftOpen,
+  Sparkle, PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { openMandyVoice } from "@/lib/mandy/registry";
@@ -62,7 +62,8 @@ interface Props {
 }
 
 /** Field Lynk v8 Simple sidebar ("New" layout). Classic stays one click away via the layout toggle. */
-export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpen, onMobileClose }: Props) {
+// onSearch is kept in the props so callers stay unchanged; the sidebar search bar was removed (Johan 14 Dec 06:56). Header Search and Ctrl/Cmd+K stay.
+export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobileClose }: Props) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const role = useV8Role();
@@ -126,14 +127,6 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
       </button>
       <button type="button" data-testid="v8-create-lead" className="v8-leads tone-blue w-10 justify-center px-0" onClick={createLead} title="Create lead" aria-label="Create lead"><Plus className="h-4 w-4" /></button>
     </div>
-  );
-
-  const searchRow = onSearch && (
-    <button type="button" data-testid="v8-side-search" onClick={() => { onSearch(); onMobileClose?.(); }}
-      className="v8-user v8-side-search mb-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm">
-      <Search className="h-4 w-4 shrink-0" /><span className="flex-1 truncate">Search clients, jobs, quotes…</span>
-      <kbd className="hidden lg:inline rounded border px-1.5 text-[10px] v8-border">⌘K</kbd>
-    </button>
   );
 
   const meLinks = mgmt && (meOpen || me.some((l) => v8IsActive(l, pathname, search))) && (
@@ -244,7 +237,6 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
       {exp ? (
       <div className="v8-foot space-y-1 px-3 pb-3 pt-2" data-testid="v8-foot">
         {leadsRow}
-        {searchRow}
         {!tech && (
           <button type="button" data-testid="v8-ask-mandy" onClick={askMandy} className="v8-sub" title="Talk to the operations assistant">
             <Sparkle className="h-4 w-4" />Ask Mandy
@@ -267,7 +259,6 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
       ) : (
       <div className="space-y-1 px-3 pb-2 pt-1">
         {leadsRow}
-        {searchRow}
         {!tech && (
           <button type="button" data-testid="v8-ask-mandy" onClick={askMandy} className="v8-sub" title="Talk to the operations assistant">
             <Sparkle className="h-4 w-4" />Ask Mandy
