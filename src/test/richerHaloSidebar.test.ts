@@ -65,11 +65,15 @@ describe("richer-halo tablet and desktop sidebar", () => {
     expect(side).toContain('"flex-1 overflow-y-auto px-2", exp ? "v8-navlist mt-2" : "mt-[13px]"');
     expect(css).not.toContain("min-height: 43px");
     expect(css).not.toContain("height: 43px");
-    // Option A rows: 44px with a 4px gap. Option B rail: 72px rows with an 8px gap.
-    expect(css).toMatch(/\.v8-richer-halo \.v8-navlist \{[^}]*gap: 4px/);
-    expect(css).toMatch(/\.v8-richer-halo \.v8-navlist \.v8-nav \{[^}]*min-height: 44px/);
+    // Tighter spacing (Johan, 14 Dec): expanded rows 36px with a 2px gap; group headers and sub-links 28px.
+    // Option B rail: 60px rows with an 8px gap, 40px footer buttons.
+    expect(css).toMatch(/\.v8-richer-halo \.v8-navlist \{[^}]*gap: 2px/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-navlist \.v8-nav \{[^}]*min-height: 36px/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-groups \.v8-group \{[^}]*min-height: 28px/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-subrow \{[^}]*min-height: 28px/);
     expect(css).toMatch(/\.v8-richer-halo \.v8-railnav \{[^}]*gap: 8px/);
-    expect(css).toMatch(/\.v8-richer-halo \.v8-rail-item \{[^}]*height: 72px/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-rail-item \{[^}]*height: 60px/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-rail-btn \{[^}]*height: 40px/);
   });
 
   it("keeps sales off the company live map and keeps the approved primary labels", () => {

@@ -146,9 +146,14 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     const pill = screen.getByTestId("v8-invoices-overdue");
     expect(pill.className).toContain("v8-overdue");
     expect(pill.textContent).toContain("3");
-    expect(pill.textContent).toMatch(/R\s12\s345 overdue/);
+    expect(pill.textContent).toMatch(/R\s12\s345\s?overdue/);
     const css = readFileSync("src/components/v8/v8.css", "utf8");
     expect(css).toMatch(/\.v8-overdue \{[^}]*background: #DC2626; color: #fff/);
+    // One line: "3 · R 12 345 overdue", full text kept in title and aria-label.
+    expect(pill.textContent).toMatch(/^3·R\s12\s345overdue$/);
+    expect(pill).toHaveAttribute("title", expect.stringMatching(/^3 · R\s12\s345 overdue$/));
+    expect(pill).toHaveAttribute("aria-label", expect.stringMatching(/^3 · R\s12\s345 overdue$/));
+    expect(css).toMatch(/\.v8-richer-halo \.v8-overdue \{[^}]*flex-direction: row/);
   });
 
   it("collapsed rail: icon-over-label items, labelled controls, More flyout with the groups, Escape closes", async () => {
