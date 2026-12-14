@@ -155,7 +155,10 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     expect(pill.textContent).toMatch(/^3·R\s12\s345overdue$/);
     expect(pill).toHaveAttribute("title", expect.stringMatching(/^3 · R\s12\s345 overdue$/));
     expect(pill).toHaveAttribute("aria-label", expect.stringMatching(/^3 · R\s12\s345 overdue$/));
-    expect(css).toMatch(/\.v8-richer-halo \.v8-overdue \{[^}]*flex-direction: row/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-overdue[^{]*\{[^}]*flex-direction: row/);
+    // Phone drawer (Johan 14 Dec 07:18): same one-line pill, "Invoices" label never squeezed.
+    expect(css).toMatch(/\.v8-drawer \.v8-overdue[^{]*\{[^}]*flex-direction: row/);
+    expect(css).toMatch(/\.v8-drawer \.v8-nav > \.v8-nav-label \{ flex: none; \}/);
   });
 
   it("collapsed rail: icon-over-label items, labelled controls, More flyout with the groups, Escape closes", async () => {
