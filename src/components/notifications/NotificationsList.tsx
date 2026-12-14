@@ -11,6 +11,7 @@ import CallRecordingPlayer from "@/components/calls/CallRecordingPlayer";
 import InvoiceApprovalActions from "@/components/invoicing/InvoiceApprovalActions";
 import { ACCEPT_ALERT_TYPE, SEND_BLOCKED_TYPE } from "@/lib/invoiceSendApproval";
 import { groupNotifications } from "./groupNotifications";
+import { SECTION_PREVIEW, groupIntoSections, type SectionKey } from "./notificationSections";
 import { canMarkRead, getFollowUpIds, markFollowUpDone, requiresFollowUp } from "./notificationFollowUp";
 import { applicantNotice, type SignupApplicant } from "@/lib/applicantNotice";
 import { NOTE_MAX, resolutionLabel, resolutionNoteText } from "./notificationResolve";
@@ -34,7 +35,7 @@ interface NotificationsListProps {
   onMarkAsRead: (id: string) => void;
   onMarkAllRead: (ids?: string[]) => void;
   onClose: () => void;
-  /** Techs never see the Leads filter (lead rule, 13 Oct). */
+  /** Kept for older callers; sections replaced the Leads filter. */
   hideLeadsFilter?: boolean;
   /** Signed-in role for tap targets (sales reps never go to the office dispatch board). */
   role?: "admin" | "sales" | "tech";
@@ -44,6 +45,8 @@ interface NotificationsListProps {
   onResolve?: (ids: string[], resolution: "handled" | "dismissed", note?: string) => void;
   /** Put a closed bell back on the open list. */
   onReopen?: (id: string) => void;
+  /** Full notifications page: taller list and no "View all" link at the bottom. */
+  fullPage?: boolean;
 }
 
 const typeIcons: Record<string, typeof Bell> = {
@@ -72,17 +75,7 @@ const CHANGE_REQUEST_TYPES = new Set([
 ]);
 
 
-type FilterKey = "all" | "quotes" | "invoices" | "jobs" | "leads" | "calls" | "handled";
-
-const FILTERS: { key: FilterKey; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "quotes", label: "Quotes" },
-  { key: "invoices", label: "Invoices" },
-  { key: "jobs", label: "Jobs" },
-  { key: "leads", label: "Leads" },
-  { key: "calls", label: "Calls" },
-  { key: "handled", label: "Handled" },
-];
+type FilterKey = "open" | "handled";
 
 const categoryOf = (type: string): FilterKey => {
   const t = (type || "").toLowerCase();
@@ -225,16 +218,21 @@ const NotificationsList = ({
   onMarkAsRead,
   onMarkAllRead,
   onClose,
-  hideLeadsFilter,
   role: roleProp,
   handled = [],
   onResolve,
   onReopen,
+  fullPage,
 }: NotificationsListProps) => {
   const navigate = useNavigate();
   const role: NotifRole = roleProp ?? (window.location.pathname.startsWith("/field") ? "tech" : "admin");
   const [openBody, setOpenBody] = useState<Set<string>>(new Set());
-  const [filter, setFilter] = useState<FilterKey>("all");
+  const [filter, setFilter] = useState<FilterKey>("open");
+  // Sections (open list): collapsed groups, groups showing all items, and the group being marked handled
+  const [collapsed, setCollapsed] = useState<Set<SectionKey>>(new Set());
+  const [showAll, setShowAll] = useState<Set<SectionKey>>(new Set());
+  const [confirmSection, setConfirmSection] = useState<SectionKey | null>(null);
+  const [sectionNote, setSectionNote] = useState("");
   const [followUps, setFollowUps] = useState<Set<string>>(() => getFollowUpIds());
   const [swipeId, setSwipeId] = useState<string | null>(null);
   const [swipeX, setSwipeX] = useState(0);
@@ -247,20 +245,17 @@ const NotificationsList = ({
   const [allNote, setAllNote] = useState("");
   const canResolve = !!onResolve;
 
-  const counts = useMemo(() => {
-    const map: Record<FilterKey, number> = { all: notifications.length, quotes: 0, invoices: 0, jobs: 0, leads: 0, calls: 0, handled: handled.length };
-    notifications.forEach((n) => {
-      const c = categoryOf(n.type);
-      if (c !== "all") map[c] += 1;
-    });
-    return map;
-  }, [notifications, handled]);
+  const handledView = filter === "handled";
+  const visible = handledView ? handled : notifications;
+  const sections = useMemo(() => groupIntoSections(notifications), [notifications]);
+  const toggleSet = <T,>(set: Set<T>, k: T) => { const n = new Set(set); n.has(k) ? n.delete(k) : n.add(k); return n; };
 
-  const visible = useMemo(
-    () => (filter === "handled" ? handled : filter === "all" ? notifications : notifications.filter((n) => categoryOf(n.type) === filter)),
-    [notifications, handled, filter]
-  );
-  const openInView = filter === "handled" ? [] : visible;
+  const saveSection = (ids: string[]) => {
+    if (!onResolve || ids.length === 0) return;
+    onResolve(ids, "handled", sectionNote);
+    setConfirmSection(null);
+    setSectionNote("");
+  };
 
   const startMark = (id: string, resolution: "handled" | "dismissed") => { setMarking({ id, resolution }); setNote(""); };
   const saveMark = () => {
@@ -270,8 +265,8 @@ const NotificationsList = ({
     setNote("");
   };
   const saveAll = () => {
-    if (!onResolve || openInView.length === 0) return;
-    onResolve(openInView.map((n) => n.id), "handled", allNote);
+    if (!onResolve || notifications.length === 0) return;
+    onResolve(notifications.map((n) => n.id), "handled", allNote);
     setConfirmAll(false);
     setAllNote("");
   };
@@ -537,11 +532,11 @@ const NotificationsList = ({
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex flex-col h-[min(34rem,calc(100dvh-5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] sm:h-[28rem] sm:max-h-[80vh]">
+      <div className={fullPage ? "flex flex-col h-[calc(100dvh-9rem)] min-h-[24rem]" : "flex flex-col h-[calc(100dvh-5.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[40rem] sm:max-h-[calc(100dvh-6rem)]"}>
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b">
           <h3 className="font-semibold text-sm">Notifications</h3>
-          {canResolve && filter !== "handled" && openInView.length > 0 && (
+          {canResolve && !handledView && notifications.length > 0 && (
             <Button variant="ghost" size="sm" className="text-xs h-7" data-testid="notif-mark-all-handled" onClick={() => { setConfirmAll(true); setAllNote(""); }}>
               <CheckCheck className="h-3 w-3 mr-1" />
               Mark all handled
@@ -575,7 +570,7 @@ const NotificationsList = ({
         {confirmAll && canResolve && (
           <div data-testid="notif-confirm-all" className="shrink-0 border-b bg-accent/40 px-4 py-3 space-y-2">
             <p className="text-sm font-medium">
-              Mark {openInView.length} {filter === "all" ? "" : `${FILTERS.find((f) => f.key === filter)?.label.toLowerCase()} `}notification{openInView.length === 1 ? "" : "s"} as handled?
+              Mark {notifications.length} notification{notifications.length === 1 ? "" : "s"} as handled?
             </p>
             <p className="text-xs text-foreground/70">They move to the Handled tab. Nothing is deleted, and you can reopen any of them.</p>
             <input data-testid="notif-all-note" maxLength={NOTE_MAX} value={allNote} onChange={(e) => setAllNote(e.target.value)}
@@ -587,36 +582,34 @@ const NotificationsList = ({
           </div>
         )}
 
-        {/* Filters */}
-        <div className="relative shrink-0 border-b">
-        <div data-testid="notif-tabs" className="flex gap-1 overflow-x-auto px-3 py-2 pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {FILTERS.filter((f) => !(hideLeadsFilter && f.key === "leads") && (f.key !== "handled" || canResolve)).map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => { setFilter(f.key); setConfirmAll(false); setMarking(null); }}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                filter === f.key
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-foreground/80 hover:bg-accent"
-              }`}
-            >
-              {f.label}
-              {counts[f.key] > 0 && <span className="ml-1 opacity-70">{counts[f.key]}</span>}
-            </button>
-          ))}
-        </div>
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-popover to-transparent" />
-        </div>
+        {/* Open / Handled */}
+        {canResolve && (
+          <div data-testid="notif-tabs" className="shrink-0 flex gap-1 border-b px-3 py-2">
+            {([{ key: "open", label: "Open", n: notifications.length }, { key: "handled", label: "Handled", n: handled.length }] as const).map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => { setFilter(f.key); setConfirmAll(false); setConfirmSection(null); setMarking(null); }}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                  filter === f.key ? "bg-primary text-primary-foreground" : "bg-muted text-foreground/80 hover:bg-accent"
+                }`}
+              >
+                {f.label}
+                {f.n > 0 && <span className="ml-1 opacity-70">{f.n}</span>}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* List */}
         <ScrollArea className="flex-1 min-h-0 h-full">
           {visible.length === 0 ? (
             <div className="py-8 text-center text-muted-foreground text-sm">
               <Bell className="h-8 w-8 mx-auto mb-2 opacity-30" />
-              <p>{filter === "handled" ? "Nothing handled yet" : filter === "all" ? (canResolve ? "All clear — nothing open" : "No notifications yet") : `No open ${filter} notifications`}</p>
+              <p>{handledView ? "Nothing handled yet" : canResolve ? "All clear — nothing open" : "No notifications yet"}</p>
             </div>
           ) : (
+            handledView ? (
             <div className="divide-y">
               {groupNotifications(visible).map((g) => {
                 if (g.items.length === 1) return <div key={g.items[0].id}>{renderRow(g.items[0])}</div>;
@@ -650,20 +643,76 @@ const NotificationsList = ({
                 );
               })}
             </div>
+            ) : (
+            <div data-testid="notif-sections">
+              {sections.map((sec) => {
+                const isCollapsed = collapsed.has(sec.key);
+                const all = showAll.has(sec.key);
+                const shown = all ? sec.items : sec.items.slice(0, SECTION_PREVIEW);
+                const unread = sec.items.filter((x) => !x.read).length;
+                const confirming = confirmSection === sec.key;
+                return (
+                  <section key={sec.key} data-testid={`notif-section-${sec.key}`} className="border-b last:border-b-0">
+                    <div className="sticky top-0 z-10 flex items-center gap-1 bg-muted/95 backdrop-blur px-2 py-1 border-b">
+                      <button type="button" aria-expanded={!isCollapsed} data-testid={`notif-section-toggle-${sec.key}`}
+                        onClick={() => { setCollapsed((p) => toggleSet(p, sec.key)); if (confirming) setConfirmSection(null); }}
+                        className="flex flex-1 min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1.5 text-left hover:bg-accent/60">
+                        <ChevronRight className={`h-4 w-4 shrink-0 text-foreground/60 transition-transform ${isCollapsed ? "" : "rotate-90"}`} />
+                        <span className="truncate text-[13px] font-semibold text-foreground">{sec.label}</span>
+                        <span data-testid={`notif-section-count-${sec.key}`} className="shrink-0 rounded-full bg-background px-1.5 text-[11px] font-semibold text-foreground/80 border">{sec.items.length}</span>
+                        {unread > 0 && <span className="shrink-0 h-2 w-2 rounded-full bg-primary" aria-label={`${unread} new`} />}
+                      </button>
+                      {canResolve && !isCollapsed && (
+                        <button type="button" data-testid={`notif-section-mark-all-${sec.key}`}
+                          onClick={() => { setConfirmSection(confirming ? null : sec.key); setSectionNote(""); setConfirmAll(false); }}
+                          className="shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium text-primary hover:bg-primary/10">
+                          <CheckCheck className="h-3 w-3" />Mark all handled
+                        </button>
+                      )}
+                    </div>
+                    {confirming && !isCollapsed && (
+                      <div data-testid={`notif-section-confirm-${sec.key}`} className="border-b bg-accent/40 px-4 py-2.5 space-y-2">
+                        <p className="text-sm font-medium">Mark {sec.items.length} in "{sec.label}" as handled?</p>
+                        <input maxLength={NOTE_MAX} value={sectionNote} onChange={(e) => setSectionNote(e.target.value)}
+                          placeholder="Note (optional)" className="w-full rounded-md border bg-background px-2.5 py-1.5 text-sm" />
+                        <div className="flex gap-1.5">
+                          <Button size="sm" className="h-7 text-xs" data-testid={`notif-section-confirm-yes-${sec.key}`}
+                            onClick={() => saveSection(sec.items.map((x) => x.id))}>Yes, mark handled</Button>
+                          <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setConfirmSection(null)}>Cancel</Button>
+                        </div>
+                      </div>
+                    )}
+                    {!isCollapsed && (
+                      <>
+                        <div className="divide-y">{shown.map((x) => <div key={x.id}>{renderRow(x)}</div>)}</div>
+                        {sec.items.length > SECTION_PREVIEW && (
+                          <button type="button" data-testid={`notif-section-more-${sec.key}`}
+                            onClick={() => setShowAll((p) => toggleSet(p, sec.key))}
+                            className="w-full px-4 py-2 text-left text-xs font-medium text-primary hover:bg-accent/50">
+                            {all ? "Show fewer" : `Show all ${sec.items.length}`}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+            )
           )}
         </ScrollArea>
 
-        <button
+        {!fullPage && <button
           type="button"
           onClick={() => {
             onClose();
-            navigate(viewAllHref(role));
+            navigate(role === "tech" ? "/field/notifications" : "/admin/notifications-list");
           }}
           data-testid="notif-view-all"
           className="shrink-0 w-full px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-xs font-medium text-primary hover:bg-accent/50 border-t text-left"
         >
           View all →
-        </button>
+        </button>}
       </div>
     </TooltipProvider>
   );
