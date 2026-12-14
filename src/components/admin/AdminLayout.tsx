@@ -218,12 +218,7 @@ const AdminLayout = () => {
   if (!allowed) return null;
 
 
-  return (
-    <div className="app-surface flex h-screen h-[100dvh] flex-col overflow-hidden">
-      {!isClassic && (
-        <NewAdminHeader pageTitle={pageTitle} onMenu={() => setMobileMenuOpen(true)} onSearch={() => setSearchOpen(true)} onCreateLead={() => setShowCreateLead(true)} resolvedTheme={resolvedTheme} toggleTheme={toggleTheme} />
-      )}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+  const sidebarEl = (
       <SidebarC
         onSearch={() => setSearchOpen(true)}
         onCreateLead={() => setShowCreateLead(true)}
@@ -232,7 +227,8 @@ const AdminLayout = () => {
         mobileOpen={mobileMenuOpen}
         onMobileClose={() => setMobileMenuOpen(false)}
       />
-
+  );
+  const column = (
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {isClassic && (
         <header style={{ paddingTop: "env(safe-area-inset-top, 0px)" }} className="v8-bar-hdr box-content shrink-0 h-14 border-b flex items-center justify-between px-2 sm:px-4 gap-2 z-20 bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
@@ -344,8 +340,25 @@ const AdminLayout = () => {
         </div>
         <BottomNavC onOpenMenu={() => setMobileMenuOpen(true)} />
       </div>
-      </div>
+  );
 
+  return (
+    <div className="app-surface flex h-screen h-[100dvh] flex-col overflow-hidden">
+      {isClassic ? (
+        <div className="flex min-h-0 flex-1 overflow-hidden">
+          {sidebarEl}
+          {column}
+        </div>
+      ) : (
+        /* v8 layout: the sidebar runs the full height (its 64px logo band is the top-left of an L-shape) and the header sits over the content column only. */
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+          {sidebarEl}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            <NewAdminHeader pageTitle={pageTitle} onMenu={() => setMobileMenuOpen(true)} onSearch={() => setSearchOpen(true)} onCreateLead={() => setShowCreateLead(true)} resolvedTheme={resolvedTheme} toggleTheme={toggleTheme} />
+            {column}
+          </div>
+        </div>
+      )}
 
       <CreateLeadDialog open={showCreateLead} onOpenChange={setShowCreateLead} />
       <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />

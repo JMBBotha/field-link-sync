@@ -34,7 +34,7 @@ describe("richer-halo tablet and desktop sidebar", () => {
   });
 
   it("styles the persistent sidebar and the harness menu, not the phone drawer", () => {
-    expect(side).toContain('className="v8-richer-halo hidden lg:block h-full w-[232px] shrink-0"');
+    expect(side).toContain('className={cn("v8-richer-halo hidden lg:block h-full shrink-0", collapsed ? "w-[88px]" : "w-[240px]")}');
     expect(side).toContain('className="v8-drawer absolute inset-y-0 left-0');
     expect(side).not.toMatch(/v8-drawer[^"]*v8-richer-halo/);
     expect(side).toContain("Field Lynk");
@@ -48,8 +48,9 @@ describe("richer-halo tablet and desktop sidebar", () => {
     expect(harness).not.toContain('background: "rgba(255,255,255,.94)"');
     expect(harness).toContain('map={sp.get("map") === "1"}');
     expect(frame).toMatch(/map = true/);
+    // Sidebar layout preview: the sidebar runs the full height, the header sits over the content column.
     expect(layout.indexOf("<NewAdminHeader")).toBeGreaterThan(0);
-    expect(layout.indexOf("<NewAdminHeader")).toBeLessThan(layout.indexOf("<SidebarC"));
+    expect(layout.indexOf("<SidebarC")).toBeLessThan(layout.indexOf("<NewAdminHeader"));
   });
 
   it("uses Kasboek row proportions and keeps the halo chrome", () => {
@@ -61,10 +62,14 @@ describe("richer-halo tablet and desktop sidebar", () => {
     expect(css).toMatch(/\.v8-role-side nav \{[^}]*gap: 0/);
     expect(css).toContain(".v8-drawer button.v8-nav");
     expect(css).toContain("min-height: 40px");
-    expect(side).toContain('className="mt-[13px] flex-1 overflow-y-auto px-2"');
+    expect(side).toContain('"flex-1 overflow-y-auto px-2", exp ? "v8-navlist mt-2" : "mt-[13px]"');
     expect(css).not.toContain("min-height: 43px");
     expect(css).not.toContain("height: 43px");
-    expect(css).not.toContain("gap: 8px");
+    // Option A rows: 44px with a 4px gap. Option B rail: 72px rows with an 8px gap.
+    expect(css).toMatch(/\.v8-richer-halo \.v8-navlist \{[^}]*gap: 4px/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-navlist \.v8-nav \{[^}]*min-height: 44px/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-railnav \{[^}]*gap: 8px/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-rail-item \{[^}]*height: 72px/);
   });
 
   it("keeps sales off the company live map and keeps the approved primary labels", () => {

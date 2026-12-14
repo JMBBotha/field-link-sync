@@ -1,8 +1,9 @@
-import { useNavigate } from "react-router-dom";
-import { Menu, Sun, Moon, Sparkle, Plus, MoreVertical, FileText, Receipt, Bell as BellIcon } from "lucide-react";
+import { Menu, Sun, Moon, Sparkle, Plus, MoreVertical } from "lucide-react";
 import HeaderSearchButton from "@/components/shared/HeaderSearchButton";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+import { useNavCollapsed } from "@/components/v8/useNavCollapsed";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import { StatusUndoButton } from "@/components/shared/StatusUndo";
 import BackButton from "@/components/shared/BackButton";
@@ -16,11 +17,12 @@ import { MyAvailabilitySwitch } from "@/components/availability/AvailabilitySwit
 import { LocationShareButton } from "@/components/availability/LocationShareCard";
 
 /** v7 header (NEW layout only; Classic keeps its own header in AdminLayout). Same actions, new arrangement:
- *  title · wide search (⌘K) · Ask Mandy · undo · bell · theme · orange "+ New" · who chip. */
+ *  title · search (⌘K) · undo · bell · theme · who chip. Ask Mandy and "+ New" left the bar for the sidebar
+ *  (Ask Mandy footer row, Create lead "+"); the phone "More" menu below keeps them for small screens. */
 export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLead, resolvedTheme, toggleTheme }: {
   pageTitle: string; onMenu: () => void; onSearch: () => void; onCreateLead: () => void; resolvedTheme: string; toggleTheme: () => void;
 }) {
-  const navigate = useNavigate();
+  const [navCollapsed] = useNavCollapsed();
   const { isAdmin, isDispatcher, isFieldAgent } = useRole();
   const { isSalesRep } = useSalesRep();
   const techOnly = isFieldAgent && !isAdmin && !isDispatcher;
@@ -31,33 +33,19 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
       <div className={V8_HEADER_ROW_CLASS}>
       <BackButton />
       <Button variant="ghost" size="icon" onClick={onMenu} className={`lg:hidden shrink-0 h-9 w-9 ${ghost}`} aria-label="Menu"><Menu className="h-5 w-5" /></Button>
-      <CompanyLogo data-testid="header-logo" className={V8_HEADER_LOGO_CLASS} />
+      {/* From lg up the logo lives in the sidebar band; the header only shows it when the sidebar is collapsed to the rail. */}
+      <CompanyLogo data-testid="header-logo" className={cn(V8_HEADER_LOGO_CLASS, !navCollapsed && "lg:hidden")} />
       <h1 className="hidden min-[400px]:block min-w-0 truncate text-base sm:text-lg font-bold text-white" title={typeof pageTitle === "string" ? pageTitle : undefined}>{pageTitle}</h1>
 
 
       <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5 shrink-0">
         <HeaderSearchButton onSearch={onSearch} />
-        <Button variant="ghost" size="sm" onClick={() => openMandyVoice()} className={`hidden sm:inline-flex gap-1.5 ${ghost}`} title="Talk to the operations assistant">
-          <Sparkle className="h-4 w-4" /><span className="text-xs">Ask Mandy</span>
-        </Button>
         {isSalesRep && <div className="hidden md:flex items-center gap-1"><MyAvailabilitySwitch /><LocationShareButton /></div>}
         <span className={twoRow ? "hidden md:contents" : "contents"}><StatusUndoButton /></span>
         <NotificationBell />
         <Button variant="ghost" size="icon" onClick={toggleTheme} className={`hidden sm:inline-flex h-9 w-9 ${ghost}`} title={resolvedTheme === "light" ? "Switch to dark mode" : "Switch to light mode"}>
           {resolvedTheme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
         </Button>
-        {!techOnly && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="sm" data-testid="v7-new-menu" className="hidden sm:inline-flex h-8 gap-1 bg-[#F97316] text-white hover:bg-[#ea6a0c]"><Plus className="h-4 w-4" />New</Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={onCreateLead}><BellIcon className="mr-2 h-4 w-4" />New lead</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/admin/quote-builder")}><FileText className="mr-2 h-4 w-4" />New quote</DropdownMenuItem>
-              {!isSalesRep && <DropdownMenuItem onClick={() => navigate("/admin/invoices")}><Receipt className="mr-2 h-4 w-4" />Invoice (from Invoices)</DropdownMenuItem>}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
         <IdentityBadge />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
