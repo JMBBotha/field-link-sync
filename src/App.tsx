@@ -115,6 +115,8 @@ const ReportBuilder = lazyRetry(() => import("./components/reports/ReportBuilder
 const AnalyticsDashboard = lazyRetry(() => import("./components/analytics/AnalyticsDashboard"));
 const AdminNotificationSettings = lazyRetry(() => import("./components/AdminNotificationSettings"));
 const AdminChangeRequestsPage = lazyRetry(() => import("./pages/admin/AdminChangeRequestsPage"));
+const AdminNotificationsPage = lazyRetry(() => import("./pages/NotificationsPage").then((m) => ({ default: m.AdminNotificationsPage })));
+const FieldNotificationsPage = lazyRetry(() => import("./pages/NotificationsPage").then((m) => ({ default: m.FieldNotificationsPage })));
 const AuditLogViewer = lazyRetry(() => import("./components/audit/AuditLogViewer"));
 const AdminSettingsPage = lazyRetry(() => import("./components/AdminSettingsPage"));
 const ServiceAgreements = lazyRetry(() => import("./components/ServiceAgreements"));
@@ -344,6 +346,7 @@ const App = () => (
                     <Route element={<V8SectionTabs section="reports" />}><Route path="analytics" element={<RequireRole allowedRoles={["admin", "dispatcher", "viewer"]} denySalesRep><AnalyticsDashboard /></RequireRole>} /></Route>
                     <Route path="notifications" element={<RequireRole allowedRoles={["admin"]}><AdminNotificationSettings /></RequireRole>} />
                     <Route path="change-requests" element={<RequireRole allowedRoles={["admin", "dispatcher"]}><AdminChangeRequestsPage /></RequireRole>} />
+                    <Route path="notifications-list" element={<AdminNotificationsPage />} />
 
                     <Route path="audit" element={<RequireRole allowedRoles={["admin"]}><RequirePlatformOwner><AuditLogViewer /></RequirePlatformOwner></RequireRole>} />
                     <Route path="import" element={<RequireRole allowedRoles={["admin"]}><RequirePlatformOwner><AdminImportPage /></RequirePlatformOwner></RequireRole>} />
@@ -402,6 +405,7 @@ const App = () => (
 
                   {/* Field Agent — technicians (and admins/office). Sales reps go to My visits (SalesRepFieldRedirect). */}
                   <Route path="/field" element={<SalesRepFieldRedirect><V8FieldShell><FieldHome /></V8FieldShell></SalesRepFieldRedirect>} />
+                  <Route path="/field/notifications" element={<SalesRepFieldRedirect><V8FieldShell><FieldNotificationsPage /></V8FieldShell></SalesRepFieldRedirect>} />
                   {/* Old field home, one tap from More (techs get Today at /field). */}
                   <Route path="/field/all" element={<SalesRepFieldRedirect><V8FieldShell><FieldAgent /></V8FieldShell></SalesRepFieldRedirect>} />
 
