@@ -3,7 +3,7 @@ import { formatDistanceToNow } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Bell, CheckCheck, FileText, Briefcase, CreditCard, MessageSquare, ChevronRight, Check, Lock, Phone, UserPlus, Wrench } from "lucide-react";
+import { Bell, CheckCheck, FileText, Briefcase, CreditCard, MessageSquare, ChevronRight, Check, Lock, Phone, UserPlus, Wrench, X, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -13,6 +13,7 @@ import { ACCEPT_ALERT_TYPE, SEND_BLOCKED_TYPE } from "@/lib/invoiceSendApproval"
 import { groupNotifications } from "./groupNotifications";
 import { canMarkRead, getFollowUpIds, markFollowUpDone, requiresFollowUp } from "./notificationFollowUp";
 import { applicantNotice, type SignupApplicant } from "@/lib/applicantNotice";
+import { NOTE_MAX, resolutionLabel, resolutionNoteText } from "./notificationResolve";
 
 interface Notification {
   id: string;
@@ -23,6 +24,9 @@ interface Notification {
   related_id: string | null;
   created_at: string;
   metadata?: Record<string, any> | null;
+  resolved_at?: string | null;
+  resolution?: string | null;
+  resolution_note?: string | null;
 }
 
 interface NotificationsListProps {
@@ -34,6 +38,12 @@ interface NotificationsListProps {
   hideLeadsFilter?: boolean;
   /** Signed-in role for tap targets (sales reps never go to the office dispatch board). */
   role?: "admin" | "sales" | "tech";
+  /** Closed bells (Handled / Not needed / Auto-closed), shown under the "Handled" tab. */
+  handled?: Notification[];
+  /** Handled / Not needed with an optional note. When set, each open bell shows the mark buttons. */
+  onResolve?: (ids: string[], resolution: "handled" | "dismissed", note?: string) => void;
+  /** Put a closed bell back on the open list. */
+  onReopen?: (id: string) => void;
 }
 
 const typeIcons: Record<string, typeof Bell> = {
@@ -62,7 +72,7 @@ const CHANGE_REQUEST_TYPES = new Set([
 ]);
 
 
-type FilterKey = "all" | "quotes" | "invoices" | "jobs" | "leads" | "calls";
+type FilterKey = "all" | "quotes" | "invoices" | "jobs" | "leads" | "calls" | "handled";
 
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: "all", label: "All" },
@@ -71,6 +81,7 @@ const FILTERS: { key: FilterKey; label: string }[] = [
   { key: "jobs", label: "Jobs" },
   { key: "leads", label: "Leads" },
   { key: "calls", label: "Calls" },
+  { key: "handled", label: "Handled" },
 ];
 
 const categoryOf = (type: string): FilterKey => {
@@ -216,6 +227,9 @@ const NotificationsList = ({
   onClose,
   hideLeadsFilter,
   role: roleProp,
+  handled = [],
+  onResolve,
+  onReopen,
 }: NotificationsListProps) => {
   const navigate = useNavigate();
   const role: NotifRole = roleProp ?? (window.location.pathname.startsWith("/field") ? "tech" : "admin");
@@ -226,20 +240,41 @@ const NotificationsList = ({
   const [swipeX, setSwipeX] = useState(0);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const touchStart = useRef<{ x: number; y: number } | null>(null);
+  // Mark buttons: which bell is being marked, and its optional note
+  const [marking, setMarking] = useState<{ id: string; resolution: "handled" | "dismissed" } | null>(null);
+  const [note, setNote] = useState("");
+  const [confirmAll, setConfirmAll] = useState(false);
+  const [allNote, setAllNote] = useState("");
+  const canResolve = !!onResolve;
 
   const counts = useMemo(() => {
-    const map: Record<FilterKey, number> = { all: notifications.length, quotes: 0, invoices: 0, jobs: 0, leads: 0, calls: 0 };
+    const map: Record<FilterKey, number> = { all: notifications.length, quotes: 0, invoices: 0, jobs: 0, leads: 0, calls: 0, handled: handled.length };
     notifications.forEach((n) => {
       const c = categoryOf(n.type);
       if (c !== "all") map[c] += 1;
     });
     return map;
-  }, [notifications]);
+  }, [notifications, handled]);
 
   const visible = useMemo(
-    () => (filter === "all" ? notifications : notifications.filter((n) => categoryOf(n.type) === filter)),
-    [notifications, filter]
+    () => (filter === "handled" ? handled : filter === "all" ? notifications : notifications.filter((n) => categoryOf(n.type) === filter)),
+    [notifications, handled, filter]
   );
+  const openInView = filter === "handled" ? [] : visible;
+
+  const startMark = (id: string, resolution: "handled" | "dismissed") => { setMarking({ id, resolution }); setNote(""); };
+  const saveMark = () => {
+    if (!marking || !onResolve) return;
+    onResolve([marking.id], marking.resolution, note);
+    setMarking(null);
+    setNote("");
+  };
+  const saveAll = () => {
+    if (!onResolve || openInView.length === 0) return;
+    onResolve(openInView.map((n) => n.id), "handled", allNote);
+    setConfirmAll(false);
+    setAllNote("");
+  };
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const eligibleUnread = useMemo(
@@ -279,6 +314,7 @@ const NotificationsList = ({
   };
 
   const quickMarkRead = (n: Notification) => {
+    if (canResolve && !n.resolved_at) { onResolve!([n.id], "handled"); setSwipeId(null); setSwipeX(0); return; }
     if (n.read || !canMarkRead(n, followUps)) return;
     onMarkAsRead(n.id);
     setSwipeId(null);
@@ -293,7 +329,9 @@ const NotificationsList = ({
 
   const renderRow = (notification: Notification) => {
                 const Icon = typeIcons[notification.type] || MessageSquare;
-                const allowed = canMarkRead(notification, followUps);
+                const closed = !!notification.resolved_at;
+                const allowed = canResolve ? !closed : canMarkRead(notification, followUps);
+                const isMarking = marking?.id === notification.id;
                 const offset = swipeId === notification.id ? swipeX : 0;
                 return (
                   <div key={notification.id} className="relative overflow-hidden">
@@ -304,7 +342,7 @@ const NotificationsList = ({
                       }`}
                     >
                       {allowed ? <Check className="h-4 w-4" /> : <Lock className="h-3.5 w-3.5" />}
-                      {allowed ? "Read" : "Follow up first"}
+                      {allowed ? (canResolve ? "Handled" : "Read") : canResolve ? "" : "Follow up first"}
                     </div>
 
                     <div
@@ -322,7 +360,7 @@ const NotificationsList = ({
                         setSwipeX(Math.max(0, Math.min(dx, 96)));
                       }}
                       onTouchEnd={() => {
-                        if (swipeX > 64 && !notification.read && allowed) quickMarkRead(notification);
+                        if (swipeX > 64 && allowed && (canResolve || !notification.read)) quickMarkRead(notification);
                         resetSwipe();
                       }}
                     >
@@ -403,7 +441,7 @@ const NotificationsList = ({
 
                         {/* Quick actions */}
                         <div className="flex items-center gap-1 shrink-0 self-center">
-                          {!notification.read && (
+                          {!canResolve && !notification.read && (
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <span
@@ -441,6 +479,57 @@ const NotificationsList = ({
                           <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
                         </div>
                       </button>
+                      {canResolve && !closed && (
+                        <div data-testid="notif-mark-bar" className={`pl-[3.75rem] pr-4 pb-2.5 ${!notification.read ? "bg-primary/10" : ""}`}>
+                          {!isMarking ? (
+                            <div className="flex flex-wrap gap-1.5">
+                              <button type="button" data-testid="notif-mark-handled" onClick={() => startMark(notification.id, "handled")}
+                                className="inline-flex items-center gap-1 rounded-full border border-primary/40 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10">
+                                <Check className="h-3 w-3" />Handled
+                              </button>
+                              <button type="button" data-testid="notif-mark-dismissed" onClick={() => startMark(notification.id, "dismissed")}
+                                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium text-foreground/70 hover:bg-accent">
+                                <X className="h-3 w-3" />Not needed
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="space-y-1.5" data-testid="notif-note-box">
+                              <input data-testid="notif-note" autoFocus maxLength={NOTE_MAX} value={note}
+                                onChange={(e) => setNote(e.target.value)}
+                                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); saveMark(); } if (e.key === "Escape") setMarking(null); }}
+                                placeholder="Note (optional)"
+                                className="w-full rounded-md border bg-background px-2.5 py-1.5 text-sm" />
+                              <div className="flex gap-1.5">
+                                <Button size="sm" className="h-7 text-xs" data-testid="notif-note-save" onClick={saveMark}>
+                                  {marking!.resolution === "handled" ? "Mark handled" : "Mark not needed"}
+                                </Button>
+                                <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setMarking(null)}>Cancel</Button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      {closed && (
+                        <div data-testid="notif-closed-bar" className="pl-[3.75rem] pr-4 pb-2.5 -mt-1 flex items-start gap-2">
+                          <div className="flex-1 min-w-0">
+                            <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${notification.resolution === "dismissed" ? "bg-muted text-foreground/70" : "bg-primary/15 text-primary"}`}>
+                              {resolutionLabel(notification)}
+                            </span>
+                            {resolutionNoteText(notification) && (
+                              <p data-testid="notif-closed-note" className="mt-1 text-xs text-foreground/80 break-words">{resolutionNoteText(notification)}</p>
+                            )}
+                            <p className="mt-0.5 text-[11px] text-foreground/60">
+                              Closed {formatDistanceToNow(new Date(notification.resolved_at!), { addSuffix: true })}
+                            </p>
+                          </div>
+                          {onReopen && (
+                            <button type="button" data-testid="notif-reopen" onClick={() => onReopen(notification.id)}
+                              className="shrink-0 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium text-foreground/80 hover:bg-accent">
+                              <RotateCcw className="h-3 w-3" />Reopen
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -452,7 +541,13 @@ const NotificationsList = ({
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b">
           <h3 className="font-semibold text-sm">Notifications</h3>
-          {unreadCount > 0 && (
+          {canResolve && filter !== "handled" && openInView.length > 0 && (
+            <Button variant="ghost" size="sm" className="text-xs h-7" data-testid="notif-mark-all-handled" onClick={() => { setConfirmAll(true); setAllNote(""); }}>
+              <CheckCheck className="h-3 w-3 mr-1" />
+              Mark all handled
+            </Button>
+          )}
+          {!canResolve && unreadCount > 0 && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <span>
@@ -477,14 +572,29 @@ const NotificationsList = ({
           )}
         </div>
 
+        {confirmAll && canResolve && (
+          <div data-testid="notif-confirm-all" className="shrink-0 border-b bg-accent/40 px-4 py-3 space-y-2">
+            <p className="text-sm font-medium">
+              Mark {openInView.length} {filter === "all" ? "" : `${FILTERS.find((f) => f.key === filter)?.label.toLowerCase()} `}notification{openInView.length === 1 ? "" : "s"} as handled?
+            </p>
+            <p className="text-xs text-foreground/70">They move to the Handled tab. Nothing is deleted, and you can reopen any of them.</p>
+            <input data-testid="notif-all-note" maxLength={NOTE_MAX} value={allNote} onChange={(e) => setAllNote(e.target.value)}
+              placeholder="Note (optional)" className="w-full rounded-md border bg-background px-2.5 py-1.5 text-sm" />
+            <div className="flex gap-1.5">
+              <Button size="sm" className="h-7 text-xs" data-testid="notif-confirm-all-yes" onClick={saveAll}>Yes, mark all handled</Button>
+              <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setConfirmAll(false)}>Cancel</Button>
+            </div>
+          </div>
+        )}
+
         {/* Filters */}
         <div className="relative shrink-0 border-b">
         <div data-testid="notif-tabs" className="flex gap-1 overflow-x-auto px-3 py-2 pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {FILTERS.filter((f) => !(hideLeadsFilter && f.key === "leads")).map((f) => (
+          {FILTERS.filter((f) => !(hideLeadsFilter && f.key === "leads") && (f.key !== "handled" || canResolve)).map((f) => (
             <button
               key={f.key}
               type="button"
-              onClick={() => setFilter(f.key)}
+              onClick={() => { setFilter(f.key); setConfirmAll(false); setMarking(null); }}
               className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                 filter === f.key
                   ? "bg-primary text-primary-foreground"
@@ -504,7 +614,7 @@ const NotificationsList = ({
           {visible.length === 0 ? (
             <div className="py-8 text-center text-muted-foreground text-sm">
               <Bell className="h-8 w-8 mx-auto mb-2 opacity-30" />
-              <p>{filter === "all" ? "No notifications yet" : `No ${filter} notifications`}</p>
+              <p>{filter === "handled" ? "Nothing handled yet" : filter === "all" ? (canResolve ? "All clear — nothing open" : "No notifications yet") : `No open ${filter} notifications`}</p>
             </div>
           ) : (
             <div className="divide-y">
