@@ -3,6 +3,7 @@ import { render, screen, cleanup, waitFor } from "@testing-library/react";
 import IdentityBadge from "@/components/IdentityBadge";
 import fieldAgentSource from "@/pages/FieldAgent.tsx?raw";
 import adminLayoutSource from "@/components/admin/AdminLayout.tsx?raw";
+import newHeaderSource from "@/components/admin/NewAdminHeader.tsx?raw";
 import fieldShellSource from "@/components/field/FieldShell.tsx?raw";
 import fieldNavSource from "@/components/FieldAgentBottomNav.tsx?raw";
 import adminNavSource from "@/components/admin/AdminBottomNav.tsx?raw";
@@ -106,7 +107,7 @@ describe("IdentityBadge", () => {
   });
 
   it("is mounted in AdminLayout, FieldAgent and FieldShell headers", () => {
-    expect(adminLayoutSource).toContain("<IdentityBadge />");
+    expect(newHeaderSource).toContain("<IdentityBadge />");
     expect(fieldAgentSource).toContain("<IdentityBadge />");
     expect(fieldShellSource).toContain("<IdentityBadge />");
   });

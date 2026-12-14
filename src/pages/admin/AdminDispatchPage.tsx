@@ -48,7 +48,6 @@ import { useOwnScope } from "@/hooks/useOwnScope";
 import { useRole } from "@/hooks/useRole";
 import { useIsMobile } from "@/hooks/use-mobile";
 import NeedsSomeoneTray from "@/components/calendar/NeedsSomeoneTray";
-import { useLayoutVersion } from "@/hooks/useLayoutVersion";
 import V8WeekBoard, { type V8Sched } from "@/components/v8/V8WeekBoard";
 import { clashGroupText, clashHeadline, clashSummaryOf, dayLabel, loadDayStates, planSummary, scheduleJobDays, type BoardDayState, type DaysPlan } from "@/lib/jobDays";
 import { useNeedsReschedule } from "@/hooks/useNeedsReschedule";
@@ -170,15 +169,15 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
   const mobile = useIsMobile();
   const doubleBookings = salesLoading ? 0 : isSalesRep ? doubleBookingRows.filter(r => r.profile_id === userId).length : allDoubleBookings;
   // v8 Simple (New layout): calendar first: Timeline (a column/row per person with job blocks) unless the user picked Cards.
-  const { isClassic } = useLayoutVersion();
-  const v8 = !isClassic;
+  // The Classic layout is gone (Johan 14 Dec 2026), so the v8 calendar is always on. A saved "classic" layout choice is ignored.
+  const v8 = true;
   // v8 Schedule board (pipeline-style day columns) is the New-layout default; "Timeline" keeps the old per-person views.
   const [v8View, setV8View] = useState<"board" | "classic">(() => localStorage.getItem("fls.calendar.v8view") === "classic" ? "classic" : "board");
   const [v8Staff, setV8StaffRaw] = useState(() => localStorage.getItem("fls.calendar.v8staff") || "all");
   const [v8Role, setV8RoleRaw] = useState<"all" | "sales" | "tech">(() => { const r = localStorage.getItem("fls.calendar.v8role"); return r === "sales" || r === "tech" ? r : "all"; });
   const setV8Staff = (v: string) => { setV8StaffRaw(v); localStorage.setItem("fls.calendar.v8staff", v); };
   const setV8Role = (v: "all" | "sales" | "tech") => { setV8RoleRaw(v); localStorage.setItem("fls.calendar.v8role", v); };
-  const [dayStyle, setDayStyle] = useState<"cards" | "timeline">(() => { const v = localStorage.getItem("fls.calendar.dayStyle"); return v === "timeline" || (v === null && localStorage.getItem("fl_layout_version") !== "classic") ? "timeline" : "cards"; });
+  const [dayStyle, setDayStyle] = useState<"cards" | "timeline">(() => { const v = localStorage.getItem("fls.calendar.dayStyle"); return v === "timeline" || v === null ? "timeline" : "cards"; });
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isOnline: isPresenceOnline } = usePresence("dispatch-presence");
@@ -194,7 +193,7 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
   const { salesStaff, technicians, laneById } = useLaneStaff();
   const [showCreateLead, setShowCreateLead] = useState(false);
 
-  const [viewMode, setViewMode] = useState<"day" | "week" | "month">(() => (localStorage.getItem("fl_layout_version") !== "classic" && localStorage.getItem("fls.calendar.v8view") !== "classic" ? "week" : "day"));
+  const [viewMode, setViewMode] = useState<"day" | "week" | "month">(() => (localStorage.getItem("fls.calendar.v8view") !== "classic" ? "week" : "day"));
   const [currentDate, setCurrentDate] = useState(new Date());
   const [searchQuery, setSearchQuery] = useState("");
   const [showUrgentOnly, setShowUrgentOnly] = useState(false);

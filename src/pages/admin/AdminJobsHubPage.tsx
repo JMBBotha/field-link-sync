@@ -9,7 +9,6 @@ import { LayoutGrid, Columns3, Plus, CalendarDays, RefreshCw } from "lucide-reac
 import AdminDispatchPage from "@/pages/admin/AdminDispatchPage";
 import V8AttentionChip from "@/components/v8/V8AttentionChip";
 import V8PipelineBoard from "@/components/v8/V8PipelineBoard";
-import { useLayoutVersion } from "@/hooks/useLayoutVersion";
 import PipelineBoard, { usePipelineData, pipelineOpenValue } from "@/components/jobs/PipelineBoard";
 import DispatchCards from "@/components/jobs/DispatchCards";
 import AttentionStrip from "@/components/jobs/AttentionStrip";
@@ -82,8 +81,7 @@ export default function AdminJobsHubPage() {
 
 /** Old Jobs hub, unreachable since 20 Oct 12:16 (kept so a git revert stays simple). */
 export function LegacyJobsHubPage() {
-  // v8 Simple: the Lead → Paid board in the New layout (stages view); Classic and the list view keep the old board.
-  const { isClassic: isClassicLayout } = useLayoutVersion();
+  // v8 Simple: the Lead → Paid board (stages view); the list view keeps the old board.
   const [sp, setSp] = useSearchParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -150,9 +148,9 @@ export function LegacyJobsHubPage() {
           </div>
         )}
       </div>
-      {tab === "pipeline" ? (isClassicLayout || view === "cards" ? <PipelineBoard view={view === "cards" ? "cards" : "stages"} /> : <V8PipelineBoard />) : (
+      {tab === "pipeline" ? (view === "cards" ? <PipelineBoard view={view === "cards" ? "cards" : "stages"} /> : <V8PipelineBoard />) : (
         <>
-          {!isClassicLayout && view === "calendar" ? <V8AttentionChip /> : <AttentionStrip />}
+          {view === "calendar" ? <V8AttentionChip /> : <AttentionStrip />}
           {view === "cards" ? <DispatchCards />
             : view === "calendar" ? (
               <div className="-mx-3 sm:-mx-4 md:-mx-6 h-[calc(100dvh-22rem)] min-h-[420px] border-y sm:h-[calc(100dvh-15rem)] lg:h-[calc(100dvh-10rem)]" data-dispatch-calendar>

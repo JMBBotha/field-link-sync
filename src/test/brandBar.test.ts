@@ -12,7 +12,6 @@ const CHROME = [
   "src/components/Footer.tsx",
   "src/components/admin/AdminSidebar.tsx",
   "src/components/admin/AdminBottomNav.tsx",
-  "src/components/classic/ClassicAdminBottomNav.tsx",
   "src/components/FieldAgentBottomNav.tsx",
   "src/components/shared/HeaderSearchButton.tsx",
 ];
@@ -79,14 +78,12 @@ describe("brand-bar chrome tokens", () => {
         expect(text, `${file} still has ${fill}`).not.toContain(fill);
       }
     }
-    expect(src("src/components/admin/AdminLayout.tsx")).toContain("bg-[var(--brand-bar)]");
     expect(src("src/components/admin/NewAdminHeader.tsx")).toContain("bg-[var(--brand-bar)]");
     expect(src("src/components/v8/V8FieldShell.tsx")).toContain("bg-[var(--brand-bar)]");
     expect(src("src/components/Footer.tsx")).toContain("bg-[var(--brand-bar)]");
     expect(src("src/components/Footer.tsx")).not.toContain("bg-primary");
     expect(src("src/components/admin/AdminSidebar.tsx")).toContain("bg-[var(--brand-bar)]");
     expect(src("src/components/shared/HeaderSearchButton.tsx")).toContain("bg-[var(--brand-bar-pill)]");
-    expect(src("src/components/classic/ClassicAdminBottomNav.tsx")).toContain("v8-tabs");
     expect(src("src/components/admin/AdminBottomNav.tsx")).toContain("v8-tabs");
   });
 });
