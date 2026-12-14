@@ -170,7 +170,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
             <button key={l.label} type="button" onClick={() => go(l.path)} className={cn("v8-nav", active && "is-active")} style={l.path === "/admin/map" ? { fontWeight: 800 } : undefined} data-testid={l.path === "/admin/map" ? "v8-live-map" : undefined} aria-current={active ? "page" : undefined}>
               <Icon className="h-4 w-4" /><span className="v8-nav-label">{l.label}</span>
               {l.path === "/admin/invoices" && overdue && (
-                <span className="v8-overdue ml-auto" data-testid="v8-invoices-overdue" title={exp ? overdueText : undefined} aria-label={exp ? overdueText : undefined}>{exp ? (<><span className="text-xs">{overdue.count}</span><span aria-hidden="true">·</span><span className="v8-overdue-amt">{randShort(overdue.amount)}</span><span className="v8-overdue-word">overdue</span></>) : (<><span className="text-xs">{overdue.count}</span><span>{randShort(overdue.amount)} overdue</span></>)}</span>)}
+                <span className="v8-overdue ml-auto" data-testid="v8-invoices-overdue" title={overdueText} aria-label={overdueText}><span className="text-xs">{overdue.count}</span><span aria-hidden="true">·</span><span className="v8-overdue-amt">{randShort(overdue.amount)}</span><span className="v8-overdue-word">overdue</span></span>)}
             </button>
           );
         })}

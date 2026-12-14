@@ -250,8 +250,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 /* Phone drawer keeps the stacked badge of the first preview. */
 .v8-overdue { display: inline-flex; flex-direction: column; align-items: flex-end; white-space: nowrap; border-radius: 12px; background: #DC2626; color: #fff; font-size: 11px; line-height: 14px; font-weight: 700; padding: 2px 6px; }
 /* Desktop/tablet sidebar: one-line pill, e.g. "3 · R 18 450 overdue". The amount gets an ellipsis if it does not fit; title/aria-label keep the full text. */
-.v8-richer-halo .v8-overdue { flex-direction: row; align-items: center; gap: 4px; min-width: 0; max-width: 100%; height: 20px; border-radius: 10px; padding: 0 8px; line-height: 20px; }
-.v8-richer-halo .v8-overdue-amt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-richer-halo .v8-overdue, .v8-drawer .v8-overdue { flex-direction: row; align-items: center; gap: 4px; min-width: 0; max-width: 100%; height: 20px; border-radius: 10px; padding: 0 8px; line-height: 20px; }
+.v8-richer-halo .v8-overdue-amt, .v8-drawer .v8-overdue-amt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v8-richer-halo .v8-overdue-word { flex: none; }
 .v8-richer-halo .v8-navlist .v8-nav > .v8-nav-label { flex: none; }
 .v8-richer-halo button:focus-visible, .v8-richer-halo a:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
@@ -317,3 +317,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .v8-flyout-link.is-active { color: var(--fl-link, #0F63A8); font-weight: 600; background: rgba(26,167,236,.12); }
 .dark .v8-flyout-link.is-active { color: #7CC4F5; }
 .v8-flyout-link:focus-visible, .v8-flyout button:focus-visible { outline: 2px solid #1590D6; outline-offset: -2px; }
+
+/* Phone drawer (Johan 14 Dec 07:18): same one-line overdue pill as desktop, e.g. "3 · R 18 450 overdue". Never wrap; the "Invoices" label is never squeezed. */
+.v8-drawer .v8-nav > .v8-nav-label { flex: none; }
+.v8-drawer .v8-nav:has(.v8-overdue) { gap: 6px; }
+.v8-drawer .v8-nav .v8-overdue { margin-left: auto; flex-shrink: 1; min-width: 0; padding: 0 6px; white-space: nowrap; }
+.v8-drawer .v8-overdue-amt { flex-shrink: 1; }
