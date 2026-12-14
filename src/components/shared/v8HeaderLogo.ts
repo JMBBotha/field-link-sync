@@ -5,8 +5,12 @@
  * logo images inside .v8-richer-halo, but the header mark stayed
  * `lg:hidden`. Desktop then had no company logo. The mark is shown at
  * every width, object-contain, and as tall as the 4.5rem bar allows.
+ *
+ * Sidebar layout preview: from lg up the bar is 64px (the same height as the
+ * sidebar's logo band, so the two read as one L-shape) and the logo is shown here
+ * only while the sidebar is collapsed to the 88px rail (NewAdminHeader).
  */
-export const V8_HEADER_ROW_CLASS = "flex h-[4.5rem] items-center gap-2 px-2 sm:px-4";
+export const V8_HEADER_ROW_CLASS = "flex h-[4.5rem] items-center gap-2 px-2 sm:px-4 lg:h-16";
 
 export const V8_HEADER_LOGO_CLASS =
-  "h-16 w-auto max-w-[10rem] min-w-0 shrink object-contain object-left sm:max-w-[16rem] lg:max-w-[20rem] lg:shrink-0";
+  "h-16 w-auto max-w-[10rem] min-w-0 shrink object-contain object-left sm:max-w-[16rem] lg:h-12 lg:max-w-[20rem] lg:shrink-0";

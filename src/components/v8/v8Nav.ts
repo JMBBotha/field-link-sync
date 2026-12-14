@@ -27,7 +27,7 @@ export function v8Primary(role: V8Role, opts?: { salary?: boolean }): V8Link[] {
     { path: "/admin/jobs", label: "Jobs", icon: "briefcase", match: ["/admin/jobs"] },
     { path: "/admin/invoices", label: "Invoices", icon: "wallet" },
     { path: "/admin/cash-health?tab=stock", label: "Stock", icon: "box", match: ["/admin/inventory"] },
-    { path: "/admin/schedule", label: "Schedule", icon: "calendar", match: ["/admin/dispatch"] },
+    // Schedule removed (Johan 14 Dec 06:55): /admin/schedule only redirects to the Jobs page, so it was a duplicate link.
   ];
 }
 
@@ -44,7 +44,6 @@ export function v8Tabs(role: V8Role, opts?: { salary?: boolean }): V8Link[] {
     { path: "/admin", label: "Home", icon: "home" },
     { path: "/admin/jobs", label: "Jobs", icon: "briefcase" },
     { path: "/admin/invoices", label: "Invoices", icon: "wallet" },
-    { path: "/admin/schedule", label: "Schedule", icon: "calendar", match: ["/admin/dispatch"] },
   ];
 }
 
@@ -163,7 +162,8 @@ export function v8IsActive(link: V8Link, pathname: string, search = ""): boolean
     }
     if (!q) {
       if (onJob) return true;
-      if (onHub) return !search.includes("tab=pipeline") && !search.includes("tab=dispatch");
+      // Old Schedule links land on /admin/jobs?tab=dispatch; that is the Jobs page, so Jobs stays highlighted.
+      if (onHub) return !search.includes("tab=pipeline");
       return !!link.match?.some((m) => pathname === m || pathname.startsWith(m + "/"));
     }
   }

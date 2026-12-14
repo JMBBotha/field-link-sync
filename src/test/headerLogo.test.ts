@@ -12,6 +12,7 @@ describe("V8 top bar company logo", () => {
     expect(V8_HEADER_LOGO_CLASS).toContain("h-16");
     expect(V8_HEADER_LOGO_CLASS).not.toMatch(/\bh-9\b/);
     expect(V8_HEADER_ROW_CLASS).toContain("h-[4.5rem]");
+    expect(V8_HEADER_ROW_CLASS).toContain("lg:h-16");
 
     const header = src("src/components/admin/NewAdminHeader.tsx");
     expect(header).toContain('data-testid="header-logo"');
@@ -22,7 +23,8 @@ describe("V8 top bar company logo", () => {
     expect(shell).toContain('data-testid="header-logo"');
     expect(shell).toContain("V8_HEADER_LOGO_CLASS");
     expect(shell).toContain('data-testid="v8-field-top-bar"');
-    expect(shell.indexOf("v8-field-top-bar")).toBeLessThan(shell.indexOf("<V8Sidebar"));
+    // Sidebar layout preview: the sidebar runs the full height and the bar sits over the content column.
+    expect(shell.indexOf("<V8Sidebar")).toBeLessThan(shell.indexOf("v8-field-top-bar"));
 
     const css = src("src/components/v8/v8.css");
     expect(css).toContain("--brand-bar:#3D9BEB");
