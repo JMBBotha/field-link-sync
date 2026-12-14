@@ -17,8 +17,8 @@ import { MyAvailabilitySwitch } from "@/components/availability/AvailabilitySwit
 import { LocationShareButton } from "@/components/availability/LocationShareCard";
 
 /** v7 header (NEW layout only; Classic keeps its own header in AdminLayout). Same actions, new arrangement:
- *  title · search (⌘K) · undo · bell · theme · who chip. Ask Mandy and "+ New" left the bar for the sidebar
- *  (Ask Mandy footer row, Create lead "+"); the phone "More" menu below keeps them for small screens. */
+ *  title · search (⌘K) · Ask Mandy · undo · bell · theme · who chip. "+ New" left the bar (Create lead "+" stays in the sidebar);
+ *  the phone "More" menu below keeps Ask Mandy and New lead for small screens. */
 export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLead, resolvedTheme, toggleTheme }: {
   pageTitle: string; onMenu: () => void; onSearch: () => void; onCreateLead: () => void; resolvedTheme: string; toggleTheme: () => void;
 }) {
@@ -40,6 +40,9 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
 
       <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5 shrink-0">
         <HeaderSearchButton onSearch={onSearch} />
+        <Button variant="ghost" size="sm" onClick={() => openMandyVoice()} className={`hidden sm:inline-flex gap-1.5 ${ghost}`} title="Talk to the operations assistant">
+          <Sparkle className="h-4 w-4" /><span className="text-xs">Ask Mandy</span>
+        </Button>
         {isSalesRep && <div className="hidden md:flex items-center gap-1"><MyAvailabilitySwitch /><LocationShareButton /></div>}
         <span className={twoRow ? "hidden md:contents" : "contents"}><StatusUndoButton /></span>
         <NotificationBell />

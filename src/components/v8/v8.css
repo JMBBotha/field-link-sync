@@ -317,5 +317,3 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .v8-flyout-link.is-active { color: var(--fl-link, #0F63A8); font-weight: 600; background: rgba(26,167,236,.12); }
 .dark .v8-flyout-link.is-active { color: #7CC4F5; }
 .v8-flyout-link:focus-visible, .v8-flyout button:focus-visible { outline: 2px solid #1590D6; outline-offset: -2px; }
-.v8-fly-layout button { color: hsl(var(--popover-foreground)); }
-.v8-fly-layout button:hover { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }

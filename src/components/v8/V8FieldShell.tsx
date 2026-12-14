@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useLayoutVersion } from "@/hooks/useLayoutVersion";
 import V8Sidebar, { useV8Role } from "./V8Sidebar";
 import V8BottomNav from "./V8BottomNav";
 import { useState } from "react";
@@ -13,16 +12,15 @@ import { isRootPath } from "@/lib/backNav";
 import { cn } from "@/lib/utils";
 import { useNavCollapsed } from "./useNavCollapsed";
 
-/** v8 Simple: tech /field pages inside the same shell (New layout, techs only). Classic, admins and dispatchers see the page as before. */
+/** v8 Simple: tech /field pages inside the same shell (New layout, techs only). Admins and dispatchers see the page as before. */
 export default function V8FieldShell({ children }: { children: React.ReactNode }) {
-  const { isClassic } = useLayoutVersion();
   const role = useV8Role();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [navCollapsed] = useNavCollapsed();
   const { pathname } = useLocation();
   const mapHero = pathname === "/field" || /^\/field\/jobs\/[^/]+$/.test(pathname);
-  if (isClassic || role !== "tech") return <>{children}</>;
+  if (role !== "tech") return <>{children}</>;
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-background" data-testid="v8-field-shell">
       {/* The sidebar runs the full height on lg+ (logo band top-left); the bar sits over the content column. */}

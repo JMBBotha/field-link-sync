@@ -53,8 +53,8 @@ describe("iPhone home and live map frame", () => {
     expect(home).toContain('data-testid="home-open-live-map"');
     expect(home).toContain("showPhoneLiveMapButton(isSalesRep)");
     expect(home).toContain("homeOverlayClass");
-    expect(home).toContain("geographyOnly={!isClassic}");
-    expect(home).toContain("homeMapWash(isClassic)");
+    expect(home).toContain("geographyOnly ");
+    expect(home).toContain("homeMapWash(false)");
     expect(home).not.toContain("0.55");
     expect(homeMapWash(false)).toBeNull();
     expect(homeMapWash(true)).toBe("hsl(var(--background) / 0.35)");

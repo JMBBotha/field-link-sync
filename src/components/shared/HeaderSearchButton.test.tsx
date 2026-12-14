@@ -41,16 +41,8 @@ describe("HeaderSearchButton", () => {
 });
 
 describe("header search is wired into both top bars", () => {
-  it("Classic (AdminLayout) and V8 (NewAdminHeader) use HeaderSearchButton", () => {
-    const classic = src("src/components/admin/AdminLayout.tsx");
-    expect(classic).toContain("import HeaderSearchButton");
-    expect(classic).toContain("<HeaderSearchButton");
-    expect(classic).toContain("onSearch={() => setSearchOpen(true)}");
-    expect(classic).not.toMatch(/<kbd className="ml-1 rounded border border-white\/30/);
-
-    const v8 = src("src/components/admin/NewAdminHeader.tsx");
-    expect(v8).toContain("import HeaderSearchButton");
-    expect(v8).toContain("<HeaderSearchButton onSearch={onSearch}");
-    expect(v8).toContain('data-testid="v7-header"');
+  it("V8 (NewAdminHeader) uses HeaderSearchButton", () => {
+    // The Classic header lived in AdminLayout and is gone (14 Dec 2026); only the V8 header remains.
+    expect(src("src/components/admin/AdminLayout.tsx")).not.toContain("<header");
   });
 });

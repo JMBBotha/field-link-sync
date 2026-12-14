@@ -124,7 +124,7 @@ describe("admin home controls", () => {
     expect(homePage).not.toContain("dashboard-layout-switch");
     expect(homePage).not.toContain("Switch to classic view");
     expect(homePage).not.toContain("Switch to new view");
-    expect(homePage).toContain("useLayoutVersion");
+    expect(homePage).not.toContain("useLayoutVersion");
     expect(homePage).toContain("home-earlier-detail");
   });
 

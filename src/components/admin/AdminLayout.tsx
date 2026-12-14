@@ -1,41 +1,26 @@
 import JobLocationShare from "@/components/jobs/JobLocationShare";
-import BackButton from "@/components/shared/BackButton";
 import { useEffect, useState } from "react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ContractGate } from "@/components/plans/ContractGate";
-import { MoreVertical } from "lucide-react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Menu, Sun, Moon, Sparkle } from "lucide-react";
-import HeaderSearchButton from "@/components/shared/HeaderSearchButton";
 import { useTheme } from "@/hooks/useTheme";
-import NotificationBell from "@/components/notifications/NotificationBell";
-import { StatusUndoButton } from "@/components/shared/StatusUndo";
 import CreateLeadDialog from "@/components/CreateLeadDialog";
 import Footer from "@/components/Footer";
 import VanDriveBy from "@/components/fun/VanDriveBy";
 
 import { useQuery } from "@tanstack/react-query";
-import AdminSidebar from "@/components/admin/AdminSidebar";
-import AdminBottomNav from "@/components/admin/AdminBottomNav";
 import NewAdminHeader from "@/components/admin/NewAdminHeader";
-import ClassicAdminSidebar from "@/components/classic/ClassicAdminSidebar";
-import ClassicAdminBottomNav from "@/components/classic/ClassicAdminBottomNav";
-import { useLayoutVersion } from "@/hooks/useLayoutVersion";
 import V8Sidebar from "@/components/v8/V8Sidebar";
 import V8BottomNav from "@/components/v8/V8BottomNav";
 import GlobalSearchDialog from "@/components/GlobalSearchDialog";
 import NLCommandBar from "@/components/admin/NLCommandBar";
-import { useMandyDock, openMandyVoice } from "@/lib/mandy/registry";
 
 import { useAssistantContextTracker } from "@/hooks/useAssistantContextTracker";
 import { WelcomeTourDialog } from "@/components/admin/WelcomeTourDialog";
-import CompanyLogo from "@/components/shared/CompanyLogo";
-import IdentityBadge from "@/components/IdentityBadge";
 import RoleAccentStrip from "@/components/RoleAccentStrip";
 import HotLeadBanner from "@/components/heartbeat/HotLeadBanner";
 import InvoiceDueBanner from "@/components/invoiceDue/InvoiceDueBanner";
@@ -61,10 +46,9 @@ const AdminLayout = () => {
   const location = useLocation();
   const { toast } = useToast();
   const { resolvedTheme, toggleTheme } = useTheme();
-  const { isClassic } = useLayoutVersion();
-  // v8 Simple (Johan 16 Oct 22:44) is the "New" layout; Classic stays as the rollback. The v7 sidebar is kept in code (AdminSidebar).
-  const SidebarC = isClassic ? ClassicAdminSidebar : V8Sidebar;
-  const BottomNavC = isClassic ? ClassicAdminBottomNav : V8BottomNav;
+  // v8 Simple is the only admin layout (Johan 14 Dec 2026: "the old view is not coming back"). The old Classic layout and its switch are gone.
+  const SidebarC = V8Sidebar;
+  const BottomNavC = V8BottomNav;
   // Keeps Mandy aware of the page / record the operator currently has open.
   useAssistantContextTracker();
 
@@ -230,68 +214,6 @@ const AdminLayout = () => {
   );
   const column = (
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {isClassic && (
-        <header style={{ paddingTop: "env(safe-area-inset-top, 0px)" }} className="v8-bar-hdr box-content shrink-0 h-14 border-b flex items-center justify-between px-2 sm:px-4 gap-2 z-20 bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <BackButton />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden text-primary-foreground hover:bg-white/10 hover:text-primary-foreground shrink-0 h-9 w-9"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-            <CompanyLogo data-testid="header-logo" className="hidden min-[360px]:block h-6 w-auto max-w-[64px] min-w-0 shrink object-contain object-left sm:h-8 sm:max-w-none sm:shrink-0 lg:hidden" />
-            <h1 className="hidden min-[400px]:block min-w-0 text-base sm:text-lg font-bold text-primary-foreground truncate">{pageTitle}</h1>
-          </div>
-
-          <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
-            <IdentityBadge />
-            <HeaderSearchButton onSearch={() => setSearchOpen(true)} />
-
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => openMandyVoice()}
-              className="hidden sm:inline-flex text-blue-100 hover:bg-white/10 hover:text-primary-foreground gap-1.5"
-              title="Talk to the operations assistant"
-            >
-              <Sparkle className="h-4 w-4" />
-              <span className="text-xs hidden sm:inline">Ask Mandy</span>
-            </Button>
-
-            <StatusUndoButton />
-            <NotificationBell />
-
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleTheme}
-              className="hidden sm:inline-flex text-blue-100 hover:bg-white/10 hover:text-primary-foreground h-9 w-9"
-              title={resolvedTheme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-            >
-              {resolvedTheme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-            </Button>
-            {/* Phones (<640px): Ask Mandy + theme live in a compact "More" menu so the logo and name pill never overlap */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="More" data-testid="header-more"
-                  className="sm:hidden text-blue-100 hover:bg-white/10 hover:text-primary-foreground h-9 w-8">
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => openMandyVoice()}><Sparkle className="mr-2 h-4 w-4" />Ask Mandy</DropdownMenuItem>
-                <DropdownMenuItem onClick={toggleTheme}>
-                  {resolvedTheme === "light" ? <Moon className="mr-2 h-4 w-4" /> : <Sun className="mr-2 h-4 w-4" />}
-                  {resolvedTheme === "light" ? "Dark mode" : "Light mode"}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </header>
-        )}
         <RoleAccentStrip />
         <HotLeadBanner />
         <InvoiceDueBanner />
@@ -344,13 +266,7 @@ const AdminLayout = () => {
 
   return (
     <div className="app-surface flex h-screen h-[100dvh] flex-col overflow-hidden">
-      {isClassic ? (
-        <div className="flex min-h-0 flex-1 overflow-hidden">
-          {sidebarEl}
-          {column}
-        </div>
-      ) : (
-        /* v8 layout: the sidebar runs the full height (its 64px logo band is the top-left of an L-shape) and the header sits over the content column only. */
+        {/* v8 layout: the sidebar runs the full height (its 64px logo band is the top-left of an L-shape) and the header sits over the content column only. */}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
           {sidebarEl}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -358,7 +274,6 @@ const AdminLayout = () => {
             {column}
           </div>
         </div>
-      )}
 
       <CreateLeadDialog open={showCreateLead} onOpenChange={setShowCreateLead} />
       <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />

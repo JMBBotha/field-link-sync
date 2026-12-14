@@ -4,10 +4,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 import {
   Home, KanbanSquare, CalendarDays, Users, Wallet, Briefcase, MoreHorizontal, Bell, Plus, LogOut, X, ChevronDown,
   MapPin, PenLine, HelpCircle, Settings, BookOpen, FileText, Inbox, Phone, BarChart3, ShoppingBag, Package, Building2, Tag, Upload,
-  Sparkle, PanelLeftClose, PanelLeftOpen,
+  PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { openMandyVoice } from "@/lib/mandy/registry";
 import { useNavCollapsed } from "./useNavCollapsed";
 import { cn } from "@/lib/utils";
 import { useRole } from "@/hooks/useRole";
@@ -22,7 +21,6 @@ import { useLeadSla, useNow } from "@/hooks/useLeadSla";
 import { usePendingApplicants } from "@/hooks/usePendingApplicants";
 import { inboxTone } from "@/lib/leadClock";
 import { span as hm } from "@/lib/leadFlow";
-import LayoutToggleButton from "@/components/classic/LayoutToggleButton";
 import logoWhite from "@/assets/fieldlynk-logo-white.png";
 import { useInvoiceDue } from "@/hooks/useInvoiceDue";
 import { randShort } from "@/lib/invoiceDue";
@@ -108,7 +106,6 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
   const overdueText = overdue ? `${overdue.count} · ${randShort(overdue.amount)} overdue` : "";
   const leadsLabel = tone && tone.oldestMs > 0 ? `${newLeadsButtonTitle(inboxCount)}, oldest ${hm(tone.oldestMs)}` : newLeadsButtonTitle(inboxCount);
   const roleLabel = { admin: "Owner · admin", owner: "Company owner", sales: "Sales", tech: "Technician" }[role];
-  const askMandy = () => { setFly(null); openMandyVoice(); onMobileClose?.(); };
   const createLead = () => { setFly(null); onCreateLead(); onMobileClose?.(); };
 
   /** New-leads button + Create lead (+): the same two doors in the drawer and the expanded sidebar. */
@@ -237,12 +234,6 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
       {exp ? (
       <div className="v8-foot space-y-1 px-3 pb-3 pt-2" data-testid="v8-foot">
         {leadsRow}
-        {!tech && (
-          <button type="button" data-testid="v8-ask-mandy" onClick={askMandy} className="v8-sub" title="Talk to the operations assistant">
-            <Sparkle className="h-4 w-4" />Ask Mandy
-          </button>
-        )}
-        <div className="hidden md:block"><LayoutToggleButton /></div>
         {meLinks}
         <div className="flex items-center gap-1.5">
           <button type="button" disabled={!mgmt} onClick={() => setMeOpen((v) => !v)} aria-expanded={mgmt ? meOpen : undefined} data-testid="v8-namecard" className="v8-user flex min-w-0 flex-1 items-center gap-2 rounded-xl p-1.5 text-left">
@@ -259,12 +250,6 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
       ) : (
       <div className="space-y-1 px-3 pb-2 pt-1">
         {leadsRow}
-        {!tech && (
-          <button type="button" data-testid="v8-ask-mandy" onClick={askMandy} className="v8-sub" title="Talk to the operations assistant">
-            <Sparkle className="h-4 w-4" />Ask Mandy
-          </button>
-        )}
-        <div className="hidden md:block"><LayoutToggleButton /></div>
         <button type="button" onClick={onSignOut} className="v8-sub"><LogOut className="h-4 w-4" />Sign out</button>
       </div>
       )}
@@ -332,7 +317,6 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
             {inboxCount > 0 && <span className="v8-dot v8-overdue-dot" aria-hidden="true">{inboxCount}</span>}
           </button>
           <button type="button" data-testid="v8-create-lead" className="v8-leads tone-blue v8-rail-btn" onClick={createLead} title="Create lead" aria-label="Create lead"><Plus className="h-5 w-5" aria-hidden="true" /></button>
-          <button type="button" data-testid="v8-ask-mandy" className="v8-rail-btn v8-rail-ghost" onClick={askMandy} title="Ask Mandy" aria-label="Ask Mandy"><Sparkle className="h-5 w-5" aria-hidden="true" /></button>
         </>)}
         <Popover modal open={fly === "me"} onOpenChange={(o) => setFly(o ? "me" : null)}>
           <PopoverTrigger asChild>
@@ -344,7 +328,6 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
               <div className="truncate text-xs text-muted-foreground" data-testid="v8-company">{company} · {roleLabel}</div>
             </div>
             {me.map((l) => { const Icon = V8_ICONS[l.icon] ?? FileText; const active = v8IsActive(l, pathname, search); return <button key={l.path} type="button" onClick={() => { setFly(null); go(l.path); }} className={cn("v8-flyout-link", active && "is-active")}><Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate">{l.label}</span></button>; })}
-            <div className="v8-fly-layout hidden md:block"><LayoutToggleButton /></div>
             <button type="button" onClick={() => { setFly(null); onSignOut(); }} className="v8-flyout-link"><LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />Sign out</button>
           </PopoverContent>
         </Popover>

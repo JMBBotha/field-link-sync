@@ -29,8 +29,8 @@ describe("QtyStepper (Johan 19:51)", () => {
   it("estimate lines use it; admin header has phone More menu + shrinking logo", () => {
     const e = readFileSync("src/components/quoting/EstimateDocument.tsx", "utf8");
     expect(e.match(/<QtyStepper /g)?.length).toBe(2);
-    const a = readFileSync("src/components/admin/AdminLayout.tsx", "utf8");
+    const a = readFileSync("src/components/admin/NewAdminHeader.tsx", "utf8");
     expect(a).toContain('data-testid="header-more"');
-    expect(a).toMatch(/header-logo" className="hidden min-\[360px\]:block h-6/);
+    expect(a).toContain('data-testid="header-logo"');
   });
 });

@@ -126,7 +126,7 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     expect(halo().dataset.collapsed).toBe("false");
   });
 
-  it("expanded: 240px, logo band, no group counts, divider before More, Ask Mandy + Create lead reachable", () => {
+  it("expanded: 240px, logo band, no group counts, divider before More, Create lead reachable, no Ask Mandy or layout switch", () => {
     width(1440);
     const created = vi.fn(); const asked = vi.fn(); state.mandy = asked;
     show({ onCreateLead: created });
@@ -136,7 +136,9 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     expect(screen.getByTestId("v8-group-Money").textContent).toBe("Money"); // no tiny count
     expect(document.querySelector('[role="separator"]')).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Create lead" })); expect(created).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: /Ask Mandy/ })); expect(asked).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: /Ask Mandy/ })).toBeNull();
+    expect(screen.queryByTestId("layout-toggle")).toBeNull();
+    expect(screen.queryByText(/Layout:/)).toBeNull();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
   });
 
@@ -164,7 +166,8 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     for (const name of ["Home", "Jobs", "Stock", "More"]) expect(screen.getByRole("button", { name })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Invoices, 2 · R\s12\s345 overdue$/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Create lead" })); expect(created).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Ask Mandy" })); expect(asked).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Ask Mandy" })).toBeNull();
+    expect(screen.queryByText(/Layout:/)).toBeNull();
     const more = screen.getByRole("button", { name: "More" });
     expect(more).toHaveAttribute("aria-haspopup", "dialog");
     fireEvent.click(more);
@@ -175,7 +178,7 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     await vi.waitFor(() => expect(screen.queryByRole("dialog", { name: "More menu" })).toBeNull());
   });
 
-  it("phone drawer keeps its own layout: no collapse control, no logo band, still has Create lead and Ask Mandy", () => {
+  it("phone drawer keeps its own layout: no collapse control, no logo band, still has Create lead, no Ask Mandy", () => {
     width(390);
     render(
       <MemoryRouter initialEntries={["/admin"]}>
@@ -187,7 +190,8 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     expect(within(drawer).queryByRole("button", { name: /Collapse menu|Expand menu/ })).toBeNull();
     expect(within(drawer).queryByTestId("v8-logo-band")).toBeNull();
     expect(within(drawer).getByRole("button", { name: "Create lead" })).toBeInTheDocument();
-    expect(within(drawer).getByRole("button", { name: /Ask Mandy/ })).toBeInTheDocument();
+    expect(within(drawer).queryByRole("button", { name: /Ask Mandy/ })).toBeNull();
+    expect(within(drawer).queryByText(/Layout:/)).toBeNull();
     expect(within(drawer).getByRole("button", { name: /Sign out/ })).toBeInTheDocument();
   });
 
@@ -199,10 +203,12 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     expect(screen.queryByRole("button", { name: "Ask Mandy" })).toBeNull();
   });
 
-  it("header drops Ask Mandy and New (they live in the sidebar); the phone menu keeps them", () => {
+  it("header has Ask Mandy again and drops New; the phone menu keeps Ask Mandy; no layout switch anywhere live", () => {
     const header = readFileSync("src/components/admin/NewAdminHeader.tsx", "utf8");
     expect(header).not.toContain("v7-new-menu");
-    expect(header).not.toMatch(/hidden sm:inline-flex gap-1\.5/);
+    expect(header).toMatch(/hidden sm:inline-flex gap-1\.5/);
+    expect(readFileSync("src/components/v8/V8Sidebar.tsx", "utf8")).not.toMatch(/Ask Mandy|LayoutToggle|openMandyVoice/);
+    expect(readFileSync("src/components/admin/AdminLayout.tsx", "utf8")).not.toMatch(/ClassicAdmin|useLayoutVersion/);
     expect(header).toContain('data-testid="header-more"');
     expect(header).toContain("<Sparkle");
   });

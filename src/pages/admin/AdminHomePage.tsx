@@ -1,8 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import AdminHome from "@/components/AdminHome";
-import ClassicAdminHome from "@/components/classic/ClassicAdminHome";
-import { useLayoutVersion } from "@/hooks/useLayoutVersion";
 import CreateLeadDialog from "@/components/CreateLeadDialog";
 import MapView, { type MapViewHandle } from "@/components/MapView";
 import OfferCards from "@/components/dispatch/OfferCards";
@@ -24,9 +22,8 @@ import { homeMapNotice, homeMapWash, homeOverlayClass, mapHeroShellClass, mapHer
 const AdminHomePage = () => {
   const navigate = useNavigate();
   const { isSalesRep } = useSalesRep();
-  const { isClassic } = useLayoutVersion();
   const v8Role = useV8Role();
-  const HomeC = isClassic ? ClassicAdminHome : AdminHome;
+  const HomeC = AdminHome;
   const [showCreateLead, setShowCreateLead] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapViewHandle>(null);
@@ -34,7 +31,7 @@ const AdminHomePage = () => {
   const [mapAvailability, setMapAvailability] = useState<MapAvailability>({ state: "loading", message: "Connecting to Mapbox…" });
   const onMapAvailability = useCallback((s: MapAvailability) => setMapAvailability(s), []);
   const mapNotice = homeMapNotice(mapAvailability);
-  const mapWash = homeMapWash(isClassic);
+  const mapWash = homeMapWash(false);
 
   useEffect(() => {
     const onChange = () => setIsFullscreen(!!document.fullscreenElement);
@@ -103,7 +100,7 @@ const AdminHomePage = () => {
         <div className={mapHeroStageClass}>
           {/* Live map behind both layouts (Johan 13 Oct 12:55: restore it on New). A flat wash keeps the panels readable without hiding a failed map. */}
           <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-            <MapView ref={mapRef} geographyOnly={!isClassic} showAllAgents hideChromeControls hideStatusFilters onAvailabilityChange={onMapAvailability} />
+            <MapView ref={mapRef} geographyOnly showAllAgents hideChromeControls hideStatusFilters onAvailabilityChange={onMapAvailability} />
           </div>
           {mapWash && (
             <div
@@ -139,20 +136,7 @@ const AdminHomePage = () => {
                 )}
               </div>
             )}
-            {!isClassic && (v8Role === "sales" ? <SalesLiveHome /> : <AdminLiveHome />)}
-            {isClassic ? (
-            <div className="space-y-3">
-            {v8Role !== "tech" && <HomeFocus requests={<RequestsTodayStrip blue />} />}
-            {v8Role !== "tech" && (
-              <details className="v7-solid rounded-2xl border bg-card p-2" data-testid="home-all-next-steps"><summary className="cursor-pointer px-2 py-1 text-sm font-semibold">All next steps (filter, snooze)</summary>
-                <NextStepsPanel className="mt-2 border-0 p-1" /></details>
-            )}
-            {!isSalesRep && <FieldPresenceBoard />}
-            {isSalesRep && <SalesMyJobs />}
-            <OfferCards />
-            <HomeC onNavigate={(tab) => navigate(tabToRoute[tab] || "/admin")} onCreateLead={() => setShowCreateLead(true)} />
-            </div>
-            ) : (
+            {v8Role === "sales" ? <SalesLiveHome /> : <AdminLiveHome />}
             <details className="rounded-2xl border bg-card/95 p-2" data-testid="home-earlier-detail">
               <summary className="cursor-pointer px-2 py-1 text-sm font-semibold">Earlier home detail</summary>
               <div className="space-y-3 pt-2">
@@ -169,7 +153,6 @@ const AdminHomePage = () => {
             <div className="space-y-3 pt-2"><HomeC onNavigate={(tab) => navigate(tabToRoute[tab] || "/admin")} onCreateLead={() => setShowCreateLead(true)} /></div></details>
               </div>
             </details>
-            )}
           </div>
 
         </div>
