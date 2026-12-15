@@ -58,10 +58,10 @@ import { jobStatusPatch, formatJohannesburg } from "@/lib/jobTimes";
 import BookingConfirmationEmail from "@/components/jobs/BookingConfirmationEmail";
 import { SalesJobLook } from "@/components/v8/roleHome/LiveHomes";
 import StaffMoreMenu from "@/components/jobs/StaffMoreMenu";
-import CancelVisitDialog from "@/components/jobs/CancelVisitDialog";
+import CancelJobDialog from "@/components/jobs/CancelJobDialog";
+import { isCancelledStatus, reopenCancelledJob, JOB_LIST_QUERY_KEYS } from "@/lib/cancelJob";
 import CallNotes from "@/components/jobs/CallNotes";
 import { isCallDump } from "@/lib/callSummary";
-import type { CancelVisitReasonId } from "@/lib/cancelVisit";
 
 const STATUS_COLORS: Record<string, string> = {
   scheduled: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
@@ -100,6 +100,38 @@ const AdminJobDetailPage = () => {
   const { data: jobPerms } = useJobPermissions(id);
   const jobVisitsQ = useJobVisits(id ?? "");
 
+  const { data: assignedTech } = useQuery({
+    queryKey: ["job-detail-tech", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("assignments")
+        .select("id, profile_id, status, created_at, profiles!assignments_profile_id_fkey(full_name)")
+        .eq("job_id", id!)
+        .order("created_at", { ascending: true })
+        .limit(1);
+      const a: any = data?.[0];
+      return a ? { id: a.id, profileId: a.profile_id as string, name: (a.profiles?.full_name || "").trim() || "Technician" } : null;
+    },
+  });
+
+  // Why / when a cancelled job was cancelled (logged by cancel_job).
+  const { data: cancelInfo = null } = useQuery({
+    queryKey: ["job-cancel-info", id, (job as any)?.status],
+    enabled: !!id && isCancelledStatus((job as any)?.status),
+    queryFn: async () => {
+      const { data } = await (supabase.from("job_activity_log") as any)
+        .select("details, created_at")
+        .eq("job_id", id!).in("action", ["job_cancelled", "visit_cancelled"])
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (!data) return null;
+      const d = data.details || {};
+      return [d.reason, d.note && d.note !== d.reason ? d.note : null,
+        new Date(data.created_at).toLocaleDateString("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "short", year: "numeric" })]
+        .filter(Boolean).join(" · ") || null;
+    },
+  });
+
   const { data: job, isLoading } = useQuery({
     queryKey: ["job-detail", id],
     enabled: !!id,
@@ -116,20 +148,6 @@ const AdminJobDetailPage = () => {
     },
   });
 
-  const { data: assignedTech } = useQuery({
-    queryKey: ["job-detail-tech", id],
-    enabled: !!id,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("assignments")
-        .select("id, profile_id, status, created_at, profiles!assignments_profile_id_fkey(full_name)")
-        .eq("job_id", id!)
-        .order("created_at", { ascending: true })
-        .limit(1);
-      const a: any = data?.[0];
-      return a ? { id: a.id, profileId: a.profile_id as string, name: (a.profiles?.full_name || "").trim() || "Technician" } : null;
-    },
-  });
 
   const rawInvoice: any = (job as any)?.invoices ?? null;
   const { data: depositInvoice } = useQuery({
@@ -215,17 +233,18 @@ const AdminJobDetailPage = () => {
   }
 
   const j: any = job;
-  const confirmJobCancel = async (reason: CancelVisitReasonId, note: string) => {
+  const reopenCancelled = async () => {
     setCancelBusy(true);
-    const { error } = await (supabase.rpc as any)("cancel_booking_visit", {
-      p_lead: j.lead_id ?? null, p_reason: reason, p_note: note || null, p_job: j.id,
-    });
-    setCancelBusy(false);
-    if (error) { toast({ title: "Couldn't cancel the visit", description: error.message, variant: "destructive" }); return; }
-    toast({ title: "Visit cancelled", description: "No invoice was created." });
-    setCancelOpen(false);
-    qc.invalidateQueries({ queryKey: ["job-detail", id] });
-    qc.invalidateQueries({ queryKey: ["jobs"] });
+    try {
+      await reopenCancelledJob(j.id);
+      toast({ title: "Job reopened", description: "It's back in the active Jobs lists." });
+      JOB_LIST_QUERY_KEYS.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+      qc.invalidateQueries({ queryKey: ["job-detail", id] });
+    } catch (e: any) {
+      toast({ title: "Couldn't reopen the job", description: e?.message, variant: "destructive" });
+    } finally {
+      setCancelBusy(false);
+    }
   };
   // Sales logins can't change status themselves (server trigger), unless assigned as the tech.
   const bar = jobActionBar(j.status, jobPerms, !isSalesRep || !!jobPerms?.tech);
@@ -246,7 +265,7 @@ const AdminJobDetailPage = () => {
               <Button variant="outline" size="sm" className="shrink-0" onClick={() => setEditOpen(true)} data-testid="job-edit">Edit</Button>
             )}
             {(jobPerms?.admin || jobPerms?.rep || (canAccessAdmin && !isSalesRep)) && !["completed", "cancelled", "canceled"].includes(j.status) && (
-              <Button variant="outline" size="sm" className="shrink-0" onClick={() => setCancelOpen(true)} data-testid="job-cancel-visit">Cancel visit</Button>
+              <Button variant="outline" size="sm" className="shrink-0" onClick={() => setCancelOpen(true)} data-testid="job-cancel">Cancel job</Button>
             )}
             {canAccessAdmin && !isSalesRep && (assignedTech ? (
               <StaffMoreMenu
@@ -272,6 +291,15 @@ const AdminJobDetailPage = () => {
             <p className="mt-1.5 text-sm text-[#CFE6F6] break-words">{[j.customers?.name, location?.label, location?.address].filter(Boolean).join(" · ")}</p>
           )}
         </div>
+        {isCancelledStatus(j.status) && (
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-400/30 dark:bg-red-500/15 dark:text-red-300" data-testid="job-cancelled-banner">
+            <span className="font-semibold">Cancelled</span>
+            {cancelInfo && <span>· {cancelInfo}</span>}
+            {(jobPerms?.admin || jobPerms?.rep || (canAccessAdmin && !isSalesRep)) && (
+              <Button variant="outline" size="sm" className="ml-auto shrink-0" onClick={() => void reopenCancelled()} disabled={cancelBusy} data-testid="reopen-cancelled-top">Reopen job</Button>
+            )}
+          </div>
+        )}
         <BalanceDueBlockForJob job={j as any} />
         <FinalInvoiceCTAForJob customerId={j.customers?.id ?? j.customer_id} job={j as any} />
 
@@ -560,6 +588,9 @@ const AdminJobDetailPage = () => {
             {bar.canReopen && (
               <Button variant="outline" className="min-h-[48px] px-3" onClick={() => setReopenOpen(true)} data-testid="reopen-btn">Reopen</Button>
             )}
+            {isCancelledStatus(j.status) && (jobPerms?.admin || jobPerms?.rep || (canAccessAdmin && !isSalesRep)) && (
+              <Button variant="outline" className="min-h-[48px] px-3" onClick={() => void reopenCancelled()} disabled={cancelBusy} data-testid="reopen-cancelled-btn">Reopen job</Button>
+            )}
           </div>
         </div>
       )}
@@ -569,7 +600,7 @@ const AdminJobDetailPage = () => {
           scheduledFor={j.scheduled_for ?? null} techId={assignedTech?.profileId ?? null} perms={{ admin: !!jobPerms?.admin, rep: !!jobPerms?.rep }} hasLead={!!j.lead_id} />
       )}
       <ReopenJobDialog key={`ro-${reopenOpen}`} jobId={j.id} open={reopenOpen} onOpenChange={setReopenOpen} />
-      <CancelVisitDialog open={cancelOpen} onOpenChange={setCancelOpen} busy={cancelBusy} onConfirm={(reason, note) => { void confirmJobCancel(reason, note); }} />
+      <CancelJobDialog jobId={j.id} jobTitle={j.title} open={cancelOpen} onOpenChange={setCancelOpen} />
     </div>
   );
   if (isSalesRep) {

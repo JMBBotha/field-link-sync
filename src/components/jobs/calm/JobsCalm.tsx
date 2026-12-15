@@ -19,7 +19,9 @@ import CreateJobDialog from "@/components/jobs/CreateJobDialog";
 import V8PipelineBoard from "@/components/v8/V8PipelineBoard";
 import { isAssigned } from "@/lib/assignedLabel";
 import { useNewUncontactedLeads } from "@/hooks/useLeadInbox";
-import JobsCalmView, { type CalmBlock, type CalmLead, type CalmPerson, type CalmTab, type CalmUnassigned } from "./JobsCalmView";
+import CancelJobDialog from "@/components/jobs/CancelJobDialog";
+import { JOB_LIST_QUERY_KEYS, reopenCancelledJob } from "@/lib/cancelJob";
+import JobsCalmView, { type CancelledRow, type CalmBlock, type CalmLead, type CalmPerson, type CalmTab, type CalmUnassigned } from "./JobsCalmView";
 
 type Job = DJob & { address?: string | null; customer_id?: string | null; created_at?: string | null; customers?: { name?: string | null; phone?: string | null } | null; customer_locations?: { address?: string | null } | null };
 const JOB_COLS = "id, title, status, priority, scheduled_for, started_at, job_type, address, customer_id, created_at, customers(name, phone), customer_locations!jobs_location_id_fkey(address), assignments(id, profile_id, status, profiles!assignments_profile_id_fkey(full_name, phone, participant_type))";
@@ -43,6 +45,10 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
   const [assignLeadId, setAssignLeadId] = useState<string | null>(initialAssign || null);
   useEffect(() => { if (initialAssign) setAssignLeadId(initialAssign); }, [initialAssign]);
   const [showCreate, setShowCreate] = useState(false);
+  // Cancelled filter + Cancel job (Johan 15 Dec 2026).
+  const [showCancelled, setShowCancelled] = useState(() => sp.get("cancelled") === "1");
+  const [cancelJobId, setCancelJobId] = useState<string | null>(null);
+  const [reopenBusy, setReopenBusy] = useState<string | null>(null);
   useEffect(() => {
     if (sp.get("new") !== "1") return;
     setShowCreate(true);
@@ -166,6 +172,53 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
     return { people: Object.values(people).sort((a, b) => a.role.localeCompare(b.role) * -1 || a.name.localeCompare(b.name)), blocks };
   }, [jobs, booked, today, salesOnly, scopeQ.data]);
 
+  const { data: cancelledRows = [] } = useQuery({
+    queryKey: ["jobs-calm-cancelled"], refetchInterval: 60_000, enabled: tab !== "pipeline" && !salesOnly,
+    queryFn: async (): Promise<CancelledRow[]> => {
+      const [{ data: cj }, { data: cl }] = await Promise.all([
+        (supabase.from("jobs") as any).select("id, title, updated_at, scheduled_for, customers(name)").in("status", ["cancelled", "canceled"]).order("updated_at", { ascending: false }).limit(100),
+        // Leads that were cancelled before they became a job (e.g. a service request the client had done elsewhere).
+        (supabase.from("leads") as any).select("id, customer_name, service_type, cancellation_reason, scheduled_date, created_at, last_activity_at")
+          .eq("status", "cancelled").is("deleted_at", null).is("closed_at", null).order("created_at", { ascending: false }).limit(100),
+      ]);
+      const jobs = ((cj || []) as any[]);
+      const ids = jobs.map((j) => j.id);
+      const reasons: Record<string, string> = {};
+      if (ids.length) {
+        const { data: acts } = await (supabase.from("job_activity_log") as any).select("job_id, details, created_at, action")
+          .in("job_id", ids).in("action", ["job_cancelled", "visit_cancelled"]).order("created_at", { ascending: false });
+        ((acts || []) as any[]).forEach((a) => { if (!reasons[a.job_id]) reasons[a.job_id] = [a.details?.reason, a.details?.note && a.details?.note !== a.details?.reason ? a.details.note : null].filter(Boolean).join(" · "); });
+      }
+      const fmt = (d?: string | null) => d ? new Date(d.length === 10 ? d + "T12:00:00+02:00" : d).toLocaleDateString("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "short", year: "numeric" }) : null;
+      const leadIdsWithJob = new Set<string>();
+      if ((cl || []).length) {
+        const { data: lj } = await (supabase.from("jobs") as any).select("lead_id").in("lead_id", ((cl || []) as any[]).map((l) => l.id));
+        ((lj || []) as any[]).forEach((x) => x.lead_id && leadIdsWithJob.add(x.lead_id));
+      }
+      return [
+        ...jobs.map((j) => ({ id: j.id, kind: "job" as const, title: j.title || "Job", client: j.customers?.name || null, when: fmt(j.scheduled_for) || ("Cancelled " + fmt(j.updated_at)), reason: reasons[j.id] || null })),
+        ...((cl || []) as any[]).filter((l) => !leadIdsWithJob.has(l.id)).map((l) => ({ id: l.id, kind: "lead" as const, title: l.service_type || "Request", client: l.customer_name || null, when: fmt(l.scheduled_date) || ("Added " + fmt(l.created_at)), reason: l.cancellation_reason || null })),
+      ];
+    },
+  });
+
+  const reopenRow = async (r: CancelledRow) => {
+    setReopenBusy(r.id);
+    try {
+      if (r.kind === "job") await reopenCancelledJob(r.id);
+      else {
+        const { error } = await (supabase.from("leads") as any).update({ status: "pending", lead_status: "new", cancellation_reason: null }).eq("id", r.id).eq("status", "cancelled");
+        if (error) throw error;
+      }
+      toast({ title: "Job reopened", description: (r.client || r.title) + " is back in the active lists." });
+      JOB_LIST_QUERY_KEYS.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+    } catch (e: any) {
+      toast({ title: "Couldn't reopen", description: e?.message, variant: "destructive" });
+    } finally {
+      setReopenBusy(null);
+    }
+  };
+
   // New / not contacted, oldest first. A named salesperson with no visit stays here until someone makes contact.
   const rail = leads;
   const toLead = (l: any): CalmLead => ({ id: l.id, name: l.customer_name || "New lead", place: (l.call_area || (l.customer_address || "").split(",")[0] || "").trim() || null,
@@ -214,10 +267,14 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
         onAssignJob={setAssignJobId} onOpenJob={(id) => navigate(`/admin/jobs/${id}`)}
         onOpenBlock={(b) => b.kind === "job" ? navigate(`/admin/jobs/${b.id}`) : navigate(`/admin/dispatch?lead=${(booked.entries.find((e) => `v-${e.key}` === b.id)?.lead_id) || ""}`)}
         onMoveBlock={salesOnly ? undefined : (b, start) => { if (b.kind !== "job" || !b.draggable) return; const j = jobs.find((x) => x.id === b.id); move.mutate({ id: b.id, iso: jhbIso(b.day, start), prev: j?.scheduled_for || null }); }}
+        cancelled={salesOnly ? null : { open: showCancelled, onToggle: () => setShowCancelled((v) => !v), count: cancelledRows.length, rows: cancelledRows, busyId: reopenBusy,
+          onOpen: (r) => navigate(r.kind === "job" ? "/admin/jobs/" + r.id : "/admin/bookings/" + r.id), onReopen: (r) => void reopenRow(r) }}
+        onCancelJob={salesOnly ? undefined : setCancelJobId}
         pipeline={<V8PipelineBoard />} nowMin={sel === today ? jhbMinutes(new Date().toISOString()) : null} />
       <LeadAssignDialog leadId={assignLeadId} onClose={() => setAssignLeadId(null)} />
       <AssignTechDialog jobId={assignJobId} onClose={() => { setAssignJobId(null); refresh(); }} />
       <CreateJobDialog open={showCreate} onOpenChange={setShowCreate} />
+      <CancelJobDialog jobId={cancelJobId} open={!!cancelJobId} onOpenChange={(o) => { if (!o) setCancelJobId(null); }} />
     </>
   );
 }
