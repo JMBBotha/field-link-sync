@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { fuzzyFilter, noResultsText } from "@/lib/fuzzySearch";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -149,11 +150,10 @@ const AdminSuppliersPage = () => {
     },
   });
 
-  const filtered = suppliers.filter((s) => {
-    const q = search.toLowerCase();
-    return !q || s.name.toLowerCase().includes(q) || s.company_name?.toLowerCase().includes(q) ||
-      s.trading_name?.toLowerCase().includes(q) || s.contact_email?.toLowerCase().includes(q);
-  });
+  const filtered = fuzzyFilter(suppliers, search, (s: any) => [
+    s.name, s.company_name, s.trading_name, s.contact_name, s.contact_email, s.main_email,
+    s.contact_phone, s.main_phone, s.physical_address, s.registration_number, s.vat_number,
+  ]);
 
   const handleEdit = (id: string) => { setEditingSupplierId(id); setFormOpen(true); };
   const handleAdd = () => { setEditingSupplierId(null); setFormOpen(true); };
@@ -357,7 +357,7 @@ const AdminSuppliersPage = () => {
             <div className="p-8 text-center text-muted-foreground">Loading suppliers...</div>
           ) : filtered.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground">
-              {search ? "No suppliers match your search" : "No suppliers yet. Add your first supplier."}
+              {search.trim() ? noResultsText(search) : "No suppliers yet. Add your first supplier."}
             </div>
           ) : (
             <Table>

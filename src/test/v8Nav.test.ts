@@ -10,8 +10,8 @@ describe("v8 Simple navigation", () => {
     expect(v8RoleOf({ isAdmin: true, isDispatcher: false, isFieldAgent: false, isSalesRep: false, isMainCo: false })).toBe("owner");
   });
   it("admin pins 6 areas incl. Quotes + Invoices; techs never see leads; owners no Platform", () => {
-    expect(v8Primary("admin").map((l) => l.label)).toEqual(["Home", "Jobs", "Quotes", "Invoices", "Stock"]);
-    expect(v8Primary("owner").map((l) => l.label)).toEqual(["Home", "Jobs", "Quotes", "Invoices", "Stock"]);
+    expect(v8Primary("admin").map((l) => l.label)).toEqual(["Home", "Clients", "Jobs", "Quotes", "Invoices", "Stock"]);
+    expect(v8Primary("owner").map((l) => l.label)).toEqual(["Home", "Clients", "Jobs", "Quotes", "Invoices", "Stock"]);
     // Quotes moved out of More (Johan 15 Dec 2026); phone tabs stay Home, Jobs, Invoices + More.
     expect(v8More("admin").flatMap((g) => g.links).some((l) => l.path === "/admin/quotes")).toBe(false);
     expect(v8More("owner").flatMap((g) => g.links).some((l) => l.path === "/admin/quotes")).toBe(false);
@@ -68,7 +68,7 @@ describe("v8 Simple navigation", () => {
     expect(v8IsActive(v8Primary("admin")[0], "/admin/map")).toBe(false);
     expect(v8IsActive(adminMore.find((l) => l.path === "/admin/map")!, "/admin/map")).toBe(true);
     expect(v8More("sales").flatMap((x) => x.links).some((l) => l.path === "/admin/invoices")).toBe(true);
-    expect(v8More("admin").flatMap((x) => x.links).some((l) => l.label === "Clients")).toBe(true);
+    expect(v8More("admin").flatMap((x) => x.links).some((l) => l.label === "Clients")).toBe(false); // Clients moved to the top group (Johan 15 Dec 11:12)
     expect(v8More("admin").flatMap((x) => x.links).some((l) => l.label === "Reports")).toBe(true);
   });
   it("marks the active area", () => {

@@ -68,7 +68,7 @@ export default function ProjectView({ projectId, backTo }: { projectId: string; 
   return (
     <div className="p-4 md:p-6 space-y-4 max-w-7xl mx-auto" data-testid="project-view">
       {backTo && <Link to={backTo.to} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="h-4 w-4" /> {backTo.label}</Link>}
-      <div className="rounded-2xl bg-gradient-to-br from-[#0F2A44] to-[#1590D6] p-4 text-white sm:p-5">
+      <div className="rounded-2xl bg-[#0081F4] dark:bg-[#0B1A2E] p-4 text-white sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold sm:text-2xl">{p.name}</h1>

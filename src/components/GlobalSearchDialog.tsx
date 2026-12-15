@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import Fuse from "fuse.js";
+import { fuzzyFilter } from "@/lib/fuzzySearch";
 import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -64,7 +65,7 @@ const GlobalSearchDialog = ({ open, onOpenChange }: GlobalSearchDialogProps) => 
         await Promise.all([
           supabase
             .from("quotes")
-            .select("id, quote_number, customer_name, reference_text, status, total")
+            .select("id, quote_number, customer_name, reference_text, status, total, customers(name, company_name, email, phone, address)")
             .neq("status", "superseded")
             .is("archived_at", null)
             .order("created_at", { ascending: false })
@@ -120,7 +121,7 @@ const GlobalSearchDialog = ({ open, onOpenChange }: GlobalSearchDialogProps) => 
           type: "quote",
           title: join(q.quote_number, q.customer_name) || "Quote",
           subtitle: join(q.reference_text, `R${Number(q.total || 0).toLocaleString("en-ZA")}`, q.status),
-          searchText: join(q.quote_number, q.customer_name, q.reference_text, q.status),
+          searchText: join(q.quote_number, q.customer_name, q.customers?.name, q.customers?.company_name, q.customers?.email, q.customers?.phone, q.customers?.address, q.reference_text, q.status),
           path: `/admin/estimates/${q.id}`,
         })
       );
@@ -223,7 +224,12 @@ const GlobalSearchDialog = ({ open, onOpenChange }: GlobalSearchDialogProps) => 
     [items]
   );
 
-  const fuseHits = query.length > 1 ? fuse.search(query).slice(0, 12) : [];
+  // Shared fuzzy scorer (Johan 15 Dec 2026): typo-tolerant, closest names first, company names included.
+  const sharedHits = query.trim().length > 1
+    ? fuzzyFilter(items, query, (item) => [item.title, item.searchText]).slice(0, 12).map((item) => ({ item }))
+    : [];
+  const sharedSeen = new Set(sharedHits.map(({ item }) => item.type + ":" + item.id));
+  const fuseHits = [...sharedHits, ...(query.length > 1 ? fuse.search(query).filter(({ item }) => !sharedSeen.has(item.type + ":" + item.id)) : [])].slice(0, 12);
   const seen = new Set(fuseHits.map(({ item }) => `${item.type}:${item.id}`));
   const direct = query.trim().length > 1
     ? items.filter((item) => item.type === "customer" && item.match && clientMatchesSearch(item.match, query) && !seen.has(`customer:${item.id}`)).slice(0, 12)
