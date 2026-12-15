@@ -46,7 +46,7 @@ import { ClientRowEditButton } from "@/components/customers/EditClientButton";
 import { clientHeaderName, formatStoredAddress, locationsToCreate } from "@/lib/clientAddresses";
 import { cn } from "@/lib/utils";
 import { formatRand } from "@/utils/formatRand";
-import { LEAD_SOURCE_OPTIONS, DEFAULT_LEAD_SOURCE, toLeadSourceValue, leadSourceLabel } from "@/lib/leadSources";
+import { LEAD_SOURCE_OPTIONS, DEFAULT_LEAD_SOURCE, toLeadSourceValue, leadSourceLabel, customerSourceLabel } from "@/lib/leadSources";
 import { LEAD_SOURCE_BADGE } from "@/lib/leadSources";
 
 const LEAD_SOURCE_STYLES: Record<string, { badge: string; border: string }> = {
@@ -69,11 +69,11 @@ const getInitials = (first?: string | null, last?: string | null, company?: stri
 
 const displayName = (c: any) => clientHeaderName(c);
 
-const LeadSourceBadge = ({ source }: { source?: string | null }) => {
+const LeadSourceBadge = ({ source, label }: { source?: string | null; label?: string }) => {
   const key = toLeadSourceValue(source);
   const style = LEAD_SOURCE_STYLES[key] || LEAD_SOURCE_STYLES.manual;
   return (
-    <Badge variant="outline" className={cn("text-xs font-medium", style.badge)}>{leadSourceLabel(source)}</Badge>
+    <Badge variant="outline" className={cn("text-xs font-medium", style.badge)}>{label ?? leadSourceLabel(source)}</Badge>
   );
 };
 
@@ -248,7 +248,7 @@ const AdminCustomersPage = () => {
                 <div key={c.id} role="link" tabIndex={0} onClick={() => navigate(`/admin/customers/${c.id}`)} onKeyDown={(e) => e.key === "Enter" && navigate(`/admin/customers/${c.id}`)}
                   className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] md:grid-cols-[2.2fr_1fr_.6fr_1.2fr_1.2fr_auto_32px] items-center gap-2 border-t py-2.5 text-sm hover:bg-muted/40">
                   <div className="min-w-0"><p className="font-semibold truncate">{displayName(c)}</p>{sub && <p className="text-xs text-muted-foreground truncate">{sub}</p>}</div>
-                  <div className="hidden md:block"><LeadSourceBadge source={c.lead_source} /></div>
+                  <div className="hidden md:block"><LeadSourceBadge source={c.lead_source} label={customerSourceLabel(c)} /></div>
                   <div className="hidden md:block text-muted-foreground">{st?.sites ?? 0}</div>
                   <div className="flex items-center justify-end md:justify-start gap-1.5 whitespace-nowrap">
                     <span className={cn(out > 0 ? "font-semibold" : "text-muted-foreground")}>{randShort(out)}</span>
