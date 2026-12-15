@@ -359,9 +359,9 @@ function CancelledList({ c }: { c: CancelledCtl }) {
         <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-[13px] text-slate-500 dark:text-slate-400">No cancelled jobs</div>
       ) : c.rows.map((r) => (
         <div key={r.kind + "-" + r.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70 dark:bg-card dark:ring-white/10" data-cancelled-row>
-          <button type="button" className="min-w-0 flex-1 text-left" onClick={() => c.onOpen(r)}>
+          <button type="button" className="min-w-0 flex-1 basis-full text-left sm:basis-0" onClick={() => c.onOpen(r)}>
             <div className="truncate text-base font-semibold text-slate-900 dark:text-slate-100">{r.client || r.title}</div>
-            <div className="truncate text-[13px] text-slate-500 dark:text-slate-400">{[r.client ? r.title : null, r.when, r.reason].filter(Boolean).join(" · ")}</div>
+            <div className="line-clamp-2 break-words text-[13px] text-slate-500 dark:text-slate-400" data-cancelled-detail>{[r.client ? r.title : null, r.when, r.reason].filter(Boolean).join(" · ")}</div>
           </button>
           <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-600 dark:bg-red-500/15 dark:text-red-300">Cancelled</span>
           <button type="button" data-testid="jobs-reopen" disabled={c.busyId === r.id} onClick={() => c.onReopen(r)}
