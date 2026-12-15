@@ -80,7 +80,7 @@ import { clientHeaderName } from "@/lib/clientAddresses";
 import { useRegisterAssistantContext } from "@/hooks/useAssistantContextTracker";
 
 import { LEAD_SOURCE_BADGE } from "@/lib/leadSources";
-import { LEAD_SOURCE_OPTIONS, DEFAULT_LEAD_SOURCE, toLeadSourceValue, leadSourceLabel } from "@/lib/leadSources";
+import { LEAD_SOURCE_OPTIONS, DEFAULT_LEAD_SOURCE, toLeadSourceValue, customerSourceLabel } from "@/lib/leadSources";
 
 const LEAD_SOURCE_STYLES: Record<string, string> = LEAD_SOURCE_BADGE;
 
@@ -524,7 +524,7 @@ const AdminCustomerDetailPage = () => {
               {customer.status === "archived" && <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">Archived</span>}
             </div>
             <p className="mt-1 text-sm text-[#CFE6F6] break-words">
-              {[(customer as any).client_type && String((customer as any).client_type).replace(/^./, (c: string) => c.toUpperCase()), leadSourceLabel(customer.lead_source), (customer as any).owner_rep_id && salesReps.find((r) => r.id === (customer as any).owner_rep_id)?.full_name && `Rep: ${salesReps.find((r) => r.id === (customer as any).owner_rep_id)?.full_name}`].filter(Boolean).join(" · ")}
+              {[(customer as any).client_type && String((customer as any).client_type).replace(/^./, (c: string) => c.toUpperCase()), customerSourceLabel(customer as any), (customer as any).owner_rep_id && salesReps.find((r) => r.id === (customer as any).owner_rep_id)?.full_name && `Rep: ${salesReps.find((r) => r.id === (customer as any).owner_rep_id)?.full_name}`].filter(Boolean).join(" · ")}
             </p>
             <p className="mt-0.5 text-sm text-[#CFE6F6] break-words">{[contactName && contactName !== headerName ? contactName : null, phone, email, fullAddress].filter(Boolean).join(" · ") || "No contact details yet"}</p>
             <UpcomingLine customerId={customer.id} />

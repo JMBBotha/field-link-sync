@@ -67,6 +67,17 @@ export function leadSourceLabel(input?: string | null): string {
     .join(" ");
 }
 
+/**
+ * Label for a client row (Johan 15 Dec 2026). The 12 Oct 2026 copy of Ind CC client cards into Massair CT
+ * was stored as lead_source = csv_import, which read as "Csv Import" and looked like mixed-up data.
+ * Display only: nothing is written back. Rows imported from CT's own FreshBooks keep "Csv Import".
+ */
+export const IND_CC_COPY_LABEL = "Copied from Ind CC client list";
+export function customerSourceLabel(c?: { lead_source?: string | null; notes?: string | null } | null): string {
+  if (c && toLeadSourceValue(c.lead_source) === "csv_import" && /FreshBooks\s+(?:\(Massair\s+)?Ind CC/i.test(c.notes || "")) return IND_CC_COPY_LABEL;
+  return leadSourceLabel(c?.lead_source);
+}
+
 /** Source chip colours with dark-mode variants (Johan 20 Oct 13:52: chips were white/unreadable in dark mode). */
 export const LEAD_SOURCE_BADGE: Record<string, string> = {
   manual: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-400/15 dark:text-slate-200 dark:border-slate-400/30",
