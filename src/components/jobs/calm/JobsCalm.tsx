@@ -187,7 +187,7 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
       if (ids.length) {
         const { data: acts } = await (supabase.from("job_activity_log") as any).select("job_id, details, created_at, action")
           .in("job_id", ids).in("action", ["job_cancelled", "visit_cancelled"]).order("created_at", { ascending: false });
-        ((acts || []) as any[]).forEach((a) => { if (!reasons[a.job_id]) reasons[a.job_id] = [a.details?.reason, a.details?.note && a.details?.note !== a.details?.reason ? a.details.note : null].filter(Boolean).join(" · "); });
+        ((acts || []) as any[]).forEach((a) => { if (!reasons[a.job_id]) reasons[a.job_id] = [a.details?.reason, a.details?.note && !String(a.details.note).startsWith(String(a.details?.reason ?? "\u0000")) ? a.details.note : null].filter(Boolean).join(" · "); });
       }
       const fmt = (d?: string | null) => d ? new Date(d.length === 10 ? d + "T12:00:00+02:00" : d).toLocaleDateString("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "short", year: "numeric" }) : null;
       const leadIdsWithJob = new Set<string>();
