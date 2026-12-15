@@ -10,6 +10,7 @@ export type CalmBlock = {
   title: string; sub?: string | null; place?: string | null; block: BlockKind; pill?: string | null; late?: boolean; draggable?: boolean;
 };
 export type CalmPerson = { id: string; name: string; role: string; dot: "green" | "orange" | "grey" | "blue" };
+export type CancelledRow = { id: string; kind: "job" | "lead"; title: string; client?: string | null; when?: string | null; reason?: string | null };
 export type CalmUnassigned = { id: string; title: string; sub?: string | null; age?: string | null; lane: "sales" | "service" };
 
 type Props = {
@@ -28,6 +29,10 @@ type Props = {
   pipeline?: ReactNode; now?: Date; nowMin?: number | null;
   /** Month view: Mon–Sun grid cells; picking a day opens it in Today. */
   monthCells?: { day: string; inMonth: boolean }[]; todayDay?: string; onPickDay?: (day: string) => void;
+  /** Cancelled filter (Johan 15 Dec 2026): shows cancelled jobs with Reopen. Office only. */
+  cancelled?: { open: boolean; onToggle: () => void; count: number; rows: CancelledRow[]; onOpen: (r: CancelledRow) => void; onReopen: (r: CancelledRow) => void; busyId?: string | null } | null;
+  /** Cancel from an unassigned job card. */
+  onCancelJob?: (id: string) => void;
 };
 
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -176,6 +181,9 @@ export default function JobsCalmView(p: Props) {
             <button type="button" data-testid="jobs-edit" onClick={(e) => { e.stopPropagation(); p.onOpenJob(u.id); }} className="rounded-full bg-white py-1.5 text-[13px] font-semibold text-[#1590D6] ring-1 ring-sky-200">Edit</button>
             <button type="button" onClick={(e) => { e.stopPropagation(); p.onAssignJob(u.id); }} className="rounded-full bg-sky-50 dark:bg-sky-500/15 py-1.5 text-[13px] font-semibold text-[#1590D6] hover:bg-sky-100 dark:text-sky-300 dark:hover:bg-sky-500/25">Assign</button>
           </div>
+          {p.onCancelJob && (
+            <button type="button" data-testid="jobs-cancel-card" onClick={(e) => { e.stopPropagation(); p.onCancelJob!(u.id); }} className="mt-1.5 w-full rounded-full py-1.5 text-[13px] font-semibold text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/15">Cancel job</button>
+          )}
         </div>
       ))}
     </section>
@@ -315,14 +323,53 @@ export default function JobsCalmView(p: Props) {
             </button>
           ))}
           {p.chip && <button onClick={() => p.onChip(null)} className="text-[12px] text-slate-500 dark:text-slate-400 underline">Clear</button>}
+          {p.cancelled && <CancelledChip c={p.cancelled} />}
         </div>
       )}
-      {p.tab === "pipeline" ? <div className="mt-4">{p.pipeline}</div> : (
+      {p.tab !== "pipeline" && chips.length === 0 && p.cancelled && (
+        <div className="mt-3 flex flex-wrap items-center gap-2"><CancelledChip c={p.cancelled} /></div>
+      )}
+      {p.tab !== "pipeline" && p.cancelled?.open ? <CancelledList c={p.cancelled} /> : p.tab === "pipeline" ? <div className="mt-4">{p.pipeline}</div> : (
         <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-4">{p.chip !== "late" && p.chip !== "unassigned" && leadsRail}{p.chip !== "leads" && p.chip !== "late" && unassignedRail}</div>
           {p.chip !== "leads" && (p.tab === "month" ? <div className="min-w-0">{month}</div> : <>{timeline}{phoneJobs}</>)}
         </div>
       )}
+    </div>
+  );
+}
+
+type CancelledCtl = NonNullable<Props["cancelled"]>;
+
+function CancelledChip({ c }: { c: CancelledCtl }) {
+  return (
+    <button type="button" onClick={c.onToggle} aria-pressed={c.open} data-testid="jobs-cancelled-filter"
+      className={cn("ml-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold",
+        c.open ? "border-slate-600 bg-slate-700 text-white" : "border-slate-300 bg-white text-slate-600 dark:border-white/20 dark:bg-card dark:text-slate-300")}>
+      Cancelled <span className="tabular-nums opacity-80">{c.count}</span>
+    </button>
+  );
+}
+
+function CancelledList({ c }: { c: CancelledCtl }) {
+  return (
+    <div className="mt-4 space-y-2" data-testid="jobs-cancelled-list">
+      <h3 className="text-[13px] font-semibold text-slate-500 dark:text-slate-400">Cancelled jobs</h3>
+      {c.rows.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-[13px] text-slate-500 dark:text-slate-400">No cancelled jobs</div>
+      ) : c.rows.map((r) => (
+        <div key={r.kind + "-" + r.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70 dark:bg-card dark:ring-white/10" data-cancelled-row>
+          <button type="button" className="min-w-0 flex-1 text-left" onClick={() => c.onOpen(r)}>
+            <div className="truncate text-base font-semibold text-slate-900 dark:text-slate-100">{r.client || r.title}</div>
+            <div className="truncate text-[13px] text-slate-500 dark:text-slate-400">{[r.client ? r.title : null, r.when, r.reason].filter(Boolean).join(" · ")}</div>
+          </button>
+          <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-600 dark:bg-red-500/15 dark:text-red-300">Cancelled</span>
+          <button type="button" data-testid="jobs-reopen" disabled={c.busyId === r.id} onClick={() => c.onReopen(r)}
+            className="rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-[#1590D6] ring-1 ring-sky-200 hover:bg-sky-50 disabled:opacity-50 dark:bg-card">
+            {c.busyId === r.id ? "Reopening…" : "Reopen job"}
+          </button>
+        </div>
+      ))}
     </div>
   );
 }

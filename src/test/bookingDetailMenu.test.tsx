@@ -104,7 +104,9 @@ describe("booking page actions", () => {
     expect(booking).not.toContain("<details");
     expect(job).toContain('testId="job-more"');
     expect(job).toContain("StaffMoreMenu");
-    expect(job).toContain("cancel_booking_visit");
+    // Job page: "Cancel visit" became "Cancel job" (Johan 15 Dec 2026), which calls cancel_job.
+    expect(job).toContain("CancelJobDialog");
+    expect(readFileSync("src/lib/cancelJob.ts", "utf8")).toContain('"cancel_job"');
     expect(job).not.toContain("absolute right-0 z-20");
     expect(readFileSync("src/components/jobs/StaffMoreMenu.tsx", "utf8")).toContain('className="z-50 w-56 rounded-xl p-1"');
   });
