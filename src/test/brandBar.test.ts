@@ -62,7 +62,7 @@ describe("brand-bar chrome tokens", () => {
     expect(css).not.toContain(".dark .v8-bar-hdr{background:var(--v8-top)!important");
     expect(css).toContain(".v8-tabs{background:var(--brand-bar)");
     expect(css).not.toContain(".dark .v8-tabs{background:var(--v8-side)");
-    expect(css).toContain("background-color: var(--brand-bar)");
+    expect(css).toContain("background-color: #0081F4"); // sidebar solid Kasboek blue since 15 Dec 2026; header, tabs, footer keep --brand-bar
     expect(css).toContain("body::before{content:\"\";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--brand-bar)");
     expect(css).not.toContain("background:#3D9BEB;z-index:2147483000");
     expect(html).toContain('<meta name="theme-color" content="#3D9BEB"');

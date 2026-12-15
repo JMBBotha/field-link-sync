@@ -25,6 +25,8 @@ export function v8Primary(role: V8Role, opts?: { salary?: boolean }): V8Link[] {
   return [
     { path: "/admin", label: "Home", icon: "home" },
     { path: "/admin/jobs", label: "Jobs", icon: "briefcase", match: ["/admin/jobs"] },
+    // Quotes pinned to the top group (Johan 15 Dec 07:3x): moved out of More > Jobs & requests.
+    { path: "/admin/quotes", label: "Quotes", icon: "file", match: ["/admin/quote-preview"] },
     { path: "/admin/invoices", label: "Invoices", icon: "wallet" },
     { path: "/admin/cash-health?tab=stock", label: "Stock", icon: "box", match: ["/admin/inventory"] },
     // Schedule removed (Johan 14 Dec 06:55): /admin/schedule only redirects to the Jobs page, so it was a duplicate link.
@@ -94,7 +96,6 @@ export function v8More(role: V8Role, opts: V8NavOpts = {}): V8Group[] {
       { path: "/admin/jobs?tab=pipeline", label: "Pipeline", icon: "pipeline", match: ["/admin/estimates", "/admin/quote-builder"] },
       { path: "/admin/map", label: "Live map", icon: "pin", match: ["/admin/jobs-map"] },
       { path: "/admin/customers", label: "Clients", icon: "users", match: ["/admin/calls"] },
-      { path: "/admin/quotes", label: "Quotes", icon: "file" },
       { path: "/admin/requests", label: "Requests", icon: "inbox" },
       { path: "/admin/unassigned-queue", label: "Unassigned queue", icon: "inbox" },
       { path: "/admin/change-requests", label: "Change requests", icon: "file" },

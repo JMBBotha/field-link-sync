@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useBotProposalCount } from "@/hooks/useBotProposalCount";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
@@ -106,6 +106,16 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
   const overdueText = overdue ? `${overdue.count} · ${randShort(overdue.amount)} overdue` : "";
   const leadsLabel = tone && tone.oldestMs > 0 ? `${newLeadsButtonTitle(inboxCount)}, oldest ${hm(tone.oldestMs)}` : newLeadsButtonTitle(inboxCount);
   const roleLabel = { admin: "Owner · admin", owner: "Company owner", sales: "Sales", tech: "Technician" }[role];
+  // Subtle fade at the bottom of the nav list while more items sit below the visible cut.
+  const navRef = useRef<HTMLElement | null>(null);
+  const [navMore, setNavMore] = useState(false);
+  const checkNav = () => { const n = navRef.current; if (n) setNavMore(n.scrollHeight - n.scrollTop - n.clientHeight > 2); };
+  useEffect(() => {
+    checkNav();
+    const n = navRef.current; if (!n || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(checkNav); ro.observe(n); for (const c of Array.from(n.children)) ro.observe(c);
+    return () => ro.disconnect();
+  });
   const createLead = () => { setFly(null); onCreateLead(); onMobileClose?.(); };
 
   /** New-leads button + Create lead (+): the same two doors in the drawer and the expanded sidebar. */
@@ -122,7 +132,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
           {tone?.tone === "grey" && <span className="text-xs opacity-90">Starts {sla.open}</span>}
         </span>
       </button>
-      <button type="button" data-testid="v8-create-lead" className="v8-leads tone-blue w-10 justify-center px-0" onClick={createLead} title="Create lead" aria-label="Create lead"><Plus className="h-4 w-4" /></button>
+      <button type="button" data-testid="v8-create-lead" className="v8-leads tone-blue w-10 justify-center px-0" onClick={createLead} aria-label="Create lead"><Plus className="h-4 w-4" /></button>
     </div>
   );
 
@@ -162,7 +172,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
       </div>
       )}
 
-      <nav id={exp ? "v8-sidebar-nav" : undefined} className={cn("flex-1 overflow-y-auto px-2", exp ? "v8-navlist mt-2" : "mt-[13px]")} aria-label="Main">
+      <nav id={exp ? "v8-sidebar-nav" : undefined} ref={exp ? navRef : undefined} onScroll={exp ? checkNav : undefined} data-more={exp && navMore ? "true" : undefined} className={cn("flex-1 overflow-y-auto px-2", exp ? "v8-navlist mt-2" : "mt-[13px]")} aria-label="Main">
         {primary.map((l) => {
           const Icon = V8_ICONS[l.icon] ?? Home;
           const active = v8IsActive(l, pathname, search);
@@ -316,7 +326,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
             <Bell className="h-5 w-5" aria-hidden="true" />
             {inboxCount > 0 && <span className="v8-dot v8-overdue-dot" aria-hidden="true">{inboxCount}</span>}
           </button>
-          <button type="button" data-testid="v8-create-lead" className="v8-leads tone-blue v8-rail-btn" onClick={createLead} title="Create lead" aria-label="Create lead"><Plus className="h-5 w-5" aria-hidden="true" /></button>
+          <button type="button" data-testid="v8-create-lead" className="v8-leads tone-blue v8-rail-btn" onClick={createLead} aria-label="Create lead"><Plus className="h-5 w-5" aria-hidden="true" /></button>
         </>)}
         <Popover modal open={fly === "me"} onOpenChange={(o) => setFly(o ? "me" : null)}>
           <PopoverTrigger asChild>
