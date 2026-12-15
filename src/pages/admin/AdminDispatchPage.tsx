@@ -1,5 +1,6 @@
 import { X as XIcon } from "lucide-react";
 import { parseLaneParam, filterLeadsByLane } from "@/lib/drilldown";
+import { fuzzyFilter } from "@/lib/fuzzySearch";
 import { useState, useEffect, useMemo, useCallback, useRef, Fragment } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { refreshOnVisit } from "@/lib/queryDefaults";
@@ -471,12 +472,10 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
       : allLeads.filter(l => !l.assigned_agent_id && l.status === "pending");
     if (isSalesRep) leads = leads.filter(l => laneOf(l) === "sales" && (!l.assigned_agent_id || l.assigned_agent_id === userId));
     if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      leads = leads.filter(l =>
-        l.customer_name.toLowerCase().includes(q) ||
-        l.customer_address.toLowerCase().includes(q) ||
-        l.service_type.toLowerCase().includes(q)
-      );
+      leads = fuzzyFilter(leads, searchQuery, (l: any) => [
+        l.customer_name, l.company_name, l.customer_address, l.normalized_address, l.service_type,
+        l.customer_phone, l.phone, l.email,
+      ]);
     }
     if (showUrgentOnly) {
       leads = leads.filter(l => l.priority === "urgent" || l.priority === "high");

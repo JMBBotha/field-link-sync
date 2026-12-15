@@ -41,7 +41,7 @@ describe("brand-bar chrome tokens", () => {
   const theme = src("src/hooks/useTheme.ts");
 
   it("defines one bar colour per mode and aliases the V8 bar tokens to it", () => {
-    expect(css).toContain("--brand-bar:#3D9BEB");
+    expect(css).toContain("--brand-bar:#0081F4");
     expect(css).toContain("--brand-bar-hover:#2F86D1");
     expect(css).toContain("--brand-bar-active:#2F86D1");
     expect(css).toContain("--brand-bar-bd:#2F86D1");
@@ -53,7 +53,7 @@ describe("brand-bar chrome tokens", () => {
     expect(css).toContain("--v8-bar:var(--brand-bar)");
     expect(css).toContain("--v8-top:var(--brand-bar)");
     expect(css).toContain("--v8-bar-bd:var(--brand-bar-bd)");
-    expect(BRAND_BAR.light).toBe("#3D9BEB");
+    expect(BRAND_BAR.light).toBe("#0081F4");
     expect(BRAND_BAR.dark).toBe("#0B1A2E");
   });
 
@@ -65,7 +65,7 @@ describe("brand-bar chrome tokens", () => {
     expect(css).toContain("background-color: #0081F4"); // sidebar solid Kasboek blue since 15 Dec 2026; header, tabs, footer keep --brand-bar
     expect(css).toContain("body::before{content:\"\";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--brand-bar)");
     expect(css).not.toContain("background:#3D9BEB;z-index:2147483000");
-    expect(html).toContain('<meta name="theme-color" content="#3D9BEB"');
+    expect(html).toContain('<meta name="theme-color" content="#0081F4"');
     expect(html).toContain('setAttribute("content", "#0B1A2E")');
     expect(theme).toContain("syncThemeColor");
     expect(theme).toContain('getPropertyValue("--brand-bar")');

@@ -1,4 +1,5 @@
 import { HOUSE_EMBED, invoiceHouseLabel, invoiceMatchesSearch } from "@/lib/invoiceHouse";
+import { fuzzyFilter, noResultsText, scoreSearch } from "@/lib/fuzzySearch";
 import { SentManuallyBadge } from "@/components/documents/MarkSentManually";
 import { useRole } from "@/hooks/useRole";
 import { useState } from "react";
@@ -92,6 +93,25 @@ const formatCurrency = (amount: number) =>
 const formatDate = (dateStr: string) =>
   new Date(dateStr).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" });
 
+/** Invoice search (Johan 15 Dec 2026): number, client + company name, phone, email, address, fuzzy. Keeps the house-number match. */
+function invoiceSearchHit(inv: any, search: string): boolean {
+  if (!search.trim()) return true;
+  if (invoiceMatchesSearch(inv, search)) return true;
+  const c = inv.customers || {};
+  return fuzzyFilter([inv], search, (i: any) => [
+    i.invoice_number, i.customer_name, i.customer_phone, i.customer_email, i.customer_address,
+    c.name, c.company_name, c.email, c.phone, c.address, i.notes,
+  ]).length > 0;
+}
+function invoiceSearchScore(inv: any, search: string): number {
+  const c = inv.customers || {};
+  const base = scoreSearch(search, [
+    inv.invoice_number, inv.customer_name, inv.customer_phone, inv.customer_email, inv.customer_address,
+    c.name, c.company_name, c.email, c.phone, c.address,
+  ]);
+  return base || (invoiceMatchesSearch(inv, search) ? 50 : 0);
+}
+
 const InvoiceListPage = ({ agentId, onSelectInvoice, onCreateInvoice }: InvoiceListPageProps) => {
   const { isAdmin } = useRole();
   const [search, setSearch] = useState("");
@@ -127,7 +147,7 @@ const InvoiceListPage = ({ agentId, onSelectInvoice, onCreateInvoice }: InvoiceL
     queryFn: async () => {
       const { data, error } = await supabase
         .from("invoices")
-        .select(`*, ${HOUSE_EMBED}`)
+        .select(`*, ${HOUSE_EMBED}, customers(name, company_name, email, phone, address)`)
         .order("created_at", { ascending: false });
       if (error) throw error;
       let results = (data as unknown as Invoice[]) || [];
@@ -187,12 +207,15 @@ const InvoiceListPage = ({ agentId, onSelectInvoice, onCreateInvoice }: InvoiceL
       const { paid, balance } = invoiceMoney(inv as any, payRows, creditRows);
       return matchesMoneyFilter(inv as any, paid, balance, moneyFilter);
     })
-    .filter(inv => invoiceMatchesSearch(inv as any, search));
+    .filter(inv => invoiceSearchHit(inv as any, search));
     return state === "unpaid" ? sortUnpaid(rows, (inv) => ({ status: inv.status, due: dueBy.get(inv.id) as any })) : rows;
   };
   const filteredInvoices = collectedMode
-    ? invoices.filter(isCollectedRow).filter((inv) => invoiceMatchesSearch(inv as any, search))
+    ? invoices.filter(isCollectedRow).filter((inv) => invoiceSearchHit(inv as any, search))
     : listFor(inf.state ?? null);
+  const rankedInvoices = search.trim()
+    ? [...filteredInvoices].sort((a: any, b: any) => invoiceSearchScore(b, search) - invoiceSearchScore(a, search))
+    : filteredInvoices;
   const openCollected = () => setSearchParams((p) => { const n = new URLSearchParams(); n.set("view", "collected"); return n; });
   const openOutstanding = () => setSearchParams(() => { const n = new URLSearchParams(); n.set("state", "unpaid"); return n; });
 
@@ -301,7 +324,7 @@ const InvoiceListPage = ({ agentId, onSelectInvoice, onCreateInvoice }: InvoiceL
       </div>}
 
       <FilterChips
-        shown={filteredInvoices.length}
+        shown={rankedInvoices.length}
         chips={[
           ...(collectedMode ? [{ key: "view", label: `Money received · ${formatCurrency(totalPaid)}` }] : []),
           ...(moneyIsAlias ? [{ key: "kind", label: MONEY_LABEL[moneyFilter as keyof typeof MONEY_LABEL] }] : []),
@@ -376,7 +399,7 @@ const InvoiceListPage = ({ agentId, onSelectInvoice, onCreateInvoice }: InvoiceL
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground">
-            {filteredInvoices.length} invoice{filteredInvoices.length !== 1 ? "s" : ""}
+            {rankedInvoices.length} invoice{rankedInvoices.length !== 1 ? "s" : ""}
           </p>
           {!selectMode && (
             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setSelectMode(true)} data-testid="invoice-select-mode">Select for service contract</Button>
@@ -410,13 +433,13 @@ const InvoiceListPage = ({ agentId, onSelectInvoice, onCreateInvoice }: InvoiceL
             />
           );
         })()}
-        {filteredInvoices.length === 0 ? (
+        {rankedInvoices.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground">
             <FileText className="h-12 w-12 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">No invoices found</p>
+            <p className="text-sm" data-testid="invoices-empty">{search.trim() ? noResultsText(search) : "No invoices found"}</p>
           </div>
         ) : (
-          filteredInvoices.map((invoice) => { const due = dueBy.get(invoice.id); return (
+          rankedInvoices.map((invoice) => { const due = dueBy.get(invoice.id); return (
             <div key={invoice.id}>
             <ListCard
               onOpen={() => (selectMode ? setSelected((s) => (s.includes(invoice.id) ? s.filter((x) => x !== invoice.id) : [...s, invoice.id])) : onSelectInvoice(invoice))}

@@ -2,6 +2,7 @@ import { useLivePreviewPref, useIsWideScreen } from "@/hooks/useLivePreviewPref"
 import { usePdfBasket } from "@/lib/pdfBasketStore";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { returnToFromSearch, withReturnTo } from "@/lib/returnTo";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Mic } from "lucide-react";
 import { openMandyQuoteMode } from "@/lib/mandy/registry";
@@ -91,7 +92,7 @@ const AdminEstimateDetailPage = () => {
     const done = await waitForQuoteWrites(5000);
     setLeaving(false);
     if (!done && !window.confirm("Changes are still saving. Leave anyway?")) return;
-    navigate("/admin/quotes");
+    navigate(returnToFromSearch(window.location.search) ?? "/admin/quotes");
   };
 
   const { data: quote, isLoading } = useQuery({
@@ -124,7 +125,7 @@ const AdminEstimateDetailPage = () => {
     window.setTimeout(() => {
       if (!quote) return;
       if (choiceId === "edit") focusEditor.current();
-      else if (choiceId === "full-builder") navigate(`/admin/quote-builder?quoteId=${quote.id}`);
+      else if (choiceId === "full-builder") navigate(withReturnTo(`/admin/quote-builder?quoteId=${quote.id}`, returnToFromSearch(window.location.search)));
       else document.querySelector<HTMLButtonElement>(`[data-lock-action="${choiceId}"]`)?.click();
     }, 30);
   };
@@ -242,7 +243,7 @@ const AdminEstimateDetailPage = () => {
 
       {canEditQuote && (
         <div className="print:hidden" data-testid="quote-top-actions">
-          <Button type="button" data-testid="quote-edit-top" className="h-11 w-full rounded-lg bg-[#C2410C] font-semibold text-white hover:bg-[#9A3412] sm:w-auto" onClick={() => navigate(`/admin/quote-builder?quoteId=${quote.id}`)}>
+          <Button type="button" data-testid="quote-edit-top" className="h-11 w-full rounded-lg bg-[#C2410C] font-semibold text-white hover:bg-[#9A3412] sm:w-auto" onClick={() => navigate(withReturnTo(`/admin/quote-builder?quoteId=${quote.id}`, returnToFromSearch(window.location.search)))}>
             <Pencil className="mr-2 h-4 w-4" /> Full builder
           </Button>
         </div>
@@ -313,7 +314,7 @@ const AdminEstimateDetailPage = () => {
       {/* Actions */}
       <QuoteActionBar busy={docActions.busy} onSave={docActions.handleSave} hideSave={readOnly} onPdf={() => void handlePdf()} onSend={docActions.handleSend} sendSecondary={canConvert} onPrint={docActions.handlePrint} className="pt-2" />
       <div className="flex flex-wrap justify-end gap-2 pt-2 print:hidden">
-        {canEditQuote && <Button variant="outline" onClick={() => navigate(`/admin/quote-builder?quoteId=${quote.id}`)}>
+        {canEditQuote && <Button variant="outline" onClick={() => navigate(withReturnTo(`/admin/quote-builder?quoteId=${quote.id}`, returnToFromSearch(window.location.search)))}>
           <Pencil className="mr-2 h-4 w-4" /> Full builder / Visual PDF
         </Button>}
         {/* p113: Convert is the primary step only once accepted; before that it was a disabled brand button (dead tap). */}

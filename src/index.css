@@ -1474,3 +1474,110 @@ button[role="switch"] > span {
 /* Red-on-dark was unreadable (Johan 31 Oct 16:14): dark --destructive is a deep red meant for fills.
    As text on dark surfaces use a light tint (#FCA5A5 on #030712 = 10.6:1). Solid fills keep their white text. */
 .dark .text-destructive { color: #FCA5A5; }
+
+/* Search boxes stand out (Johan 15 Dec 2026 11:08): solid white fill, clear slate outline, soft shadow.
+   Every search field: placeholder starting with "Search"/"Find"/"Filter", type=search, or data-search.
+   .app-surface / html prefixes outrank the glass rule that made .bg-white inputs translucent. Sizes unchanged. */
+.app-surface.app-surface.app-surface input[placeholder^="Search" i],
+html body input[placeholder^="Search" i],
+.app-surface.app-surface.app-surface input[placeholder^="Find" i],
+html body input[placeholder^="Find" i],
+.app-surface.app-surface.app-surface input[placeholder^="Filter" i],
+html body input[placeholder^="Filter" i],
+.app-surface.app-surface.app-surface input[type="search"],
+html body input[type="search"],
+.app-surface.app-surface.app-surface input[data-search],
+html body input[data-search] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border: 1.5px solid #64748b !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: #0f172a;
+}
+.app-surface.app-surface.app-surface input[placeholder^="Search" i]::placeholder,
+html body input[placeholder^="Search" i]::placeholder,
+.app-surface.app-surface.app-surface input[placeholder^="Find" i]::placeholder,
+html body input[placeholder^="Find" i]::placeholder,
+.app-surface.app-surface.app-surface input[placeholder^="Filter" i]::placeholder,
+html body input[placeholder^="Filter" i]::placeholder,
+.app-surface.app-surface.app-surface input[type="search"]::placeholder,
+html body input[type="search"]::placeholder,
+.app-surface.app-surface.app-surface input[data-search]::placeholder,
+html body input[data-search]::placeholder {
+  color: #475569 !important;
+  opacity: 1 !important;
+}
+.app-surface.app-surface.app-surface input[placeholder^="Search" i]:focus,
+html body input[placeholder^="Search" i]:focus,
+.app-surface.app-surface.app-surface input[placeholder^="Find" i]:focus,
+html body input[placeholder^="Find" i]:focus,
+.app-surface.app-surface.app-surface input[placeholder^="Filter" i]:focus,
+html body input[placeholder^="Filter" i]:focus,
+.app-surface.app-surface.app-surface input[type="search"]:focus,
+html body input[type="search"]:focus,
+.app-surface.app-surface.app-surface input[data-search]:focus,
+html body input[data-search]:focus,
+.app-surface.app-surface.app-surface input[placeholder^="Search" i]:focus-visible,
+html body input[placeholder^="Search" i]:focus-visible,
+.app-surface.app-surface.app-surface input[placeholder^="Find" i]:focus-visible,
+html body input[placeholder^="Find" i]:focus-visible,
+.app-surface.app-surface.app-surface input[placeholder^="Filter" i]:focus-visible,
+html body input[placeholder^="Filter" i]:focus-visible,
+.app-surface.app-surface.app-surface input[type="search"]:focus-visible,
+html body input[type="search"]:focus-visible,
+.app-surface.app-surface.app-surface input[data-search]:focus-visible,
+html body input[data-search]:focus-visible {
+  border-color: #0081F4 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(0, 129, 244, 0.25), 0 1px 2px rgba(15, 23, 42, 0.10) !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+:is(div, label, form):has(> input[placeholder^="Search" i]) > svg,
+:is(div, label, form):has(> input[placeholder^="Find" i]) > svg,
+:is(div, label, form):has(> input[placeholder^="Filter" i]) > svg,
+:is(div, label, form):has(> input[type="search"]) > svg,
+:is(div, label, form):has(> input[data-search]) > svg {
+  color: #334155 !important;
+  opacity: 1;
+}
+/* Dark mode: contrasting deep fill with a light slate outline */
+.dark .app-surface.app-surface.app-surface input[placeholder^="Search" i],
+.dark .app-surface.app-surface.app-surface input[placeholder^="Find" i],
+.dark .app-surface.app-surface.app-surface input[placeholder^="Filter" i],
+.dark .app-surface.app-surface.app-surface input[type="search"],
+.dark .app-surface.app-surface.app-surface input[data-search] {
+  background-color: #0b1a2e !important;
+  border-color: #94a3b8 !important;
+  color: #f2f7fc !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+}
+.dark .app-surface.app-surface.app-surface input[placeholder^="Search" i]::placeholder,
+.dark .app-surface.app-surface.app-surface input[placeholder^="Find" i]::placeholder,
+.dark .app-surface.app-surface.app-surface input[placeholder^="Filter" i]::placeholder,
+.dark .app-surface.app-surface.app-surface input[type="search"]::placeholder,
+.dark .app-surface.app-surface.app-surface input[data-search]::placeholder {
+  color: #cbd5e1 !important;
+}
+.dark .app-surface.app-surface.app-surface input[placeholder^="Search" i]:focus,
+.dark .app-surface.app-surface.app-surface input[placeholder^="Find" i]:focus,
+.dark .app-surface.app-surface.app-surface input[placeholder^="Filter" i]:focus,
+.dark .app-surface.app-surface.app-surface input[type="search"]:focus,
+.dark .app-surface.app-surface.app-surface input[data-search]:focus,
+.dark .app-surface.app-surface.app-surface input[placeholder^="Search" i]:focus-visible,
+.dark .app-surface.app-surface.app-surface input[placeholder^="Find" i]:focus-visible,
+.dark .app-surface.app-surface.app-surface input[placeholder^="Filter" i]:focus-visible,
+.dark .app-surface.app-surface.app-surface input[type="search"]:focus-visible,
+.dark .app-surface.app-surface.app-surface input[data-search]:focus-visible {
+  border-color: #3D9BEB !important;
+  box-shadow: 0 0 0 3px rgba(61, 155, 235, 0.35) !important;
+}
+.dark .app-surface :is(div, label, form):has(> input[placeholder^="Search" i]) > svg,
+.dark .app-surface :is(div, label, form):has(> input[placeholder^="Find" i]) > svg,
+.dark .app-surface :is(div, label, form):has(> input[placeholder^="Filter" i]) > svg,
+.dark .app-surface :is(div, label, form):has(> input[type="search"]) > svg,
+.dark .app-surface :is(div, label, form):has(> input[data-search]) > svg {
+  color: #cbd5e1 !important;
+}

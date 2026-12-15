@@ -14,6 +14,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useRegisterMandyActions } from "@/lib/mandy/registry";
 import { quotesListCompare } from "@/lib/mandy/latestQuote";
+import { fuzzyFilter, noResultsText } from "@/lib/fuzzySearch";
+import { fetchAllPages } from "@/lib/fetchAllPages";
+import { useMemo } from "react";
 import { topOfListResult, legacyProposalRoute } from "@/lib/mandy/topOfList";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,6 +84,35 @@ const formatZAR = (n: number) =>
 interface QuotesListProps {
   onCreateNew: () => void;
   onEditQuote: (id: string) => void;
+}
+
+/** Fields the Quotes list search looks at (Johan 15 Dec 2026: company name too, plus fuzzy). */
+export function quoteDocSearchFields(doc: any): (string | null | undefined)[] {
+  const c = doc.raw?.customers || {};
+  const aliases = Array.isArray(c.search_aliases) ? c.search_aliases : [];
+  return [
+    doc.ref,
+    doc.raw?.proposal_number,
+    doc.raw?.reference,
+    doc.clientName,
+    doc.raw?.customer_name,
+    c.name,
+    c.company_name,
+    c.first_name,
+    c.last_name,
+    [c.first_name, c.last_name].filter(Boolean).join(" "),
+    doc.clientPhone,
+    c.phone,
+    c.email,
+    c.address,
+    c.primary_address_line1,
+    c.city,
+    ...aliases,
+    doc.raw?.reference_text,
+    doc.raw?.title,
+    doc.raw?.client_summary,
+    doc.raw?.notes,
+  ];
 }
 
 const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
@@ -153,20 +185,21 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
 
   const showArchived = statusFilter === "archived";
   const { data: quotes = [], isLoading } = useQuery({
-    queryKey: ["quotes", search, showArchived ? "archived" : "live"],
+    queryKey: ["quotes", showArchived ? "archived" : "live"],
     ...refreshOnVisit,
     queryFn: async () => {
-      let query = supabase
-        .from("quotes")
-        .select("*, customers(name, phone)")
-        .neq("status", "superseded")
-        .order("created_at", { ascending: false });
-      query = showArchived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
-
-      if (search) {
-        query = query.or(`quote_number.ilike.%${search}%,notes.ilike.%${search}%`);
-      }
-      const { data, error } = await query;
+      // Search runs in the browser (fuzzy, client + company name), so load every row, past the 1,000-row cap.
+      const { data, error } = await fetchAllPages<any>((from, to) => {
+        let query = supabase
+          .from("quotes")
+          .select("*, customers(name, phone, email, company_name, first_name, last_name, address, primary_address_line1, city, search_aliases)")
+          .neq("status", "superseded")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to);
+        query = showArchived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
+        return query;
+      });
       if (error) throw error;
       return data;
     },
@@ -197,13 +230,12 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
   });
 
   const { data: proposals = [] } = useQuery({
-    queryKey: ["visual-proposals", search],
+    queryKey: ["visual-proposals"],
     queryFn: async () => {
       let query = (supabase as any)
         .from("visual_proposals")
-        .select("*, customers:client_id(name, phone)")
+        .select("*, customers:client_id(name, phone, email, company_name, address, primary_address_line1, city)")
         .order("created_at", { ascending: false });
-      if (search) query = query.ilike("title", `%${search}%`);
       const { data, error } = await query;
       if (error) throw error;
       return data || [];
@@ -239,9 +271,11 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
     })),
   ]
     .sort(quotesListCompare);
-  const docs = filterQuoteDocs(allDocs, qf);
+  // Fuzzy search across reference, client + company name, contact, phone, email, site address and notes.
+  const searchedDocs = useMemo(() => fuzzyFilter(allDocs, search, quoteDocSearchFields), [allDocs, search]);
+  const docs = filterQuoteDocs(searchedDocs, qf);
   // Stat cards: same filter minus status, so clicking a card shows exactly that count.
-  const statBase = filterQuoteDocs(allDocs, { ...qf, status: [] });
+  const statBase = filterQuoteDocs(searchedDocs, { ...qf, status: [] });
 
   const statCards = [
     { key: "draft", label: "Draft" },
@@ -518,8 +552,8 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
         )}
 
         {/* Filters */}
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="relative w-full sm:w-auto sm:min-w-[300px] sm:flex-1" data-testid="quotes-search-wrap">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search estimates and proposals..."
@@ -587,7 +621,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
           <Card className="shadow-sm">
             <CardContent className="py-12 text-center text-muted-foreground">
               <FileText className="mx-auto mb-2 h-10 w-10 opacity-50" />
-              <p>{showArchived ? "No archived quotes. Archived quotes stay here until you unarchive them." : "Nothing here yet. Create your first estimate or proposal!"}</p>
+              <p data-testid="quotes-empty">{search.trim() ? noResultsText(search) : showArchived ? "No archived quotes. Archived quotes stay here until you unarchive them." : "Nothing here yet. Create your first estimate or proposal!"}</p>
             </CardContent>
           </Card>
         ) : (

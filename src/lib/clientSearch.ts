@@ -11,6 +11,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAllPages } from "@/lib/fetchAllPages";
+import { scoreSearch } from "@/lib/fuzzySearch";
 
 export interface ClientSearchFields {
   name?: string | null;
@@ -123,7 +124,21 @@ export function clientMatchesSearch(client: ClientSearchFields, query: string): 
 export function filterClients<T extends ClientSearchFields>(rows: T[], query: string): T[] {
   const q = query.trim();
   if (!q) return rows;
-  return rows.filter((row) => clientMatchesSearch(row, q));
+  // Fuzzy + ranked (Johan 15 Dec 2026): typos still match, closest names first. Keeps the old exact rules too.
+  const scored = rows
+    .map((row, i) => ({ row, i, score: clientMatchesSearch(row, q) ? Math.max(60, scoreSearch(q, clientFields(row))) : scoreSearch(q, clientFields(row)) }))
+    .filter((x) => x.score > 0);
+  scored.sort((a, b) => b.score - a.score || a.i - b.i);
+  return scored.map((x) => x.row);
+}
+
+function clientFields(client: ClientSearchFields): (string | null | undefined)[] {
+  return [
+    client.name, client.company_name, client.first_name, client.last_name,
+    [client.first_name, client.last_name].filter(Boolean).join(" "),
+    client.email, client.normalized_email, client.phone, client.secondary_phone, client.normalized_phone,
+    ...aliasList(client.search_aliases), client.address, client.primary_address_line1, client.city,
+  ];
 }
 
 /** Text blob for the global search index: the same fields, plus both phone digit forms. */

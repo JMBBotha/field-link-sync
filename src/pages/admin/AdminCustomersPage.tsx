@@ -1,3 +1,4 @@
+import { noResultsText } from "@/lib/fuzzySearch";
 import { csvCell } from "@/lib/safeText";
 import { useInvoiceDue } from "@/hooks/useInvoiceDue";
 import { useRole } from "@/hooks/useRole";
@@ -184,7 +185,7 @@ const AdminCustomersPage = () => {
   const newLeads = hb?.hot.length ?? 0;
   return (
     <div className="p-4 md:p-6 space-y-4 max-w-6xl mx-auto" data-testid="clients-list-v8">
-      <div className="rounded-2xl bg-gradient-to-br from-[#0F2A44] to-[#1590D6] p-4 text-white sm:p-5">
+      <div className="rounded-2xl bg-[#0081F4] dark:bg-[#0B1A2E] p-4 text-white sm:p-5">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h1 className="text-xl font-semibold sm:text-2xl">Clients <span className="text-sm font-normal text-[#CFE6F6]">{isSalesRep ? `${customers.length} of yours` : `${customers.length} ${showArchived ? "archived" : "active"}`}</span></h1>
           <div className="flex gap-1.5">
@@ -268,7 +269,7 @@ const AdminCustomersPage = () => {
                   </div>
                 </div>);
             })}
-            {filtered.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">No clients match.</p>}
+            {filtered.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground" data-testid="clients-empty">{search.trim() ? noResultsText(search) : "No clients match."}</p>}
           </div>)}
       </CardContent></Card>
 

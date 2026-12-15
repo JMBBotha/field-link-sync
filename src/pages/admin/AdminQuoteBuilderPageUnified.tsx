@@ -18,6 +18,7 @@ import { useQbView, setQbView } from "@/lib/qbView";
 import { useState, useEffect, useMemo, useRef, useCallback, useSyncExternalStore, type MutableRefObject } from "react";
 import type { PdfSelectedProduct } from "@/types/pdfSelection";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { returnToFromSearch, withReturnTo } from "@/lib/returnTo";
 import QuoteAcceptedLock from "@/components/quoting/QuoteAcceptedLock";
 import { useQuoteLock, isQuoteReadOnly } from "@/hooks/useQuoteLock";
 import { ArrowLeft, Users, X, Loader2, Mic, ChevronDown, ChevronRight, Maximize2, Minimize2, Send, Copy } from "lucide-react";
@@ -272,7 +273,7 @@ function BuilderMandyActions({ bridgeRef, onRemount }: { bridgeRef: MutableRefOb
       afterRefresh={() => { bridgeRef.current?.prepareRemount(); onRemount(); }}
       onPdf={async () => {
         // The branded PDF (roll-up + brochures) is built on the quote page; hand off there.
-        navigate(`/admin/estimates/${quoteId}?mandy=pdf`);
+        navigate(withReturnTo(`/admin/estimates/${quoteId}?mandy=pdf`, returnToFromSearch(window.location.search)));
         return `Opened ${meta?.quote_number || "the quote"} to build its PDF — the download starts once the page loads.`;
       }}
     />
@@ -1084,7 +1085,8 @@ function UnifiedQuoteBuilderInner({ mode = "admin", bridgeRef, tabRef, onRemount
      edit is debounced into this quote's quote_items / quote_areas, and
      leaving the builder flushes a save first.
      ──────────────────────────────────────────────────────────────────── */
-  const exitTo = mode === "agent" ? "/field" : "/admin/quotes";
+  const returnTo = returnToFromSearch(window.location.search);
+  const exitTo = returnTo ?? (mode === "agent" ? "/field" : "/admin/quotes");
 
   // Content signature of everything on screen (all three tabs merged).
   const contentSig = useMemo(
@@ -2138,7 +2140,7 @@ const AdminQuoteBuilderPageUnified = ({ mode = "admin" }: { mode?: QuoteBuilderM
         const userId = userData?.user?.id;
         if (!userId) {
           toast({ title: "You must be logged in", variant: "destructive" });
-          navigate(mode === "agent" ? "/field" : "/admin/quotes");
+          navigate(returnToFromSearch(window.location.search) ?? (mode === "agent" ? "/field" : "/admin/quotes"));
           return;
         }
 
@@ -2305,7 +2307,7 @@ const AdminQuoteBuilderPageUnified = ({ mode = "admin" }: { mode?: QuoteBuilderM
           description: err?.message || "Please try again.",
           variant: "destructive",
         });
-        if (!cancelled) navigate(mode === "agent" ? "/field" : "/admin/quotes");
+        if (!cancelled) navigate(returnToFromSearch(window.location.search) ?? (mode === "agent" ? "/field" : "/admin/quotes"));
       }
     })();
 
@@ -2341,7 +2343,7 @@ const AdminQuoteBuilderPageUnified = ({ mode = "admin" }: { mode?: QuoteBuilderM
           description: err?.message || "Please try again.",
           variant: "destructive",
         });
-        navigate(mode === "agent" ? "/field" : "/admin/quotes");
+        navigate(returnToFromSearch(window.location.search) ?? (mode === "agent" ? "/field" : "/admin/quotes"));
       }
     },
     [createDraft, navigate, mode]
@@ -2351,7 +2353,7 @@ const AdminQuoteBuilderPageUnified = ({ mode = "admin" }: { mode?: QuoteBuilderM
     return (
       <NewQuoteClientPicker
         onPicked={handleClientPicked}
-        onCancel={() => navigate(mode === "agent" ? "/field" : "/admin/quotes")}
+        onCancel={() => navigate(returnToFromSearch(window.location.search) ?? (mode === "agent" ? "/field" : "/admin/quotes"))}
       />
     );
   }
@@ -2373,8 +2375,8 @@ const AdminQuoteBuilderPageUnified = ({ mode = "admin" }: { mode?: QuoteBuilderM
         <h1 className="text-base font-bold">Quote {quoteLock?.status === "accepted" ? "accepted" : ""} — builder closed</h1>
         <QuoteAcceptedLock quoteId={quoteId} lock={quoteLock} onChanged={refreshQuoteLock} />
         <div className="flex flex-wrap gap-2">
-          <Button variant="brand" onClick={() => navigate(`/admin/estimates/${quoteId}`)} data-testid="locked-open-estimate">Open the estimate</Button>
-          <Button variant="outline" onClick={() => navigate(mode === "agent" ? "/field" : "/admin/quotes")}>Back to quotes</Button>
+          <Button variant="brand" onClick={() => navigate(withReturnTo(`/admin/estimates/${quoteId}`, returnToFromSearch(window.location.search)))} data-testid="locked-open-estimate">Open the estimate</Button>
+          <Button variant="outline" onClick={() => navigate(returnToFromSearch(window.location.search) ?? (mode === "agent" ? "/field" : "/admin/quotes"))}>Back to quotes</Button>
         </div>
       </div>
     );

@@ -16,6 +16,7 @@ import { useDraftNeeds } from "@/hooks/useDraftNeeds";
 import { DraftNeedsChip } from "@/components/quoting/DraftNeedsChip";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
+import { withReturnTo, clientTabPath, CLIENT_TABS } from "@/lib/returnTo";
 import ProjectsList from "@/components/projects/ProjectsList";
 import ClientSectionNav from "@/components/customers/ClientSectionNav";
 import { clientTabChips, sumHouseCounts } from "@/lib/clientTabChips";
@@ -99,8 +100,16 @@ const getInitials = (first?: string | null, last?: string | null, company?: stri
 
 const AdminCustomerDetailPage = () => {
   const { id } = useParams<{ id: string }>();
-  const [searchParams] = useSearchParams();
-  const [innerTab, setInnerTab] = useState(() => (searchParams.get("tab") === "details" ? "details" : "activity"));
+  const [searchParams, setSearchParams] = useSearchParams();
+  // The active tab lives in the URL (?tab=quotes) so Back from a quote/invoice/job restores it (Johan 15 Dec 2026).
+  const urlTab = searchParams.get("tab");
+  const [innerTabState, setInnerTabState] = useState(() => (urlTab && CLIENT_TABS.has(urlTab) ? urlTab : "activity"));
+  const innerTab = urlTab && CLIENT_TABS.has(urlTab) ? urlTab : innerTabState;
+  const setInnerTab = (t: string) => {
+    setInnerTabState(t);
+    setSearchParams((p) => { const n = new URLSearchParams(p); if (t && t !== "activity") n.set("tab", t); else n.delete("tab"); return n; }, { replace: true });
+  };
+  const openFromClient = (path: string, tab: string = innerTab) => navigate(withReturnTo(path, clientTabPath(id!, tab)));
   const { data: _bookings = [] } = useClientBookings(id);
   const bookingsN = _bookings.length;
   const [showArchivedInv, setShowArchivedInv] = useState(false);
@@ -240,7 +249,7 @@ const AdminCustomerDetailPage = () => {
     qc.invalidateQueries({ queryKey: ["customer-invoices", id] });
   };
 
-  const { data: quotes = [] } = useQuery({
+  const { data: quotes = [], isLoading: quotesLoading, isPending: quotesPending } = useQuery({
     queryKey: ["customer-quotes", id, customer?.name],
     enabled: !!id,
     staleTime: 0,
@@ -507,7 +516,7 @@ const AdminCustomerDetailPage = () => {
       )}
 
       {/* Header: name, contact, quick actions, money */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#0F2A44] to-[#1590D6] p-4 text-white sm:p-5">
+      <div className="rounded-2xl bg-[#0081F4] dark:bg-[#0B1A2E] p-4 text-white sm:p-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -607,7 +616,7 @@ const AdminCustomerDetailPage = () => {
               {(invoices as any[]).filter((inv) => dueBy.get(inv.id)).length === 0 ? <p className="text-sm text-muted-foreground">Nothing outstanding.</p> : (
                 <ul className="divide-y">{(invoices as any[]).filter((inv) => dueBy.get(inv.id)).map((inv) => (
                   <li key={inv.id} data-testid="invoice-due-row" className="flex flex-col items-start gap-1 py-2 text-sm">
-                    <button type="button" className="w-full min-w-0 break-words text-left font-semibold hover:underline" onClick={() => navigate(`/admin/invoices/${inv.id}`)}>{dueRowTitle(invoiceHouseLabel(inv), inv.invoice_number, formatRand(Number(dueBy.get(inv.id)!.amount_due || 0)))}</button>
+                    <button type="button" className="w-full min-w-0 break-words text-left font-semibold hover:underline" onClick={() => openFromClient(`/admin/invoices/${inv.id}`)}>{dueRowTitle(invoiceHouseLabel(inv), inv.invoice_number, formatRand(Number(dueBy.get(inv.id)!.amount_due || 0)))}</button>
                     <InvoiceDueChip short row={dueBy.get(inv.id)!} onClick={() => { setInnerTab("invoices"); setReviewInv(inv.id); }} />
                   </li>))}</ul>)}
             </CardContent></Card>
@@ -646,7 +655,7 @@ const AdminCustomerDetailPage = () => {
                       <TableBody>
                         {fInvTableRows.map((inv: any) => (
                           <Fragment key={inv.id}>
-                          <TableRow className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/admin/invoices/${inv.id}`)}>
+                          <TableRow className="cursor-pointer hover:bg-muted/50" onClick={() => openFromClient(`/admin/invoices/${inv.id}`, "invoices")}>
                             <TableCell className="font-medium">{inv.invoice_number || "—"}</TableCell>
                             <TableCell className="min-w-[160px] max-w-[320px] text-muted-foreground text-xs">{invoiceHouseLabel(inv) && <div data-testid="invoice-house" className="font-bold text-sm text-foreground">{invoiceHouseHref(inv) ? <Link to={invoiceHouseHref(inv)!} onClick={(e) => e.stopPropagation()} data-testid="invoice-house-link" className="text-[#1590D6] hover:underline">{invoiceHouseLabel(inv)} ↗</Link> : invoiceHouseLabel(inv)}</div>}<div className="line-clamp-2 break-words" title={inv.notes || undefined}>{inv.notes || "—"}</div></TableCell>
                             <TableCell className="text-xs">{inv.issue_date ? format(new Date(inv.issue_date), "dd MMM yyyy") : "—"}</TableCell>
@@ -686,7 +695,7 @@ const AdminCustomerDetailPage = () => {
                   <SendQuotesTogetherDialog open={bundleOpen} onOpenChange={setBundleOpen} quoteIds={pickedQuotes} onSent={() => setPickedQuotes([])} />
                   <ul className="md:hidden space-y-2 px-2 pb-4" data-testid="client-quote-cards">
                     {fQuotes.map((q: any) => (
-                      <li key={q.id} data-testid="client-quote-card" className="rounded-xl border bg-card p-3 cursor-pointer active:bg-muted/50" onClick={() => navigate(`/admin/quote-builder?quoteId=${q.id}`)}>
+                      <li key={q.id} data-testid="client-quote-card" className="rounded-xl border bg-card p-3 cursor-pointer active:bg-muted/50" onClick={() => openFromClient(`/admin/quote-builder?quoteId=${q.id}`, "quotes")}>
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="text-sm font-semibold">{q.quote_number || "—"}</div>
@@ -706,7 +715,7 @@ const AdminCustomerDetailPage = () => {
                         {(q.client_summary || q.notes) && <div className="mt-1.5 line-clamp-2 break-words text-xs text-muted-foreground">{q.client_summary || q.notes}</div>}
                       </li>
                     ))}
-                    {fQuotes.length === 0 && <li className="py-4 text-center text-sm text-muted-foreground">No quotes yet.</li>}
+                    {fQuotes.length === 0 && <li className="py-4 text-center text-sm text-muted-foreground" data-testid="client-quotes-empty">{quotesLoading || quotesPending ? "Loading quotes…" : "No quotes yet."}</li>}
                   </ul>
                   <div className="hidden md:block max-h-[560px] overflow-auto px-2 md:px-4 pb-6">
                     <Table>
@@ -723,7 +732,7 @@ const AdminCustomerDetailPage = () => {
                       </TableHeader>
                       <TableBody>
                         {fQuotes.map((q: any) => (
-                          <TableRow key={q.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/admin/quote-builder?quoteId=${q.id}`)}>
+                          <TableRow key={q.id} className="cursor-pointer hover:bg-muted/50" onClick={() => openFromClient(`/admin/quote-builder?quoteId=${q.id}`, "quotes")}>
                             <TableCell className="w-8" onClick={(e) => e.stopPropagation()}>
                               {!q.archived_at && <Checkbox aria-label={`Select ${q.quote_number || "quote"}`} checked={pickedQuotes.includes(q.id)} onCheckedChange={() => setPickedQuotes((p) => (p.includes(q.id) ? p.filter((x) => x !== q.id) : [...p, q.id]))} />}
                             </TableCell>
@@ -735,7 +744,7 @@ const AdminCustomerDetailPage = () => {
                             {isAdmin && <TableCell className="w-10 p-1 text-right"><RowMenu label={`Actions for ${q.quote_number || "quote"}`} items={quoteDeleteArchive.itemsFor(q).map((i) => ({ ...i, separatorBefore: false }))} /></TableCell>}
                           </TableRow>
                         ))}
-                        {fQuotes.length === 0 && <EmptyRow cols={isAdmin ? 7 : 6} text="No quotes yet." />}
+                        {fQuotes.length === 0 && <EmptyRow cols={isAdmin ? 7 : 6} text={quotesLoading || quotesPending ? "Loading quotes…" : "No quotes yet."} />}
                       </TableBody>
                     </Table>
                     {quoteDeleteArchive.dialogs}
@@ -765,7 +774,7 @@ const AdminCustomerDetailPage = () => {
                       </TableHeader>
                       <TableBody>
                         {fJobs.map((j: any) => (
-                          <TableRow key={j.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/admin/jobs/${j.id}`)}>
+                          <TableRow key={j.id} className="cursor-pointer hover:bg-muted/50" onClick={() => openFromClient(`/admin/jobs/${j.id}`, "jobs")}>
                             <TableCell className="font-medium">{j.title || "Untitled"}</TableCell>
                             <TableCell className="min-w-[160px] max-w-[320px] text-muted-foreground text-xs"><div className="line-clamp-2 break-words" title={j.description || undefined}>{j.description || "—"}</div></TableCell>
                             <TableCell className="text-xs">{(j.scheduled_for || j.created_at) ? format(new Date((j.scheduled_for || j.created_at)!), "dd MMM yyyy") : "—"}</TableCell>

@@ -130,7 +130,7 @@ describe("wiring (source checks)", () => {
     expect(s).toMatch(/inertIf\(readOnly\)/);
     expect(s).toMatch(/hideSave=\{readOnly\}/);
     expect(s).toMatch(/const canEditQuote = !readOnly && companyWrite.allowsEdit/);
-    expect(s).toMatch(/\{canEditQuote && <Button variant="outline" onClick=\{\(\) => navigate\(`\/admin\/quote-builder/);
+    expect(s).toMatch(/\{canEditQuote && <Button variant="outline" onClick=\{\(\) => navigate\((withReturnTo\()?`\/admin\/quote-builder/);
   });
   it("builder never opens a locked quote (it autosaves)", () => {
     const s = src("pages/admin/AdminQuoteBuilderPageUnified.tsx");

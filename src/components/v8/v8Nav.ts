@@ -24,6 +24,8 @@ export function v8Primary(role: V8Role, opts?: { salary?: boolean }): V8Link[] {
   ];
   return [
     { path: "/admin", label: "Home", icon: "home" },
+    // Clients pinned to the top group (Johan 15 Dec 11:12): moved out of More > Jobs & requests.
+    { path: "/admin/customers", label: "Clients", icon: "users", match: ["/admin/calls"] },
     { path: "/admin/jobs", label: "Jobs", icon: "briefcase", match: ["/admin/jobs"] },
     // Quotes pinned to the top group (Johan 15 Dec 07:3x): moved out of More > Jobs & requests.
     { path: "/admin/quotes", label: "Quotes", icon: "file", match: ["/admin/quote-preview"] },
@@ -95,7 +97,6 @@ export function v8More(role: V8Role, opts: V8NavOpts = {}): V8Group[] {
     { title: "Jobs & requests", links: [
       { path: "/admin/jobs?tab=pipeline", label: "Pipeline", icon: "pipeline", match: ["/admin/estimates", "/admin/quote-builder"] },
       { path: "/admin/map", label: "Live map", icon: "pin", match: ["/admin/jobs-map"] },
-      { path: "/admin/customers", label: "Clients", icon: "users", match: ["/admin/calls"] },
       { path: "/admin/requests", label: "Requests", icon: "inbox" },
       { path: "/admin/unassigned-queue", label: "Unassigned queue", icon: "inbox" },
       { path: "/admin/change-requests", label: "Change requests", icon: "file" },
