@@ -17,9 +17,9 @@ describe("richer-halo tablet and desktop sidebar", () => {
   const layout = src("src/components/admin/AdminLayout.tsx");
 
   it("paints option 5 on --brand-bar and leaves the rejected washes out", () => {
-    expect(css).toContain("background-color: var(--brand-bar)");
+    expect(css).toContain("background-color: #0081F4"); // solid Kasboek blue (Johan 15 Dec 2026)
     expect(css).toContain("--brand-bar:#3D9BEB");
-    expect(css).toContain(RICHER_HALO);
+    expect(css).not.toContain(RICHER_HALO); // gradient removed (Johan 15 Dec 2026)
     expect(css).not.toContain("rgba(255,255,255,.055)");
     expect(css).not.toContain("rgba(255,255,255,.035)");
     expect(css).not.toContain("rgba(255,255,255,.14) 0%");
@@ -78,7 +78,7 @@ describe("richer-halo tablet and desktop sidebar", () => {
 
   it("keeps sales off the company live map and keeps the approved primary labels", () => {
     expect(v8Primary("sales").map((l) => l.label)).toEqual(["Home", "Pipeline", "Quotes", "Schedule", "Clients"]);
-    expect(v8Primary("admin").map((l) => l.label)).toEqual(["Home", "Jobs", "Invoices", "Stock"]);
+    expect(v8Primary("admin").map((l) => l.label)).toEqual(["Home", "Jobs", "Quotes", "Invoices", "Stock"]);
     expect(v8Primary("sales").some((l) => l.path === "/admin/map")).toBe(false);
     expect(v8More("sales").flatMap((g) => g.links).some((l) => l.path === "/admin/map")).toBe(false);
     expect(v8Tabs("sales").some((l) => l.path === "/admin/map")).toBe(false);
@@ -86,5 +86,25 @@ describe("richer-halo tablet and desktop sidebar", () => {
     expect(v8More("admin").flatMap((g) => g.links).some((l) => l.path === "/admin/map")).toBe(true);
     expect(app).toContain('path="map" element={<RequireRole allowedRoles={["admin","dispatcher","viewer","field_agent"]} denySalesRep>');
     expect(app).toContain('path="jobs-map" element={<RequireRole allowedRoles={["admin","dispatcher","viewer","field_agent"]} denySalesRep>');
+  });
+});
+
+describe("sidebar bottom-corner fix (Johan 15 Dec 2026)", () => {
+  const css = src("src/components/v8/v8.css");
+  const side = src("src/components/v8/V8Sidebar.tsx");
+  it("starts the desktop site footer after the sidebar, expanded and collapsed", () => {
+    expect(css).toMatch(/body:has\(#v8-sidebar\) footer\.fixed\.bottom-0 \{ left: 240px; \}/);
+    expect(css).toMatch(/body:has\(#v8-sidebar\[data-collapsed="true"\]\) footer\.fixed\.bottom-0 \{ left: 88px; \}/);
+  });
+  it("lets the nav list scroll on its own and fades the cut", () => {
+    expect(css).toMatch(/\.v8-richer-halo \.v8-navlist, \.v8-richer-halo \.v8-railnav \{ min-height: 0; \}/);
+    expect(css).toContain('.v8-navlist[data-more="true"]');
+    expect(side).toContain('data-more={exp && navMore ? "true" : undefined}');
+  });
+  it("drops the native Create lead tooltip that fell onto Sign out", () => {
+    expect(side).not.toMatch(/data-testid="v8-create-lead"[^>]*title="Create lead"/);
+  });
+  it("uses a solid darker blue in dark mode", () => {
+    expect(css).toContain(".dark .v8-richer-halo { background-color: #0B1A2E; }");
   });
 });

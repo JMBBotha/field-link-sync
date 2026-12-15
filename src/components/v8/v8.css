@@ -159,11 +159,13 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 
 /* Approved richer-halo side menu (option 5). Opaque chrome blue under a luminous
    inner-edge glow and a deeper bottom. The phone drawer does not use this class. */
+/* Solid sidebar blue (Johan 15 Dec 2026): Kasboek's sidebar blue #0081F4 (--sidebar in kasboek-business-suite src/styles.css), no gradient. Dark: solid darker blue #0B1A2E. */
 .v8-richer-halo {
-  background-color: var(--brand-bar);
-  background-image: radial-gradient(ellipse 125px 500px at 100% 35%, rgba(255,255,255,.27), transparent 100%), linear-gradient(180deg, transparent, rgba(0,0,0,.13));
+  background-color: #0081F4;
+  background-image: none;
   color: #fff;
 }
+.dark .v8-richer-halo { background-color: #0B1A2E; }
 .v8-richer-halo .v8-side { background: transparent; color: #fff; }
 .v8-halo-mark { display: none; }
 .v8-richer-halo .v8-halo-mark { display: block; padding: 4px 2px 6px; }
@@ -323,3 +325,37 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .v8-drawer .v8-nav:has(.v8-overdue) { gap: 6px; }
 .v8-drawer .v8-nav .v8-overdue { margin-left: auto; flex-shrink: 1; min-width: 0; padding: 0 6px; white-space: nowrap; }
 .v8-drawer .v8-overdue-amt { flex-shrink: 1; }
+
+/* ---------------------------------------------------------------------------
+   Sidebar bottom-corner fix + solid blue (Johan 15 Dec 2026). */
+/* The site footer is fixed across the full width at the bottom and used to cover the sidebar's bottom block
+   (bell, +, profile card, sign-out). On desktop it now starts after the sidebar, so the sidebar runs to the bottom edge. */
+@media (min-width: 1024px) {
+  body:has(#v8-sidebar) footer.fixed.bottom-0 { left: 240px; }
+  body:has(#v8-sidebar[data-collapsed="true"]) footer.fixed.bottom-0 { left: 88px; }
+}
+/* The nav list scrolls on its own in the space left between the logo band and the bottom block. */
+.v8-richer-halo .v8-navlist, .v8-richer-halo .v8-railnav { min-height: 0; }
+.v8-richer-halo .v8-navlist { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
+/* Subtle fade at the cut, only while more items sit below. */
+.v8-richer-halo .v8-navlist[data-more="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent 100%);
+}
+/* On the solid blue, the active row is a darker pill (Kasboek's own active blue #006DCE): it stands out and white text is 5.2:1. */
+.v8-richer-halo .v8-nav.is-active,
+.dark .v8-richer-halo .v8-nav.is-active,
+.v8-richer-halo .v8-sub.is-active,
+.dark .v8-richer-halo .v8-sub.is-active,
+.v8-richer-halo .v8-group.has-active,
+.v8-richer-halo .v8-rail-item.is-active {
+  background: #006DCE;
+  border-color: rgba(255,255,255,.35);
+}
+.dark .v8-richer-halo .v8-nav.is-active,
+.dark .v8-richer-halo .v8-sub.is-active,
+.dark .v8-richer-halo .v8-rail-item.is-active { background: #123A66; }
+/* Bell and + : solid white with blue icon/text, so they stand out on the solid blue (the light-blue gradient blended in). */
+.v8-richer-halo .v8-leads.tone-blue { background: #fff; color: #0068C9; box-shadow: 0 1px 2px rgba(0,40,90,.18); }
+.v8-richer-halo .v8-leads.tone-blue:hover { background: #EAF4FF; }
+.dark .v8-richer-halo .v8-leads.tone-blue { background: #fff; color: #0B4F9E; }
