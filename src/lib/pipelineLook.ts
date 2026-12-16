@@ -7,9 +7,9 @@ import type { V8Col } from "@/lib/v8Flow";
  */
 export const STAGE_BAR: Record<V8Col, string> = {
   lead: "#94A3B8",
-  quote: "#3D9BEB",
-  accepted: "#1E6FBF",
-  booked: "#0EA5E9",
+  quote: "#29A9E1",
+  accepted: "#157098",
+  booked: "#4CB7E6",
   invoiced: "#C2410C",
   paid: "#16A34A",
   lost: "#94A3B8",

@@ -11,7 +11,7 @@ export default function MyToolsPage() {
   const { data: types = [] } = useToolTypes();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = tools.find((t) => t.id === openId);
-  if (open) return <div className="mx-auto max-w-md p-4"><button className="mb-2 text-sm font-semibold text-[#1590d6]" onClick={() => setOpenId(null)}>← My tools</button>
+  if (open) return <div className="mx-auto max-w-md p-4"><button className="mb-2 text-sm font-semibold text-[#157098]" onClick={() => setOpenId(null)}>← My tools</button>
     <ToolDetail tool={open} type={types.find((t) => t.id === open.tool_type_id)} admin={false} /></div>;
   return (
     <div className="mx-auto max-w-md space-y-3 p-4" data-testid="my-tools-page">

@@ -4,7 +4,7 @@ import EmptyState from "@/components/shared/EmptyState";
 import { groupWeek, jhbTimeOf, unbookedJobs, type AgendaJob } from "@/lib/weekAgenda";
 
 const initials = (n?: string | null) => (n || "").split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("") || "?";
-const TYPE_EDGE: Record<string, string> = { installation: "#1E6FBF", service: "#16A34A", repair: "#DC2626", site_survey: "#7C3AED" };
+const TYPE_EDGE: Record<string, string> = { installation: "#29A9E1", service: "#16A34A", repair: "#DC2626", site_survey: "#7C3AED" };
 
 /**
  * Design 09: one list per day in time order, with "Not booked yet" on the side.
@@ -28,7 +28,7 @@ export default function WeekAgenda({ days, today, jobs, open, onOpen, onMove, no
         <div className="break-words text-[14px] font-semibold leading-tight">{j.title || "Job"}</div>
         <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
           <span className="min-w-0 flex-1 truncate">{j.place || ""}</span>
-          {j.assignee && <span title={j.assignee} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1E6FBF] text-[11px] font-bold text-white">{initials(j.assignee)}</span>}
+          {j.assignee && <span title={j.assignee} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#136386] text-[11px] font-bold text-white">{initials(j.assignee)}</span>}
         </div>
       </button>
       {!booked && (
@@ -55,9 +55,9 @@ export default function WeekAgenda({ days, today, jobs, open, onOpen, onMove, no
               <section key={d.day} data-agenda-day={d.day}
                 onDragOver={(e) => { e.preventDefault(); setOver(d.day); }} onDragLeave={() => setOver((o) => (o === d.day ? null : o))}
                 onDrop={(e) => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData("text/plain"); if (id) onMove(id, d.day, prevOf(id)); }}
-                className={cn("min-w-0 rounded-[20px] border p-2", isToday ? "border-[#1E6FBF] bg-sky-50/70 dark:bg-sky-500/10" : "border-slate-200 bg-white/60 dark:border-white/10 dark:bg-white/5", over === d.day && "ring-2 ring-[#1E6FBF]")}>
+                className={cn("min-w-0 rounded-[20px] border p-2", isToday ? "border-[#29A9E1] bg-sky-50/70 dark:bg-sky-500/10" : "border-slate-200 bg-white/60 dark:border-white/10 dark:bg-white/5", over === d.day && "ring-2 ring-[#29A9E1]")}>
                 <header className="flex items-center justify-between px-1 pb-2">
-                  <span className={cn("text-[13px] font-semibold", isToday && "text-[#1E6FBF]")}>{d.label}</span>
+                  <span className={cn("text-[13px] font-semibold", isToday && "text-[#157098]")}>{d.label}</span>
                   <span className="text-xs text-slate-500">{isToday && nowLabel ? `Now ${nowLabel}` : list.length || ""}</span>
                 </header>
                 <div className="space-y-2">

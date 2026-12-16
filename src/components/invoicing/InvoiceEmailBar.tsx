@@ -29,7 +29,7 @@ export default function InvoiceEmailBar({
   const note = sameClientReason || emailReason;
   return (
     <div
-      className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-xl bg-[#3D9BEB] px-3 py-2 text-white shadow-sm"
+      className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-xl bg-[#136386] px-3 py-2 text-white shadow-sm"
       data-testid="invoice-contract-bar"
     >
       <div className="min-w-0 flex-1">

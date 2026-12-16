@@ -182,7 +182,7 @@ const LeadHeatmap = () => {
             0.8, layer.id === "heatmap-active"
               ? "rgba(22,163,74,0.85)"
               : layer.id === "heatmap-completed"
-                ? "rgba(37,99,235,0.85)"
+                ? "rgba(21,112,152,0.85)"
                 : "rgba(220,38,38,0.85)",
             1, layer.color,
           ],

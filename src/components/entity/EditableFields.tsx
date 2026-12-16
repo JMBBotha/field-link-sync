@@ -152,7 +152,7 @@ export const EditableField = ({
       >
         <span className="truncate">{format ? format(value) : displayValue(value)}</span>
         {!disabled && (
-          <Pencil className={cn("h-3.5 w-3.5 shrink-0 text-[#1590D6]", showPencil ? "opacity-80" : "opacity-0 group-hover:opacity-60")} />
+          <Pencil className={cn("h-3.5 w-3.5 shrink-0 text-[#157098]", showPencil ? "opacity-80" : "opacity-0 group-hover:opacity-60")} />
         )}
       </button>
     </Shell>

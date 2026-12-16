@@ -25,7 +25,7 @@ export function SentManuallyBadge({ doc, className }: { doc: { sent_method?: str
   if (doc?.sent_method !== "manual") return null;
   return (
     <span data-testid="sent-manually-badge" title="Marked as sent without emailing"
-      className={cn("inline-flex items-center gap-1 rounded-full border border-[#1AA7EC]/40 bg-[#1AA7EC]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#0b5e8a] dark:text-[#7cc8f0] whitespace-nowrap", className)}>
+      className={cn("inline-flex items-center gap-1 rounded-full border border-[#29A9E1]/40 bg-[#29A9E1]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#0b5e8a] dark:text-[#7cc8f0] whitespace-nowrap", className)}>
       <CheckCheck className="h-3 w-3" />Sent manually · {channelLabel(doc.sent_channel)}
     </span>
   );

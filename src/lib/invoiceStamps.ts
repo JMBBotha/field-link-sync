@@ -4,7 +4,7 @@ import { isSettledPayment } from "@/lib/payments";
 export type InvoiceStampKind = "mailed" | "deposit" | "paid";
 export interface InvoiceStamp { kind: InvoiceStampKind; label: string; date: string; color: string }
 
-export const STAMP_COLORS: Record<InvoiceStampKind, string> = { mailed: "#3D9BEB", deposit: "#F97316", paid: "#16A34A" };
+export const STAMP_COLORS: Record<InvoiceStampKind, string> = { mailed: "#29A9E1", deposit: "#F97316", paid: "#16A34A" };
 
 export interface StampPayment { amount: number | string; payment_date?: string | null; created_at?: string | null; status?: string | null; gateway?: string | null }
 export interface StampInvoice { status?: string | null; sent_at?: string | null; grand_total?: number | string | null; deposit_amount?: number | string | null }

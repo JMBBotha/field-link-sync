@@ -73,7 +73,7 @@ export default function JobLocationShare() {
   if (!active) return null;
   const until = targets.map((t) => t.window_end).sort().slice(-1)[0];
   return (
-    <div role="status" className="mx-3 mt-2 space-y-1.5 rounded-xl border border-[#1590D6]/30 bg-[#1590D6]/10 px-3 py-2 text-xs text-[#0F2A44] dark:text-[#CFE6F6]" data-testid="location-share-notice">
+    <div role="status" className="mx-3 mt-2 space-y-1.5 rounded-xl border border-[#29A9E1]/30 bg-[#29A9E1]/10 px-3 py-2 text-xs text-[#0F2A44] dark:text-[#CFE6F6]" data-testid="location-share-notice">
       <p className="flex items-start gap-2">
         <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>Visit window open until {sastTime(until)}. When you tap Start trip, the office{targets.some((t) => t.kind === "job") ? " and the job's salesperson" : ""} can see your location and ETA. Arrival and leaving are logged automatically; keep the app open on the way. Sharing stops after the visit.</span>
@@ -85,14 +85,14 @@ export default function JobLocationShare() {
         const name = t.title || (t.kind === "job" ? "your job" : "your site visit");
         const notStarted = !s.en_route_at && !s.arrived_at;
         return (
-          <div key={id} className="space-y-1.5 border-t border-[#1590D6]/20 pt-2" data-testid="trip-card">
+          <div key={id} className="space-y-1.5 border-t border-[#29A9E1]/20 pt-2" data-testid="trip-card">
             <div className="flex flex-wrap items-baseline justify-between gap-x-2">
               <span className="min-w-0 font-semibold">{t.title || (t.kind === "job" ? "Job" : "Site visit")}</span>
               <span className="text-[11px] opacity-80">{presenceLabel(s)}{s.distance_m != null && !s.arrived_at ? ` · ${s.distance_m >= 1000 ? `${(s.distance_m / 1000).toFixed(1)} km` : `${s.distance_m} m`}` : ""}</span>
             </div>
             {notStarted && s.nudge && <p className="rounded-lg bg-amber-100 px-2 py-1.5 font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">Heading to {name}? Tap Start trip.</p>}
             {notStarted && i === 0 && (
-              <Button className="h-14 w-full rounded-xl bg-[#1590D6] text-base font-semibold text-white shadow-md hover:bg-[#127bb8]" onClick={() => manual(t.kind, id, "start_trip")} data-testid="start-trip">
+              <Button className="h-14 w-full rounded-xl bg-[#136386] text-base font-semibold text-white shadow-md hover:bg-[#125C7D]" onClick={() => manual(t.kind, id, "start_trip")} data-testid="start-trip">
                 <Navigation className="mr-2 h-5 w-5" /> Start trip
               </Button>
             )}

@@ -18,7 +18,7 @@ export function TechOnTheWayView({ data, compact = false }: { data: JobTechLocat
   }
   const techs = data.techs || [];
   return (
-    <div className={`rounded-xl border border-[#1590D6]/30 bg-[#1590D6]/5 ${compact ? "p-2" : "p-3"} space-y-2`} data-testid="tech-location">
+    <div className={`rounded-xl border border-[#29A9E1]/30 bg-[#29A9E1]/5 ${compact ? "p-2" : "p-3"} space-y-2`} data-testid="tech-location">
       <p className="text-xs font-semibold uppercase tracking-wide text-[#0F2A44] dark:text-[#CFE6F6]">Technician</p>
       {!techs.length && <p className="text-sm text-muted-foreground" data-testid="tech-way-unavailable">No technician on this job yet.</p>}
       {techs.map((t) => {
@@ -44,7 +44,7 @@ export function TechOnTheWayView({ data, compact = false }: { data: JobTechLocat
             {layout && (
               <svg viewBox="0 0 320 150" role="img" aria-label={`Map showing ${t.name}${layout.job ? " and the job" : ""}`} className="h-28 w-full rounded-lg bg-[#e7f3fb]">
                 <rect width="320" height="150" fill="#e7f3fb" />
-                {layout.job && <line x1={layout.tech.x} y1={layout.tech.y} x2={layout.job.x} y2={layout.job.y} stroke="#1590D6" strokeWidth="2" strokeDasharray="4 3" />}
+                {layout.job && <line x1={layout.tech.x} y1={layout.tech.y} x2={layout.job.x} y2={layout.job.y} stroke="#29A9E1" strokeWidth="2" strokeDasharray="4 3" />}
                 {layout.job && (
                   <>
                     <circle cx={layout.job.x} cy={layout.job.y} r="6" fill="#0F2A44" />

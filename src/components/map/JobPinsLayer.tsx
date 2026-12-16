@@ -24,7 +24,7 @@ export default function JobPinsLayer({ getMap, jobs, visible, jobPath = (id) => 
       for (const j of jobs) {
         const el = document.createElement("div");
         el.setAttribute("data-job-pin", j.id);
-        el.style.cssText = "width:22px;height:22px;border-radius:6px;background:#2563eb;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font:700 11px sans-serif";
+        el.style.cssText = "width:22px;height:22px;border-radius:6px;background:#136386;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font:700 11px sans-serif";
         el.textContent = "J";
         const when = j.scheduled_for ? new Date(j.scheduled_for).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "Not booked";
         const html = `<div style="min-width:180px"><div style="font-weight:600">${esc(j.customer_name || j.title)}</div>
@@ -35,7 +35,7 @@ export default function JobPinsLayer({ getMap, jobs, visible, jobPath = (id) => 
             <div style="font-size:11px;color:#1e40af">${esc(formatBookingWhen(j.booking.when) || when)}</div></div>`
           : `<div style="font-size:12px;margin-top:4px">${esc(when)} · ${esc(j.status.replace(/_/g, " "))}</div>`}
           ${j.address ? `<div style="font-size:11px;color:#64748b">${esc(j.address)}</div>` : ""}
-          <button data-open-job="${j.id}" style="margin-top:6px;font-size:12px;color:#2563eb;background:none;border:none;padding:0;cursor:pointer;font-weight:600">Open job →</button></div>`;
+          <button data-open-job="${j.id}" style="margin-top:6px;font-size:12px;color:#157098;background:none;border:none;padding:0;cursor:pointer;font-weight:600">Open job →</button></div>`;
         const popup = new mapboxgl.Popup({ offset: 14 }).setHTML(html);
         popup.on("open", () => {
           const b = popup.getElement()?.querySelector(`[data-open-job="${j.id}"]`);

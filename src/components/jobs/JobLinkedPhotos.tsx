@@ -21,7 +21,7 @@ export default function JobLinkedPhotos({ jobId, jobLeadId }: { jobId: string; j
     <section className="rounded-2xl border border-border/60 bg-card p-4 text-card-foreground shadow-sm" data-testid="job-linked-photos">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="mb-1 h-1 w-10 rounded-full" style={{ background: "#3D9BEB" }} />
+          <div className="mb-1 h-1 w-10 rounded-full" style={{ background: "#29A9E1" }} />
           <h2 className="flex items-center gap-1.5 text-sm font-semibold">
             <ImageIcon className="h-4 w-4 text-muted-foreground" />
             Photos linked to this job{photos.length ? ` (${photos.length})` : ""}

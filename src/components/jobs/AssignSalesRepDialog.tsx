@@ -37,7 +37,7 @@ export function SalesRepList({
             onClick={() => onChange(rep.id)}
             className={cn(
               "flex min-h-11 w-full items-center rounded-lg border px-3 text-left text-sm",
-              on ? "border-[#3D9BEB] bg-[#3D9BEB]/10 font-semibold" : "border-border bg-background",
+              on ? "border-[#29A9E1] bg-[#29A9E1]/10 font-semibold" : "border-border bg-background",
             )}
           >
             {rep.name}

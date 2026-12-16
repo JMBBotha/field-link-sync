@@ -340,7 +340,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
               const popup = new mapboxgl.Popup({ offset: 28, closeButton: true }).setHTML(
                 `<div style="font-family:inherit;min-width:180px"><div style="font-weight:600;font-size:13px;margin-bottom:2px">${escapeHtml(lead.customer_name)}</div>${lead.customer_address ? `<div style="font-size:12px;color:#555">${escapeHtml(lead.customer_address)}</div>` : ''}</div>`
               );
-              searchMarkerRef.current = new mapboxgl.Marker({ color: '#0077B6' })
+              searchMarkerRef.current = new mapboxgl.Marker({ color: '#157098' })
                 .setLngLat([lng, lat])
                 .setPopup(popup)
                 .addTo(mapInstanceRef.current!);
@@ -385,7 +385,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
         const popup = new mapboxgl.Popup({ offset: 28, closeButton: true }).setHTML(
           `<div style="font-family:inherit;min-width:180px"><div style="font-weight:600;font-size:13px;margin-bottom:2px">${name.replace(/</g, '&lt;')}</div>${address ? `<div style="font-size:12px;color:#555">${address.replace(/</g, '&lt;')}</div>` : ''}</div>`
         );
-        searchMarkerRef.current = new mapboxgl.Marker({ color: '#0077B6' })
+        searchMarkerRef.current = new mapboxgl.Marker({ color: '#157098' })
           .setLngLat([lng, lat])
           .setPopup(popup)
           .addTo(map);
@@ -806,7 +806,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
             paint: {
               "circle-color": [
                 "step", ["get", "point_count"],
-                "#0077B6", 10,
+                "#29A9E1", 10,
                 "#f59e0b", 30,
                 "#ef4444",
               ],
@@ -957,7 +957,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
       type: "line",
       source: "agent-route",
       paint: {
-        "line-color": "#0369a1",
+        "line-color": "#157098",
         "line-width": 3,
         "line-dasharray": [2, 2],
         "line-opacity": 0.8,
@@ -1000,7 +1000,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
       const custName = loc.customers?.name || "Customer";
       const popupHTML =
         `<div style="font-family:system-ui;font-size:12px;min-width:180px">
-           <div style="font-weight:600;color:#0066CC">📍 ${escapeHtml(loc.label || "Location")}</div>
+           <div style="font-weight:600;color:#157098">📍 ${escapeHtml(loc.label || "Location")}</div>
            <div style="color:#111;margin-top:2px">${escapeHtml(custName)}</div>
            <div style="color:#666;margin-top:2px">${escapeHtml(loc.address || "")}</div>
          </div>`;
@@ -1011,7 +1011,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
         el.style.width = "18px";
         el.style.height = "18px";
         el.style.borderRadius = "50%";
-        el.style.background = "#0066CC";
+        el.style.background = "#157098";
         el.style.border = "2px solid white";
         el.style.boxShadow = "0 1px 3px rgba(0,0,0,0.4)";
         el.style.cursor = "pointer";
@@ -1094,7 +1094,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
       const booking = bookingByLead.get(lead.id) ?? bookingFromLead(lead as any, ownTech);
       const bookingWhen = booking ? formatBookingWhen(booking.when) : null;
       const statusLabel = booking ? "Booked" : (lead.status === "accepted" || lead.status === "claimed") ? "Claimed" : rawLabel;
-      const statusColorFinal = booking ? "#2563eb" : statusColor;
+      const statusColorFinal = booking ? "#157098" : statusColor;
       const bookingHtml = booking ? `
             <div data-booked-info style="display: flex; flex-direction: column; gap: 1px; margin-top: 6px; padding: 6px 8px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px;">
               <span style="font-size: 10px; color: #1e40af; text-transform: uppercase; letter-spacing: 0.03em; font-weight: 600;">Booked</span>
@@ -1141,14 +1141,14 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
 
           <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #374151;">
             <a href="${navigationUrl}" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: flex-start; gap: 6px; text-decoration: none; color: inherit; padding: 4px; margin: -4px; border-radius: 4px; transition: background 0.15s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">
-              <svg style="width: 14px; height: 14px; color: #2563eb; flex-shrink: 0; margin-top: 1px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-              <span style="font-size: 11px; color: #2563eb; text-decoration: underline;">${safeAddress}</span>
-              <svg style="width: 12px; height: 12px; color: #2563eb; flex-shrink: 0; margin-left: auto;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+              <svg style="width: 14px; height: 14px; color: #157098; flex-shrink: 0; margin-top: 1px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+              <span style="font-size: 11px; color: #157098; text-decoration: underline;">${safeAddress}</span>
+              <svg style="width: 12px; height: 12px; color: #157098; flex-shrink: 0; margin-left: auto;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
             </a>
 
             <div style="display: flex; align-items: center; gap: 6px;">
               <svg style="width: 14px; height: 14px; color: #9ca3af; flex-shrink: 0;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-              <a href="tel:${safePhone}" style="color: #2563eb; text-decoration: none; font-size: 11px;">${safePhone}</a>
+              <a href="tel:${safePhone}" style="color: #157098; text-decoration: none; font-size: 11px;">${safePhone}</a>
             </div>
 
             ${lead.notes ? `
@@ -1178,7 +1178,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
             </div>
 
             <div style="display: flex; align-items: center; justify-content: center; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e5e7eb;">
-              <span style="font-size: 11px; color: #2563eb; font-weight: 500;">Click pin for more info</span>
+              <span style="font-size: 11px; color: #157098; font-weight: 500;">Click pin for more info</span>
             </div>
           </div>
         </div>
@@ -1211,7 +1211,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
     });
 
     // Upsert agent markers - use brand blue for field agents
-    const AGENT_MARKER_COLOR = "#0369a1"; // Brand blue matching header
+    const AGENT_MARKER_COLOR = "#157098"; // Brand blue matching header
     
     agents.forEach((agent) => {
       const statusColor = agent.is_available ? "#10b981" : "#6b7280";

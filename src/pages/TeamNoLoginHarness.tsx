@@ -12,7 +12,7 @@ export default function TeamNoLoginHarness() {
   const width = desktop ? 960 : 390;
   return (
     <div className="min-h-screen bg-[#eef6fb] text-[#0F2A44]" data-testid="team-nologin-harness">
-      <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: "#3D9BE8" }}>
+      <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: "#136386" }}>
         <b>Team</b>
         <small className="text-[11px] font-semibold">Demo — harness, not live staff</small>
       </header>

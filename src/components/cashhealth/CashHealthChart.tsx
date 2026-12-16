@@ -21,7 +21,7 @@ export function BalanceChart({ f, height = 240 }: { f: Forecast; height?: number
           {f.buffer > 0 && <ReferenceLine y={f.buffer} stroke="#D97706" strokeDasharray="2 4" label={{ value: "buffer", position: "insideTopRight", fontSize: 10, fill: "#B45309" }} />}
           <Tooltip labelFormatter={(_l, p) => (p?.[0]?.payload ? `Week of ${p[0].payload.date}` : "")} formatter={(v: number, n: string) => [rand0(Number(v)), n === "Cautious" ? "Cautious (late + confidence)" : "Expected"]} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Line dataKey="Expected" stroke="#1590D6" strokeWidth={2.5} dot={{ r: 2.5 }} isAnimationActive={false} />
+          <Line dataKey="Expected" stroke="#29A9E1" strokeWidth={2.5} dot={{ r: 2.5 }} isAnimationActive={false} />
           <Line dataKey="Cautious" stroke="#64748B" strokeWidth={1.75} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
           {low && <ReferenceDot x={low.label} y={low.Expected} r={6} fill="none" stroke="#DC2626" strokeWidth={2} />}
         </LineChart>
@@ -65,7 +65,7 @@ export function InflowChart({ rows, height = 220 }: { rows: InflowBucket[]; heig
           <YAxis tick={{ fontSize: 11 }} tickFormatter={k} width={48} />
           <Tooltip formatter={(v: number, n: string) => [rand0(Number(v)), n === "Deposits" ? "Deposits expected" : n === "Finals" ? "Finals expected" : "Money received"]} />
           <Legend wrapperStyle={{ fontSize: 12 }} formatter={(n: string) => (n === "Deposits" ? "Deposits expected" : n === "Finals" ? "Finals expected" : "Money received")} />
-          <Line dataKey="Deposits" stroke="#1590D6" strokeWidth={2.25} dot={{ r: 2.5 }} isAnimationActive={false} />
+          <Line dataKey="Deposits" stroke="#29A9E1" strokeWidth={2.25} dot={{ r: 2.5 }} isAnimationActive={false} />
           <Line dataKey="Finals" stroke="#F7941D" strokeWidth={2.25} dot={{ r: 2.5 }} isAnimationActive={false} />
           <Line dataKey="Received" stroke="#16A34A" strokeWidth={2.25} dot={{ r: 2.5 }} isAnimationActive={false} />
         </LineChart>

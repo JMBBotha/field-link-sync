@@ -13,11 +13,11 @@ import {
 
 /* Johan's colour rules: red = overdue, amber = due soon, blue = on time / next step, grey = done / waiting.
    Orange is brand only (buttons). Every colour carries a word + icon. White page, grey panels. */
-const C = { red: "#DC2626", amber: "#EAB308", blue: "#1AA7EC", blueDeep: "#1590D6", grey: "#9CA3AF", greyDark: "#6B7280" };
+const C = { red: "#DC2626", amber: "#EAB308", blue: "#29A9E1", blueDeep: "#157098", grey: "#9CA3AF", greyDark: "#6B7280" };
 type Tone = "red" | "amber" | "blue" | "grey";
 const TONE_ICON = { red: AlertCircle, amber: Clock, blue: CheckCircle2, grey: PauseCircle } as const;
 const TONE_CLS: Record<Tone, string> = {
-  red: "bg-[#DC2626] text-white", amber: "bg-[#EAB308] text-[#111827]", blue: "bg-[#1AA7EC] text-white", grey: "bg-[#6B7280] text-white",
+  red: "bg-[#DC2626] text-white", amber: "bg-[#EAB308] text-[#111827]", blue: "bg-[#136386] text-white", grey: "bg-[#6B7280] text-white",
 };
 export function TonePill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   const I = TONE_ICON[tone];
@@ -40,7 +40,7 @@ export function EmptyNote({ text, action, to }: { text: string; action?: string;
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-[#D1D5DB] bg-white/60 px-3 py-2 text-xs text-muted-foreground dark:border-white/15 dark:bg-white/5" data-testid="v7-empty">
       <span className="min-w-0">{text}</span>
-      {action && to && <button onClick={() => nav(to)} className="ml-auto shrink-0 rounded-full bg-[#1AA7EC] px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-[#1590D6]">{action}</button>}
+      {action && to && <button onClick={() => nav(to)} className="ml-auto shrink-0 rounded-full bg-[#136386] px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-[#136386]">{action}</button>}
     </div>
   );
 }
@@ -187,7 +187,7 @@ export default function V7Dashboard({ audience, slots }: { audience: "office" | 
         <span className="hidden md:inline text-xs text-muted-foreground">Period</span>
         <div className="flex flex-wrap gap-1 overflow-x-auto">
           {PERIODS.map((p) => (
-            <button key={p.k} onClick={() => setKind(p.k)} className={cn("rounded-full border px-3 py-1 text-xs font-medium transition-colors", kind === p.k ? "border-[#1AA7EC] bg-[#1AA7EC] text-white" : "border-[#E5E7EB] bg-white text-foreground hover:bg-[#F3F4F6] dark:border-white/10 dark:bg-transparent")}>{p.label}</button>
+            <button key={p.k} onClick={() => setKind(p.k)} className={cn("rounded-full border px-3 py-1 text-xs font-medium transition-colors", kind === p.k ? "border-[#29A9E1] bg-[#136386] text-white" : "border-[#E5E7EB] bg-white text-foreground hover:bg-[#F3F4F6] dark:border-white/10 dark:bg-transparent")}>{p.label}</button>
           ))}
         </div>
         {kind === "custom" && (
@@ -202,7 +202,7 @@ export default function V7Dashboard({ audience, slots }: { audience: "office" | 
     compare_to: (<><span className="flex items-center gap-1 text-xs">
           <span className="hidden sm:inline text-muted-foreground">Compare to</span>
           {(["prev", "ly"] as const).map((c) => (
-            <button key={c} onClick={() => setCmp(c)} className={cn("rounded-full border px-3 py-1 font-medium", cmp === c ? "border-[#1590D6] bg-[#1590D6] text-white" : "border-[#E5E7EB] bg-white dark:border-white/10 dark:bg-transparent")}>{c === "prev" ? "Previous period" : "Last year"}</button>
+            <button key={c} onClick={() => setCmp(c)} className={cn("rounded-full border px-3 py-1 font-medium", cmp === c ? "border-[#29A9E1] bg-[#136386] text-white" : "border-[#E5E7EB] bg-white dark:border-white/10 dark:bg-transparent")}>{c === "prev" ? "Previous period" : "Last year"}</button>
           ))}
         </span></>),
     compare_table: (<><Panel title="Compare periods" sub="▲ up · ▼ down · ● no change / no data · hover a figure for details · faint line = last year" testId="v7-compare">
@@ -210,7 +210,7 @@ export default function V7Dashboard({ audience, slots }: { audience: "office" | 
           <table className="w-full min-w-[560px] text-sm">
             <thead><tr className="text-left text-xs text-muted-foreground">
               <th className="py-1 pr-2 font-medium">Metric</th><th className="py-1 pr-2 font-medium">12 mo</th>
-              {cols.map((c) => <th key={c.key} className={cn("py-1 pr-2 font-medium", c.selected && "text-[#1590D6]")}>{c.label}{c.selected && " · selected"}</th>)}
+              {cols.map((c) => <th key={c.key} className={cn("py-1 pr-2 font-medium", c.selected && "text-[#157098]")}>{c.label}{c.selected && " · selected"}</th>)}
             </tr></thead>
             <tbody>
               {metrics.map((m) => (
@@ -251,7 +251,7 @@ export default function V7Dashboard({ audience, slots }: { audience: "office" | 
           <Panel title="Monthly revenue (R thousands)" sub={`paid, last 12 months · faint bars = ${ghostLabel.toLowerCase()}`} className="lg:col-span-2" testId="v7-revenue">
             <div className="mb-1 flex justify-end gap-1 text-xs" data-testid="v7-rev-toggle">
               {([["prev", "Prev"], ["lm", "Last month"], ["ly", "Last year"]] as const).map(([k, l]) => (
-                <button key={k} onClick={() => setRevCmp(k)} className={cn("rounded-full border px-2 py-0.5", revCmp === k ? "border-[#1590D6] bg-[#1590D6] text-white" : "border-[#E5E7EB] bg-white dark:border-white/10 dark:bg-transparent")}>{l}</button>
+                <button key={k} onClick={() => setRevCmp(k)} className={cn("rounded-full border px-2 py-0.5", revCmp === k ? "border-[#29A9E1] bg-[#136386] text-white" : "border-[#E5E7EB] bg-white dark:border-white/10 dark:bg-transparent")}>{l}</button>
               ))}
             </div>
             {revData.every((r) => !r.current && !r.ghost) ? <EmptyNote text="No paid invoices in the last 12 months yet" action="Invoices" to="/admin/invoices" /> : <div className="h-56">
@@ -272,7 +272,7 @@ export default function V7Dashboard({ audience, slots }: { audience: "office" | 
           {fun.every((x) => !x.value) ? <EmptyNote text="No leads in this period yet" action="New lead" to="/admin/dispatch?inbox=1" /> : <div className="space-y-1.5">
             {fun.map((s, i) => (
               <div key={s.label} className="flex items-center gap-2">
-                <div className="h-7 rounded-md px-2 text-xs font-medium leading-7 text-white" style={{ width: `${Math.max(18, (s.value / funMax) * 100)}%`, background: i === fun.length - 1 ? C.blueDeep : C.blue, opacity: 1 - i * 0.12 }}>{s.label}</div>
+                <div className="h-7 rounded-md px-2 text-xs font-medium leading-7 text-[#2B3138]" style={{ width: `${Math.max(18, (s.value / funMax) * 100)}%`, background: C.blue }}>{s.label}</div>
                 <span className="text-sm font-bold">{s.value}</span>
               </div>
             ))}
@@ -338,7 +338,7 @@ export default function V7Dashboard({ audience, slots }: { audience: "office" | 
                 {team.map((p) => (
                   <tr key={p.id} className="border-t border-[#E5E7EB] dark:border-white/10">
                     <td className="py-1.5 pr-2"><div className="text-xs font-medium">{p.full_name || "—"}</div><div className="text-xs text-muted-foreground">{p.dispatch_role === "sales" ? "Sales" : p.job_title || "Technician"}</div></td>
-                    <td className="pr-2"><div className="h-2 w-full max-w-[220px] rounded bg-[#E5E7EB] dark:bg-white/10"><div className="h-2 rounded bg-[#1AA7EC]" style={{ width: `${(p.open / teamMax) * 100}%` }} /></div><span className="text-xs text-muted-foreground">{p.open} jobs</span></td>
+                    <td className="pr-2"><div className="h-2 w-full max-w-[220px] rounded bg-[#E5E7EB] dark:bg-white/10"><div className="h-2 rounded bg-[#29A9E1]" style={{ width: `${(p.open / teamMax) * 100}%` }} /></div><span className="text-xs text-muted-foreground">{p.open} jobs</span></td>
                     {owner && <td className="text-right font-semibold">{rand(p.earn)}</td>}
                   </tr>
                 ))}

@@ -73,10 +73,10 @@ export function MandyDockView({
           {mode === "quote" && <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">Quote mode</span>}
           {(listening || speaking) && <LevelBars level={listening ? level : 0} speaking={speaking} />}
           <span className={`text-sm font-medium text-foreground ${phase === "disconnected" ? "font-semibold" : "truncate"}`} data-testid="mandy-status">{label}</span>
-          {thinking && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#3D9BE8]" aria-hidden />}
+          {thinking && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#157098]" aria-hidden />}
           {step && (
-            <span className="inline-flex min-w-0 items-center gap-1 truncate text-xs font-medium text-[#3D9BE8]" data-testid="mandy-step">
-              <span className="inline-block h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-[#3D9BE8]" aria-hidden />
+            <span className="inline-flex min-w-0 items-center gap-1 truncate text-xs font-medium text-[#157098]" data-testid="mandy-step">
+              <span className="inline-block h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-[#29A9E1]" aria-hidden />
               {step}
             </span>
           )}
@@ -184,7 +184,7 @@ function LevelBars({ level, speaking }: { level: number; speaking: boolean }) {
           className="w-[3px] rounded-sm"
           style={{
             height: 14,
-            background: "#3D9BE8",
+            background: "#29A9E1",
             transformOrigin: "bottom",
             transform: speaking ? undefined : `scaleY(${Math.max(0.18, Math.min(1, level * b * 1.6))})`,
             animation: speaking ? `mandy-speak .7s ease-in-out ${i * 0.08}s infinite` : undefined,

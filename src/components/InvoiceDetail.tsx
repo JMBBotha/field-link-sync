@@ -204,7 +204,7 @@ const InvoiceDetail = ({ invoiceId, open, onClose, onUpdate }: InvoiceDetailProp
             {/* Header */}
             <div className="flex items-center justify-between p-4 rounded-xl bg-background/50 border">
               <div>
-                <h2 className="text-xl font-bold" style={{ color: '#0077B6' }}>
+                <h2 className="text-xl font-bold" style={{ color: '#157098' }}>
                   {invoice.invoice_number}
                 </h2>
                 <p className="text-sm text-muted-foreground">
@@ -255,7 +255,7 @@ const InvoiceDetail = ({ invoiceId, open, onClose, onUpdate }: InvoiceDetailProp
               <div className="h-px bg-border my-2" />
               <div className="flex justify-between text-lg font-bold">
                 <span>Total</span>
-                <span style={{ color: '#0077B6' }}>{formatCurrency(invoice.grand_total)}</span>
+                <span style={{ color: '#157098' }}>{formatCurrency(invoice.grand_total)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Paid</span>
@@ -395,7 +395,7 @@ const InvoiceDetail = ({ invoiceId, open, onClose, onUpdate }: InvoiceDetailProp
             {invoice.status === "draft" && (
               <Button
                 className="w-full h-11 rounded-full font-semibold"
-                style={{ backgroundColor: '#0077B6', color: '#FFFFFF' }}
+                style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
                 onClick={() => updateStatus("sent")}
                 disabled={updating}
               >

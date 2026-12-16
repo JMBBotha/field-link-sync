@@ -801,7 +801,7 @@ const FieldAgent = () => {
     markersRef.current = [];
 
     // Add current location marker
-    const userEl = createTeardropMarkerElement('#0077B6', undefined, 30, 38);
+    const userEl = createTeardropMarkerElement('#29A9E1', undefined, 30, 38);
 
     const userMarker = new mapboxgl.Marker({ element: userEl, anchor: 'bottom' })
       .setLngLat([currentLocation.lng, currentLocation.lat])
@@ -1462,7 +1462,7 @@ const FieldAgent = () => {
           <div className="hidden md:flex absolute left-3 top-3 bottom-3 w-72 z-10 flex-col pointer-events-none">
             <div
               className="backdrop-blur-md border border-white/20 rounded-lg shadow-[0_0_30px_rgba(34,197,94,0.15)] overflow-hidden flex flex-col max-h-full pointer-events-auto"
-              style={{ background: 'linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(34, 197, 94, 0.08) 100%)' }}
+              style={{ background: 'linear-gradient(135deg, rgba(21, 112, 152, 0.05) 0%, rgba(34, 197, 94, 0.08) 100%)' }}
             >
               <div className="p-3 border-b border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
@@ -1642,7 +1642,7 @@ const FieldAgent = () => {
                             variant="default"
                             size="sm"
                             className="w-full"
-                            style={{ backgroundColor: '#0077B6', color: '#FFFFFF' }}
+                            style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
                             onClick={(e) => {
                               e.stopPropagation();
                               openLeadDetail(lead);
@@ -1709,7 +1709,7 @@ const FieldAgent = () => {
               {mobileSheetOpen && (
                 <div
                   className="backdrop-blur-md h-full overflow-hidden flex flex-col"
-                  style={{ background: 'linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(34, 197, 94, 0.08) 100%)' }}
+                  style={{ background: 'linear-gradient(135deg, rgba(21, 112, 152, 0.05) 0%, rgba(34, 197, 94, 0.08) 100%)' }}
                 >
                   <Tabs value={mobileTab} onValueChange={(v) => setMobileTab(v as "available" | "active" | "completed")} className="flex-1 flex flex-col min-h-0">
                     <TabsList className="grid w-full grid-cols-3 mx-4 mt-2 mb-1 flex-shrink-0" style={{ width: "calc(100% - 32px)" }}>
@@ -1913,7 +1913,7 @@ const FieldAgent = () => {
                                     variant="default"
                                     size="lg"
                                     className="w-full"
-                                    style={{ backgroundColor: '#0077B6', color: '#FFFFFF' }}
+                                    style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       openLeadDetail(lead);

@@ -45,7 +45,7 @@ export default function QuoteFollowUpPanel({ lead }: { lead: any }) {
           return (
             <div key={x.id} className="space-y-2">
               <p className="text-sm font-semibold text-[#0F2A44]">{x.quote_number || "Quote"} · {remote ? "Online quote" : "Site-visit quote"}</p>
-              <div className="flex gap-1.5">{STEPS.map((s, i) => <span key={s} className={cn("h-1.5 flex-1 rounded-full", i <= stepOf(st) ? "bg-[#1590D6]" : "bg-[#D6E4EF]")} />)}</div>
+              <div className="flex gap-1.5">{STEPS.map((s, i) => <span key={s} className={cn("h-1.5 flex-1 rounded-full", i <= stepOf(st) ? "bg-[#29A9E1]" : "bg-[#D6E4EF]")} />)}</div>
               <p className="text-xs text-[#6B7C8F]">{STEPS.join(" → ")}</p>
               <p className={cn("text-sm", due ? "font-semibold text-[#0F2A44]" : "text-[#4A5D70]")}>
                 {st === "close_due" ? "Two friendly follow-ups done and not locked in. Close it (it can be reopened later)."

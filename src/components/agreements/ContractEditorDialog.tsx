@@ -146,7 +146,7 @@ export default function ContractEditorDialog({ contractId, onClose, onSaved }: {
                 ) : (
                   <Card key={i} className="space-y-2 p-3">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1AA7EC] text-xs font-bold text-white">{sectionChip(s, i)}</span>
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#136386] text-xs font-bold text-white">{sectionChip(s, i)}</span>
                       <Input value={s.heading} onChange={(e) => patchSection(i, { heading: e.target.value })} className="h-8 font-semibold" aria-label="Section heading" />
                       <Button size="icon" variant="ghost" className="h-8 w-8" disabled={i === 0} onClick={() => set({ sections: moveSection(c.sections, doc, i, -1) })} aria-label="Move up"><ArrowUp className="h-4 w-4" /></Button>
                       <Button size="icon" variant="ghost" className="h-8 w-8" disabled={i === list.length - 1} onClick={() => set({ sections: moveSection(c.sections, doc, i, 1) })} aria-label="Move down"><ArrowDown className="h-4 w-4" /></Button>

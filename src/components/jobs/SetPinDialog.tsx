@@ -53,7 +53,7 @@ export default function SetPinDialog({ open, onClose, leadId, lat, lng, notes, a
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={useAddr} onChange={(e) => setUseAddr(e.target.checked)} data-testid="pin-use-address" />
             <span>Also change the address to “{suggest}”</span></label>
         )}
-        <Button className="min-h-11 w-full bg-[#1590D6]" disabled={!pin || busy} onClick={save} data-testid="pin-save">{busy ? "Saving…" : "Save pin"}</Button>
+        <Button className="min-h-11 w-full bg-[#136386]" disabled={!pin || busy} onClick={save} data-testid="pin-save">{busy ? "Saving…" : "Save pin"}</Button>
       </DialogContent>
     </Dialog>
   );

@@ -32,7 +32,7 @@ const Section = ({
 }) => (
   <section data-testid={testId} className="space-y-3 rounded-xl border bg-muted/30 p-4">
     <div className="flex items-start gap-2">
-      <Pencil className="mt-0.5 h-4 w-4 shrink-0 text-[#1590D6]" aria-hidden />
+      <Pencil className="mt-0.5 h-4 w-4 shrink-0 text-[#157098]" aria-hidden />
       <div>
         <h3 className="text-sm font-semibold">{title}</h3>
         <p className="text-xs text-muted-foreground">{hint}</p>

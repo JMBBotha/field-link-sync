@@ -139,7 +139,7 @@ const InvoiceList = ({ agentId, onSelectInvoice }: InvoiceListProps) => {
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="font-semibold text-sm" style={{ color: '#0077B6' }}>
+                      <span className="font-semibold text-sm" style={{ color: '#157098' }}>
                         {invoice.invoice_number}
                       </span>
                       {getStatusBadge(invoice.status)}

@@ -291,12 +291,12 @@ const AdminHome = ({ onNavigate, onCreateLead }: AdminHomeProps) => {
   // Lead rule (Johan 13 Oct): techs never see leads / Create lead; they get Job offers + today's allocated jobs.
   const techOnly = roleField && !roleAdmin && !roleDispatcher;
   const kpiCardsAll = useMemo(() => [
-    { key: "new_leads", label: "New Leads", value: inboxCount, icon: Plus, color: "text-primary", sparkKey: "leads" as const, sparkColor: "#0077B6" },
+    { key: "new_leads", label: "New Leads", value: inboxCount, icon: Plus, color: "text-primary", sparkKey: "leads" as const, sparkColor: "#29A9E1" },
     { key: "active_jobs", label: "Today's Jobs", value: stats?.activeJobs ?? 0, icon: Clock, color: "text-green-500", sparkKey: "active" as const, sparkColor: "#22c55e" },
     { key: "pending_quotes", label: "Pending Quotes", value: stats?.pendingQuotes ?? 0, icon: FileText, color: "text-orange-500", sparkKey: "leads" as const, sparkColor: "#f97316" },
     { key: "overdue_invoices", label: "Overdue Invoices", value: stats?.overdueInvoices ?? 0, icon: AlertTriangle, color: "text-destructive", sparkKey: "leads" as const, sparkColor: "#ef4444" },
     { key: "active_techs", label: "Active Techs", value: jobStats?.activeFieldAgents ?? 0, icon: UserCheck, color: "text-blue-500", sparkKey: "active" as const, sparkColor: "#3b82f6" },
-    { key: "visits_booked", label: "Visits booked", value: d1?.visitsBooked ?? 0, icon: CalendarCheck, color: "text-primary", sparkKey: "active" as const, sparkColor: "#0077B6" },
+    { key: "visits_booked", label: "Visits booked", value: d1?.visitsBooked ?? 0, icon: CalendarCheck, color: "text-primary", sparkKey: "active" as const, sparkColor: "#29A9E1" },
     { key: "service_leads", label: "Service leads", value: serviceLeads, icon: Wrench, color: "text-green-500", sparkKey: "leads" as const, sparkColor: "#22c55e" },
     { key: "deposits_due", label: "Installs awaiting deposit", value: d1?.depositsDue ?? 0, icon: Wallet, color: "text-orange-500", sparkKey: "leads" as const, sparkColor: "#f97316" },
   ], [stats, jobStats, inboxCount, d1, serviceLeads]);

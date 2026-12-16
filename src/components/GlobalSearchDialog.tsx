@@ -263,7 +263,7 @@ const GlobalSearchDialog = ({ open, onOpenChange }: GlobalSearchDialogProps) => 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-0 overflow-hidden rounded-[20px] p-0 sm:max-w-xl" onKeyDown={onKeyDown} data-testid="search-panel">
         <div className="flex items-center border-b py-2 pl-4 pr-12">
-          <Search className="mr-3 h-5 w-5 shrink-0 text-[#1E6FBF]" />
+          <Search className="mr-3 h-5 w-5 shrink-0 text-[#157098]" />
           <Input
             autoFocus
             placeholder="Search clients, suburbs, jobs, quote numbers…"
@@ -316,7 +316,7 @@ const GlobalSearchDialog = ({ open, onOpenChange }: GlobalSearchDialogProps) => 
                 return (
                   <button key={k} role="option" aria-selected={on} onMouseEnter={() => setActive(flat.findIndex((f) => f.key === k))} onClick={() => handleSelect(g)}
                     className={cn("mx-2 flex min-h-11 w-[calc(100%-1rem)] items-center gap-3 rounded-xl px-3 py-2 text-left", on ? "bg-sky-50 ring-1 ring-sky-200 dark:bg-sky-500/10" : "hover:bg-muted/50")}>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#1E6FBF] dark:bg-sky-500/10"><ArrowRight className="h-4 w-4" /></span>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#157098] dark:bg-sky-500/10"><ArrowRight className="h-4 w-4" /></span>
                     <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{g.title}</span><span className="block truncate text-xs text-muted-foreground">{g.subtitle}</span></span>
                     {on && enterHint}
                   </button>

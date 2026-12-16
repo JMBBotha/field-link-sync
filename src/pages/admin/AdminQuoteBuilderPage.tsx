@@ -559,7 +559,7 @@ const AdminQuoteBuilderPage = () => {
   return (
     <div className="fixed inset-0 z-50 flex flex-col" style={{ background: "linear-gradient(135deg, #1e6bb8 0%, #d0d0d0 100%)", backgroundAttachment: "fixed" }}>
       {/* ─── HEADER ─── */}
-      <header className="shrink-0 h-14 flex items-center justify-between px-4 shadow-sm" style={{ backgroundColor: "#0077B6" }}>
+      <header className="shrink-0 h-14 flex items-center justify-between px-4 shadow-sm" style={{ backgroundColor: "#29A9E1" }}>
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate("/admin/quotes")}
             className="h-9 w-9 rounded-xl text-white hover:bg-white/10 transition-all duration-150">

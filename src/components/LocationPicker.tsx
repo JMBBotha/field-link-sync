@@ -273,7 +273,7 @@ const LocationPicker = ({ latitude, longitude, onLocationChange, addressHint }: 
       if (markerRef.current) {
         markerRef.current.setLngLat([lng, lat]);
       } else {
-        const m = new mapboxgl.Marker({ color: "#0077B6", draggable: true })
+        const m = new mapboxgl.Marker({ color: "#157098", draggable: true })
           .setLngLat([lng, lat])
           .addTo(map);
         m.on("drag", () => {

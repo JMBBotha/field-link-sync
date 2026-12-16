@@ -35,12 +35,12 @@ export type VisitView = {
 export type Named = { id: string; name: string };
 export type HouseOpt = { id: string; house_no: string };
 
-const section = "space-y-2 rounded-xl border border-[#3D9BEB]/40 bg-white p-3";
+const section = "space-y-2 rounded-xl border border-[#29A9E1]/40 bg-white p-3";
 
 function SectionTitle({ n, title }: { n: string; title: string }) {
   return (
     <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0F2A44]">
-      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#3D9BEB] px-1.5 text-xs font-bold text-white">{n}</span>
+      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#136386] px-1.5 text-xs font-bold text-white">{n}</span>
       {title}
     </h3>
   );
@@ -80,9 +80,9 @@ export function VisitKindMenu({ value, onChange, customLabel = "", onCustomLabel
       <SectionTitle n="3" title="What kind of work?" />
       <p className="text-xs text-muted-foreground">Pick one or more. A visit can be a combination, for example First fix and Piping.</p>
       <button type="button" data-testid="visit-kind-menu" aria-expanded={shown} aria-haspopup="listbox" onClick={() => setShown(!shown)}
-        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border-2 border-[#3D9BEB]/50 bg-white px-3 py-2 text-left">
+        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border-2 border-[#29A9E1]/50 bg-white px-3 py-2 text-left">
         <span className={cn("font-semibold", !value.length && "text-muted-foreground")}>{summary}</span>
-        <span aria-hidden className="text-[#3D9BEB]">{shown ? "▴" : "▾"}</span>
+        <span aria-hidden className="text-[#157098]">{shown ? "▴" : "▾"}</span>
       </button>
       {shown && (
         <div role="listbox" aria-multiselectable="true" aria-label="What kind of work?" data-testid="visit-kind-list" className="rounded-xl border bg-white p-1 shadow-sm">
@@ -236,7 +236,7 @@ export function BookJobForm(props: {
       <section className={section}>
         <SectionTitle n="1" title="Where is the work?" />
         <p className="text-xs text-muted-foreground">Single job is the usual path. Turn Project / estate on to pick a house without leaving this screen.</p>
-        <label className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#3D9BEB]/50 p-3" data-testid="project-estate">
+        <label className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#29A9E1]/50 p-3" data-testid="project-estate">
           <span>
             <span className="block font-semibold">Project / estate</span>
             <span className="text-xs text-muted-foreground">{p.where === "project" ? "On — pick the project, then the house." : "Off — single job, pick the client as today."}</span>
@@ -270,14 +270,14 @@ export function BookJobForm(props: {
         )}
         {p.clientLabel && <p className="text-sm" data-testid="house-client">Client: {p.clientLabel}</p>}
         {p.attachedTitle && (
-          <div className="rounded-xl border border-[#3D9BEB] bg-sky-50 p-3 text-sm" data-testid="attached-job">
+          <div className="rounded-xl border border-[#29A9E1] bg-sky-50 p-3 text-sm" data-testid="attached-job">
             <p className="font-semibold">Attached to this house's installation job</p>
             <p>{p.attachedTitle}</p>
             <p className="text-xs text-muted-foreground">No new sale and no second job.</p>
           </div>
         )}
         {p.projectHref && (
-          <a href={p.projectHref} target="_blank" rel="noreferrer" data-testid="open-house-link" className="inline-block text-xs font-medium text-[#3D9BEB] underline">
+          <a href={p.projectHref} target="_blank" rel="noreferrer" data-testid="open-house-link" className="inline-block text-xs font-medium text-[#157098] underline">
             Open this house on Projects
           </a>
         )}

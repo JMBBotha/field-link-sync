@@ -21,14 +21,14 @@ export default function JobProgressPanel({ steps, onMarkDone, busy, markLabel }:
       <ol className="hidden gap-1 sm:grid" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label="Job steps">
         {steps.map((s) => (
           <li key={s.key} className="min-w-0" aria-current={s.current ? "step" : undefined}>
-            <div className={cn("h-1.5 rounded-full", s.done ? "bg-[#1E6FBF]" : s.current ? "bg-sky-300" : "bg-slate-200 dark:bg-white/10")} />
+            <div className={cn("h-1.5 rounded-full", s.done ? "bg-[#29A9E1]" : s.current ? "bg-sky-300" : "bg-slate-200 dark:bg-white/10")} />
             <div className={cn("mt-1.5 truncate text-[13px] font-semibold", s.done || s.current ? "text-slate-800 dark:text-slate-100" : "text-slate-400")}>{s.label}</div>
             <div className="truncate text-xs text-slate-500">{s.current ? "Now" : s.done ? when(s.at) || "Done" : ""}</div>
           </li>
         ))}
       </ol>
       <div className="sm:hidden" aria-hidden>
-        <div className="flex gap-1">{steps.map((s) => <div key={s.key} className={cn("h-1.5 flex-1 rounded-full", s.done ? "bg-[#1E6FBF]" : s.current ? "bg-sky-300" : "bg-slate-200 dark:bg-white/10")} />)}</div>
+        <div className="flex gap-1">{steps.map((s) => <div key={s.key} className={cn("h-1.5 flex-1 rounded-full", s.done ? "bg-[#29A9E1]" : s.current ? "bg-sky-300" : "bg-slate-200 dark:bg-white/10")} />)}</div>
       </div>
 
       <div className="mt-4 flex items-center gap-4">
@@ -42,9 +42,9 @@ export default function JobProgressPanel({ steps, onMarkDone, busy, markLabel }:
       <ul className="mt-4 space-y-1" data-testid="job-checklist">
         {steps.map((s) => (
           <li key={s.key} className={cn("flex min-h-11 items-center gap-3 rounded-xl px-2", s.current && "bg-sky-50 dark:bg-sky-500/10")}>
-            <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border", s.done ? "border-[#1E6FBF] bg-[#1E6FBF] text-white" : "border-slate-300")}>{s.done && <Check className="h-4 w-4" />}</span>
+            <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border", s.done ? "border-[#29A9E1] bg-[#136386] text-white" : "border-slate-300")}>{s.done && <Check className="h-4 w-4" />}</span>
             <span className={cn("min-w-0 flex-1 text-[14px]", s.done && "text-slate-400 line-through")}>{s.label}</span>
-            {s.current && <span className="rounded-md bg-[#1E6FBF] px-2 py-0.5 text-xs font-semibold text-white">Now</span>}
+            {s.current && <span className="rounded-md bg-[#136386] px-2 py-0.5 text-xs font-semibold text-white">Now</span>}
             {!s.wired && !s.done && <span className="text-xs text-slate-400">Set elsewhere</span>}
           </li>
         ))}

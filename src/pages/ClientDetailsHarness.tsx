@@ -41,12 +41,12 @@ export default function ClientDetailsHarness() {
     <div className="mx-auto max-w-6xl space-y-4 bg-background p-4 md:p-6" data-testid="client-details-harness">
       <p className="text-xs text-muted-foreground">Preview fixture. Not a live client. Nothing here is saved.</p>
 
-      <div className="rounded-2xl bg-gradient-to-br from-[#0F2A44] to-[#1590D6] p-4 text-white sm:p-5" data-testid="harness-client-header">
+      <div className="rounded-2xl bg-gradient-to-br from-[#0F2A44] to-[#136386] p-4 text-white sm:p-5" data-testid="harness-client-header">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold leading-tight sm:text-2xl">Johan Botha</h1>
-            <p className="mt-1 text-sm text-[#CFE6F6]">Private · Website</p>
-            <p className="mt-0.5 text-sm text-[#CFE6F6]">082 000 0000 · johan@example.com · 14 Industry Road, Unit 3, Cape Town, 8001</p>
+            <p className="mt-1 text-sm text-[#EAF6FC]">Private · Website</p>
+            <p className="mt-0.5 text-sm text-[#EAF6FC]">082 000 0000 · johan@example.com · 14 Industry Road, Unit 3, Cape Town, 8001</p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             <a href="tel:0820000000" className="inline-flex items-center gap-1 rounded-xl bg-white/15 px-3 py-2 text-sm hover:bg-white/25"><Phone className="h-4 w-4" /> Call</a>

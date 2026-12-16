@@ -154,7 +154,7 @@ function PdfSample() {
       <div style={{ position: "absolute", left: -12000, top: 0, width: 820 }} aria-hidden>
         <SampleInvoice />
       </div>
-      <p className="mb-3 rounded-lg bg-[#3D9BE8] px-3 py-2 text-sm font-semibold text-white">Demo harness. First page of the generated invoice PDF. Sample data, not a live invoice. {error ? `Could not build the PDF: ${error}` : ready ? "PDF ready." : "Building the PDF from the invoice…"}</p>
+      <p className="mb-3 rounded-lg bg-[#136386] px-3 py-2 text-sm font-semibold text-white">Demo harness. First page of the generated invoice PDF. Sample data, not a live invoice. {error ? `Could not build the PDF: ${error}` : ready ? "PDF ready." : "Building the PDF from the invoice…"}</p>
       <canvas id="deposit-pdf-page" data-testid="deposit-pdf-page" data-ready={ready ? "true" : "false"} style={{ background: "#fff", maxWidth: "100%" }} />
     </div>
   );
@@ -163,7 +163,7 @@ function PdfSample() {
 function AppSample() {
   return (
     <div className="min-h-screen bg-[#e8eef5] p-4" data-testid="harness-app">
-      <p className="mb-3 rounded-lg bg-[#3D9BE8] px-3 py-2 text-sm font-semibold text-white">Demo harness, sample invoice. Not a live invoice. {theme === "dark" ? "Dark mode." : "Light mode."}</p>
+      <p className="mb-3 rounded-lg bg-[#136386] px-3 py-2 text-sm font-semibold text-white">Demo harness, sample invoice. Not a live invoice. {theme === "dark" ? "Dark mode." : "Light mode."}</p>
       <SampleInvoice />
     </div>
   );

@@ -24,7 +24,7 @@ export const V8_TONE: Record<V8Tone, string> = {
 /** Chips that sit on the navy header card. */
 export const V8_ON_NAVY_CHIP = "bg-white/15 text-white border-white/25";
 
-export const V8_HEADER_CLASS = "rounded-2xl bg-[#0081F4] dark:bg-[#0B1A2E] p-4 text-white sm:p-5";
+export const V8_HEADER_CLASS = "rounded-2xl bg-[#136386] dark:bg-[#2B3138] p-4 text-white sm:p-5";
 export const V8_CARD_CLASS = "rounded-2xl border bg-card text-card-foreground shadow-sm";
 
 export function StatusChip({ tone = "neutral", className, children }: { tone?: V8Tone; className?: string; children: ReactNode }) {

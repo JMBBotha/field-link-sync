@@ -11,7 +11,7 @@ export function NoLoginBadge() {
   return (
     <span
       data-testid="no-login-badge"
-      className="shrink-0 whitespace-nowrap rounded border border-[#3D9BE8] bg-sky-50 px-1.5 py-0.5 text-xs font-semibold text-[#0F2A44]"
+      className="shrink-0 whitespace-nowrap rounded border border-[#29A9E1] bg-sky-50 px-1.5 py-0.5 text-xs font-semibold text-[#0F2A44]"
     >
       No login
     </span>
@@ -47,7 +47,7 @@ export function AddTechnicianNoInviteDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-testid="add-technician-dialog">
-        <div className="h-1.5 w-16 rounded-full" style={{ background: "#3D9BE8" }} />
+        <div className="h-1.5 w-16 rounded-full" style={{ background: "#29A9E1" }} />
         <DialogHeader>
           <DialogTitle>Add technician (no invite)</DialogTitle>
           <DialogDescription>
@@ -130,7 +130,7 @@ export function SendLoginInviteDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-testid="send-login-invite-dialog">
-        <div className="h-1.5 w-16 rounded-full" style={{ background: "#3D9BE8" }} />
+        <div className="h-1.5 w-16 rounded-full" style={{ background: "#29A9E1" }} />
         <DialogHeader>
           <DialogTitle>Send login invite</DialogTitle>
           <DialogDescription>

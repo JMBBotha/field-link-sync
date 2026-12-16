@@ -98,15 +98,15 @@ export function clientTabChips(input: ClientTabInput): ClientTabChip[] {
  */
 export function clientTabChipClass(selected: boolean, chip: { weight: ChipWeight; money?: boolean }): string {
   const size = chip.weight === "heavy" ? "text-base font-semibold" : chip.weight === "mid" ? "text-sm font-semibold" : "text-sm font-normal";
-  if (selected) return `${BASE} ${size} border-transparent bg-[#1590D6] text-white shadow-sm`;
+  if (selected) return `${BASE} ${size} border-transparent bg-[#136386] text-white shadow-sm`;
   if (chip.weight === "heavy" && chip.money) {
     return `${BASE} ${size} border-[#F97316] bg-[#FFF7ED] text-[#C2410C] shadow-sm dark:border-orange-300/80 dark:bg-orange-500/15 dark:text-orange-100`;
   }
   if (chip.weight === "heavy") {
-    return `${BASE} ${size} border-[#1590D6] bg-sky-100 text-[#0F2A44] shadow-sm dark:border-sky-300 dark:bg-sky-400/20 dark:text-sky-50`;
+    return `${BASE} ${size} border-[#29A9E1] bg-sky-100 text-[#0F2A44] shadow-sm dark:border-sky-300 dark:bg-sky-400/20 dark:text-sky-50`;
   }
   if (chip.weight === "mid") {
-    return `${BASE} ${size} border-[#1590D6]/50 bg-sky-50 text-foreground hover:border-[#1590D6] dark:border-sky-400/40 dark:bg-sky-400/10`;
+    return `${BASE} ${size} border-[#29A9E1]/50 bg-sky-50 text-foreground hover:border-[#29A9E1] dark:border-sky-400/40 dark:bg-sky-400/10`;
   }
-  return `${BASE} ${size} border-border bg-card text-muted-foreground hover:border-[#1590D6] hover:text-foreground`;
+  return `${BASE} ${size} border-border bg-card text-muted-foreground hover:border-[#29A9E1] hover:text-foreground`;
 }

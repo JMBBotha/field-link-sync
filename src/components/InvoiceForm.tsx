@@ -366,7 +366,7 @@ const InvoiceForm = ({ lead, open, onClose, onSuccess, agentId }: InvoiceFormPro
             <div className="h-px bg-border my-1" />
             <div className="flex justify-between text-base font-bold">
               <span>Grand Total</span>
-              <span style={{ color: '#0077B6' }}>{formatCurrency(grandTotal)}</span>
+              <span style={{ color: '#157098' }}>{formatCurrency(grandTotal)}</span>
             </div>
           </div>
 
@@ -387,7 +387,7 @@ const InvoiceForm = ({ lead, open, onClose, onSuccess, agentId }: InvoiceFormPro
         <div className="flex-shrink-0 border-t pt-3 pb-2 px-1 space-y-2">
           <Button
             className="w-full h-11 rounded-full font-semibold"
-            style={{ backgroundColor: '#0077B6', color: '#FFFFFF' }}
+            style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
             onClick={() => saveInvoice("paid")}
             disabled={loading}
           >

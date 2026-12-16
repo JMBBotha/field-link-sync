@@ -62,7 +62,7 @@ export function callSummaryHtml(lead: CallLeadLike): string {
   const line = oneLineSummary(lead);
   if (!line) return "";
   const full = isCallDump(lead.notes)
-    ? `<details style="margin-top:4px"><summary style="cursor:pointer;color:#2563eb;font-size:11px">Show full call</summary><div style="white-space:pre-wrap;max-height:160px;overflow:auto;font-size:10px;color:#6b7280;margin-top:4px">${escapeHtml(lead.notes)}</div></details>`
+    ? `<details style="margin-top:4px"><summary style="cursor:pointer;color:#157098;font-size:11px">Show full call</summary><div style="white-space:pre-wrap;max-height:160px;overflow:auto;font-size:10px;color:#6b7280;margin-top:4px">${escapeHtml(lead.notes)}</div></details>`
     : "";
   return `<span style="font-size:11px;color:#374151">${escapeHtml(line)}</span>${full}`;
 }

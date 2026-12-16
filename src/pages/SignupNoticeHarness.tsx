@@ -31,7 +31,7 @@ export default function SignupNoticeHarness() {
   const shot = params.get("shot") === "panel" ? "panel" : "bell";
   return (
     <div className="min-h-screen bg-[#eef6fb] text-[#0F2A44]" data-testid="signup-notice-harness">
-      <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: "#3D9BE8" }}>
+      <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: "#136386" }}>
         <b className="inline-flex items-center gap-2"><Bell className="h-4 w-4" /> Team</b>
         <small className="text-[11px] font-semibold">Demo — harness, not live sign-ups</small>
       </header>

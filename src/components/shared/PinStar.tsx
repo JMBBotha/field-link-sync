@@ -12,7 +12,7 @@ export function PinStar({ kind, id, className }: { kind: PinKind; id: string; cl
     <button type="button" data-testid={`pin-${kind}`} aria-pressed={on} aria-label={on ? `Unpin this ${what}` : `Pin this ${what} to the menu`}
       title={on ? "Pinned to the menu" : "Pin to the menu"}
       onClick={(e) => { e.stopPropagation(); e.preventDefault(); toggle(kind, id); }}
-      className={cn("inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10", on && "text-amber-500", className)}>
+      className={cn("inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10", on && "text-[#F5C400]", className)}>
       <Star className="h-5 w-5" fill={on ? "currentColor" : "none"} strokeWidth={1.75} />
     </button>
   );

@@ -62,7 +62,7 @@ export default function CashHealthView({ data: raw, actions, companyName, tab: t
       <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1" role="tablist">
         {TABS.map((t) => (
           <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} data-testid={`cash-tab-${t.key}`}
-            className={cn("h-9 flex-1 shrink-0 whitespace-nowrap rounded-lg px-1.5 text-sm font-semibold md:flex-none md:px-3", tab === t.key ? "bg-[#1590d6] text-white" : "text-ink-secondary hover:bg-muted")}>{t.label}</button>
+            className={cn("h-9 flex-1 shrink-0 whitespace-nowrap rounded-lg px-1.5 text-sm font-semibold md:flex-none md:px-3", tab === t.key ? "bg-[#136386] text-white" : "text-ink-secondary hover:bg-muted")}>{t.label}</button>
         ))}
       </nav>
       {tab === "overview" && <Overview data={data} f={f} alerts={al} actions={actions} safe={safe} setTab={setTab} today={today} />}
@@ -121,7 +121,7 @@ function Overview({ data, f, alerts, actions, safe, setTab, today }: { data: Cas
           {alerts.length === 0 ? <p className="text-sm text-ink-muted">Nothing needs action.</p> : (
             <ul className="space-y-2">{alerts.map((a, i) => (
               <li key={i} className={cn("rounded-lg border-l-4 bg-muted/40 px-2.5 py-2 text-sm text-ink", a.tone === "red" ? "border-red-600" : a.tone === "amber" ? "border-amber-500" : "border-sky-500")}>
-                {a.text}{a.tab && <button className="ml-1 text-xs font-semibold text-[#1590d6] underline" onClick={() => setTab(a.tab!)}>Open</button>}
+                {a.text}{a.tab && <button className="ml-1 text-xs font-semibold text-[#157098] underline" onClick={() => setTab(a.tab!)}>Open</button>}
               </li>))}</ul>)}
         </Card>
       </div>
@@ -146,7 +146,7 @@ function Overview({ data, f, alerts, actions, safe, setTab, today }: { data: Cas
         </Card>
       </div>
 
-      <Card title="Overheads" right={<button className="text-xs font-semibold text-[#1590d6]" onClick={() => setTab("settings")}>Edit</button>}>
+      <Card title="Overheads" right={<button className="text-xs font-semibold text-[#157098]" onClick={() => setTab("settings")}>Edit</button>}>
         <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm md:grid-cols-4">
           {data.overheads.filter((o) => o.active).map((o) => (
             <div key={o.id} className="flex justify-between gap-2"><span className="truncate text-ink-secondary">{o.name}</span><span className="whitespace-nowrap">{rand0(o.amount)}{o.frequency === "weekly" ? "/wk" : o.frequency === "monthly" ? "/mo" : ""}</span></div>))}
@@ -230,7 +230,7 @@ function Inflows({ data, today }: { data: CashHealthData; today: Date }) {
     <Card title={`Money in, per ${mode}`} testId="cash-inflows" right={
       <div className="flex rounded-full border border-border p-0.5 text-xs" role="tablist">
         {(["week", "month"] as const).map((m) => <button key={m} role="tab" aria-selected={mode === m} data-testid={`cash-inflows-${m}`} onClick={() => setMode(m)}
-          className={cn("h-9 rounded-full px-3 font-semibold", mode === m ? "bg-[#E8F6FE] text-[#1590d6]" : "text-ink-muted")}>{m === "week" ? "Week" : "Month"}</button>)}
+          className={cn("h-9 rounded-full px-3 font-semibold", mode === m ? "bg-[#E8F6FE] text-[#157098]" : "text-ink-muted")}>{m === "week" ? "Week" : "Month"}</button>)}
       </div>}>
       <InflowChart rows={rows} />
       <p className="mt-1 text-xs text-ink-muted">Deposits expected {rand0(tot.d)} · finals expected {rand0(tot.f)} · received {rand0(tot.r)}. Overdue expected money shows in the current {mode}; unscheduled finals are left out.</p>
@@ -289,7 +289,7 @@ function MoneyIn({ data, f, actions, safe, today }: { data: CashHealthData; f: F
         <p className="text-xs text-ink-muted">Every invoice is split into its deposit and final. Change the date, leeway (days late you allow) or confidence on any row; your changes stick.</p>
         <div className="mt-1 hidden grid-cols-[1.6fr_.9fr_1fr_.7fr_.7fr_1fr_auto] gap-2 text-xs text-ink-muted md:grid"><span>Invoice · client</span><span>Amount</span><span>Expected</span><span>Leeway</span><span>Confidence</span><span>Status</span><span /></div>
         {add && (
-          <div className="my-2 grid grid-cols-2 gap-2 rounded-xl border border-dashed border-[#1590d6] p-2 md:grid-cols-6">
+          <div className="my-2 grid grid-cols-2 gap-2 rounded-xl border border-dashed border-[#29a9e1] p-2 md:grid-cols-6">
             <Field ariaLabel="Reference" value={add.ref} placeholder="Ref (e.g. 0010017)" onSave={(v) => setAdd({ ...add, ref: v })} />
             <Field ariaLabel="Client" value={add.client} placeholder="Client" onSave={(v) => setAdd({ ...add, client: v })} />
             <Field ariaLabel="Amount" type="number" prefix="R" value={add.amount} placeholder="Amount incl VAT" onSave={(v) => setAdd({ ...add, amount: v })} />

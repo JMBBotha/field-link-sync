@@ -48,14 +48,14 @@ export default function ClientOverview({ customer, invoices, quotes, jobs, onSee
         </div>
         <div className={tile}>
           <div className="flex items-center justify-between"><h2 className="text-[15px] font-semibold">History</h2>
-            <button type="button" onClick={onSeeAll} className="min-h-11 px-2 text-[13px] font-semibold text-[#1E6FBF]">See all</button></div>
+            <button type="button" onClick={onSeeAll} className="min-h-11 px-2 text-[13px] font-semibold text-[#157098]">See all</button></div>
           {history.length === 0 ? <p className="text-[13px] text-slate-500">No jobs, quotes or invoices yet.</p> : (
             <ul className="space-y-1">{history.map((h, i) => (
               <li key={i} className="flex items-baseline gap-3 text-[13px]"><span className="w-24 shrink-0 text-slate-500">{day(h.at)}</span>
                 {h.href ? <Link to={h.href} className="min-w-0 truncate hover:underline">{h.text}</Link> : <span>{h.text}</span>}</li>))}</ul>
           )}
           <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 p-2 text-[13px] text-slate-600 dark:bg-white/5 dark:text-slate-300" data-testid="client-consent">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1E6FBF]" /><span>{consent.popia}. {consent.messages}.</span>
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#157098]" /><span>{consent.popia}. {consent.messages}.</span>
           </div>
         </div>
       </div>

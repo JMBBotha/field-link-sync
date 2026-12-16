@@ -34,7 +34,7 @@ function DemoClassic() {
   );
 }
 
-function Frame({ width, title = "Book a job", bar = "#3D9BEB", children }: { width: number; title?: string; bar?: string; children: ReactNode }) {
+function Frame({ width, title = "Book a job", bar = "#136386", children }: { width: number; title?: string; bar?: string; children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[#eef6fb] text-[#0F2A44]" data-testid="book-job-harness">
       <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: bar }}>
@@ -57,7 +57,7 @@ export default function BookJobHarness() {
   if (shot === "house") return <HouseShot width={width} />;
   if (shot === "houses") return <HousesShot width={width} />;
   if (shot === "settings") return <SettingsShot width={width} />;
-  return <BookShot width={width} shot={shot === "tablet" ? "project" : shot} bar={shot === "nologin" ? "#3D9BE8" : "#3D9BEB"} />;
+  return <BookShot width={width} shot={shot === "tablet" ? "project" : shot} bar={shot === "nologin" ? "#136386" : "#136386"} />;
 }
 
 function SettingsShot({ width }: { width: number }) {
@@ -139,10 +139,10 @@ function JobShot({ width, mode }: { width: number; mode: "saved" | "job" }) {
   const [doing, setDoing] = useState<Doing>(mode === "job" ? "upcoming" : "past");
   return (
     <Frame width={width}>
-      <div className="mb-3 rounded-2xl bg-gradient-to-br from-[#0F2A44] to-[#1590D6] p-4 text-white">
+      <div className="mb-3 rounded-2xl bg-gradient-to-br from-[#0F2A44] to-[#136386] p-4 text-white">
         <p className="text-xs">Demo job · harness</p>
         <h1 className="text-xl font-semibold">Installation — Avec House 12</h1>
-        <p className="text-sm text-[#CFE6F6]">Demo client · Avec House 12</p>
+        <p className="text-sm text-[#EAF6FC]">Demo client · Avec House 12</p>
       </div>
       <div className="rounded-2xl bg-white p-3 shadow-sm" data-testid="job-work-shot">
         <h2 className="text-sm font-semibold">Book, log, or update</h2>

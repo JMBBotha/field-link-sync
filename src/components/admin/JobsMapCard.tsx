@@ -164,7 +164,7 @@ const JobsMapCard = ({ fullPage = false }: { fullPage?: boolean }) => {
           <div style="font-size:11px; color:#64748b; margin-top:2px; text-transform:capitalize;">
             ${escapeHtml(bucket)} · ${escapeHtml(j.status.replace(/_/g, " "))}
           </div>
-          <button data-job-id="${j.id}" style="margin-top:8px; font-size:12px; color:#2563eb; background:none; border:none; padding:0; cursor:pointer; font-weight:600;">Open job →</button>
+          <button data-job-id="${j.id}" style="margin-top:8px; font-size:12px; color:#157098; background:none; border:none; padding:0; cursor:pointer; font-weight:600;">Open job →</button>
         </div>
       `;
 

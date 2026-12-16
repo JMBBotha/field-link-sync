@@ -31,7 +31,7 @@ function Row({ label, amount, date, auto, paid, outstanding, status }: { label: 
         <p className="text-sm font-semibold">{label} · {formatRand(amount)}</p>
         <p className="text-xs text-muted-foreground">{date ? `Expected ${fmtDate(date)}${auto ? " (auto)" : ""}` : "Date not set · not in the dated forecast"}{paid > 0 && status !== "paid" ? ` · ${formatRand(paid)} paid, ${formatRand(outstanding)} to come` : ""}</p>
       </div>
-      <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", TONE[status] || "bg-[#E8F6FE] text-[#1590D6] dark:bg-sky-500/15 dark:text-sky-300")}>{STATUS_LABEL[status] || status}</span>
+      <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", TONE[status] || "bg-[#E8F6FE] text-[#157098] dark:bg-sky-500/15 dark:text-sky-300")}>{STATUS_LABEL[status] || status}</span>
     </div>
   );
 }
@@ -65,7 +65,7 @@ export default function PaymentSchedulePanel({ invoiceId, refreshKey }: { invoic
     <Card className="print:hidden rounded-2xl" data-testid="payment-schedule">
       <CardContent className="p-4 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="flex items-center gap-2 text-sm font-semibold"><CalendarClock className="h-4 w-4 text-[#1590D6]" /> Expected payments</p>
+          <p className="flex items-center gap-2 text-sm font-semibold"><CalendarClock className="h-4 w-4 text-[#157098]" /> Expected payments</p>
           {s.can_edit && <Button variant="ghost" size="sm" className="h-9" onClick={startEdit}><Pencil className="h-3.5 w-3.5 mr-1" /> Edit dates</Button>}
         </div>
         {s.has_deposit && <Row label="Deposit" amount={s.deposit_amount} date={s.deposit_date} auto={s.deposit_date_auto} paid={s.deposit_paid} outstanding={s.deposit_outstanding} status={s.deposit_status} />}
@@ -82,11 +82,11 @@ export default function PaymentSchedulePanel({ invoiceId, refreshKey }: { invoic
             <p className="text-sm">Final payment</p>
             <div className="flex flex-wrap gap-2">
               {PICKS.map((n) => <button key={n} type="button" onClick={() => { setDays(n); setCustom(false); setUnset(false); }}
-                className={cn("h-11 rounded-full border px-4 text-sm", !custom && !unset && days === n ? "border-[#1590D6] bg-[#E8F6FE] text-[#1590D6] font-semibold" : "")}>{n} days after deposit</button>)}
+                className={cn("h-11 rounded-full border px-4 text-sm", !custom && !unset && days === n ? "border-[#29A9E1] bg-[#E8F6FE] text-[#157098] font-semibold" : "")}>{n} days after deposit</button>)}
               <button type="button" onClick={() => { setCustom(true); setUnset(false); if (!fin) setFin(finPreview); }}
-                className={cn("h-11 rounded-full border px-4 text-sm", custom && !unset ? "border-[#1590D6] bg-[#E8F6FE] text-[#1590D6] font-semibold" : "")}>Pick a date</button>
+                className={cn("h-11 rounded-full border px-4 text-sm", custom && !unset ? "border-[#29A9E1] bg-[#E8F6FE] text-[#157098] font-semibold" : "")}>Pick a date</button>
               <button type="button" data-testid="pay-final-unset" onClick={() => setUnset(true)}
-                className={cn("h-11 rounded-full border px-4 text-sm", unset ? "border-[#1590D6] bg-[#E8F6FE] text-[#1590D6] font-semibold" : "")}>Not set yet</button>
+                className={cn("h-11 rounded-full border px-4 text-sm", unset ? "border-[#29A9E1] bg-[#E8F6FE] text-[#157098] font-semibold" : "")}>Not set yet</button>
             </div>
             {!custom && !unset && !PICKS.includes(days) && <p className="text-xs text-muted-foreground">Currently {days} days (client default).</p>}
             {unset ? <p className="text-xs text-muted-foreground">Final date not set: shown as Unscheduled, kept out of the dated forecast.</p> : custom ? <Input type="date" value={fin} min={dep || undefined} onChange={(e) => setFin(e.target.value)} className="h-11 rounded-xl" />

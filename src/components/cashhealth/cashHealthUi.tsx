@@ -18,7 +18,7 @@ export const Chip = ({ tone = "grey", children }: { tone?: "grey" | "green" | "a
     tone === "grey" && "bg-muted text-ink-secondary")}>{children}</span>
 );
 
-const fieldCls = "h-9 w-full rounded-lg border border-border bg-background px-2 text-sm text-ink outline-none focus:border-[#1590d6] focus:ring-2 focus:ring-[#1590d6]/20";
+const fieldCls = "h-9 w-full rounded-lg border border-border bg-background px-2 text-sm text-ink outline-none focus:border-[#29a9e1] focus:ring-2 focus:ring-[#29a9e1]/20";
 
 /** Plain fill-in field that saves when you leave it (or press Enter). */
 export function Field({ value, onSave, type = "text", placeholder, className, suffix, prefix, ariaLabel, step }: {
@@ -49,9 +49,9 @@ export function Pick<T extends string>({ value, options, onChange, ariaLabel, cl
 export const Btn = ({ children, onClick, variant = "primary", disabled, className, testId }: { children: ReactNode; onClick?: () => void; variant?: "primary" | "outline" | "ghost"; disabled?: boolean; className?: string; testId?: string }) => (
   <button type="button" data-testid={testId} disabled={disabled} onClick={onClick}
     className={cn("inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition disabled:opacity-50",
-      variant === "primary" && "bg-[#1590d6] text-white hover:bg-[#1287c9]",
-      variant === "outline" && "border border-border bg-card text-ink hover:border-[#1590d6]",
-      variant === "ghost" && "text-[#1590d6] hover:bg-sky-50 dark:hover:bg-sky-950/40", className)}>{children}</button>
+      variant === "primary" && "bg-[#136386] text-white hover:bg-[#125C7D]",
+      variant === "outline" && "border border-border bg-card text-ink hover:border-[#29a9e1]",
+      variant === "ghost" && "text-[#157098] hover:bg-sky-50 dark:hover:bg-sky-950/40", className)}>{children}</button>
 );
 
 export const Stat = ({ label, value, sub, tone, children, testId, className }: { label: string; value?: ReactNode; sub?: ReactNode; tone?: "red" | "green" | "amber"; children?: ReactNode; testId?: string; className?: string }) => (

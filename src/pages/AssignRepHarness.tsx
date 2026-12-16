@@ -55,7 +55,7 @@ function Page() {
   return (
       <div className="min-h-screen bg-background text-foreground" data-testid="assign-rep-harness">
       <style>{`[data-testid="lead-c-close"]:not(:has(*)){display:none}`}</style>
-      <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: "#3D9BEB" }}>
+      <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: "#136386" }}>
         <b>Dispatch</b>
         <small className="text-[11px] font-semibold">Demo — harness, not a live lead</small>
       </header>

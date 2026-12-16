@@ -371,13 +371,13 @@ export function YardHome({
 function SaleIcon({ kind }: { kind: YardHomeModel["sales"][number]["key"] }) {
   const common = { width: 28, height: 28, viewBox: "0 0 28 28", fill: "none", "aria-hidden": true as const };
   if (kind === "new") {
-    return <svg {...common}><circle cx="14" cy="14" r="11" stroke="#3d9beb" strokeWidth="1.6" /><path d="M14 8 v12 M8 14 h12" stroke="#3d9beb" strokeWidth="1.8" strokeLinecap="round" /></svg>;
+    return <svg {...common}><circle cx="14" cy="14" r="11" stroke="#29a9e1" strokeWidth="1.6" /><path d="M14 8 v12 M8 14 h12" stroke="#29a9e1" strokeWidth="1.8" strokeLinecap="round" /></svg>;
   }
   if (kind === "quoting") {
-    return <svg {...common}><path d="M8 5 h9 l4 4 v14 H8 Z" stroke="#3d9beb" strokeWidth="1.6" /><path d="M16 5 v5 h5 M11 14 h7 M11 18 h7" stroke="#3d9beb" strokeWidth="1.4" strokeLinecap="round" /></svg>;
+    return <svg {...common}><path d="M8 5 h9 l4 4 v14 H8 Z" stroke="#29a9e1" strokeWidth="1.6" /><path d="M16 5 v5 h5 M11 14 h7 M11 18 h7" stroke="#29a9e1" strokeWidth="1.4" strokeLinecap="round" /></svg>;
   }
   if (kind === "waiting") {
-    return <svg {...common}><circle cx="14" cy="14" r="11" stroke="#3d9beb" strokeWidth="1.6" /><path d="M14 8 v7 l4 2" stroke="#3d9beb" strokeWidth="1.6" strokeLinecap="round" /></svg>;
+    return <svg {...common}><circle cx="14" cy="14" r="11" stroke="#29a9e1" strokeWidth="1.6" /><path d="M14 8 v7 l4 2" stroke="#29a9e1" strokeWidth="1.6" strokeLinecap="round" /></svg>;
   }
-  return <svg {...common}><circle cx="14" cy="14" r="11" stroke="#3d9beb" strokeWidth="1.6" /><path d="M9 14 l3.5 3.5 L19 10" stroke="#3d9beb" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+  return <svg {...common}><circle cx="14" cy="14" r="11" stroke="#29a9e1" strokeWidth="1.6" /><path d="M9 14 l3.5 3.5 L19 10" stroke="#29a9e1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }

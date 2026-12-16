@@ -36,7 +36,7 @@ export default function JobHeaderPills({ status, priority, typeLabel, statusClas
       {priority && <Item id="pill-priority" text={priorityText(priority)} title="Priority" body="How urgent the office marked it. Urgent and high jobs show first on the dispatch board." cls="bg-white/15 text-white" />}
       {typeLabel && (
         <Item id="pill-type" text={typeLabel} title="Job type" body="What kind of work this is. It decides which checklist and technicians fit the job." cls="bg-white/15 text-white">
-          {onRequestTypeChange && <button type="button" className="mt-2 text-sm font-semibold text-[#1590D6]" onClick={onRequestTypeChange}>Request type change</button>}
+          {onRequestTypeChange && <button type="button" className="mt-2 text-sm font-semibold text-[#157098]" onClick={onRequestTypeChange}>Request type change</button>}
         </Item>
       )}
     </div>

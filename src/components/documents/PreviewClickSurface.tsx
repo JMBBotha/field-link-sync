@@ -37,7 +37,7 @@ export default function PreviewClickSurface({
       aria-label={label}
       onClick={onClick}
       onKeyDown={onKeyDown}
-      className="cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#3D9BEB] focus-visible:ring-offset-2"
+      className="cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#29A9E1] focus-visible:ring-offset-2"
     >
       <span className="sr-only">{label}. Press Enter for options.</span>
       {children}

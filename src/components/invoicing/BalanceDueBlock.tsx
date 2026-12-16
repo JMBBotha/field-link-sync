@@ -10,7 +10,7 @@ import SendReminderDialog from "@/components/invoicing/SendReminderDialog";
 import { useInvoiceHouseLabel } from "@/hooks/useInvoiceHouse";
 import { shortDueLabel } from "@/lib/invoiceDue";
 
-const TONE = { blue: "text-[#1590D6]", green: "text-emerald-600", amber: "text-[#B5730A]", red: "text-[#C9373C]" } as const;
+const TONE = { blue: "text-[#157098]", green: "text-emerald-600", amber: "text-[#B5730A]", red: "text-[#C9373C]" } as const;
 
 export function useBalanceInfo(invoiceId?: string | null) {
   return useQuery({
@@ -68,7 +68,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
   const lab = "text-[11px] font-semibold uppercase tracking-wide text-muted-foreground";
   const editBtn = (k: "install" | "due", v: string) => (
     <button type="button" aria-label={k === "install" ? "Change installation date" : "Change final payment date"} onClick={() => { setEdit(k); setVal(v); }}
-      className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-[#1590D6] hover:bg-[#E8F6FE]"><Pencil className="h-3.5 w-3.5" /></button>);
+      className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-[#157098] hover:bg-[#E8F6FE]"><Pencil className="h-3.5 w-3.5" /></button>);
   return (
     <>
     {ownerStrip && !closed && (
@@ -80,7 +80,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
         </div>
       </div>)}
     <div data-testid="balance-due-block" data-stage={stage?.key} className={cn("rounded-2xl border border-[#BFE3F8] bg-[#F3FAFE] p-3 dark:bg-sky-500/10", stage && cn("border-l-4", stage.edge), className)}>
-      {!compact && <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#1590D6]"><CalendarClock className="h-4 w-4" />{house && <><span data-testid="balance-house" className="font-bold text-foreground">{house}</span> · </>}Payment &amp; installation · {b.invoice_number}</div>}
+      {!compact && <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#157098]"><CalendarClock className="h-4 w-4" />{house && <><span data-testid="balance-house" className="font-bold text-foreground">{house}</span> · </>}Payment &amp; installation · {b.invoice_number}</div>}
       {stage && <div className="mb-2"><span data-testid="install-stage-tag" className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", stage.chip)}>{stageText}</span></div>}
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <div className={cell}><div className={lab}>Installation</div>
@@ -95,11 +95,11 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
               className="mt-1.5 min-h-11 w-full rounded-xl bg-[#F7941D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#e08310]">+ Add payment</button>)}
           {canRemind && (
             <button type="button" data-testid="balance-send-reminder" onClick={() => setRemind(true)}
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-[#1AA7EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#1590D6] hover:bg-[#E8F6FE]">Send reminder</button>)}
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-[#29A9E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#157098] hover:bg-[#E8F6FE]">Send reminder</button>)}
         </div>
         <div className={cell}><div className={lab}>Final payment</div>
           {expected
-            ? <div data-testid="final-payment-line"><span className="text-sm font-bold text-[#1590D6]" data-testid="final-expected">Expected {fmtDay(expected)}</span>
+            ? <div data-testid="final-payment-line"><span className="text-sm font-bold text-[#157098]" data-testid="final-expected">Expected {fmtDay(expected)}</span>
                 {b.can_edit_due && !closed && editBtn("due", expected)}
                 <div className="text-xs text-muted-foreground">{shortDueLabel(final.label)}</div></div>
             : <div className={cn("text-sm font-semibold", TONE[final.tone])} data-testid="final-payment-line">{final.label}
@@ -115,7 +115,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
             {!val && <span className="mt-1 block text-xs text-muted-foreground">{edit === "due" ? "No date set: due on completion. Tap above to pick one." : "Tap above to pick a date."}</span>}
           </label>
           <div className="flex flex-wrap items-center gap-2">
-            <button disabled={busy || (edit === "install" && !val)} onClick={() => save()} className="min-h-10 rounded-xl bg-[#1AA7EC] px-4 py-1.5 font-semibold text-white disabled:opacity-50">Save</button>
+            <button disabled={busy || (edit === "install" && !val)} onClick={() => save()} className="min-h-10 rounded-xl bg-[#136386] px-4 py-1.5 font-semibold text-white disabled:opacity-50">Save</button>
             <button onClick={() => setEdit(null)} className="min-h-10 rounded-xl border bg-white px-4 py-1.5">Cancel</button>
             {edit === "due" && b.due_manual && <button disabled={busy} onClick={() => save("")} className="min-h-10 rounded-xl border bg-white px-3 py-1.5">Back to on completion</button>}
             {edit === "due" && onRecordPayment && !closed && b.balance > 0.005 && <button type="button" data-testid="edit-row-add-payment" onClick={() => { setEdit(null); onRecordPayment(); }} className="ml-auto min-h-10 rounded-xl bg-[#F7941D] px-4 py-1.5 font-semibold text-white hover:bg-[#e08310]">+ Add payment</button>}
@@ -126,7 +126,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
         <div data-testid="reminder-alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#F5C2C3] bg-[#FDECEC] px-3 py-2 text-sm text-[#8A1F23] dark:border-red-400/40 dark:bg-red-500/15 dark:text-red-100">
           <AlertTriangle className="h-4 w-4" />Still unpaid {b.days ?? 2} days after completion.
           <span className="w-full text-xs sm:ml-auto sm:w-auto">Send a friendly reminder now.</span>
-          <button type="button" data-testid="reminder-send-now" onClick={() => setRemind(true)} className="min-h-11 rounded-xl bg-[#1AA7EC] px-3 py-1.5 font-semibold text-white">Send reminder now</button>
+          <button type="button" data-testid="reminder-send-now" onClick={() => setRemind(true)} className="min-h-11 rounded-xl bg-[#136386] px-3 py-1.5 font-semibold text-white">Send reminder now</button>
         </div>)}
       <SendReminderDialog open={remind} onOpenChange={setRemind} initialId={b.invoice_id} invoices={[{ id: b.invoice_id, invoice_number: b.invoice_number, grand_total: Number(b.total) || 0, amount_due: b.balance }]} onDone={refresh} />
       <PaymentReminderDialog followupId={b.followup_id} open={preview} onOpenChange={setPreview} onSent={refresh} />

@@ -14,24 +14,24 @@ const FILTERS: { key: JobCardFilter; label: string }[] = [
   { key: "all", label: "All" }, { key: "on_site", label: "On site" }, { key: "booked", label: "Booked" }, { key: "late", label: "Late" }, { key: "done", label: "Done" },
 ];
 const ICON = { install: Wind, service: Wrench, repair: Droplets, survey: ClipboardCheck, other: Briefcase };
-const ICON_BG = { install: "bg-[#1E6FBF]", service: "bg-emerald-700", repair: "bg-[#C2410C]", survey: "bg-violet-700", other: "bg-slate-600" };
+const ICON_BG = { install: "bg-[#29A9E1]", service: "bg-emerald-700", repair: "bg-[#C2410C]", survey: "bg-violet-700", other: "bg-slate-600" };
 const TONE = {
-  blue: "bg-sky-50 text-[#1E6FBF] dark:bg-sky-500/15 dark:text-sky-300",
+  blue: "bg-sky-50 text-[#157098] dark:bg-sky-500/15 dark:text-sky-300",
   grey: "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300",
   green: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
   orange: "bg-orange-50 text-[#C2410C] dark:bg-orange-500/15 dark:text-orange-300",
 };
-const AV = ["bg-[#1E6FBF]", "bg-emerald-700", "bg-violet-700"];
+const AV = ["bg-[#136386]", "bg-emerald-700", "bg-violet-700"];
 
 export function JobCard({ c, onOpen }: { c: JobCardModel; onOpen: () => void }) {
   const Icon = ICON[c.icon];
   const countdown = c.countdown && (
-    <span className={cn("shrink-0 rounded-lg px-2 py-1 text-[12px] font-semibold", c.late ? "bg-orange-50 text-[#C2410C] dark:bg-orange-500/15 dark:text-orange-300" : "bg-sky-50 text-[#1E6FBF] dark:bg-sky-500/15 dark:text-sky-300")} data-testid="job-card-countdown">{c.countdown}</span>
+    <span className={cn("shrink-0 rounded-lg px-2 py-1 text-[12px] font-semibold", c.late ? "bg-orange-50 text-[#C2410C] dark:bg-orange-500/15 dark:text-orange-300" : "bg-sky-50 text-[#157098] dark:bg-sky-500/15 dark:text-sky-300")} data-testid="job-card-countdown">{c.countdown}</span>
   );
   return (
     <article data-testid="job-card" data-late={c.late || undefined} onClick={onOpen} role="link" tabIndex={0}
       onKeyDown={(e) => { if (e.key === "Enter") onOpen(); }}
-      className="min-w-0 cursor-pointer rounded-[20px] border border-sky-200/80 bg-white/90 p-4 shadow-sm transition hover:border-[#3D9BEB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3D9BEB] dark:border-white/10 dark:bg-card">
+      className="min-w-0 cursor-pointer rounded-[20px] border border-sky-200/80 bg-white/90 p-4 shadow-sm transition hover:border-[#29A9E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#29A9E1] dark:border-white/10 dark:bg-card">
       <div className="flex items-start gap-3">
         <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white", ICON_BG[c.icon])} aria-hidden="true"><Icon className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
@@ -72,8 +72,8 @@ export default function JobCardsView({ cards, onOpen, empty, onAdd, loading, err
         {FILTERS.map((f) => (
           <button key={f.key} type="button" role="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)}
             className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-[14px] font-semibold",
-              filter === f.key ? "bg-[#1E6FBF] text-white" : "bg-white text-slate-700 ring-1 ring-slate-200 dark:bg-card dark:text-slate-200 dark:ring-white/10")}>
-            {f.label}<span className={cn("rounded-md px-1.5 text-[12px] tabular-nums", filter === f.key ? "bg-white/20" : "bg-slate-100 dark:bg-white/10")}>{counts[f.key]}</span>
+              filter === f.key ? "bg-[#136386] text-white" : "bg-white text-slate-700 ring-1 ring-slate-200 dark:bg-card dark:text-slate-200 dark:ring-white/10")}>
+            {f.label}<span className={cn("rounded-md px-1.5 text-[12px] tabular-nums", filter === f.key ? "bg-white/10" : "bg-slate-100 dark:bg-white/10")}>{counts[f.key]}</span>
           </button>
         ))}
       </div>

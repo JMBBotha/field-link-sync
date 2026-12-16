@@ -41,7 +41,7 @@ export function InvoicePicker({ invoices, pick, onPick }: { invoices: UnpaidInvo
     <div className="space-y-1.5" data-testid="add-payment-picker" role="radiogroup">
       {invoices.map((i) => (
         <button key={i.id} type="button" role="radio" aria-checked={pick === i.id} onClick={() => onPick(i.id)}
-          className={cn("flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm", pick === i.id ? "border-[#1AA7EC] bg-[#E8F6FE]" : "bg-card")}>
+          className={cn("flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm", pick === i.id ? "border-[#29A9E1] bg-[#E8F6FE]" : "bg-card")}>
           <span className="font-semibold">{i.house && <span data-testid="pay-house">{i.house} · </span>}{i.invoice_number || "Invoice"}</span>
           <span className="text-right">{rand(i.amount_due)} due{i.days && i.days > 0 ? <span className="ml-1 text-[#C9373C]">· {i.days}d late</span> : null}</span>
         </button>

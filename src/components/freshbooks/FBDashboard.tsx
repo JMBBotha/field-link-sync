@@ -251,7 +251,7 @@ const FBDashboard = () => {
               <XAxis dataKey="month" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
               <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
               <Tooltip formatter={(v: number) => fmt(v)} />
-              <Bar dataKey="revenue" fill="#2563EB" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="revenue" fill="#29A9E1" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
