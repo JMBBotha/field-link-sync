@@ -1,5 +1,6 @@
 import { WifiOff, RefreshCw } from "lucide-react";
 import { useOfflineContext } from "@/contexts/OfflineContext";
+import { offlineMessage, queuedNote } from "@/lib/offlineCopy";
 
 export function OfflineBanner() {
   const { isOnline, syncStatus } = useOfflineContext();
@@ -27,10 +28,11 @@ export function OfflineBanner() {
       style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.625rem)" }}
     >
       <WifiOff className="h-4 w-4 shrink-0" />
-      You're offline — changes will sync when back online
+      {/* Honest copy (design 13): lists aren't cached on the device and most changes don't queue. */}
+      <span data-testid="offline-message">{offlineMessage(false)}</span>
       {pending > 0 && (
         <span className="ml-1 inline-flex items-center rounded-full bg-white/20 px-2 py-0.5 text-xs font-semibold">
-          {pending} queued
+          {queuedNote(pending)}
         </span>
       )}
     </div>

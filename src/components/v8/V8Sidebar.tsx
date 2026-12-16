@@ -28,6 +28,7 @@ import logoCard from "@/assets/fieldlynk-logo-card.png";
 import { v8RoleOf, v8Primary, v8More, v8Me, v8IsActive, type V8Role } from "./v8Nav";
 import { useCashHealthEnabled } from "@/hooks/useCashHealth";
 import "./v8.css";
+import { V8PinnedGroup } from "./V8PinnedGroup";
 import { useIsSalaried } from "@/hooks/usePayType";
 
 export const V8_ICONS: Record<string, React.ElementType> = {
@@ -239,6 +240,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
           </div>
         )}
         </>)}
+        {!tech && <V8PinnedGroup go={go} pathname={pathname} />}
       </nav>
 
       {exp ? (

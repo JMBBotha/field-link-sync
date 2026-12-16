@@ -36,7 +36,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     if (!onlineStatus.isOnline) {
       toast({
         title: "You're Offline",
-        description: "Changes will be saved and synced when you reconnect",
+        description: "Reconnect to save changes.", // design 13: most changes don't queue, so don't promise a sync,
         duration: 5000,
       });
     }

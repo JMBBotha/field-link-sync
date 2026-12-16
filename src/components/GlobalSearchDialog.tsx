@@ -9,7 +9,9 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCompanyClients } from "@/hooks/useCompanyClients";
 import { clientMatchesSearch, clientSearchHaystack, type ClientSearchFields } from "@/lib/clientSearch";
-import { Search, FileText, Receipt, Users, Briefcase, Command, Truck, ClipboardList, Wrench, Home, MapPin } from "lucide-react";
+import { Search, FileText, Receipt, Users, Briefcase, Truck, ClipboardList, Wrench, Home, MapPin, CornerDownLeft, ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { goToMatches, moveIndex } from "@/lib/searchNav";
 
 interface SearchItem {
   id: string;
@@ -237,63 +239,95 @@ const GlobalSearchDialog = ({ open, onOpenChange }: GlobalSearchDialogProps) => 
   const results = [...fuseHits, ...direct.map((item) => ({ item }))];
   const grouped = SEARCH_GROUPS.map((g) => ({ ...g, rows: results.filter(({ item }) => g.types.includes(item.type)) })).filter((g) => g.rows.length);
 
-  const handleSelect = useCallback((item: SearchItem) => {
+  const handleSelect = useCallback((item: { path: string }) => {
     onOpenChange(false);
     navigate(item.path);
   }, [navigate, onOpenChange]);
 
+  // Design 11: one flat list for the arrow keys (results first, then Go to), Enter opens the highlighted row.
+  const goTo = goToMatches(query).slice(0, query.trim() ? 3 : 5);
+  const flat: { key: string; path: string }[] = [
+    ...grouped.flatMap((g) => g.rows.map(({ item }) => ({ key: `${item.type}-${item.id}`, path: item.path }))),
+    ...goTo.map((g) => ({ key: `goto-${g.id}`, path: g.path })),
+  ];
+  const [active, setActive] = useState(-1);
+  useEffect(() => setActive(-1), [query]);
+  const activeKey = active >= 0 ? flat[active]?.key : null;
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setActive((i) => moveIndex(i, e.key === "ArrowDown" ? 1 : -1, flat.length)); }
+    else if (e.key === "Enter") { const row = active >= 0 ? flat[active] : flat[0]; if (row) { e.preventDefault(); handleSelect(row); } }
+  };
+  const enterHint = <span className="ml-1 hidden shrink-0 items-center gap-1 rounded-md bg-white px-1.5 py-0.5 text-[11px] text-slate-500 ring-1 ring-slate-200 sm:inline-flex dark:bg-white/10 dark:ring-white/10"><CornerDownLeft className="h-3 w-3" />Enter</span>;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg p-0 gap-0 overflow-hidden">
-        <div className="flex items-center border-b px-4 py-3">
-          <Search className="h-4 w-4 text-muted-foreground mr-3 shrink-0" />
+      <DialogContent className="gap-0 overflow-hidden rounded-[20px] p-0 sm:max-w-xl" onKeyDown={onKeyDown} data-testid="search-panel">
+        <div className="flex items-center border-b py-2 pl-4 pr-12">
+          <Search className="mr-3 h-5 w-5 shrink-0 text-[#1E6FBF]" />
           <Input
             autoFocus
-            placeholder="Search clients, jobs, quotes, invoices, suppliers…"
+            placeholder="Search clients, suburbs, jobs, quote numbers…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="border-0 shadow-none focus-visible:ring-0 px-0 text-base"
+            aria-label="Search"
+            className="min-h-11 border-0 px-0 text-base shadow-none focus-visible:ring-0"
           />
-          <kbd className="hidden sm:inline-flex items-center gap-1 rounded border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground ml-2 shrink-0">
-            ESC
-          </kbd>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto">
+        <div className="max-h-[60vh] overflow-y-auto py-1" role="listbox" aria-label="Search results">
           {query.length > 1 && results.length === 0 && (
-            <div className="py-12 text-center text-sm text-muted-foreground">
-              No results for "{query}"
+            <div className="px-6 py-8 text-center" data-testid="search-no-results">
+              <p className="text-[15px] font-semibold">No matches for "{query}"</p>
+              <p className="mt-1 text-[13px] text-muted-foreground">Search looks at client names, phone numbers, suburbs and addresses, quote and invoice numbers, jobs and suppliers.</p>
             </div>
           )}
           {grouped.map((g) => (<div key={g.label} data-testid={`search-group-${g.key}`}>
-            <div className="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{g.label}</div>
+            <div className="flex items-baseline justify-between px-4 pb-1 pt-3"><span className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">{g.label}</span><span className="text-xs text-muted-foreground">{g.rows.length}</span></div>
           {g.rows.map(({ item }) => {
             const cfg = typeConfig[item.type];
             const Icon = cfg.icon;
+            const k = `${item.type}-${item.id}`;
+            const on = activeKey === k;
             return (
               <button
-                key={`${item.type}-${item.id}`}
-                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+                key={k}
+                role="option"
+                aria-selected={on}
+                className={cn("mx-2 flex min-h-11 w-[calc(100%-1rem)] items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors", on ? "bg-sky-50 ring-1 ring-sky-200 dark:bg-sky-500/10 dark:ring-sky-400/30" : "hover:bg-muted/50")}
+                onMouseEnter={() => setActive(flat.findIndex((f) => f.key === k))}
                 onClick={() => handleSelect(item)}
               >
-                <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate text-foreground">{item.title}</p>
-                  <p className="text-xs text-muted-foreground truncate">{item.subtitle}</p>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-white/10"><Icon className="h-4 w-4 text-slate-600 dark:text-slate-300" /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-medium text-foreground">{item.title}</p>
+                  <p className="truncate text-xs text-muted-foreground">{item.subtitle}</p>
                 </div>
-                <Badge variant="outline" className={`text-xs shrink-0 ${cfg.color}`}>
-                  {cfg.label}
-                </Badge>
+                <Badge variant="outline" className={`shrink-0 text-xs ${cfg.color}`}>{cfg.label}</Badge>
+                {on && enterHint}
               </button>
             );
           })}
           </div>))}
-          {query.length <= 1 && (
-            <div className="py-12 text-center text-sm text-muted-foreground">
-              <Command className="h-5 w-5 mx-auto mb-2 opacity-40" />
-              Start typing to search across all records
+          {goTo.length > 0 && (
+            <div data-testid="search-group-goto">
+              <div className="px-4 pb-1 pt-3 text-[13px] font-semibold text-slate-600 dark:text-slate-300">Go to</div>
+              {goTo.map((g) => {
+                const k = `goto-${g.id}`; const on = activeKey === k;
+                return (
+                  <button key={k} role="option" aria-selected={on} onMouseEnter={() => setActive(flat.findIndex((f) => f.key === k))} onClick={() => handleSelect(g)}
+                    className={cn("mx-2 flex min-h-11 w-[calc(100%-1rem)] items-center gap-3 rounded-xl px-3 py-2 text-left", on ? "bg-sky-50 ring-1 ring-sky-200 dark:bg-sky-500/10" : "hover:bg-muted/50")}>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#1E6FBF] dark:bg-sky-500/10"><ArrowRight className="h-4 w-4" /></span>
+                    <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{g.title}</span><span className="block truncate text-xs text-muted-foreground">{g.subtitle}</span></span>
+                    {on && enterHint}
+                  </button>
+                );
+              })}
             </div>
           )}
+        </div>
+        <div className="hidden items-center gap-4 border-t px-4 py-2 text-xs text-muted-foreground sm:flex" data-testid="search-keys">
+          <span>↑ ↓ to move</span><span>Enter to open</span><span>Esc to close</span>
+          <span className="ml-auto">Clients, jobs, quotes, invoices, suppliers</span>
         </div>
       </DialogContent>
     </Dialog>

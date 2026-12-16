@@ -13,6 +13,8 @@ import { YardHome, YardMoneyStrip, YardWork } from "./YardHome";
 import type { ExpectedDraft, InvoiceChoice } from "./ExpectedMoneyBand";
 import type { UnitShortageRow } from "@/lib/jobPurchaseOrder";
 import { StockOrdersCard } from "@/components/purchasing/StockOrdersCard";
+import { HomeKpiStrip } from "./HomeKpiStrip";
+import { homeDaySummary, type HomeKpi } from "@/lib/homeKpis";
 
 const quietLink = { color: "inherit", textDecoration: "none" } as const;
 
@@ -317,13 +319,14 @@ export function SalesJobScreen(props: {
   );
 }
 
-function CompanyGreeting({ eyebrow, title, companyName }: { eyebrow: string; title: string; companyName?: string | null }) {
+function CompanyGreeting({ eyebrow, title, companyName, summary }: { eyebrow: string; title: string; companyName?: string | null; summary?: string }) {
   return (
     <Glass as="div" tone="warm" className="rh-intro" radius={17} testId="role-greeting">
       <div className="yard-greet">
         <div>
-          <div className="rh-eyebrow">{eyebrow}</div>
+          {eyebrow ? <div className="rh-eyebrow">{eyebrow}</div> : null}
           <h1>{title}</h1>
+          {summary ? <p className="rh-summary" data-testid="home-day-summary">{summary}</p> : null}
         </div>
         <div className="yard-co">
           {companyName ? <b>{companyName}</b> : null}
@@ -381,6 +384,7 @@ export function AdminHomeScreen({
   onAddExpected,
   onExpectedStatus,
   startPanel,
+  kpis,
 }: {
   eyebrow: string;
   title: string;
@@ -413,10 +417,13 @@ export function AdminHomeScreen({
   onExpectedStatus?: (id: string, status: "received" | "cancelled") => Promise<void>;
   /** Harness only: open this money row on first paint. */
   startPanel?: "cash" | "deposits" | "finals" | "liabilities";
+  /** Design 02 KPI strip. Tiles with no data source are left out by deriveHomeKpis. */
+  kpis?: HomeKpi[];
 }) {
   return (
     <div data-testid="role-admin-home" className="home-fit">
-      <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} />
+      <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} summary={kpis ? homeDaySummary(kpis) : undefined} />
+      {kpis && kpis.length > 0 && <HomeKpiStrip kpis={kpis} />}
       {invoice && invoice.count > 0 && <InvoiceBanner count={invoice.count} total={invoice.total} onReview={onReview} onOpen={onInvoice} />}
       {model ? (
         <YardMoneyStrip model={model} invoices={invoices} expectOpen={expectOpen} onAddExpected={onAddExpected} onExpectedStatus={onExpectedStatus} startPanel={startPanel} />
@@ -433,7 +440,7 @@ export function AdminHomeScreen({
             </span>
           </div>
           <Link to={mapHref} className="rh-muted" data-testid="who-is-where" style={quietLink}>{crew.length} on site · who is where</Link>
-          {crew.length === 0 && <p className="rh-muted">Nothing booked today.</p>}
+          {crew.length === 0 && <div className="home-empty" data-testid="home-today-empty"><p className="rh-muted">Nothing booked today.</p><p className="rh-muted" style={{ fontSize: 13 }}>No jobs are scheduled for today. <Link to={jobsHref} style={{ color: "#1E6FBF", fontWeight: 600 }}>Open Jobs to book one</Link></p></div>}
           {crew.slice(0, 5).map((c) => (
             <RowLink key={c.id} to={c.href} testId="admin-today-job">
               <b>{c.who} · {c.type}</b>

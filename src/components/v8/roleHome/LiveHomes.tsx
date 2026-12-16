@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { refreshOnVisit } from "@/lib/queryDefaults";
@@ -18,7 +18,12 @@ import { SalesJobScreen } from "./screens";
 import RoleMapFrame from "./RoleMapFrame";
 import { todayInJohannesburg } from "@/lib/todaysJobs";
 import { formatRand } from "@/utils/formatRand";
-import { fmtHomeRand } from "@/lib/adminHomeCount";
+import { countAdminHome, fmtHomeRand } from "@/lib/adminHomeCount";
+import { deriveHomeKpis, homeDayTitle, jobsTodayFromStages } from "@/lib/homeKpis";
+import { formatRandWhole } from "@/lib/rand";
+import { useNewUncontactedLeads, INBOX_ROUTE } from "@/hooks/useLeadInbox";
+import { useLeadSla, useNow } from "@/hooks/useLeadSla";
+import { inboxTone } from "@/lib/leadClock";
 import type { ExpectedDraft } from "./ExpectedMoneyBand";
 import { useYardHome } from "./yardData";
 import { useOpenLeadActions } from "./openLeadActions";
@@ -103,13 +108,30 @@ export function AdminLiveHome() {
     .map((inv) => ({ id: inv.id, label: [inv.invoice_number, inv.customer_name].filter(Boolean).join(" · ") || "Invoice" }));
   const slices = counts ? cashProjectionSlices(counts) : [];
   const figure = open && counts ? (open === "waiting" ? counts.waiting : open === "deposit" ? counts.deposit : counts.finalDue) : null;
+  // KPI strip (design 02): only figures Home already loads. The sidebar's new-leads hook and SLA clock share their cache.
+  const newLeads = useNewUncontactedLeads();
+  const { sla } = useLeadSla();
+  const tick = useNow();
+  const leadTone = inboxTone(newLeads.leads as Parameters<typeof inboxTone>[0], Math.floor(tick / 30_000) * 30_000, sla);
+  const openQuotes = useMemo(() => {
+    if (!companyId || !yard.quotes) return null;
+    return countAdminHome({ companyId, quotes: yard.quotes, quoteJobs: (yard.quoteJobs || []) as Parameters<typeof countAdminHome>[0]["quoteJobs"] }).open;
+  }, [companyId, yard.quotes, yard.quoteJobs]);
+  const jobsToday = yard.model ? jobsTodayFromStages(yard.model.stages, yard.model.jobs.today) : null;
+  const kpis = deriveHomeKpis({
+    jobsToday: jobsToday ? { ...jobsToday, href: yard.model?.jobs.todayHref } : null,
+    newLeads: newLeads.isLoading ? null : { count: newLeads.count, oldestMs: leadTone?.oldestMs ?? null, href: INBOX_ROUTE },
+    openQuotes,
+    readyToInvoice: counts ? counts.waiting : null,
+  });
   return (
     <>
       <AdminHomeScreen
-        eyebrow={greetingEyebrow(now)}
-        title={greetingTitle(now, identity?.name)}
+        kpis={kpis}
+        eyebrow=""
+        title={homeDayTitle(now)}
         companyName={yard.companyName}
-        invoice={counts && counts.waiting.count > 0 ? { count: counts.waiting.count, total: formatRand(counts.waiting.total).replace(/^R\s/, "R") } : null}
+        invoice={counts && counts.waiting.count > 0 ? { count: counts.waiting.count, total: formatRandWhole(counts.waiting.total) } : null}
         crew={(crew.data || []).map((c) => ({ ...c, type: jobTypeWord(c.type), where: areaFromAddress(c.where) }))}
         levels={(needs.data?.levels || []).map((l) => ({ ...l, href: stockScreen(l.href) }))}
         orders={(needs.data?.orders || []).map((o) => ({ ...o, href: ADMIN_HOME_ROUTES.stock }))}
@@ -162,10 +184,10 @@ export function YardLiveHome() {
   return (
     <>
       <YardViewScreen
-        eyebrow={greetingEyebrow(now)}
-        title={greetingTitle(now, identity?.name)}
+        eyebrow=""
+        title={homeDayTitle(now)}
         companyName={yard.companyName}
-        invoice={counts && counts.waiting.count > 0 ? { count: counts.waiting.count, total: formatRand(counts.waiting.total).replace(/^R\s/, "R") } : null}
+        invoice={counts && counts.waiting.count > 0 ? { count: counts.waiting.count, total: formatRandWhole(counts.waiting.total) } : null}
         model={yard.model}
         loading={yard.loading}
         error={yard.error}

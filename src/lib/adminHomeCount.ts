@@ -6,6 +6,7 @@
  */
 import { fmtDay, fmtDayTime } from "@/lib/balanceDue";
 import { formatRand } from "@/utils/formatRand";
+import { formatRandWhole } from "@/lib/rand";
 import { jhbDate } from "@/lib/drilldown";
 import { kindOfJobType } from "@/lib/jobTypeChoice";
 import { invoiceMoney, type MoneyPayment } from "@/lib/moneySummary";
@@ -49,12 +50,9 @@ export function monthChangePct(current: number, previous: number): number | null
   return Math.round(((current - previous) / previous) * 100);
 }
 
-/** Legend / tile rand, grouped, no cents: R42 500. */
+/** Legend / tile rand, grouped, no cents: "R 42 500". One app-wide format since the 16 Dec 2026 design pass. */
 export function fmtHomeRand(n: number): string {
-  const r = Math.round(Number(n) || 0);
-  const sign = r < 0 ? "-" : "";
-  const body = Math.abs(r).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return `${sign}R${body}`;
+  return formatRandWhole(n);
 }
 
 export interface CountLine {

@@ -14,7 +14,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useRegisterMandyActions } from "@/lib/mandy/registry";
 import { quotesListCompare } from "@/lib/mandy/latestQuote";
-import { fuzzyFilter, noResultsText } from "@/lib/fuzzySearch";
+import { fuzzyFilter } from "@/lib/fuzzySearch";
+import { cn } from "@/lib/utils";
+import EmptyState, { emptyActionClass } from "@/components/shared/EmptyState";
+import { quotesEmptyCopy } from "@/lib/emptyCopy";
+import { QUOTE_TABS, countQuoteTabs, filterQuoteTab, isMyQuote, quoteNextStep, type QuoteTab, type QuoteTabDoc } from "@/lib/quoteTabs";
 import { fetchAllPages } from "@/lib/fetchAllPages";
 import { useMemo } from "react";
 import { topOfListResult, legacyProposalRoute } from "@/lib/mandy/topOfList";
@@ -242,7 +246,6 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
     },
   });
 
-  const statuses = ["all", "draft", "sent", "viewed", "accepted", "declined", "archived"];
 
   // Combined document feed — estimates + proposals in one list.
   const allDocs = [
@@ -273,9 +276,19 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
     .sort(quotesListCompare);
   // Fuzzy search across reference, client + company name, contact, phone, email, site address and notes.
   const searchedDocs = useMemo(() => fuzzyFilter(allDocs, search, quoteDocSearchFields), [allDocs, search]);
-  const docs = filterQuoteDocs(searchedDocs, qf);
+  // Design 04 (16 Dec 2026): status tabs with counts + Everyone / My quotes, on the rows already loaded.
+  // Old drill-down links (?status=sent,viewed) still filter exactly as before; the tabs take over when no status is set.
+  const tabParam = searchParams.get("tab") as QuoteTab | null;
+  const tab: QuoteTab = QUOTE_TABS.some((t) => t.key === tabParam) ? (tabParam as QuoteTab) : "all";
+  const mine = searchParams.get("who") === "mine";
+  const whoFilter = <T extends QuoteTabDoc>(rows: T[]) => (mine ? rows.filter((d) => isMyQuote(d, user?.id)) : rows);
+  const legacyStatus = qf.status.filter((s) => s !== "archived").length > 0;
   // Stat cards: same filter minus status, so clicking a card shows exactly that count.
-  const statBase = filterQuoteDocs(searchedDocs, { ...qf, status: [] });
+  const statBase = whoFilter(filterQuoteDocs(searchedDocs, { ...qf, status: showArchived ? ["archived"] : [] }));
+  const tabCounts = countQuoteTabs(statBase);
+  const docs = legacyStatus ? whoFilter(filterQuoteDocs(searchedDocs, qf)) : filterQuoteTab(statBase, showArchived ? "all" : tab);
+  const setTab = (t: QuoteTab) => setSearchParams((p) => { const n = new URLSearchParams(p); n.delete("status"); if (t === "all") n.delete("tab"); else n.set("tab", t); return n; });
+  const setMine = (v: boolean) => setSearchParams((p) => { const n = new URLSearchParams(p); if (v) n.set("who", "mine"); else n.delete("who"); return n; });
 
   const statCards = [
     { key: "draft", label: "Draft" },
@@ -476,27 +489,29 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
 
 
       <div className="space-y-5 p-4 sm:p-6">
-        {/* Summary stat cards */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {statCards.map((s) => (
-            <Card
-              key={s.key}
-              role="button"
-              tabIndex={0}
-              aria-pressed={statusFilter === s.key}
-              onClick={() => setStatusFilter(statusFilter === s.key ? "all" : s.key)}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setStatusFilter(statusFilter === s.key ? "all" : s.key); } }}
-              className={`shadow-sm cursor-pointer transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${statusFilter === s.key ? "ring-2 ring-primary" : ""}`}
-            >
-              <CardContent className="p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {s.label}
-                </p>
-                <p className="mt-1 text-2xl font-bold text-foreground">{s.count}</p>
-                <p className="text-xs text-muted-foreground">{formatZAR(s.total)}</p>
-              </CardContent>
-            </Card>
-          ))}
+        {/* Status tabs with counts (design 04). Replaces the four stat cards; old ?status= links still work. */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end" data-testid="quotes-status-tabs">
+          <div className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 pb-1 lg:border-b lg:border-slate-200 lg:pb-0 dark:lg:border-white/10" role="tablist" aria-label="Quote status">
+            {QUOTE_TABS.map((t) => {
+              const on = !legacyStatus && !showArchived && tab === t.key;
+              return (
+                <button key={t.key} type="button" role="tab" aria-selected={on} data-testid={`quotes-tab-${t.key}`} onClick={() => setTab(t.key)}
+                  className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 px-3 text-[14px] font-semibold lg:rounded-none lg:border-b-2 lg:bg-transparent",
+                    on ? "rounded-xl bg-[#1E6FBF] text-white lg:border-[#1E6FBF] lg:text-[#14324d] dark:lg:text-white" : "rounded-xl bg-white text-slate-600 ring-1 ring-slate-200 lg:border-transparent lg:ring-0 dark:bg-card dark:text-slate-300 dark:ring-white/10")}>
+                  {t.label}
+                  <span className={cn("rounded-md px-1.5 text-[12px] tabular-nums", on ? "bg-white/20 lg:bg-sky-100 lg:text-[#1E6FBF]" : "bg-slate-100 dark:bg-white/10")}>{tabCounts[t.key]}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="inline-flex shrink-0 self-start rounded-xl bg-white p-1 ring-1 ring-slate-200 dark:bg-card dark:ring-white/10" role="group" aria-label="Whose quotes" data-testid="quotes-who">
+            {([false, true] as const).map((v) => (
+              <button key={String(v)} type="button" aria-pressed={mine === v} onClick={() => setMine(v)}
+                className={cn("min-h-11 rounded-lg px-4 text-[14px] font-semibold lg:min-h-9", mine === v ? "bg-[#1E6FBF] text-white" : "text-slate-600 dark:text-slate-300")}>
+                {v ? "My quotes" : "Everyone"}
+              </button>
+            ))}
+          </div>
         </div>
 
         {selectedDocs.length >= 1 && (
@@ -575,20 +590,15 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
               </Button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-1">
-            {statuses.map((s) => (
-              <Button
-                key={s}
-                variant={statusFilter === s ? "default" : "outline"}
-                size="sm"
-                onClick={() => setStatusFilter(s)}
-                className="text-xs capitalize"
-                data-testid={s === "archived" ? "quotes-status-archived" : undefined}
-              >
-                {s === "archived" ? "Archived" : s}
-              </Button>
-            ))}
-          </div>
+          <Button
+            variant={showArchived ? "default" : "outline"}
+            size="sm"
+            onClick={() => setStatusFilter(showArchived ? "all" : "archived")}
+            className="min-h-11 text-xs lg:min-h-9"
+            data-testid="quotes-status-archived"
+          >
+            Archived
+          </Button>
         </div>
 
         {docs.length > 0 && (
@@ -618,12 +628,13 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
         {isLoading ? (
           <ListSkeleton rows={5} />
         ) : docs.length === 0 ? (
-          <Card className="shadow-sm">
-            <CardContent className="py-12 text-center text-muted-foreground">
-              <FileText className="mx-auto mb-2 h-10 w-10 opacity-50" />
-              <p data-testid="quotes-empty">{search.trim() ? noResultsText(search) : showArchived ? "No archived quotes. Archived quotes stay here until you unarchive them." : "Nothing here yet. Create your first estimate or proposal!"}</p>
-            </CardContent>
-          </Card>
+          (() => { const e = quotesEmptyCopy({ search, archived: showArchived, tab: legacyStatus ? "all" : tab, mine, total: statBase.length });
+            const act = e.action === "create" ? onCreateNew : e.action === "clear-search" ? () => setSearch("") : e.action === "everyone" ? () => setMine(false)
+              : () => { setStatusFilter("all"); setTab("all"); };
+            return (
+              <EmptyState testId="quotes-empty-state" icon={<FileText className="h-5 w-5" />} title={e.title} why={e.why}
+                action={e.actionLabel ? <button type="button" onClick={act} data-testid="quotes-empty" className={emptyActionClass + (e.action === "create" ? " bg-[#C2410C] text-white" : " bg-white text-[#14324d] ring-1 ring-slate-200")}>{e.actionLabel}</button> : null} />
+            ); })()
         ) : (
           <>
           <div className="space-y-2 lg:hidden" data-testid="quotes-list-cards">
@@ -639,6 +650,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                   {doc.kind === "estimate" && <RowMenu items={[...menuFor(doc), { label: "Delete draft", hidden: !canDeleteDocs || doc.status !== "draft" || !!(doc as any).archived, destructive: true, separatorBefore: true, onSelect: () => setPendingDelete([doc]) }]} />}
                   {canDeleteDocs && doc.kind !== "estimate" && doc.status === "draft" && <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setPendingDelete([doc])} title="Delete draft"><Trash2 className="h-4 w-4" /></Button>}
                 </div>} />
+              {(() => { const n = quoteNextStep(doc); return <p className={cn("px-3 pt-1 text-[13px]", n.overdue ? "font-semibold text-[#C2410C]" : "text-muted-foreground")} data-testid="quote-card-next-step">Next step: {n.text}</p>; })()}
               {(changeMsgs as Record<string, string>)[doc.id] && <span title={(changeMsgs as Record<string, string>)[doc.id]} className="ml-3 mt-1 inline-block rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">Changes requested</span>}
               {(pendingRevs as Record<string, any>)[doc.id] && <div className="px-3"><ClientRevisionActions revision={(pendingRevs as Record<string, any>)[doc.id]} /></div>}
               </div>
@@ -662,7 +674,8 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                     <TableHead>Reference</TableHead>
                     <TableHead>Client</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Date</TableHead>
+                    <TableHead>Next step</TableHead>
+                    <TableHead className="hidden xl:table-cell">Date</TableHead>
                     <TableHead className="text-right">Amount</TableHead>
                     {profit.full && <TableHead className="text-right whitespace-nowrap">Sell ex VAT</TableHead>}
                     {profit.full && <TableHead className="text-right">Cost</TableHead>}
@@ -728,7 +741,13 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                           )}
                           {(pendingRevs as Record<string, any>)[doc.id] && <ClientRevisionActions revision={(pendingRevs as Record<string, any>)[doc.id]} />}
                         </TableCell>
-                        <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+                        <TableCell className="min-w-[150px] max-w-[200px]" data-testid="quote-next-step">
+                          {(() => { const n = quoteNextStep(doc); return (<>
+                            <div className={cn("text-[13px] font-semibold leading-tight", n.overdue ? "text-[#C2410C]" : "text-foreground")}>{n.text}</div>
+                            {n.sub && <div className="text-xs text-muted-foreground">{n.sub}</div>}
+                          </>); })()}
+                        </TableCell>
+                        <TableCell className="hidden whitespace-nowrap text-xs text-muted-foreground xl:table-cell">
                           <span title={new Date(doc.created_at).toLocaleDateString("en-ZA")}>{shortDate(doc.created_at)}</span>
                         </TableCell>
                         <TableCell className="whitespace-nowrap text-right font-bold text-foreground">

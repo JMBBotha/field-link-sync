@@ -65,7 +65,7 @@ describe("yard view vans and dated money", () => {
     expect(screen.getByTestId("money-date-deposits")).toHaveTextContent("Expected 12 Nov");
     expect(screen.getByTestId("money-date-cash")).toHaveTextContent("as at 3 Nov");
     expect(screen.queryByTestId("money-stale-cash")).toBeNull();
-    expect(screen.getByTestId("money-cash")).toHaveTextContent("R186 400");
+    expect(screen.getByTestId("money-cash")).toHaveTextContent("R 186 400");
 
     fireEvent.click(screen.getByTestId("yard-bay-waiting"));
     const panel = screen.getByTestId("yard-stage-panel");

@@ -21,6 +21,10 @@ import { isAssigned } from "@/lib/assignedLabel";
 import { useNewUncontactedLeads } from "@/hooks/useLeadInbox";
 import CancelJobDialog from "@/components/jobs/CancelJobDialog";
 import { JOB_LIST_QUERY_KEYS, reopenCancelledJob } from "@/lib/cancelJob";
+import { buildJobCard } from "@/lib/jobCards";
+import { dropIso, jhbTimeOf, type AgendaJob } from "@/lib/weekAgenda";
+import WeekAgenda from "./WeekAgenda";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import JobsCalmView, { type CancelledRow, type CalmBlock, type CalmLead, type CalmPerson, type CalmTab, type CalmUnassigned } from "./JobsCalmView";
 
 type Job = DJob & { address?: string | null; customer_id?: string | null; created_at?: string | null; customers?: { name?: string | null; phone?: string | null } | null; customer_locations?: { address?: string | null } | null };
@@ -34,6 +38,7 @@ const ageLabel = (iso?: string | null) => { if (!iso) return null; const m = Mat
 export default function JobsCalm({ initialTab = "today", salesOnly = false, initialDay, initialAssign }: { initialTab?: CalmTab; salesOnly?: boolean; initialDay?: string; initialAssign?: string | null }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { isOnline } = useOnlineStatus();
   const { toast } = useToast();
   const [sp, setSp] = useSearchParams();
   const [tab, setTab] = useState<CalmTab>(initialTab);
@@ -73,7 +78,7 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
       return scopeFromRpc(data);
     },
   });
-  const { data: jobs = [] } = useQuery({
+  const { data: jobs = [], isLoading: jobsLoading, isError: jobsError, refetch: refetchJobs } = useQuery({
     queryKey: ["jobs-calm", from, to], refetchInterval: 30_000, enabled: tab !== "pipeline",
     queryFn: async () => {
       const { data, error } = await (supabase.from("jobs") as any).select(JOB_COLS)
@@ -128,6 +133,23 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
     },
     onError: (e: any) => toast({ title: "Couldn't move the job", description: e.message, variant: "destructive" }),
   });
+
+  // Design 01 cards: the same jobs the timeline shows (same sales scope, cancelled left out), no extra query.
+  const jobCards = useMemo(() => {
+    const scope = salesOnly ? (scopeQ.data ?? { jobIds: new Set<string>(), leadIds: new Set<string>() }) : null;
+    const now = new Date();
+    return (scope ? jobs.filter((j) => scope.jobIds.has(j.id)) : jobs)
+      .filter((j) => !["cancelled", "canceled"].includes(String(j.status || "").toLowerCase()))
+      .map((j) => {
+        const c = jobToCard(j);
+        const names = (j.assignments || []).filter((a) => String(a.status || "").toLowerCase() !== "rejected").map((a) => a.profiles?.full_name || "Assigned");
+        return buildJobCard({ id: j.id, title: j.title, job_type: j.job_type, status: j.status, scheduled_for: j.scheduled_for, started_at: j.started_at, place: c.place, clientName: j.customers?.name, assignees: names, late: c.urgency.key === "late" }, now);
+      });
+  }, [jobs, salesOnly, scopeQ.data]);
+
+  // Design 09: admin week as day agendas, from the week's jobs and the open list already loaded.
+  const toAgenda = (j: Job): AgendaJob => ({ id: j.id, title: j.title ?? null, status: j.status ?? null, scheduled_for: j.scheduled_for ?? null, job_type: (j as any).job_type ?? null,
+    place: jobToCard(j).place, assignee: (j.assignments || []).find((a) => String(a.status || "").toLowerCase() !== "rejected")?.profiles?.full_name ?? null });
 
   const model = useMemo(() => {
     const people: Record<string, CalmPerson & { lane: "sales" | "service" }> = {};
@@ -270,6 +292,13 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
         cancelled={salesOnly ? null : { open: showCancelled, onToggle: () => setShowCancelled((v) => !v), count: cancelledRows.length, rows: cancelledRows, busyId: reopenBusy,
           onOpen: (r) => navigate(r.kind === "job" ? "/admin/jobs/" + r.id : "/admin/bookings/" + r.id), onReopen: (r) => void reopenRow(r) }}
         onCancelJob={salesOnly ? undefined : setCancelJobId}
+        jobCards={tab === "today" || tab === "week" ? jobCards : undefined}
+        jobCardsState={{ loading: jobsLoading, error: jobsError, offline: !isOnline, onRetry: () => void refetchJobs() }}
+        weekAgenda={tab === "week" && !salesOnly ? (
+          <WeekAgenda days={weekDays.map((d) => ({ day: d.day, label: d.label }))} today={today} jobs={jobs.map(toAgenda)} open={openJobs.map(toAgenda)}
+            nowLabel={jhbTimeOf(new Date().toISOString())} onOpen={(id) => navigate(`/admin/jobs/${id}`)}
+            onMove={(id, day, prev) => move.mutate({ id, iso: dropIso(day, prev), prev })} />
+        ) : undefined}
         pipeline={<V8PipelineBoard />} nowMin={sel === today ? jhbMinutes(new Date().toISOString()) : null} />
       <LeadAssignDialog leadId={assignLeadId} onClose={() => setAssignLeadId(null)} />
       <AssignTechDialog jobId={assignJobId} onClose={() => { setAssignJobId(null); refresh(); }} />

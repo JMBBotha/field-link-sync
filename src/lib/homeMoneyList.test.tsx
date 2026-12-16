@@ -95,7 +95,7 @@ describe("home money list", () => {
     expect(by("cash").explain).toBe("Money in the bank (FNB) as at 16 Nov, posted by WALDA.");
     expect(by("deposits").amountLabel).toBe(fmtHomeRand(counts.deposit.total));
     expect(by("finals").amountLabel).toBe(fmtHomeRand(counts.finalDue.total));
-    expect(by("finals").amountLabel).toBe("R513 036");
+    expect(by("finals").amountLabel).toBe("R 513 036");
     expect(by("overdue").explain).toMatch(/4 invoices/);
 
     const owed = jobLiabilities(books);

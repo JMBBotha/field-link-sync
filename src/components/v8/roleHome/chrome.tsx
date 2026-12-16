@@ -134,17 +134,21 @@ export function InvoiceBanner({
   onOpen: () => void;
 }) {
   return (
-    <section data-testid="jobs-ready-to-invoice" className="mb-[18px] flex flex-wrap items-center gap-3 rounded-xl bg-[#F97316] p-4 text-[#0F1B2A] shadow-sm">
-      <div>
-        <div className="flex items-center text-[13px] font-bold uppercase tracking-wide">
-          <span>Jobs ready to invoice</span>
+    <section data-testid="jobs-ready-to-invoice" className="mb-3 flex flex-wrap items-center gap-3 rounded-[20px] border border-[#F97316] bg-[#FFF7ED] px-4 py-3 text-[#0F1B2A] dark:bg-orange-500/10 dark:text-orange-50">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#F97316] text-white" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
+      </span>
+      <div className="min-w-0 flex-1">
+        <button type="button" className="flex flex-wrap items-baseline gap-x-2 text-left text-[16px] font-semibold leading-tight" onClick={onReview} data-testid="jobs-ready-total">
+          <span>{count} {count === 1 ? "job" : "jobs"} ready to invoice</span>
+          <span className="whitespace-nowrap tabular-nums">{total} <span className="text-[13px] font-normal">incl. VAT</span></span>
+        </button>
+        <div className="flex items-center text-[13px] text-[#5b4636] dark:text-orange-100/80">
+          <span>Finished and not yet sent to the client</span>
           <InfoMark label="How jobs ready to invoice was counted" onClick={onOpen} />
         </div>
-        <button type="button" className="whitespace-nowrap text-left text-[18px] font-extrabold leading-tight tabular-nums sm:text-[22px]" onClick={onReview} data-testid="jobs-ready-total">
-          {count} · {total} <span className="text-[13px] font-semibold">incl. VAT</span>
-        </button>
       </div>
-      <button type="button" data-testid="jobs-ready-review" onClick={onReview} className="ml-auto min-h-[44px] rounded-[10px] bg-[#9A3412] px-5 text-[16px] font-bold text-white ring-2 ring-white/70 hover:bg-[#7C2D12]">Review &amp; send</button>
+      <button type="button" data-testid="jobs-ready-review" onClick={onReview} className="min-h-[44px] w-full rounded-xl bg-[#C2410C] px-5 text-[15px] font-semibold text-white hover:bg-[#9A3412] sm:ml-auto sm:w-auto">Review and send</button>
     </section>
   );
 }

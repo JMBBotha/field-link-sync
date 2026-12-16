@@ -13,6 +13,8 @@ type CardQuote = PipeQuote & {
 export type QuoteCardProps = Omit<HTMLAttributes<HTMLDivElement>, "onClick"> & {
   deal: Deal<CardQuote>; repName?: string | null; onOpen: () => void; onBook?: () => void;
   menuItems?: RowMenuItem[]; action?: ReactNode; density?: "full" | "compact"; showRep?: boolean;
+  /** Optional follow-up line (design 05). Overdue notes are orange; without a note the card shows days as before. */
+  note?: { text: string; overdue: boolean } | null;
 };
 const TONE = {
   red: "border-red-300 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-200",
@@ -23,7 +25,7 @@ const initials = (n?: string | null) => (n || "?").split(/\s+/).filter(Boolean).
 
 /** Presentation only: callers own navigation, actions and drag state. */
 export default function QuoteCard({ deal: d, repName, onOpen, onBook, menuItems = [], action,
-  density = "full", showRep = true, className, ...rest }: QuoteCardProps) {
+  density = "full", showRep = true, note, className, ...rest }: QuoteCardProps) {
   const red = d.flags.some((f) => FLAG_META[f].tone === "red");
   return (
     <div {...rest} onClick={onOpen} data-deal-card data-density={density}
@@ -41,8 +43,9 @@ export default function QuoteCard({ deal: d, repName, onOpen, onBook, menuItems 
         {d.partPaid && <span className="rounded border border-emerald-300 bg-emerald-50 px-1.5 text-xs font-bold text-emerald-700">PART PAID</span>}
         {d.depositDue && <span className="rounded border border-amber-300 bg-amber-50 px-1.5 text-xs font-bold text-amber-800 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100">DEPOSIT DUE</span>}
         {d.flags.map((f) => <span key={f} className={cn("rounded border px-1.5 text-xs font-bold", TONE[FLAG_META[f].tone])}>{FLAG_META[f].label}</span>)}
-        <span className={cn("ml-auto text-xs font-semibold tabular-nums", d.days > 7 ? "text-orange-600" : "text-muted-foreground")}>{d.days}d</span>
+        {!note && <span className={cn("ml-auto text-xs font-semibold tabular-nums", d.days > 7 ? "text-orange-600" : "text-muted-foreground")}>{d.days}d</span>}
       </div>
+      {note && <div data-deal-note className={cn("mt-1.5 text-xs font-semibold", note.overdue ? "text-[#C2410C]" : "text-muted-foreground")}>{note.text}</div>}
       <div className="mt-1.5 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
         {action !== undefined ? action : d.stage === "accepted" && (
           <Button size="sm" className="h-7 gap-1 bg-red-600 px-2 text-xs hover:bg-red-700" onClick={onBook}>

@@ -466,3 +466,36 @@
 .dark .money-chip.tone-none { background: #334155; color: #f1f5f9; }
 .dark .money-slot-body b,
 .dark .money-liab-amt { color: #3D9BE8; }
+
+/* Design 02 KPI strip (16 Dec 2026). 4/8 px scale: 8, 12, 16, 24, 32. Only "Ready to invoice" is solid blue. */
+.home-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.home-kpi { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 96px; padding: 16px; border-radius: 20px; text-decoration: none;
+  background: rgba(255, 255, 255, .86); border: 1px solid rgba(140, 180, 210, .55); box-shadow: 0 1px 2px rgba(20, 50, 77, .06); color: #14324d; }
+.home-kpi:hover { border-color: #3D9BEB; }
+.home-kpi:focus-visible { outline: 2px solid #3D9BEB; outline-offset: 2px; }
+.home-kpi-label { font-size: 14px; font-weight: 500; color: #3f5f78; }
+.home-kpi-value { font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.home-kpi-sub { font-size: 12px; line-height: 1.4; color: #4e6d86; }
+.home-kpi.is-solid { background: #1E6FBF; border-color: #1E6FBF; color: #fff; box-shadow: 0 8px 20px rgba(30, 111, 191, .28); }
+.home-kpi.is-solid .home-kpi-label, .home-kpi.is-solid .home-kpi-sub { color: rgba(255, 255, 255, .92); }
+@media (max-width: 1023px) { .home-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home-kpi-value { font-size: 24px; } }
+@media (max-width: 380px) { .home-kpi { padding: 12px; min-height: 88px; } .home-kpi-value { font-size: 22px; } }
+.dark .home-kpi { background: rgba(15, 30, 48, .86); border-color: rgba(255, 255, 255, .12); color: #e6f0f8; }
+.dark .home-kpi-label, .dark .home-kpi-sub { color: #a9bfd2; }
+.dark .home-kpi.is-solid { background: #1E6FBF; color: #fff; }
+
+/* Design 00 Home cleanup (16 Dec 2026): sentence case at normal tracking, flat count pills, 4/8 px spacing (8, 12, 16, 24, 32). */
+.rh-eyebrow, .rh-label, .yard-place, .yard-sales-label, .home-fit .money-figure-heading { text-transform: none; letter-spacing: normal; font-size: 13px; font-weight: 600; }
+.rh-summary { margin: 4px 0 0; font-size: 14px; color: #3f5f78; }
+.rh-count { background: rgba(61, 155, 235, .12); border: 0; color: #1d5f93; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 600; box-shadow: none; }
+.dark .rh-count { background: rgba(61, 155, 235, .2); color: #cfe6fa; }
+.home-fit .rh-intro { padding: 16px; margin-bottom: 12px; }
+.home-fit .rh-intro h1 { font-size: 28px; letter-spacing: -.5px; margin-top: 0; }
+.home-fit .rh-card { padding: 16px; margin-bottom: 12px; border-radius: 20px; }
+.home-fit .rh-head { padding-bottom: 8px; margin-bottom: 4px; gap: 12px; }
+.home-fit .rh-row { padding: 8px 0; gap: 12px; }
+.home-fit .rh-material { padding: 8px 0; }
+.home-fit .rh-btn { min-height: 44px; padding: 8px 12px; border-radius: 12px; }
+.home-fit .rh-grid { gap: 0 16px; }
+.home-fit [data-testid="jobs-ready-to-invoice"] { margin-bottom: 12px; padding: 12px 16px; }
+@media (max-width: 640px) { .home-fit .rh-intro h1 { font-size: 24px; } }

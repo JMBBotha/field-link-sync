@@ -75,6 +75,8 @@ import { UpcomingLine, ClientBookingsList, BookingActivity, useClientBookings } 
 import { ClientActivity, PaymentTermsChip, SitesOverview } from "@/components/customers/ClientV8Parts";
 import { InvoiceTermsOverride } from "@/components/invoiceDue/InvoiceTermsOverride";
 import ClientDetailsEditor from "@/components/customers/ClientDetailsEditor";
+import { PinStar } from "@/components/shared/PinStar";
+import ClientOverview from "@/components/customers/ClientOverview";
 import { EditClientButton } from "@/components/customers/EditClientButton";
 import { clientHeaderName } from "@/lib/clientAddresses";
 import { useRegisterAssistantContext } from "@/hooks/useAssistantContextTracker";
@@ -521,6 +523,7 @@ const AdminCustomerDetailPage = () => {
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl font-semibold leading-tight sm:text-2xl break-words">{headerName}</h1>
+              <PinStar kind="client" id={customer.id} className="-my-2 text-white/70 hover:bg-white/15 aria-pressed:text-amber-300" />
               {customer.status === "archived" && <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">Archived</span>}
             </div>
             <p className="mt-1 text-sm text-[#CFE6F6] break-words">
@@ -576,6 +579,9 @@ const AdminCustomerDetailPage = () => {
           <MoneyTile label="Open quotes" value={randShort(quoteSummary.openValue)} sub2={`${openQuotes.length} open`} onClick={() => setInnerTab("quotes")} />
         </div>
       </div>
+
+      {/* Design 10: one-page overview on the client's first tab, from rows already loaded. */}
+      {innerTab === "activity" && <ClientOverview customer={customer as any} invoices={invoices as any[]} quotes={quotes as any[]} jobs={jobs as any[]} onSeeAll={() => document.querySelector("[data-testid=client-section-tabs]")?.scrollIntoView({ behavior: "smooth" })} />}
 
       {/* Section chips sit under the client header and stay pinned while the record scrolls (Johan 5 Nov). */}
       <div className="sticky top-0 z-30 -mx-4 space-y-2 bg-background/70 px-4 py-1.5 backdrop-blur-md md:-mx-6 md:px-6" data-testid="client-section-tabs">
