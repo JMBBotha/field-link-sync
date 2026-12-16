@@ -115,23 +115,6 @@ const AdminJobDetailPage = () => {
     },
   });
 
-  // Why / when a cancelled job was cancelled (logged by cancel_job).
-  const { data: cancelInfo = null } = useQuery({
-    queryKey: ["job-cancel-info", id, (job as any)?.status],
-    enabled: !!id && isCancelledStatus((job as any)?.status),
-    queryFn: async () => {
-      const { data } = await (supabase.from("job_activity_log") as any)
-        .select("details, created_at")
-        .eq("job_id", id!).in("action", ["job_cancelled", "visit_cancelled"])
-        .order("created_at", { ascending: false }).limit(1).maybeSingle();
-      if (!data) return null;
-      const d = data.details || {};
-      return [d.reason, d.note && d.note !== d.reason ? d.note : null,
-        new Date(data.created_at).toLocaleDateString("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "short", year: "numeric" })]
-        .filter(Boolean).join(" · ") || null;
-    },
-  });
-
   const { data: job, isLoading } = useQuery({
     queryKey: ["job-detail", id],
     enabled: !!id,
@@ -145,6 +128,25 @@ const AdminJobDetailPage = () => {
         .maybeSingle();
       if (error) throw error;
       return data;
+    },
+  });
+
+  // Why / when a cancelled job was cancelled (logged by cancel_job).
+  // Must stay AFTER the job query above: it reads "job", and a const read before its
+  // declaration throws "Cannot access 'job' before initialization" (job pages broke, 15 Dec 2026).
+  const { data: cancelInfo = null } = useQuery({
+    queryKey: ["job-cancel-info", id, (job as any)?.status],
+    enabled: !!id && isCancelledStatus((job as any)?.status),
+    queryFn: async () => {
+      const { data } = await (supabase.from("job_activity_log") as any)
+        .select("details, created_at")
+        .eq("job_id", id!).in("action", ["job_cancelled", "visit_cancelled"])
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (!data) return null;
+      const d = data.details || {};
+      return [d.reason, d.note && d.note !== d.reason ? d.note : null,
+        new Date(data.created_at).toLocaleDateString("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "short", year: "numeric" })]
+        .filter(Boolean).join(" · ") || null;
     },
   });
 
