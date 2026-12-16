@@ -53,7 +53,7 @@ export function HomeFocusView({ steps, due, now = Date.now(), requests }: { step
       {requests}
 
       {rest.length > 0 && (
-        <section className="rounded-2xl border border-white/20 bg-gradient-to-br from-[#2B3138]/95 to-[#2B3138]/90 p-3 text-white shadow-md backdrop-blur-sm" data-testid="home-then">
+        <section className="rounded-2xl border border-white/20 bg-gradient-to-br from-[#1689C4]/95 to-[#1689C4]/90 p-3 text-white shadow-md backdrop-blur-sm" data-testid="home-then">
           <h3 className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-[#E8F6FE]">Then, in order · {rest.length}</h3>
           <ol className="divide-y divide-white/20">
             {rest.slice(0, 8).map((s, i) => (

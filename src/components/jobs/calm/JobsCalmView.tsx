@@ -324,7 +324,7 @@ export default function JobsCalmView(p: Props) {
 
   return (
     <div className="min-h-full bg-[#F3F6FA] dark:bg-background p-3 sm:p-4 md:p-6" data-jobs-calm>
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#2B3138] p-3 text-white dark:bg-[#2B3138] sm:px-4" data-testid="v8-page-header">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#1689C4] p-3 text-white dark:bg-[#2B3138] sm:px-4" data-testid="v8-page-header">
         <h1 className="text-[25px] font-semibold tracking-tight text-white">Jobs</h1>
         <div className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/20" role="tablist">
           {(["today", "week", "month", "pipeline"] as CalmTab[]).map((t) => (

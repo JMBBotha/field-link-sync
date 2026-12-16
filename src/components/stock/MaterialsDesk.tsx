@@ -264,7 +264,7 @@ export function MaterialsDeskLive({ companyId }: { companyId: string }) {
 
 const DESK_CSS = `
 .materials-desk { border-radius: 19px; padding: 12px; background: rgba(255,255,255,.86); color: #1d3a54; box-shadow: inset 0 0 0 1px rgba(186,214,236,.45); }
-.materials-hero { background: #2B3138; color: #fff; border-radius: 14px; padding: 12px 14px; }
+.materials-hero { background: #1689C4; color: #fff; border-radius: 14px; padding: 12px 14px; }
 .materials-hero span, .materials-hero small { display: block; }
 .materials-hero b { display: block; font-size: 32px; letter-spacing: -.4px; line-height: 1.1; }
 .materials-hero small { opacity: .92; font-size: 12px; margin-top: 4px; }

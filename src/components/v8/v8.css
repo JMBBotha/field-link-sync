@@ -4,7 +4,7 @@
    --v8-bar / --v8-top alias --brand-bar so existing classes stay in sync. */
 /* Field Lynk v8 Simple shell. Accent links stay #29A9E1/#1AA7EC; orange only for alerts and primary buttons. */
 :root{
-  --brand-bar:#2B3138; /* same solid blue as the sidebar (Johan 15 Dec 2026 11:32) */
+  --brand-bar:#1689C4; /* website Book online blue (Johan 16 Dec 2026 21:05) */
   --brand-bar-hover:#125C7D;
   --brand-bar-active:#125C7D;
   --brand-bar-bd:#125C7D;
@@ -75,7 +75,7 @@
 @media (max-width: 640px) { .v8-flow { grid-template-columns: repeat(3, minmax(0,1fr)); } }
 .v8-flow button { text-align:left; border-radius: 12px; padding: 8px 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
 .v8-flow button:hover { border-color: #29a9e1; }
-.v8-hero { border-radius: 16px; padding: 16px; color: #fff; background: #2B3138; }
+.v8-hero { border-radius: 16px; padding: 16px; color: #fff; background: #1689C4; }
 .dark .v8-hero { background: #2B3138; }
 /* v8 Schedule board */
 .v8-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;border:1px solid hsl(var(--border));background:hsl(var(--card));font-size:12.5px;font-weight:600}
@@ -122,7 +122,7 @@
 /* V8 standard look scopes (20 Oct): add .v8-navy to a page's existing header row, .v8-scope to its root. Appearance only. */
 
 .dark .v8-navy{background:#2B3138;}
-.v8-navy{background:#2B3138; /* solid sidebar blue (Johan 15 Dec 2026 11:32) */color:#fff;border-radius:16px;padding:12px 16px}
+.v8-navy{background:#1689C4; /* solid sidebar blue (Johan 15 Dec 2026 11:32) */color:#fff;border-radius:16px;padding:12px 16px}
 .v8-navy :is(h1,h2,h3,.text-foreground,.text-ink){color:#fff}
 .v8-navy :is(.text-muted-foreground,.text-ink-secondary,.text-ink-muted,p){color:rgba(255,255,255,.8)}
 .v8-navy svg:not([class*="text-"]){color:currentColor}
@@ -165,11 +165,11 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
    inner-edge glow and a deeper bottom. The phone drawer does not use this class. */
 /* Solid sidebar blue (Johan 15 Dec 2026): Kasboek's sidebar blue #1689C4 (--sidebar in kasboek-business-suite src/styles.css), no gradient. Dark: solid darker blue #2B3138. */
 .v8-richer-halo {
-  background-color: #2B3138;
-  background-image: linear-gradient(180deg, #2B3138, #3A4048);
+  background-color: #1689C4;
+  background-image: none;
   color: #fff;
 }
-.dark .v8-richer-halo { background-color: #2B3138; }
+.dark .v8-richer-halo { background-color: #2B3138; background-image: none; }
 .v8-richer-halo .v8-side { background: transparent; color: #fff; }
 .v8-halo-mark { display: none; }
 .v8-richer-halo .v8-halo-mark { display: block; padding: 4px 2px 6px; }
@@ -370,29 +370,30 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .v8-col{overflow:hidden}
 .v8-col-bar{height:4px;width:100%}
 
-/* Website colours v2 (Johan 16 Dec 2026 19:27): charcoal chrome in light mode too, bright blue #29A9E1 active items. Dark mode unchanged. */
-:root:not(.dark) .v8-bar-hdr,
-:root:not(.dark) .v8-tabs,
-:root:not(.dark) footer.fixed.bottom-0 { background-image: linear-gradient(180deg, #2B3138, #3A4048) !important; }
+/* Website colours v3 (Johan 16 Dec 2026 21:05: "dont do the charcoal"): light-mode chrome is the website Book online blue #1689C4 with white text.
+   Active nav item = solid white pill with #157098 text (5.52:1). Active phone tab = white label with a white top line (white on #1689C4 is 3.88:1; a yellow line would be only 2.36:1). Dark mode unchanged. */
 :root:not(.dark) .v8-richer-halo .v8-nav.is-active,
 :root:not(.dark) .v8-richer-halo .v8-sub.is-active,
 :root:not(.dark) .v8-richer-halo .v8-group.has-active,
 :root:not(.dark) .v8-richer-halo .v8-rail-item.is-active {
-  background: #29A9E1;
-  border-color: #29A9E1;
-  color: #2B3138;
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #157098;
+  font-weight: 700;
 }
 :root:not(.dark) .v8-richer-halo .v8-nav.is-active svg,
-:root:not(.dark) .v8-richer-halo .v8-rail-item.is-active svg { color: #2B3138; }
-:root:not(.dark) .v8-tab.is-active { color: #29A9E1; box-shadow: inset 0 3px 0 #29A9E1; }
-/* Phone menu drawer: charcoal like the sidebar, light mode. */
-:root:not(.dark) .v8-drawer { background: linear-gradient(180deg, #2B3138, #3A4048); color: #fff; }
-:root:not(.dark) .v8-drawer :is(.v8-nav, .v8-sub, .v8-group, .v8-side-item) { color: rgba(255,255,255,.94); }
-:root:not(.dark) .v8-drawer :is(.v8-nav, .v8-sub, .v8-group):hover { background: rgba(255,255,255,.12); color: #fff; }
+:root:not(.dark) .v8-richer-halo .v8-rail-item.is-active svg { color: #157098; }
+:root:not(.dark) .v8-tab.is-active { color: #FFFFFF; box-shadow: inset 0 3px 0 #FFFFFF; }
+/* Phone menu drawer: same website blue as the sidebar, light mode. */
+:root:not(.dark) .v8-drawer { background: #1689C4; color: #fff; }
+:root:not(.dark) .v8-drawer :is(.v8-nav, .v8-sub, .v8-group, .v8-side-item) { color: rgba(255,255,255,.96); }
+:root:not(.dark) .v8-drawer :is(.v8-nav, .v8-sub, .v8-group):hover { background: rgba(255,255,255,.14); color: #fff; }
 :root:not(.dark) .v8-drawer :is(.v8-nav, .v8-sub, .v8-side-item).is-active,
-:root:not(.dark) .v8-drawer .v8-group.has-active { background: #29A9E1; color: #2B3138; }
-:root:not(.dark) .v8-drawer .v8-eyebrow { color: rgba(255,255,255,.8); }
+:root:not(.dark) .v8-drawer .v8-group.has-active { background: #FFFFFF; color: #157098; font-weight: 700; }
+:root:not(.dark) .v8-drawer :is(.v8-nav, .v8-sub, .v8-side-item).is-active svg { color: #157098; }
+:root:not(.dark) .v8-drawer .v8-eyebrow { color: rgba(255,255,255,.85); }
 :root:not(.dark) .v8-drawer .v8-side { background: transparent; color: #fff; }
-:root:not(.dark) .v8-drawer .v8-nav-label, :root:not(.dark) .v8-drawer .v8-group { color: rgba(255,255,255,.94); }
-:root:not(.dark) .v8-drawer .v8-user { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28); color: #fff; }
+:root:not(.dark) .v8-drawer .v8-nav-label, :root:not(.dark) .v8-drawer .v8-group { color: rgba(255,255,255,.96); }
+:root:not(.dark) .v8-drawer :is(.v8-nav, .v8-sub, .v8-side-item).is-active .v8-nav-label { color: #157098; }
+:root:not(.dark) .v8-drawer .v8-user { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.3); color: #fff; }
 :root:not(.dark) .v8-drawer button[aria-label="Close menu"] { color: #fff; }

@@ -518,7 +518,7 @@ const AdminCustomerDetailPage = () => {
       )}
 
       {/* Header: name, contact, quick actions, money */}
-      <div className="rounded-2xl bg-[#2B3138] dark:bg-[#2B3138] p-4 text-white sm:p-5">
+      <div className="rounded-2xl bg-[#1689C4] dark:bg-[#2B3138] p-4 text-white sm:p-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">

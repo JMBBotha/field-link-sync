@@ -145,7 +145,7 @@ export default function LeadPageC({ lead, techView, next, stickyBar = true, chil
   return (
     <div className={cn("space-y-4", className)} data-testid="lead-page-c">
       {/* 1. Summary header (B look) */}
-      <section className="rounded-[14px] bg-[#2B3138] dark:bg-[#2B3138] p-4 text-white sm:p-5" data-testid="lead-c-header">
+      <section className="rounded-[14px] bg-[#1689C4] dark:bg-[#2B3138] p-4 text-white sm:p-5" data-testid="lead-c-header">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold leading-tight sm:text-2xl break-words">{lead?.customer_name || "Unnamed client"}</h1>

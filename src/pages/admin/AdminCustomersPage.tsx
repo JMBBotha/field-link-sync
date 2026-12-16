@@ -185,7 +185,7 @@ const AdminCustomersPage = () => {
   const newLeads = hb?.hot.length ?? 0;
   return (
     <div className="p-4 md:p-6 space-y-4 max-w-6xl mx-auto" data-testid="clients-list-v8">
-      <div className="rounded-2xl bg-[#2B3138] dark:bg-[#2B3138] p-4 text-white sm:p-5">
+      <div className="rounded-2xl bg-[#1689C4] dark:bg-[#2B3138] p-4 text-white sm:p-5">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h1 className="text-xl font-semibold sm:text-2xl">Clients <span className="text-sm font-normal text-[#EAF6FC]">{isSalesRep ? `${customers.length} of yours` : `${customers.length} ${showArchived ? "archived" : "active"}`}</span></h1>
           <div className="flex gap-1.5">

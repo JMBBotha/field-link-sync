@@ -9,7 +9,7 @@ export default function RequestsTodayStrip({ blue }: { blue?: boolean } = {}) {
   const { data } = useQuery({ queryKey: ["requests-today"], queryFn: fetchToday, refetchInterval: 60_000 });
   if (!data) return null;
   return (
-    <section className={blue ? "rounded-2xl border border-white/20 bg-gradient-to-br from-[#2B3138]/95 to-[#2B3138]/90 p-3 text-white shadow-md backdrop-blur-sm" : "glass-card rounded-2xl border p-3"} data-testid="requests-today" data-tone={blue ? "blue" : undefined}>
+    <section className={blue ? "rounded-2xl border border-white/20 bg-gradient-to-br from-[#1689C4]/95 to-[#1689C4]/90 p-3 text-white shadow-md backdrop-blur-sm" : "glass-card rounded-2xl border p-3"} data-testid="requests-today" data-tone={blue ? "blue" : undefined}>
       <div className="mb-2 flex items-center justify-between">
         <h3 className={`text-[13px] font-semibold uppercase tracking-wide ${blue ? "text-[#E8F6FE]" : "text-muted-foreground"}`}>Requests today · {data.in} in</h3>
         <button onClick={() => navigate("/admin/requests")} className={`min-h-11 text-[14px] font-semibold ${blue ? "text-white underline" : "text-[#157098]"}`}>Open inbox</button>
