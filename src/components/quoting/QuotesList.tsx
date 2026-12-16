@@ -14,8 +14,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useRegisterMandyActions } from "@/lib/mandy/registry";
 import { quotesListCompare } from "@/lib/mandy/latestQuote";
-import { fuzzyFilter, noResultsText } from "@/lib/fuzzySearch";
+import { fuzzyFilter } from "@/lib/fuzzySearch";
 import { cn } from "@/lib/utils";
+import EmptyState, { emptyActionClass } from "@/components/shared/EmptyState";
+import { quotesEmptyCopy } from "@/lib/emptyCopy";
 import { QUOTE_TABS, countQuoteTabs, filterQuoteTab, isMyQuote, quoteNextStep, type QuoteTab } from "@/lib/quoteTabs";
 import { fetchAllPages } from "@/lib/fetchAllPages";
 import { useMemo } from "react";
@@ -626,12 +628,13 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
         {isLoading ? (
           <ListSkeleton rows={5} />
         ) : docs.length === 0 ? (
-          <Card className="shadow-sm">
-            <CardContent className="py-12 text-center text-muted-foreground">
-              <FileText className="mx-auto mb-2 h-10 w-10 opacity-50" />
-              <p data-testid="quotes-empty">{search.trim() ? noResultsText(search) : showArchived ? "No archived quotes. Archived quotes stay here until you unarchive them." : "Nothing here yet. Create your first estimate or proposal!"}</p>
-            </CardContent>
-          </Card>
+          (() => { const e = quotesEmptyCopy({ search, archived: showArchived, tab: legacyStatus ? "all" : tab, mine, total: statBase.length });
+            const act = e.action === "create" ? onCreateNew : e.action === "clear-search" ? () => setSearch("") : e.action === "everyone" ? () => setMine(false)
+              : () => { setStatusFilter("all"); setTab("all"); };
+            return (
+              <EmptyState testId="quotes-empty-state" icon={<FileText className="h-5 w-5" />} title={e.title} why={e.why}
+                action={e.actionLabel ? <button type="button" onClick={act} data-testid="quotes-empty" className={emptyActionClass + (e.action === "create" ? " bg-[#C2410C] text-white" : " bg-white text-[#14324d] ring-1 ring-slate-200")}>{e.actionLabel}</button> : null} />
+            ); })()
         ) : (
           <>
           <div className="space-y-2 lg:hidden" data-testid="quotes-list-cards">

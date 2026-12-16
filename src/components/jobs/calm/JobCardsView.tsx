@@ -1,4 +1,6 @@
 import { useState } from "react";
+import EmptyState, { emptyActionClass } from "@/components/shared/EmptyState";
+import { jobsEmptyCopy } from "@/lib/emptyCopy";
 import { ClipboardCheck, Droplets, Wind, Wrench, Briefcase, CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProgressRing } from "@/components/shared/ProgressRing";
@@ -58,7 +60,7 @@ export function JobCard({ c, onOpen }: { c: JobCardModel; onOpen: () => void }) 
   );
 }
 
-export default function JobCardsView({ cards, onOpen, empty }: { cards: JobCardModel[]; onOpen: (id: string) => void; empty?: (filter: JobCardFilter, total: number, clear: () => void) => React.ReactNode }) {
+export default function JobCardsView({ cards, onOpen, empty, onAdd }: { cards: JobCardModel[]; onOpen: (id: string) => void; onAdd?: () => void; empty?: (filter: JobCardFilter, total: number, clear: () => void) => React.ReactNode }) {
   const [filter, setFilter] = useState<JobCardFilter>("all");
   const counts = jobCardCounts(cards);
   const shown = filterJobCards(cards, filter);
@@ -74,7 +76,11 @@ export default function JobCardsView({ cards, onOpen, empty }: { cards: JobCardM
         ))}
       </div>
       {shown.length === 0 ? (empty ? empty(filter, cards.length, () => setFilter("all")) : (
-        <div className="rounded-[20px] border border-dashed border-slate-300 p-6 text-center text-[14px] text-slate-500"><CalendarDays className="mx-auto mb-2 h-5 w-5" />Nothing here</div>
+        (() => { const e = jobsEmptyCopy(filter, cards.length); return (
+          <EmptyState testId="job-cards-empty" icon={<CalendarDays className="h-5 w-5" />} title={e.title} why={e.why}
+            action={e.action === "add" ? (onAdd ? <button type="button" onClick={onAdd} className={emptyActionClass + " bg-[#C2410C] text-white"}>{e.actionLabel}</button> : null)
+              : <button type="button" onClick={() => setFilter("all")} className={emptyActionClass + " bg-white text-[#14324d] ring-1 ring-slate-200"}>{e.actionLabel}</button>} />
+        ); })()
       )) : (
         <div className="grid grid-cols-1 gap-3 min-[1440px]:grid-cols-2">{shown.map((c) => <JobCard key={c.id} c={c} onOpen={() => onOpen(c.id)} />)}</div>
       )}

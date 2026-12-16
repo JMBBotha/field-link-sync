@@ -440,7 +440,7 @@ export function AdminHomeScreen({
             </span>
           </div>
           <Link to={mapHref} className="rh-muted" data-testid="who-is-where" style={quietLink}>{crew.length} on site · who is where</Link>
-          {crew.length === 0 && <p className="rh-muted">Nothing booked today.</p>}
+          {crew.length === 0 && <div className="home-empty" data-testid="home-today-empty"><p className="rh-muted">Nothing booked today.</p><p className="rh-muted" style={{ fontSize: 13 }}>No jobs are scheduled for today. <Link to={jobsHref} style={{ color: "#1E6FBF", fontWeight: 600 }}>Open Jobs to book one</Link></p></div>}
           {crew.slice(0, 5).map((c) => (
             <RowLink key={c.id} to={c.href} testId="admin-today-job">
               <b>{c.who} · {c.type}</b>

@@ -357,7 +357,7 @@ export default function JobsCalmView(p: Props) {
           {p.chip !== "leads" && (p.tab === "month" ? <div className="min-w-0">{month}</div> : p.jobCards && view === "cards" ? (
             <div className="order-first min-w-0 space-y-3 md:order-none">
               {viewSwitch}
-              <JobCardsView cards={p.jobCards} onOpen={p.onOpenJob} />
+              <JobCardsView cards={p.jobCards} onOpen={p.onOpenJob} onAdd={p.onNew} />
             </div>
           ) : <div className="min-w-0 space-y-3">{p.jobCards && viewSwitch}{timeline}{phoneJobs}</div>)}
         </div>

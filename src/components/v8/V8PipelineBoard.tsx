@@ -23,6 +23,8 @@ import { V8_COLS, v8ColOf, v8Drop, v8CanPark, V8_PARK_FIELD, V8_LOST_FIELD, V8_P
 import { usePipelineData, getHideTest, nameOf, type Q, type L } from "@/components/jobs/PipelineBoard";
 import { STAGE_BAR, colSummary, dealNote } from "@/lib/pipelineLook";
 import { formatRandWhole } from "@/lib/rand";
+import EmptyState from "@/components/shared/EmptyState";
+import { pipelineColEmpty } from "@/lib/emptyCopy";
 import "./v8.css";
 
 /** v8 Simple: one Lead → Paid board. Drag uses ONLY the existing transitions (send/accept/book/lose). */
@@ -219,7 +221,8 @@ export default function V8PipelineBoard() {
                     <LeadCardV2 key={l.id} density="compact" lead={l} onOpen={() => navigate(`/admin/dispatch?lead=${l.id}`)}
                       action={<Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" onClick={() => navigate(`/admin/quote-builder?leadId=${l.id}`)}><FileText className="h-3.5 w-3.5" /> Quote</Button>} />))
                   : list.map((d) => card(d, c.key))}
-                {c.key !== "lead" && list.length === 0 && !target && <div className="rounded-lg border border-dashed p-3 text-center text-xs opacity-60">Nothing here</div>}
+                {c.key !== "lead" && list.length === 0 && !target && <EmptyState compact testId={`v8-col-empty-${c.key}`} title="Nothing here" why={pipelineColEmpty(c.key)} />}
+                {c.key === "lead" && leads.length === 0 && !target && <EmptyState compact testId="v8-col-empty-lead" title="No open leads" why="New calls and web enquiries land here." />}
               </div>
             </section>
           );
