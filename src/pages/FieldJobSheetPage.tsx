@@ -35,6 +35,7 @@ import { V8BarContext } from "@/components/v8/v8BarContext";
 import RoleMapFrame from "@/components/v8/roleHome/RoleMapFrame";
 import { TechJobScreen } from "@/components/v8/roleHome/screens";
 import { useMaterialCheck } from "@/components/v8/roleHome/data";
+import TechOnSitePanel from "@/components/field/TechOnSitePanel";
 
 export default function FieldJobSheetPage() {
   const { id = "" } = useParams();
@@ -117,6 +118,13 @@ export default function FieldJobSheetPage() {
           onComplete={() => setStatus("completed")}
           completeDisabled={busy || !!blocked}
         />
+      )}
+      {j && !["cancelled"].includes(j.status) && (
+        <TechOnSitePanel jobId={id} status={j.status} packed={done} packTotal={total} notes={j.description}
+          blockedReason={blocked || null}
+          onStart={!multiDay && ["scheduled", "dispatched"].includes(j.status) ? () => setStatus("in_progress") : null}
+          onFinish={!multiDay && ["scheduled", "dispatched", "in_progress"].includes(j.status) ? () => setStatus("completed") : null}
+          startDisabled={busy || !!blocked} finishDisabled={busy || !!blocked} />
       )}
       {job.isLoading ? (
         <p className="text-sm text-muted-foreground">Loading job…</p>
