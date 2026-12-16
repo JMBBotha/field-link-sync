@@ -368,3 +368,21 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 /* Design 05 (16 Dec 2026): thin stage colour bar on each pipeline column. */
 .v8-col{overflow:hidden}
 .v8-col-bar{height:4px;width:100%}
+
+/* Teal + yellow + grey accents (Johan 16 Dec 2026 21:25: "i like the teal blue leave it for now add some yelow and grey accents").
+   Light mode only; the teal-navy bars #136386 and buttons stay. Dark mode unchanged. */
+/* Yellow active-nav marker on the teal side menu / rail: 4px yellow bar on the left of the active pill. Yellow on #105674 is 4.90:1. */
+:root:not(.dark) .v8-richer-halo .v8-nav.is-active,
+:root:not(.dark) .v8-richer-halo .v8-sub.is-active,
+:root:not(.dark) .v8-richer-halo .v8-group.has-active,
+:root:not(.dark) .v8-richer-halo .v8-rail-item.is-active { box-shadow: inset 4px 0 0 #F5C400; }
+/* Phone bottom tabs: the active tab's top line turns yellow. Yellow on #136386 is 4.05:1. */
+:root:not(.dark) .v8-tab.is-active { box-shadow: inset 0 3px 0 #F5C400; }
+/* Phone menu drawer (light surface): yellow left bar on the active item. */
+:root:not(.dark) .v8-drawer :is(.v8-nav, .v8-sub, .v8-side-item).is-active { box-shadow: inset 3px 0 0 #F5C400; }
+/* Grey footer on desktop. */
+:root:not(.dark) footer.fixed.bottom-0 { background: #3A4048 !important; border-top-color: #2B3138 !important; }
+/* Home controls row (Dashboard / Live Map / Fullscreen / New Window): inactive controls light grey with charcoal text; active Dashboard stays teal with a yellow underline. */
+:root:not(.dark) .v8-home-controls > button { background: #F3F4F6; color: #2B3138; }
+:root:not(.dark) .v8-home-controls > button:hover { background: #E5E7EB; color: #2B3138; }
+:root:not(.dark) .v8-home-controls > [aria-current="page"] { box-shadow: inset 0 -3px 0 #F5C400; }

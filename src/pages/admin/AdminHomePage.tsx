@@ -70,7 +70,7 @@ const AdminHomePage = () => {
     <ErrorBoundary>
       <div ref={pageRef} className={`${mapHeroShellClass} bg-gradient-to-b from-[#F3FAFE] to-[#E8F6FE] dark:from-background dark:to-background`}>
         {/* Desktop map controls. Phones get a Live Map button in the overlay (the tab bar stays at four). */}
-        <div className="hidden lg:flex shrink-0 flex-wrap items-center gap-2 px-3 py-2 border-b bg-card/80 backdrop-blur-sm z-20">
+        <div className="v8-home-controls hidden lg:flex shrink-0 flex-wrap items-center gap-2 px-3 py-2 border-b bg-card/80 backdrop-blur-sm z-20">
           <span aria-current="page" className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground px-3 h-8 text-xs font-medium">
             <Map className="h-3.5 w-3.5" />
             Dashboard

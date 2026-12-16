@@ -502,3 +502,16 @@
 
 /* Website colours preview: blue numbers on dark cards use the light blue. */
 .dark .yard-sale, .dark .money-slot-body b { color: #4CB7E6; }
+
+/* Teal + yellow + grey accents (Johan 16 Dec 2026 21:25), light mode only. */
+/* Today header card: thin yellow rule along the top. */
+:root:not(.dark) .rh-intro::before { content: ""; position: absolute; left: 17px; right: 17px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: #F5C400; z-index: 2; pointer-events: none; }
+/* Solid KPI tile "Ready to invoice": thin yellow rule along the bottom edge. */
+:root:not(.dark) .home-kpi.is-solid { box-shadow: inset 0 -3px 0 #F5C400, 0 8px 20px rgba(19, 99, 134, .28); }
+/* Neutral greys instead of blue-tinted greys for secondary text and KPI card borders. */
+:root:not(.dark) .home-kpi { border-color: #D1D5DB; }
+:root:not(.dark) .home-kpi-label { color: #4B5563; }
+:root:not(.dark) .home-kpi-sub { color: #4B5563; }
+:root:not(.dark) .rh-summary { color: #4B5563; }
+:root:not(.dark) .yard-co span { color: #4B5563; }
+:root:not(.dark) .rh-eyebrow { color: #4B5563; }
