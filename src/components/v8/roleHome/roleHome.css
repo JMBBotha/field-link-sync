@@ -509,9 +509,9 @@
 /* Solid KPI tile "Ready to invoice": thin yellow rule along the bottom edge. */
 :root:not(.dark) .home-kpi.is-solid { box-shadow: inset 0 -3px 0 #F5C400, 0 8px 20px rgba(19, 99, 134, .28); }
 /* Neutral greys instead of blue-tinted greys for secondary text and KPI card borders. */
-:root:not(.dark) .home-kpi { border-color: #D1D5DB; }
-:root:not(.dark) .home-kpi-label { color: #4B5563; }
-:root:not(.dark) .home-kpi-sub { color: #4B5563; }
+:root:not(.dark) .home-kpi:not(.is-solid) { border-color: #D1D5DB; }
+:root:not(.dark) .home-kpi:not(.is-solid) .home-kpi-label { color: #4B5563; }
+:root:not(.dark) .home-kpi:not(.is-solid) .home-kpi-sub { color: #4B5563; }
 :root:not(.dark) .rh-summary { color: #4B5563; }
 :root:not(.dark) .yard-co span { color: #4B5563; }
 :root:not(.dark) .rh-eyebrow { color: #4B5563; }
