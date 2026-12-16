@@ -209,8 +209,8 @@ describe("admin home controls", () => {
     expect(yard.finals.lines.map((line) => line.dateLabel)).toEqual(["Due 18 Nov", "Due on completion"]);
     expect(yard.finals.lines[1].dateLabel).not.toContain("Expected");
     expect(yard.cash.dateLine).toBe("As at 3 Nov");
-    expect(yard.cash.amountLabel).toBe("R12 500");
-    expect(yard.liabilities.amountLabel).toBe("R0");
+    expect(yard.cash.amountLabel).toBe("R 12 500");
+    expect(yard.liabilities.amountLabel).toBe("R 0");
 
     render(
       <MemoryRouter>
@@ -223,10 +223,10 @@ describe("admin home controls", () => {
     expect(screen.getByTestId("money-date-finals")).toHaveTextContent("Due 18 Nov");
     expect(screen.getByTestId("money-date-finals")).toHaveTextContent("1 due on completion");
     expect(screen.getByTestId("money-date-cash")).toHaveTextContent("as at 3 Nov");
-    expect(screen.getByTestId("money-cash")).toHaveTextContent("R12 500");
-    expect(screen.getByTestId("money-cash")).not.toHaveTextContent("R0");
+    expect(screen.getByTestId("money-cash")).toHaveTextContent("R 12 500");
+    expect(screen.getByTestId("money-cash")).not.toHaveTextContent("R 0");
     expect(screen.getByTestId("money-date-liabilities")).toHaveTextContent("Nothing still to buy");
-    expect(screen.getByTestId("money-liabilities")).toHaveTextContent("R0");
+    expect(screen.getByTestId("money-liabilities")).toHaveTextContent("R 0");
     fireEvent.click(screen.getByTestId("money-open-leads"));
     expect(screen.getByTestId("yard-money-panel").querySelector("a[href='/admin/jobs?tab=pipeline']")).toBeTruthy();
     fireEvent.click(screen.getByTestId("yard-money-panel-close"));
@@ -304,7 +304,7 @@ describe("admin home controls", () => {
     expect(rows[1]).toHaveTextContent("Demo Client 3");
     expect(rows[1]).toHaveTextContent("Quoting");
     expect(rows[1]).toHaveTextContent("D-1");
-    expect(rows[1]).toHaveTextContent("R1 000");
+    expect(rows[1]).toHaveTextContent("R 1 000");
     expect(rows[1]).toHaveAttribute("href", "/admin/estimates/qd");
   });
 });

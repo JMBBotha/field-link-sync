@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveHomeKpis, jobsTodayFromStages, jobsTodaySub, waitAge } from "@/lib/homeKpis";
+import { deriveHomeKpis, homeDaySummary, homeDayTitle, jobsTodayFromStages, jobsTodaySub, waitAge } from "@/lib/homeKpis";
 import { formatRandWhole } from "@/lib/rand";
 
 describe("formatRandWhole", () => {
@@ -54,5 +54,17 @@ describe("home KPIs", () => {
     expect(k.map((t) => t.key)).toEqual(["leads", "invoice"]);
     expect(k[0].sub).toBe("All contacted");
     expect(k[1].sub).toBe("1 invoice to send");
+  });
+});
+
+describe("home day title", () => {
+  it("names the Johannesburg day", () => {
+    expect(homeDayTitle(new Date("2026-12-16T08:00:00+02:00"))).toBe("Today, Wednesday 16 December");
+    expect(homeDayTitle(new Date("2026-12-16T23:30:00Z"))).toBe("Today, Thursday 17 December");
+  });
+  it("summarises jobs and leads", () => {
+    const k = deriveHomeKpis({ jobsToday: { total: 4, onSite: 2, booked: 2, done: 0 }, newLeads: { count: 1, oldestMs: 60_000 } });
+    expect(homeDaySummary(k)).toBe("4 jobs booked, 1 new lead");
+    expect(homeDaySummary([])).toBe("");
   });
 });

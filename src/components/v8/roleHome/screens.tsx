@@ -14,7 +14,7 @@ import type { ExpectedDraft, InvoiceChoice } from "./ExpectedMoneyBand";
 import type { UnitShortageRow } from "@/lib/jobPurchaseOrder";
 import { StockOrdersCard } from "@/components/purchasing/StockOrdersCard";
 import { HomeKpiStrip } from "./HomeKpiStrip";
-import type { HomeKpi } from "@/lib/homeKpis";
+import { homeDaySummary, type HomeKpi } from "@/lib/homeKpis";
 
 const quietLink = { color: "inherit", textDecoration: "none" } as const;
 
@@ -319,13 +319,14 @@ export function SalesJobScreen(props: {
   );
 }
 
-function CompanyGreeting({ eyebrow, title, companyName }: { eyebrow: string; title: string; companyName?: string | null }) {
+function CompanyGreeting({ eyebrow, title, companyName, summary }: { eyebrow: string; title: string; companyName?: string | null; summary?: string }) {
   return (
     <Glass as="div" tone="warm" className="rh-intro" radius={17} testId="role-greeting">
       <div className="yard-greet">
         <div>
-          <div className="rh-eyebrow">{eyebrow}</div>
+          {eyebrow ? <div className="rh-eyebrow">{eyebrow}</div> : null}
           <h1>{title}</h1>
+          {summary ? <p className="rh-summary" data-testid="home-day-summary">{summary}</p> : null}
         </div>
         <div className="yard-co">
           {companyName ? <b>{companyName}</b> : null}
@@ -421,7 +422,7 @@ export function AdminHomeScreen({
 }) {
   return (
     <div data-testid="role-admin-home" className="home-fit">
-      <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} />
+      <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} summary={kpis ? homeDaySummary(kpis) : undefined} />
       {kpis && kpis.length > 0 && <HomeKpiStrip kpis={kpis} />}
       {invoice && invoice.count > 0 && <InvoiceBanner count={invoice.count} total={invoice.total} onReview={onReview} onOpen={onInvoice} />}
       {model ? (

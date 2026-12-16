@@ -75,3 +75,17 @@ export function deriveHomeKpis(input: HomeKpiInput): HomeKpi[] {
   if (r) out.push({ key: "invoice", label: "Ready to invoice", value: formatRandWhole(r.total), sub: r.count === 0 ? "Nothing waiting" : `${plural(r.count, "invoice")} to send`, href: r.actionHref || HOME_KPI_HREF.invoice, solid: true });
   return out;
 }
+
+/** Home title (design 00): the day, not a greeting. "Today, Wednesday 16 December" (Johannesburg). */
+export function homeDayTitle(now: Date = new Date()): string {
+  const d = now.toLocaleDateString("en-ZA", { timeZone: "Africa/Johannesburg", weekday: "long", day: "numeric", month: "long" }).replace(/,/g, "");
+  return `Today, ${d}`;
+}
+
+/** Summary line under the title: "4 jobs booked, 3 new leads". Parts with no source are left out. */
+export function homeDaySummary(kpis: HomeKpi[]): string {
+  const jobs = kpis.find((k) => k.key === "jobs");
+  const leads = kpis.find((k) => k.key === "leads");
+  const n = (s?: string) => Number(s || 0);
+  return [jobs ? plural(n(jobs.value), "job") + " booked" : null, leads ? plural(n(leads.value), "new lead") : null].filter(Boolean).join(", ");
+}

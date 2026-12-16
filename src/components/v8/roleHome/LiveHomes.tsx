@@ -19,7 +19,8 @@ import RoleMapFrame from "./RoleMapFrame";
 import { todayInJohannesburg } from "@/lib/todaysJobs";
 import { formatRand } from "@/utils/formatRand";
 import { countAdminHome, fmtHomeRand } from "@/lib/adminHomeCount";
-import { deriveHomeKpis, jobsTodayFromStages } from "@/lib/homeKpis";
+import { deriveHomeKpis, homeDayTitle, jobsTodayFromStages } from "@/lib/homeKpis";
+import { formatRandWhole } from "@/lib/rand";
 import { useNewUncontactedLeads, INBOX_ROUTE } from "@/hooks/useLeadInbox";
 import { useLeadSla, useNow } from "@/hooks/useLeadSla";
 import { inboxTone } from "@/lib/leadClock";
@@ -127,10 +128,10 @@ export function AdminLiveHome() {
     <>
       <AdminHomeScreen
         kpis={kpis}
-        eyebrow={greetingEyebrow(now)}
-        title={greetingTitle(now, identity?.name)}
+        eyebrow=""
+        title={homeDayTitle(now)}
         companyName={yard.companyName}
-        invoice={counts && counts.waiting.count > 0 ? { count: counts.waiting.count, total: formatRand(counts.waiting.total).replace(/^R\s/, "R") } : null}
+        invoice={counts && counts.waiting.count > 0 ? { count: counts.waiting.count, total: formatRandWhole(counts.waiting.total) } : null}
         crew={(crew.data || []).map((c) => ({ ...c, type: jobTypeWord(c.type), where: areaFromAddress(c.where) }))}
         levels={(needs.data?.levels || []).map((l) => ({ ...l, href: stockScreen(l.href) }))}
         orders={(needs.data?.orders || []).map((o) => ({ ...o, href: ADMIN_HOME_ROUTES.stock }))}
@@ -183,10 +184,10 @@ export function YardLiveHome() {
   return (
     <>
       <YardViewScreen
-        eyebrow={greetingEyebrow(now)}
-        title={greetingTitle(now, identity?.name)}
+        eyebrow=""
+        title={homeDayTitle(now)}
         companyName={yard.companyName}
-        invoice={counts && counts.waiting.count > 0 ? { count: counts.waiting.count, total: formatRand(counts.waiting.total).replace(/^R\s/, "R") } : null}
+        invoice={counts && counts.waiting.count > 0 ? { count: counts.waiting.count, total: formatRandWhole(counts.waiting.total) } : null}
         model={yard.model}
         loading={yard.loading}
         error={yard.error}

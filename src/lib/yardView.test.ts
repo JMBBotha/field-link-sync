@@ -118,15 +118,15 @@ describe("money dates", () => {
       booksState: "ready",
       books: { receipts: [], commitments: [], allocations: [] },
     });
-    expect(model.deposits.amountLabel).toBe("R32 500");
+    expect(model.deposits.amountLabel).toBe("R 32 500");
     expect(model.deposits.dateLine).toBe("Next 12 Nov – 19 Nov · 1 with no date");
     expect(model.deposits.lines.map((line) => line.dateLabel)).toEqual(["Expected 12 Nov", "Expected 19 Nov", "Date not set"]);
     expect(model.deposits.lines[0].href).toBe("/admin/invoices/d1");
     expect(model.finals.dateLine).toBe("Expected 28 Nov");
-    expect(model.finals.amountLabel).toBe("R76 700");
+    expect(model.finals.amountLabel).toBe("R 76 700");
     expect(model.cash.amountLabel).toBeNull();
     expect(model.cash.dateLine).toBe("Not entered");
-    expect(model.liabilities.amountLabel).toBe("R0");
+    expect(model.liabilities.amountLabel).toBe("R 0");
     expect(model.liabilities.dateLine).toBe("Nothing still to buy");
   });
 
@@ -160,12 +160,12 @@ describe("money dates", () => {
     const model = buildYardHome({
       companyId: CT, now: NOW, bankState: "ready", bank: { accounts, balances }, booksState: "ready", books: { receipts, commitments, allocations },
     });
-    expect(model.cash.amountLabel).toBe("R186 400");
+    expect(model.cash.amountLabel).toBe("R 186 400");
     expect(model.cash.dateLine).toBe("As at 3 Nov – 6 Nov");
     expect(model.cash.staleHint).toBeNull();
     expect(model.cash.lines.map((line) => line.dateLabel)).toEqual(["Typed by a person on 3 Nov", "Typed by a person on 6 Nov"]);
     expect(model.cash.href).toBe("/admin/cash-health");
-    expect(model.liabilities.amountLabel).toBe("R1 380");
+    expect(model.liabilities.amountLabel).toBe("R 1 380");
     expect(model.liabilities.dateLine).toBe("Pay 20 Nov · 1 with no date");
     expect(model.liabilities.lines[0]).toMatchObject({ href: "/admin/jobs/job-1", dateLabel: "Pay 20 Nov" });
     expect(model.liabilities.lines[1].dateLabel).toBe("No pay date");
