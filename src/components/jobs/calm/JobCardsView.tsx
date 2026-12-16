@@ -21,7 +21,7 @@ const TONE = {
   green: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
   orange: "bg-orange-50 text-[#C2410C] dark:bg-orange-500/15 dark:text-orange-300",
 };
-const AV = ["bg-[#136386]", "bg-emerald-700", "bg-violet-700"];
+const AV = ["bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white", "bg-emerald-700 text-white", "bg-violet-700 text-white"];
 
 export function JobCard({ c, onOpen }: { c: JobCardModel; onOpen: () => void }) {
   const Icon = ICON[c.icon];
@@ -53,7 +53,7 @@ export function JobCard({ c, onOpen }: { c: JobCardModel; onOpen: () => void }) 
       <div className="mt-3 flex items-center gap-2">
         <span className="flex -space-x-2">
           {c.assignees.length === 0 && <span className="rounded-lg bg-red-50 px-2 py-1 text-[12px] font-semibold text-red-600 dark:bg-red-500/15 dark:text-red-300">Unassigned</span>}
-          {c.assignees.map((a, i) => <span key={a.name + i} title={a.name} className={cn("grid h-7 w-7 place-items-center rounded-full text-[11px] font-semibold text-white ring-2 ring-white dark:ring-card", AV[i % AV.length])}>{a.initials}</span>)}
+          {c.assignees.map((a, i) => <span key={a.name + i} title={a.name} className={cn("grid h-7 w-7 place-items-center rounded-full text-[11px] font-semibold ring-2 ring-white dark:ring-card", AV[i % AV.length])}>{a.initials}</span>)}
         </span>
         <span className="text-[13px] text-slate-500 dark:text-slate-400" data-testid="job-card-steps">{c.stepsDone} of {c.stepsTotal} steps</span>
         <span className="ml-auto sm:hidden">{countdown}</span>
@@ -72,7 +72,7 @@ export default function JobCardsView({ cards, onOpen, empty, onAdd, loading, err
         {FILTERS.map((f) => (
           <button key={f.key} type="button" role="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)}
             className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-[14px] font-semibold",
-              filter === f.key ? "bg-[#136386] text-white" : "bg-white text-slate-700 ring-1 ring-slate-200 dark:bg-card dark:text-slate-200 dark:ring-white/10")}>
+              filter === f.key ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "bg-white text-slate-700 ring-1 ring-slate-200 dark:bg-card dark:text-slate-200 dark:ring-white/10")}>
             {f.label}<span className={cn("rounded-md px-1.5 text-[12px] tabular-nums", filter === f.key ? "bg-white/10" : "bg-slate-100 dark:bg-white/10")}>{counts[f.key]}</span>
           </button>
         ))}

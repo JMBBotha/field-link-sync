@@ -24,7 +24,7 @@ export default function MoneyDueTile() {
         <button onClick={() => navigate("/admin/invoices?due=today")} className="rounded-full bg-[#FFF4E0] px-3 py-1 text-[#B5730A] dark:bg-amber-500/15 dark:text-amber-100">Due today · {randShort(s.today.amount)} ({s.today.count})</button>
         <button onClick={() => navigate("/admin/invoices?due=overdue")} className="rounded-full bg-[#FDECEC] px-3 py-1 text-[#C9373C] dark:bg-red-500/15 dark:text-red-200">Overdue · {randShort(s.overdue.amount)} ({s.overdue.count})</button>
       </div>
-      {next && <button onClick={() => navigate(next.to)} className="mt-3 rounded-xl bg-[#136386] px-4 py-2 text-[14px] font-semibold text-white">{next.label}</button>}
+      {next && <button onClick={() => navigate(next.to)} className="mt-3 rounded-xl bg-[#1689C4] px-4 py-2 text-[14px] font-semibold text-white">{next.label}</button>}
     </section>
   );
 }

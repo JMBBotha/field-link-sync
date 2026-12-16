@@ -732,7 +732,7 @@ const LeadDetailSheet = ({
                   variant="default"
                   size="lg"
                   className="w-full"
-                  style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
+                  style={{ backgroundColor: '#1689C4', color: '#FFFFFF' }}
                   onClick={() => setShowInlineInvoice(true)}
                 >
                   <FileText className="mr-2 h-5 w-5" />
@@ -857,7 +857,7 @@ const LeadDetailSheet = ({
               {isAvailable && (
                 <Button
                   className="w-full h-11 rounded-lg text-sm font-semibold"
-                  style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
+                  style={{ backgroundColor: '#1689C4', color: '#FFFFFF' }}
                   onClick={() => setShowAcceptDialog(true)}
                   disabled={!!loadingAction}
                 >
@@ -877,7 +877,7 @@ const LeadDetailSheet = ({
                 <div className="flex gap-2">
                   <Button
                     className="flex-1 h-11 rounded-lg text-sm font-semibold"
-                    style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
+                    style={{ backgroundColor: '#1689C4', color: '#FFFFFF' }}
                     onClick={handleStartJobClick}
                     disabled={!!loadingAction}
                   >
@@ -971,7 +971,7 @@ const LeadDetailSheet = ({
                 ) : (
                   <Button
                     className="w-full h-11 rounded-lg text-sm font-semibold"
-                    style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
+                    style={{ backgroundColor: '#1689C4', color: '#FFFFFF' }}
                     onClick={() => setShowInlineInvoice(true)}
                   >
                     <FileText className="h-4 w-4 mr-2" />
@@ -1011,7 +1011,7 @@ const LeadDetailSheet = ({
                 {isAvailable && (
                   <Button
                     className="flex-1 h-12 text-base font-semibold"
-                    style={{ backgroundColor: "#136386", color: "#FFFFFF" }}
+                    style={{ backgroundColor: "#1689C4", color: "#FFFFFF" }}
                     onClick={() => setShowAcceptDialog(true)}
                     disabled={!!loadingAction}
                   >
@@ -1026,7 +1026,7 @@ const LeadDetailSheet = ({
                 {isClaimed && (
                   <Button
                     className="flex-1 h-12 text-base font-semibold"
-                    style={{ backgroundColor: "#136386", color: "#FFFFFF" }}
+                    style={{ backgroundColor: "#1689C4", color: "#FFFFFF" }}
                     onClick={handleStartJobClick}
                     disabled={!!loadingAction}
                   >

@@ -217,7 +217,7 @@ const JobCompletionFlow = ({ leadId, customerId, open, onClose, onComplete }: Jo
 
                 <Button
                   className="w-full h-11 rounded-full font-semibold"
-                  style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
+                  style={{ backgroundColor: '#1689C4', color: '#FFFFFF' }}
                   onClick={handleSelectEquipment}
                   disabled={loading || !selectedEquipmentId}
                 >

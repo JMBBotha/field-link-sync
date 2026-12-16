@@ -206,7 +206,7 @@ function Bar({ title, tech, dark }: { title: string; tech: boolean; dark: boolea
   if (tech) {
     return (
       <div>
-        <header data-testid="v8-field-top-bar" className="v8-bar-hdr v8-bar-over-halo shrink-0 border-b" style={{ background: "#136386", color: "#fff" }}>
+        <header data-testid="v8-field-top-bar" className="v8-bar-hdr v8-bar-over-halo shrink-0 border-b" style={{ background: "#2B3138", color: "#fff" }}>
           <div className={V8_HEADER_ROW_CLASS}>
             <CompanyLogo data-testid="header-logo" className={V8_HEADER_LOGO_CLASS} />
           </div>

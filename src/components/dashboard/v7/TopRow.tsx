@@ -72,7 +72,7 @@ export function BookedJobsTile() {
   return (
     <Tile title="Booked jobs" icon={CalendarClock} count={rows.length} testId="v7-booked-jobs"
       right={<div className="flex gap-0.5" data-testid="v7-booked-toggle">{RANGES.map((x) => (
-        <button key={x.k} onClick={() => setK(x.k)} className={cn("rounded-full px-2 py-0.5 text-xs", k === x.k ? "bg-[#136386] text-white" : "text-muted-foreground hover:bg-muted")}>{x.label}</button>
+        <button key={x.k} onClick={() => setK(x.k)} className={cn("rounded-full px-2 py-0.5 text-xs", k === x.k ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "text-muted-foreground hover:bg-muted")}>{x.label}</button>
       ))}</div>}>
       {isLoading ? <div className="h-16 animate-pulse rounded bg-muted/60" /> : rows.length === 0 ? (
         <EmptyNote text={`No booked jobs ${k === "today" ? "today" : k === "week" ? "this week" : "this month"}`} action="Book a job" to="/admin/schedule" />

@@ -138,7 +138,7 @@ const CategoryNavBar = ({
               className={cn(
                 "shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap",
                 activeCategory === cat.name
-                  ? "bg-primary text-primary-foreground shadow-sm"
+                  ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground shadow-sm"
                   : "bg-muted/60 text-foreground hover:bg-muted"
               )}
               onClick={() => onScrollToCategory(cat.name)}

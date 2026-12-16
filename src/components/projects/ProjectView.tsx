@@ -68,7 +68,7 @@ export default function ProjectView({ projectId, backTo }: { projectId: string; 
   return (
     <div className="p-4 md:p-6 space-y-4 max-w-7xl mx-auto" data-testid="project-view">
       {backTo && <Link to={backTo.to} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="h-4 w-4" /> {backTo.label}</Link>}
-      <div className="rounded-2xl bg-[#136386] dark:bg-[#2B3138] p-4 text-white sm:p-5">
+      <div className="rounded-2xl bg-[#2B3138] dark:bg-[#2B3138] p-4 text-white sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold sm:text-2xl">{p.name}</h1>
@@ -89,9 +89,9 @@ export default function ProjectView({ projectId, backTo }: { projectId: string; 
       <div className="flex flex-wrap items-center gap-1.5" role="tablist">
         {phases.map((ph) => (
           <button key={ph.id} role="tab" aria-selected={activeTab === ph.id} onClick={() => setTab(ph.id)}
-            className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", activeTab === ph.id ? "bg-[#136386] text-white" : "bg-card border hover:border-[#29A9E1]")}>{phaseLabel(ph)}</button>))}
-        <button role="tab" aria-selected={activeTab === "all"} onClick={() => setTab("all")} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", activeTab === "all" ? "bg-[#136386] text-white" : "bg-card border")}>All{unphased ? ` (${unphased} no phase)` : ""}</button>
-        <button role="tab" aria-selected={activeTab === "map"} onClick={() => setTab("map")} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium inline-flex items-center gap-1", activeTab === "map" ? "bg-[#136386] text-white" : "bg-card border")}><MapIcon className="h-4 w-4" /> Site map</button>
+            className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", activeTab === ph.id ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "bg-card border hover:border-[#29A9E1]")}>{phaseLabel(ph)}</button>))}
+        <button role="tab" aria-selected={activeTab === "all"} onClick={() => setTab("all")} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", activeTab === "all" ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "bg-card border")}>All{unphased ? ` (${unphased} no phase)` : ""}</button>
+        <button role="tab" aria-selected={activeTab === "map"} onClick={() => setTab("map")} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium inline-flex items-center gap-1", activeTab === "map" ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "bg-card border")}><MapIcon className="h-4 w-4" /> Site map</button>
         <div className="ml-auto"><PhaseEditor project={p} phases={phases} onSaved={() => invalidate(p.id)} /></div>
       </div>
 

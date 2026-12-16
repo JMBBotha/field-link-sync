@@ -92,7 +92,7 @@ export function ScheduleHoursForm({
               onClick={() => onChange({ ...draft, days: toggleDay(draft.days, day.iso) })}
               className={cn(
                 "h-11 min-w-11 rounded-full px-3 text-sm font-semibold",
-                on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                on ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "bg-muted text-muted-foreground",
               )}
             >
               {day.label}

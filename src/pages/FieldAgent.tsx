@@ -1642,7 +1642,7 @@ const FieldAgent = () => {
                             variant="default"
                             size="sm"
                             className="w-full"
-                            style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
+                            style={{ backgroundColor: '#1689C4', color: '#FFFFFF' }}
                             onClick={(e) => {
                               e.stopPropagation();
                               openLeadDetail(lead);
@@ -1913,7 +1913,7 @@ const FieldAgent = () => {
                                     variant="default"
                                     size="lg"
                                     className="w-full"
-                                    style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
+                                    style={{ backgroundColor: '#1689C4', color: '#FFFFFF' }}
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       openLeadDetail(lead);

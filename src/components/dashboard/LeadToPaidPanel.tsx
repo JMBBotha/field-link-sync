@@ -12,7 +12,7 @@ import { deriveFlow, nextUp, summarise, SALES_STAGES, STAGES, type FlowData, typ
 export const URGENCY_CLASS: Record<Urgency, { bg: string; text: string; ring: string }> = {
   red: { bg: "bg-[#DC2626]", text: "text-white", ring: "ring-[#DC2626]/40" },
   yellow: { bg: "bg-[#EAB308]", text: "text-[#111827]", ring: "ring-[#EAB308]/40" },
-  blue: { bg: "bg-[#136386]", text: "text-white", ring: "ring-[#29A9E1]/40" },
+  blue: { bg: "bg-[#1689C4]", text: "text-white", ring: "ring-[#29A9E1]/40" },
   grey: { bg: "bg-[#6b7280]", text: "text-white", ring: "ring-[#6b7280]/40" },
 };
 export const URGENCY_ICON = { red: AlertCircle, yellow: Clock, blue: CheckCircle2, grey: PauseCircle } as const;

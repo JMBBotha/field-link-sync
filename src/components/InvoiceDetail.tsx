@@ -395,7 +395,7 @@ const InvoiceDetail = ({ invoiceId, open, onClose, onUpdate }: InvoiceDetailProp
             {invoice.status === "draft" && (
               <Button
                 className="w-full h-11 rounded-full font-semibold"
-                style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
+                style={{ backgroundColor: '#1689C4', color: '#FFFFFF' }}
                 onClick={() => updateStatus("sent")}
                 disabled={updating}
               >

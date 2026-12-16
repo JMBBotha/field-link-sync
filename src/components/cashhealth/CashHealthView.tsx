@@ -62,7 +62,7 @@ export default function CashHealthView({ data: raw, actions, companyName, tab: t
       <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1" role="tablist">
         {TABS.map((t) => (
           <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} data-testid={`cash-tab-${t.key}`}
-            className={cn("h-9 flex-1 shrink-0 whitespace-nowrap rounded-lg px-1.5 text-sm font-semibold md:flex-none md:px-3", tab === t.key ? "bg-[#136386] text-white" : "text-ink-secondary hover:bg-muted")}>{t.label}</button>
+            className={cn("h-9 flex-1 shrink-0 whitespace-nowrap rounded-lg px-1.5 text-sm font-semibold md:flex-none md:px-3", tab === t.key ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "text-ink-secondary hover:bg-muted")}>{t.label}</button>
         ))}
       </nav>
       {tab === "overview" && <Overview data={data} f={f} alerts={al} actions={actions} safe={safe} setTab={setTab} today={today} />}

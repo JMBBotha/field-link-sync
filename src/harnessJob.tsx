@@ -50,7 +50,7 @@ function LinkedDemo() {
     <div className="min-h-screen bg-background pb-8 text-foreground" data-testid="job-linked-harness">
       <div className="v8-bar-hdr p-4 text-white font-semibold" style={{ background: "var(--v8-bar)" }}>{tech ? "Job sheet" : "Job"} · Mark Le Grange</div>
       <div className="space-y-4 p-4">
-        <p className="rounded-lg px-3 py-2 text-sm font-semibold text-white" style={{ background: "#136386" }} data-testid="linked-demo-banner">
+        <p className="rounded-lg px-3 py-2 text-sm font-semibold text-white" style={{ background: "#2B3138" }} data-testid="linked-demo-banner">
           Demo harness. Sample photos, not a live job. {theme === "dark" ? "Dark mode." : "Light mode."} {tech ? "Technician view." : "Admin job page."}
         </p>
         <Card className="rounded-2xl"><CardContent className="p-4 text-sm">

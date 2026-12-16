@@ -46,7 +46,7 @@ export function DurationPickerView({ value, onChange, startTime, hint, label = "
             <button key={c.key} type="button" role="radio" aria-checked={on} disabled={disabled || c.minutes > max}
               onClick={() => set(c.minutes)}
               className={cn("h-10 px-3 rounded-lg text-sm font-medium border transition-colors disabled:opacity-40",
-                on ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-muted")}>
+                on ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground border-primary" : "bg-background border-border hover:bg-muted")}>
               {c.label}
             </button>
           );

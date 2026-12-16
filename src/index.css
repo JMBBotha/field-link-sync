@@ -17,7 +17,7 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 215 30% 18%;
 
-    --primary: 198.3 75.2% 30%;
+    --primary: 200.3 79.8% 42.7%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 210 20% 96%;
@@ -1222,7 +1222,7 @@ button[role="switch"] > span {
 .option1-delete { color: hsl(var(--quote-muted)); }
 .option1-delete:hover { color: hsl(var(--quote-danger)); background: transparent; }
 /* + Add Area (Johan 10:55): solid blue, compact, left-aligned — clearly a button in light and dark. */
-.option1-create-area { background: #136386 !important; color: #ffffff !important; border: 1px solid #1d4ed8 !important; }
+.option1-create-area { background: #1689C4 !important; color: #ffffff !important; border: 1px solid #1d4ed8 !important; }
 .option1-create-area:hover { background: #1d4ed8 !important; color: #ffffff !important; }
 .option1-labour { background: hsl(var(--quote-paper)) !important; color: hsl(var(--quote-text)); border-color: hsl(var(--labour-outline)) !important; }
 .option1-labour button, .option1-labour input { color: inherit; }
@@ -1529,7 +1529,7 @@ html body input[placeholder^="Filter" i]:focus-visible,
 html body input[type="search"]:focus-visible,
 .app-surface.app-surface.app-surface input[data-search]:focus-visible,
 html body input[data-search]:focus-visible {
-  border-color: #136386 !important;
+  border-color: #1689C4 !important;
   outline: none !important;
   box-shadow: 0 0 0 3px rgba(19, 99, 134, 0.25), 0 1px 2px rgba(15, 23, 42, 0.10) !important;
   --tw-ring-shadow: 0 0 #0000 !important;

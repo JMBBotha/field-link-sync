@@ -18,7 +18,7 @@ const readStored = (): Theme => {
   return "system";
 };
 
-export const BRAND_BAR = { light: "#136386", dark: "#2B3138" } as const;
+export const BRAND_BAR = { light: "#2B3138", dark: "#2B3138" } as const;
 
 /** Keep the iPhone status bar (theme-color) on the same --brand-bar as the top and bottom chrome. */
 export const syncThemeColor = (resolved: ResolvedTheme) => {

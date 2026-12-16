@@ -50,7 +50,7 @@ export default function OwnerMoneyFlow() {
           <div className="flex gap-1">
             {VIEWS.map((v) => (
               <button key={v.key} onClick={() => setView(v.key)}
-                className={`rounded-md px-2 py-1 text-xs font-medium ${view === v.key ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/70"}`}>
+                className={`rounded-md px-2 py-1 text-xs font-medium ${view === v.key ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/70"}`}>
                 {v.label}
               </button>
             ))}

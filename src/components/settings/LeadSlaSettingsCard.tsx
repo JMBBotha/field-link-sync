@@ -48,7 +48,7 @@ export default function LeadSlaSettingsCard() {
           {DAYS.map((d, i) => {
             const n = i + 1, on = f.workDays.includes(n);
             return <button key={d} type="button" onClick={() => setF({ ...f, workDays: on ? f.workDays.filter((x) => x !== n) : [...f.workDays, n].sort() })}
-              className={cn("rounded-md border px-2 py-1 text-xs", on ? "border-primary bg-primary text-primary-foreground" : "bg-background")}>{d}</button>;
+              className={cn("rounded-md border px-2 py-1 text-xs", on ? "border-primary bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "bg-background")}>{d}</button>;
           })}
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

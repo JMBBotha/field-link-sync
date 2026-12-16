@@ -72,7 +72,7 @@ function LeadCard({ l, now, onCall, onAssign, onOpen }: { l: CalmLead; now?: Dat
       </div>
       <div className="mt-1.5 flex flex-wrap gap-1"><LaneTag lane={l.lane} />{l.tag && <span className="rounded bg-sky-50 dark:bg-sky-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300">{l.tag}</span>}</div>
       <div className="mt-2.5 grid grid-cols-2 gap-2" onClick={(e) => e.stopPropagation()}>
-        {l.phone ? <a href={`tel:${l.phone}`} onClick={onCall} className="rounded-full bg-[#136386] py-1.5 text-center text-[13px] font-semibold text-white hover:bg-[#136386]">Call</a>
+        {l.phone ? <a href={`tel:${l.phone}`} onClick={onCall} className="rounded-full bg-[#1689C4] py-1.5 text-center text-[13px] font-semibold text-white hover:bg-[#1689C4]">Call</a>
           : <span className="rounded-full bg-slate-100 dark:bg-white/10 py-1.5 text-center text-[13px] text-slate-400">No number</span>}
         <button onClick={onAssign} className="rounded-full bg-sky-50 dark:bg-sky-500/15 py-1.5 text-[13px] font-semibold text-[#157098] hover:bg-sky-100 dark:text-sky-300 dark:hover:bg-sky-500/25">Assign</button>
       </div>
@@ -132,7 +132,7 @@ export default function JobsCalmView(p: Props) {
             return (
               <div key={c.day} className={cn("min-h-[104px] space-y-1 bg-white dark:bg-card p-1.5", !c.inMonth && "bg-slate-50/70")} data-calm-month-day>
                 <button onClick={() => p.onPickDay?.(c.day)} className={cn("grid h-6 w-6 place-items-center rounded-full text-[12px] font-semibold",
-                  c.day === p.todayDay ? "bg-[#136386] text-white" : c.inMonth ? "text-slate-700 dark:text-slate-300 hover:bg-sky-50" : "text-slate-300")}>{Number(c.day.slice(8))}</button>
+                  c.day === p.todayDay ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : c.inMonth ? "text-slate-700 dark:text-slate-300 hover:bg-sky-50" : "text-slate-300")}>{Number(c.day.slice(8))}</button>
                 {bs.slice(0, 3).map((b) => (
                   <button key={b.id} onClick={() => p.onOpenBlock(b)} className={cn("block w-full truncate rounded-md border px-1.5 py-0.5 text-left text-[11px]", BLOCK_STYLE[b.block])}>
                     {b.start !== null && <span className="font-semibold">{hhmm(b.start)} </span>}{b.title}
@@ -153,7 +153,7 @@ export default function JobsCalmView(p: Props) {
               return (
                 <button key={c.day} onClick={() => setPhoneDay(c.day)} className="flex flex-col items-center gap-0.5 py-1">
                   <span className={cn("grid h-7 w-7 place-items-center rounded-full text-[13px]",
-                    (phoneDay || p.todayDay) === c.day ? "bg-[#136386] font-semibold text-white" : c.inMonth ? "text-slate-700 dark:text-slate-300" : "text-slate-300")}>{Number(c.day.slice(8))}</span>
+                    (phoneDay || p.todayDay) === c.day ? "bg-[#29A9E1] font-semibold text-[#2B3138] dark:bg-[#136386] dark:text-white" : c.inMonth ? "text-slate-700 dark:text-slate-300" : "text-slate-300")}>{Number(c.day.slice(8))}</span>
                   <span className="flex h-1.5 gap-0.5">{kinds.map((k) => <span key={k} className={cn("h-1.5 w-1.5 rounded-full", DOTC[k])} />)}</span>
                 </button>
               );
@@ -314,7 +314,7 @@ export default function JobsCalmView(p: Props) {
       <div className="inline-flex rounded-xl bg-white p-1 ring-1 ring-slate-200 dark:bg-card dark:ring-white/10" role="group" aria-label="Jobs view">
         {(["cards", "timeline"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
-            className={cn("min-h-11 rounded-lg px-4 text-[14px] font-semibold md:min-h-9", view === k ? "bg-[#136386] text-white" : "text-slate-600 dark:text-slate-300")}>
+            className={cn("min-h-11 rounded-lg px-4 text-[14px] font-semibold md:min-h-9", view === k ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "text-slate-600 dark:text-slate-300")}>
             {k === "cards" ? (p.tab === "week" && p.weekAgenda ? "Days" : "Cards") : "Timeline"}
           </button>
         ))}
@@ -324,7 +324,7 @@ export default function JobsCalmView(p: Props) {
 
   return (
     <div className="min-h-full bg-[#F3F6FA] dark:bg-background p-3 sm:p-4 md:p-6" data-jobs-calm>
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#136386] p-3 text-white dark:bg-[#2B3138] sm:px-4" data-testid="v8-page-header">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#2B3138] p-3 text-white dark:bg-[#2B3138] sm:px-4" data-testid="v8-page-header">
         <h1 className="text-[25px] font-semibold tracking-tight text-white">Jobs</h1>
         <div className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/20" role="tablist">
           {(["today", "week", "month", "pipeline"] as CalmTab[]).map((t) => (

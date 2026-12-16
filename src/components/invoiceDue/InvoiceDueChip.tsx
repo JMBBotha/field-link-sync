@@ -62,13 +62,13 @@ export function FollowupReview({ row, onDone }: { row: DueRow; onDone?: () => vo
         <textarea value={body} onChange={(e) => setBody(e.target.value)} disabled={!owner} aria-label="Message" rows={6} className="w-full rounded-lg border bg-white px-3 py-2" />
         {owner ? (
           <div className="flex flex-wrap gap-2">
-            <button disabled={busy} onClick={() => decide(true)} className="rounded-xl bg-[#136386] px-4 py-2 font-semibold text-white">Approve</button>
+            <button disabled={busy} onClick={() => decide(true)} className="rounded-xl bg-[#1689C4] px-4 py-2 font-semibold text-white">Approve</button>
             <button disabled={busy} onClick={() => decide(false)} className="rounded-xl border bg-white px-4 py-2">Decline</button>
           </div>) : <div className="text-muted-foreground">Waiting for the owner to edit and approve.</div>}
       </>) : (<>
         <div className="font-semibold">{row.followup_subject}</div>
         <div className="whitespace-pre-wrap text-muted-foreground">{row.followup_message}</div>
-        <button disabled={busy} onClick={send} className="rounded-xl bg-[#136386] px-4 py-2 font-semibold text-white">Preview &amp; send email</button>
+        <button disabled={busy} onClick={send} className="rounded-xl bg-[#1689C4] px-4 py-2 font-semibold text-white">Preview &amp; send email</button>
       </>)}
       <PaymentReminderDialog followupId={row.followup_id} open={preview} onOpenChange={setPreview} onSent={refresh} />
     </div>

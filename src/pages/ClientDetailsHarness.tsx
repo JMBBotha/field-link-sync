@@ -41,7 +41,7 @@ export default function ClientDetailsHarness() {
     <div className="mx-auto max-w-6xl space-y-4 bg-background p-4 md:p-6" data-testid="client-details-harness">
       <p className="text-xs text-muted-foreground">Preview fixture. Not a live client. Nothing here is saved.</p>
 
-      <div className="rounded-2xl bg-gradient-to-br from-[#0F2A44] to-[#136386] p-4 text-white sm:p-5" data-testid="harness-client-header">
+      <div className="rounded-2xl bg-gradient-to-br from-[#0F2A44] to-[#2B3138] p-4 text-white sm:p-5" data-testid="harness-client-header">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold leading-tight sm:text-2xl">Johan Botha</h1>

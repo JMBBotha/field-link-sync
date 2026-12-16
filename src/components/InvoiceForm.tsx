@@ -387,7 +387,7 @@ const InvoiceForm = ({ lead, open, onClose, onSuccess, agentId }: InvoiceFormPro
         <div className="flex-shrink-0 border-t pt-3 pb-2 px-1 space-y-2">
           <Button
             className="w-full h-11 rounded-full font-semibold"
-            style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
+            style={{ backgroundColor: '#1689C4', color: '#FFFFFF' }}
             onClick={() => saveInvoice("paid")}
             disabled={loading}
           >

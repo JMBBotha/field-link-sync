@@ -17,7 +17,7 @@ const C = { red: "#DC2626", amber: "#EAB308", blue: "#29A9E1", blueDeep: "#15709
 type Tone = "red" | "amber" | "blue" | "grey";
 const TONE_ICON = { red: AlertCircle, amber: Clock, blue: CheckCircle2, grey: PauseCircle } as const;
 const TONE_CLS: Record<Tone, string> = {
-  red: "bg-[#DC2626] text-white", amber: "bg-[#EAB308] text-[#111827]", blue: "bg-[#136386] text-white", grey: "bg-[#6B7280] text-white",
+  red: "bg-[#DC2626] text-white", amber: "bg-[#EAB308] text-[#111827]", blue: "bg-[#1689C4] text-white", grey: "bg-[#6B7280] text-white",
 };
 export function TonePill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   const I = TONE_ICON[tone];
@@ -40,7 +40,7 @@ export function EmptyNote({ text, action, to }: { text: string; action?: string;
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-[#D1D5DB] bg-white/60 px-3 py-2 text-xs text-muted-foreground dark:border-white/15 dark:bg-white/5" data-testid="v7-empty">
       <span className="min-w-0">{text}</span>
-      {action && to && <button onClick={() => nav(to)} className="ml-auto shrink-0 rounded-full bg-[#136386] px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-[#136386]">{action}</button>}
+      {action && to && <button onClick={() => nav(to)} className="ml-auto shrink-0 rounded-full bg-[#1689C4] px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-[#1689C4]">{action}</button>}
     </div>
   );
 }
@@ -187,7 +187,7 @@ export default function V7Dashboard({ audience, slots }: { audience: "office" | 
         <span className="hidden md:inline text-xs text-muted-foreground">Period</span>
         <div className="flex flex-wrap gap-1 overflow-x-auto">
           {PERIODS.map((p) => (
-            <button key={p.k} onClick={() => setKind(p.k)} className={cn("rounded-full border px-3 py-1 text-xs font-medium transition-colors", kind === p.k ? "border-[#29A9E1] bg-[#136386] text-white" : "border-[#E5E7EB] bg-white text-foreground hover:bg-[#F3F4F6] dark:border-white/10 dark:bg-transparent")}>{p.label}</button>
+            <button key={p.k} onClick={() => setKind(p.k)} className={cn("rounded-full border px-3 py-1 text-xs font-medium transition-colors", kind === p.k ? "border-[#29A9E1] bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "border-[#E5E7EB] bg-white text-foreground hover:bg-[#F3F4F6] dark:border-white/10 dark:bg-transparent")}>{p.label}</button>
           ))}
         </div>
         {kind === "custom" && (
@@ -202,7 +202,7 @@ export default function V7Dashboard({ audience, slots }: { audience: "office" | 
     compare_to: (<><span className="flex items-center gap-1 text-xs">
           <span className="hidden sm:inline text-muted-foreground">Compare to</span>
           {(["prev", "ly"] as const).map((c) => (
-            <button key={c} onClick={() => setCmp(c)} className={cn("rounded-full border px-3 py-1 font-medium", cmp === c ? "border-[#29A9E1] bg-[#136386] text-white" : "border-[#E5E7EB] bg-white dark:border-white/10 dark:bg-transparent")}>{c === "prev" ? "Previous period" : "Last year"}</button>
+            <button key={c} onClick={() => setCmp(c)} className={cn("rounded-full border px-3 py-1 font-medium", cmp === c ? "border-[#29A9E1] bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "border-[#E5E7EB] bg-white dark:border-white/10 dark:bg-transparent")}>{c === "prev" ? "Previous period" : "Last year"}</button>
           ))}
         </span></>),
     compare_table: (<><Panel title="Compare periods" sub="▲ up · ▼ down · ● no change / no data · hover a figure for details · faint line = last year" testId="v7-compare">
@@ -251,7 +251,7 @@ export default function V7Dashboard({ audience, slots }: { audience: "office" | 
           <Panel title="Monthly revenue (R thousands)" sub={`paid, last 12 months · faint bars = ${ghostLabel.toLowerCase()}`} className="lg:col-span-2" testId="v7-revenue">
             <div className="mb-1 flex justify-end gap-1 text-xs" data-testid="v7-rev-toggle">
               {([["prev", "Prev"], ["lm", "Last month"], ["ly", "Last year"]] as const).map(([k, l]) => (
-                <button key={k} onClick={() => setRevCmp(k)} className={cn("rounded-full border px-2 py-0.5", revCmp === k ? "border-[#29A9E1] bg-[#136386] text-white" : "border-[#E5E7EB] bg-white dark:border-white/10 dark:bg-transparent")}>{l}</button>
+                <button key={k} onClick={() => setRevCmp(k)} className={cn("rounded-full border px-2 py-0.5", revCmp === k ? "border-[#29A9E1] bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "border-[#E5E7EB] bg-white dark:border-white/10 dark:bg-transparent")}>{l}</button>
               ))}
             </div>
             {revData.every((r) => !r.current && !r.ghost) ? <EmptyNote text="No paid invoices in the last 12 months yet" action="Invoices" to="/admin/invoices" /> : <div className="h-56">

@@ -235,7 +235,7 @@ export default function LeadAssignDialog({ leadId, onClose }: { leadId: string |
                       {JOB_TYPES.map((t) => {
                         const on = types.includes(t.v);
                         return <button key={t.v} type="button" aria-pressed={on} onClick={() => setTypes(on ? types.filter((x) => x !== t.v) : [...types, t.v])}
-                          className={`h-9 rounded-full border px-3 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "bg-background"}`}>{t.l}</button>;
+                          className={`h-9 rounded-full border px-3 text-sm ${on ? "border-primary bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "bg-background"}`}>{t.l}</button>;
                       })}
                     </div>
                   </div>

@@ -476,7 +476,7 @@
 .home-kpi-label { font-size: 14px; font-weight: 500; color: #3f5f78; }
 .home-kpi-value { font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .home-kpi-sub { font-size: 12px; line-height: 1.4; color: #4e6d86; }
-.home-kpi.is-solid { background: #136386; border-color: #29A9E1; color: #fff; box-shadow: 0 8px 20px rgba(19, 99, 134, .28); }
+.home-kpi.is-solid { background: #1689C4; border-color: #29A9E1; color: #fff; box-shadow: 0 8px 20px rgba(19, 99, 134, .28); }
 .home-kpi.is-solid .home-kpi-label, .home-kpi.is-solid .home-kpi-sub { color: rgba(255, 255, 255, .92); }
 @media (max-width: 1023px) { .home-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home-kpi-value { font-size: 24px; } }
 @media (max-width: 380px) { .home-kpi { padding: 12px; min-height: 88px; } .home-kpi-value { font-size: 22px; } }

@@ -145,7 +145,7 @@ function HouseDrawerInner({ house, money, photos, docs, showDocs, phases, onClos
           <div><Label>Notes</Label><Textarea rows={3} value={f.notes || ""} onChange={(e) => set("notes", e.target.value || null)} /></div>
           <div className="flex justify-end gap-2 pb-4">
             <Button variant="outline" onClick={onClose}>Cancel</Button>
-            <Button onClick={save} disabled={saving} className="bg-[#136386] hover:bg-[#125C7D]">{saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}Save</Button>
+            <Button onClick={save} disabled={saving} className="bg-[#1689C4] hover:bg-[#125C7D]">{saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}Save</Button>
           </div>
         </div>
         </PanelErrorBoundary>

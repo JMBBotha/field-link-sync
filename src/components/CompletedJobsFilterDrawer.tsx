@@ -242,7 +242,7 @@ const CompletedJobsFilterDrawer = ({
                       variant={datePreset === preset.value ? "default" : "outline"}
                       className={cn(
                         "cursor-pointer text-xs px-2.5 py-1",
-                        datePreset === preset.value && "bg-primary text-primary-foreground"
+                        datePreset === preset.value && "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground"
                       )}
                       onClick={() => applyDatePreset(datePreset === preset.value ? null : preset.value)}
                     >

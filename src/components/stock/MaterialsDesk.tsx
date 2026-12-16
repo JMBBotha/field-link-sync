@@ -264,7 +264,7 @@ export function MaterialsDeskLive({ companyId }: { companyId: string }) {
 
 const DESK_CSS = `
 .materials-desk { border-radius: 19px; padding: 12px; background: rgba(255,255,255,.86); color: #1d3a54; box-shadow: inset 0 0 0 1px rgba(186,214,236,.45); }
-.materials-hero { background: #136386; color: #fff; border-radius: 14px; padding: 12px 14px; }
+.materials-hero { background: #2B3138; color: #fff; border-radius: 14px; padding: 12px 14px; }
 .materials-hero span, .materials-hero small { display: block; }
 .materials-hero b { display: block; font-size: 32px; letter-spacing: -.4px; line-height: 1.1; }
 .materials-hero small { opacity: .92; font-size: 12px; margin-top: 4px; }
@@ -278,12 +278,12 @@ const DESK_CSS = `
 .materials-save { min-height: 44px; grid-column: 1 / -1; border: 0; border-radius: 10px; background: #C2410C; color: #fff; font-weight: 700; }
 .materials-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .materials-filters button { min-height: 36px; border-radius: 999px; border: 1px solid rgba(41,169,225,.55); background: #fff; color: #1d3a54; font-weight: 700; font-size: 12px; padding: 4px 10px; }
-.materials-filters button[aria-pressed="true"] { background: #136386; color: #fff; border-color: #29A9E1; }
+.materials-filters button[aria-pressed="true"] { background: #29A9E1; color: #2B3138; } border-color: #29A9E1; }
 .materials-note, .materials-error { font-size: 13px; }
 .materials-error { color: #9a3412; font-weight: 700; }
 .dark .materials-desk { background: rgba(10,22,38,.96); color: #f2f7fc; }
 .dark .materials-lines small, .dark .materials-form label, .dark .materials-note { color: #d5e4f2; }
 .dark .materials-form input, .dark .materials-form select, .dark .materials-filters button { background: #102033; color: #f2f7fc; border-color: rgba(186,214,236,.35); }
-.dark .materials-filters button[aria-pressed="true"] { background: #136386; color: #fff; }
+.dark .materials-filters button[aria-pressed="true"] { background: #29A9E1; color: #2B3138; } }
 @media (max-width: 640px) { .materials-form { grid-template-columns: 1fr; } }
 `;

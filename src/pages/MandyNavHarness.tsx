@@ -75,7 +75,7 @@ export default function MandyNavHarness() {
 
   return (
     <div data-testid="mandy-nav-harness" data-route={route} style={{ minHeight: "100vh", background: "#F3F6FA" }}>
-      <header style={{ background: "#136386", color: "#fff", minHeight: 56, display: "flex", alignItems: "center", padding: "0 16px", fontWeight: 700 }}>
+      <header style={{ background: "#2B3138", color: "#fff", minHeight: 56, display: "flex", alignItems: "center", padding: "0 16px", fontWeight: 700 }}>
         Field Lynk
       </header>
       <main style={{ padding: 16, maxWidth: 880 }}>

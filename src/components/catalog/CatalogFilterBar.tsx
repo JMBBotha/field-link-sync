@@ -108,7 +108,7 @@ function ChipGroup({
         onClick={() => onChange("__all__")}
         className={`px-2 py-0.5 rounded-full text-xs font-medium transition-colors border ${
           value === "__all__"
-            ? "bg-primary text-primary-foreground border-primary"
+            ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground border-primary"
             : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
         }`}
       >
@@ -120,7 +120,7 @@ function ChipGroup({
           onClick={() => onChange(value === opt.value ? "__all__" : opt.value)}
           className={`px-2 py-0.5 rounded-full text-xs font-medium transition-colors border ${
             value === opt.value
-              ? "bg-primary text-primary-foreground border-primary"
+              ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground border-primary"
               : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
           }`}
         >
@@ -282,21 +282,21 @@ const CatalogFilterBar = ({
           <div className="flex border rounded-md overflow-hidden shrink-0">
             <button
               onClick={() => onViewModeChange("grid")}
-              className={`p-1.5 transition-colors ${viewMode === "grid" ? "bg-primary text-primary-foreground" : "bg-muted/50 text-muted-foreground hover:bg-muted"}`}
+              className={`p-1.5 transition-colors ${viewMode === "grid" ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "bg-muted/50 text-muted-foreground hover:bg-muted"}`}
               title="Grid view"
             >
               <LayoutGrid className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={() => onViewModeChange("list")}
-              className={`p-1.5 transition-colors ${viewMode === "list" ? "bg-primary text-primary-foreground" : "bg-muted/50 text-muted-foreground hover:bg-muted"}`}
+              className={`p-1.5 transition-colors ${viewMode === "list" ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "bg-muted/50 text-muted-foreground hover:bg-muted"}`}
               title="List view"
             >
               <List className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={() => onViewModeChange("grouped")}
-              className={`p-1.5 transition-colors ${viewMode === "grouped" ? "bg-primary text-primary-foreground" : "bg-muted/50 text-muted-foreground hover:bg-muted"}`}
+              className={`p-1.5 transition-colors ${viewMode === "grouped" ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "bg-muted/50 text-muted-foreground hover:bg-muted"}`}
               title="Group by category"
             >
               <FolderTree className="h-3.5 w-3.5" />

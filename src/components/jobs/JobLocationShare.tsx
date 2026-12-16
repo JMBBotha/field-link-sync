@@ -92,7 +92,7 @@ export default function JobLocationShare() {
             </div>
             {notStarted && s.nudge && <p className="rounded-lg bg-amber-100 px-2 py-1.5 font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">Heading to {name}? Tap Start trip.</p>}
             {notStarted && i === 0 && (
-              <Button className="h-14 w-full rounded-xl bg-[#136386] text-base font-semibold text-white shadow-md hover:bg-[#125C7D]" onClick={() => manual(t.kind, id, "start_trip")} data-testid="start-trip">
+              <Button className="h-14 w-full rounded-xl bg-[#1689C4] text-base font-semibold text-white shadow-md hover:bg-[#125C7D]" onClick={() => manual(t.kind, id, "start_trip")} data-testid="start-trip">
                 <Navigation className="mr-2 h-5 w-5" /> Start trip
               </Button>
             )}

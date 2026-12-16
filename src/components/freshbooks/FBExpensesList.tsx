@@ -97,7 +97,7 @@ const FBExpensesList = () => {
             key={cat}
             onClick={() => setCategoryFilter(cat)}
             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-              categoryFilter === cat ? "bg-primary text-primary-foreground" : "bg-slate-500 text-white hover:bg-slate-600"
+              categoryFilter === cat ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "bg-slate-500 text-white hover:bg-slate-600"
             }`}
           >
             {cat}

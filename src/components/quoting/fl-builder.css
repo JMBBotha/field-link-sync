@@ -7,6 +7,6 @@
 .fl-builder .fl-preview-toggle[aria-pressed="true"]{box-shadow:0 0 0 3px rgba(41,169,225,.16)}
 .fl-builder .fl-preview-pane{background:var(--fl-pane);border:1px solid var(--fl-pane-bd);color:var(--fl-tx);box-shadow:0 18px 50px rgba(41,169,225,.12)}
 .dark .fl-builder .fl-preview-pane{box-shadow:0 24px 60px rgba(0,0,0,.4)}
-.fl-builder .option1-add-unit{background:linear-gradient(180deg,#157098,#136386 55%,#125C7D);color:#fff;border-color:transparent;border-radius:999px}
+.fl-builder .option1-add-unit{background:linear-gradient(180deg,#157098,#1689C4 55%,#125C7D);color:#fff;border-color:transparent;border-radius:999px}
 .fl-builder .option1-add-secondary{border-radius:999px}
 .fl-chosen-flash{outline:2px solid #29A9E1;outline-offset:-2px;background:#E8F6FD!important;transition:background .3s}

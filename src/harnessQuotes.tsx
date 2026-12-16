@@ -36,7 +36,7 @@ function QuotesHarness() {
   const [channel, setChannel] = useState("email");
   return (
     <main className="v8-scope min-h-screen bg-background p-3 sm:p-6" data-testid="quotes-pdf-harness">
-      <p className="mb-3 rounded-lg bg-[#136386] px-3 py-2 text-sm font-semibold text-white">
+      <p className="mb-3 rounded-lg bg-[#2B3138] px-3 py-2 text-sm font-semibold text-white">
         Demo harness, sample quotes. Nothing is downloaded and no client data is used.
       </p>
       <div className="v8-navy mb-4 px-4 py-4">

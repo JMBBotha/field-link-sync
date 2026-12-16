@@ -17,8 +17,8 @@ describe("richer-halo tablet and desktop sidebar", () => {
   const layout = src("src/components/admin/AdminLayout.tsx");
 
   it("paints option 5 on --brand-bar and leaves the rejected washes out", () => {
-    expect(css).toContain("background-color: #136386"); // solid Kasboek blue (Johan 15 Dec 2026)
-    expect(css).toContain("--brand-bar:#136386");
+    expect(css).toContain("background-color: #2B3138"); // solid Kasboek blue (Johan 15 Dec 2026)
+    expect(css).toContain("--brand-bar:#2B3138");
     expect(css).not.toContain(RICHER_HALO); // gradient removed (Johan 15 Dec 2026)
     expect(css).not.toContain("rgba(255,255,255,.055)");
     expect(css).not.toContain("rgba(255,255,255,.035)");

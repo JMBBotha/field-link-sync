@@ -171,7 +171,7 @@ function DemoPriceList({ heading, className, testId }: { heading: string; classN
         <p className="mt-1 text-xs text-slate-500">Demo — harness, not live client data. No catalogue prices.</p>
         <table className="mt-3 w-full text-left text-xs">
           <thead>
-            <tr className="bg-[#136386] text-white">
+            <tr className="bg-[#2B3138] text-white">
               <th className="px-2 py-1.5 font-semibold">Model</th>
               <th className="px-2 py-1.5 font-semibold">BTU</th>
               <th className="px-2 py-1.5 font-semibold">Note</th>

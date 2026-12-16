@@ -40,7 +40,7 @@ const section = "space-y-2 rounded-xl border border-[#29A9E1]/40 bg-white p-3";
 function SectionTitle({ n, title }: { n: string; title: string }) {
   return (
     <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0F2A44]">
-      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#136386] px-1.5 text-xs font-bold text-white">{n}</span>
+      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#29A9E1] px-1.5 text-xs font-bold text-[#2B3138]">{n}</span>
       {title}
     </h3>
   );

@@ -21,7 +21,7 @@ export default function PriceListSheetHarness() {
   return (
     <div className="min-h-[100dvh] bg-[#e8f4fc]" data-testid="pricelist-sheet-harness">
       <div
-        className="pointer-events-none fixed inset-x-0 top-0 z-[400] flex items-end justify-between bg-[#136386] px-5 pb-1.5 text-[13px] font-semibold text-white"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[400] flex items-end justify-between bg-[#2B3138] px-5 pb-1.5 text-[13px] font-semibold text-white"
         style={{ height: IPHONE_14_TOP }}
         data-testid="demo-status-bar"
       >

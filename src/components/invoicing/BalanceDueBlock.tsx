@@ -115,7 +115,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
             {!val && <span className="mt-1 block text-xs text-muted-foreground">{edit === "due" ? "No date set: due on completion. Tap above to pick one." : "Tap above to pick a date."}</span>}
           </label>
           <div className="flex flex-wrap items-center gap-2">
-            <button disabled={busy || (edit === "install" && !val)} onClick={() => save()} className="min-h-10 rounded-xl bg-[#136386] px-4 py-1.5 font-semibold text-white disabled:opacity-50">Save</button>
+            <button disabled={busy || (edit === "install" && !val)} onClick={() => save()} className="min-h-10 rounded-xl bg-[#1689C4] px-4 py-1.5 font-semibold text-white disabled:opacity-50">Save</button>
             <button onClick={() => setEdit(null)} className="min-h-10 rounded-xl border bg-white px-4 py-1.5">Cancel</button>
             {edit === "due" && b.due_manual && <button disabled={busy} onClick={() => save("")} className="min-h-10 rounded-xl border bg-white px-3 py-1.5">Back to on completion</button>}
             {edit === "due" && onRecordPayment && !closed && b.balance > 0.005 && <button type="button" data-testid="edit-row-add-payment" onClick={() => { setEdit(null); onRecordPayment(); }} className="ml-auto min-h-10 rounded-xl bg-[#F7941D] px-4 py-1.5 font-semibold text-white hover:bg-[#e08310]">+ Add payment</button>}
@@ -126,7 +126,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
         <div data-testid="reminder-alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#F5C2C3] bg-[#FDECEC] px-3 py-2 text-sm text-[#8A1F23] dark:border-red-400/40 dark:bg-red-500/15 dark:text-red-100">
           <AlertTriangle className="h-4 w-4" />Still unpaid {b.days ?? 2} days after completion.
           <span className="w-full text-xs sm:ml-auto sm:w-auto">Send a friendly reminder now.</span>
-          <button type="button" data-testid="reminder-send-now" onClick={() => setRemind(true)} className="min-h-11 rounded-xl bg-[#136386] px-3 py-1.5 font-semibold text-white">Send reminder now</button>
+          <button type="button" data-testid="reminder-send-now" onClick={() => setRemind(true)} className="min-h-11 rounded-xl bg-[#1689C4] px-3 py-1.5 font-semibold text-white">Send reminder now</button>
         </div>)}
       <SendReminderDialog open={remind} onOpenChange={setRemind} initialId={b.invoice_id} invoices={[{ id: b.invoice_id, invoice_number: b.invoice_number, grand_total: Number(b.total) || 0, amount_due: b.balance }]} onDone={refresh} />
       <PaymentReminderDialog followupId={b.followup_id} open={preview} onOpenChange={setPreview} onSent={refresh} />

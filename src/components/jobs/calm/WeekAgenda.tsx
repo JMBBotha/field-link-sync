@@ -28,7 +28,7 @@ export default function WeekAgenda({ days, today, jobs, open, onOpen, onMove, no
         <div className="break-words text-[14px] font-semibold leading-tight">{j.title || "Job"}</div>
         <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
           <span className="min-w-0 flex-1 truncate">{j.place || ""}</span>
-          {j.assignee && <span title={j.assignee} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#136386] text-[11px] font-bold text-white">{initials(j.assignee)}</span>}
+          {j.assignee && <span title={j.assignee} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#29A9E1] text-[11px] font-bold text-[#2B3138] dark:bg-[#136386] dark:text-white">{initials(j.assignee)}</span>}
         </div>
       </button>
       {!booked && (

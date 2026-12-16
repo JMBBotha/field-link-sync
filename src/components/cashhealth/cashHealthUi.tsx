@@ -49,7 +49,7 @@ export function Pick<T extends string>({ value, options, onChange, ariaLabel, cl
 export const Btn = ({ children, onClick, variant = "primary", disabled, className, testId }: { children: ReactNode; onClick?: () => void; variant?: "primary" | "outline" | "ghost"; disabled?: boolean; className?: string; testId?: string }) => (
   <button type="button" data-testid={testId} disabled={disabled} onClick={onClick}
     className={cn("inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition disabled:opacity-50",
-      variant === "primary" && "bg-[#136386] text-white hover:bg-[#125C7D]",
+      variant === "primary" && "bg-[#1689C4] text-white hover:bg-[#125C7D]",
       variant === "outline" && "border border-border bg-card text-ink hover:border-[#29a9e1]",
       variant === "ghost" && "text-[#157098] hover:bg-sky-50 dark:hover:bg-sky-950/40", className)}>{children}</button>
 );

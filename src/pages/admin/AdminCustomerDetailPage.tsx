@@ -518,7 +518,7 @@ const AdminCustomerDetailPage = () => {
       )}
 
       {/* Header: name, contact, quick actions, money */}
-      <div className="rounded-2xl bg-[#136386] dark:bg-[#2B3138] p-4 text-white sm:p-5">
+      <div className="rounded-2xl bg-[#2B3138] dark:bg-[#2B3138] p-4 text-white sm:p-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -596,7 +596,7 @@ const AdminCustomerDetailPage = () => {
           <div className="flex gap-1.5 flex-wrap items-center text-xs" data-testid="site-filter">
             <span className="text-muted-foreground">Site:</span>
             {[{ id: "all", label: "All" }, ...locations].map((l: any) => (
-              <button key={l.id} type="button" onClick={() => setSite(l.id)} className={cn("rounded-full px-2.5 py-1", site === l.id ? "bg-[#136386] text-white" : "bg-card border")}>{l.label || l.address || "Site"}</button>))}
+              <button key={l.id} type="button" onClick={() => setSite(l.id)} className={cn("rounded-full px-2.5 py-1", site === l.id ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "bg-card border")}>{l.label || l.address || "Site"}</button>))}
           </div>
         )}
       </div>
@@ -841,7 +841,7 @@ const AdminCustomerDetailPage = () => {
                 </div>
                 <div className="flex flex-col items-center text-center gap-3">
                   <Avatar className="h-20 w-20">
-                    <AvatarFallback className="bg-[#136386] text-white text-xl font-bold">
+                    <AvatarFallback className="bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white text-xl font-bold">
                       {getInitials(customer.first_name, customer.last_name, customer.company_name)}
                     </AvatarFallback>
                   </Avatar>

@@ -40,7 +40,7 @@ export default function AddJobPhotosButton({ leadId, defaultType = "before" }: {
       <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Photo type">
         {TYPES.map((t) => (
           <button key={t.v} type="button" role="radio" aria-checked={type === t.v} onClick={() => setType(t.v)}
-            className={`min-h-[40px] rounded-lg border text-sm font-semibold ${type === t.v ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border"}`}>
+            className={`min-h-[40px] rounded-lg border text-sm font-semibold ${type === t.v ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground border-primary" : "bg-background border-border"}`}>
             {t.label}
           </button>
         ))}
