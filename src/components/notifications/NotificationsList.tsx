@@ -11,7 +11,8 @@ import CallRecordingPlayer from "@/components/calls/CallRecordingPlayer";
 import InvoiceApprovalActions from "@/components/invoicing/InvoiceApprovalActions";
 import { ACCEPT_ALERT_TYPE, SEND_BLOCKED_TYPE } from "@/lib/invoiceSendApproval";
 import { groupNotifications } from "./groupNotifications";
-import { SECTION_PREVIEW, groupIntoSections, type SectionKey } from "./notificationSections";
+import { SECTION_PREVIEW, groupIntoSections, sectionOf, type SectionKey } from "./notificationSections";
+import { applyBellFilter, bellActionLabel, type BellFilter } from "@/lib/bellActions";
 import { canMarkRead, getFollowUpIds, markFollowUpDone, requiresFollowUp } from "./notificationFollowUp";
 import { applicantNotice, type SignupApplicant } from "@/lib/applicantNotice";
 import { NOTE_MAX, resolutionLabel, resolutionNoteText } from "./notificationResolve";
@@ -247,7 +248,9 @@ const NotificationsList = ({
 
   const handledView = filter === "handled";
   const visible = handledView ? handled : notifications;
-  const sections = useMemo(() => groupIntoSections(notifications), [notifications]);
+  // Design 12: All / Needs action / Money on the open list; the #302 sections stay as they are.
+  const [bellFilter, setBellFilter] = useState<BellFilter>("all");
+  const sections = useMemo(() => groupIntoSections(applyBellFilter(notifications, bellFilter, (n: Notification) => sectionOf(n))), [notifications, bellFilter]);
   const toggleSet = <T,>(set: Set<T>, k: T) => { const n = new Set(set); n.has(k) ? n.delete(k) : n.add(k); return n; };
 
   const saveSection = (ids: string[]) => {
@@ -410,6 +413,14 @@ const NotificationsList = ({
                               <span className="ml-2 text-amber-600 dark:text-amber-500">Needs follow-up</span>
                             )}
                           </p>
+                          {!handledView && notification.type !== ACCEPT_ALERT_TYPE && bellActionLabel(notification.type, sectionOf(notification)) && (
+                            <span role="button" tabIndex={0} data-testid="notif-action"
+                              className="mt-2 inline-flex min-h-9 items-center rounded-full bg-[#1E6FBF] px-3 text-xs font-semibold text-white hover:bg-[#185c9e]"
+                              onClick={(e) => { e.stopPropagation(); openNotification(notification); }}
+                              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openNotification(notification); } }}>
+                              {bellActionLabel(notification.type, sectionOf(notification))}
+                            </span>
+                          )}
                           {notification.type === ACCEPT_ALERT_TYPE && !notification.read && (notification.metadata?.invoice_id || notification.related_id) && (
                             <InvoiceApprovalActions className="mt-2 flex flex-wrap gap-1"
                               invoiceId={notification.metadata?.invoice_id || notification.related_id!}
@@ -645,6 +656,23 @@ const NotificationsList = ({
             </div>
             ) : (
             <div data-testid="notif-sections">
+              <div className="flex gap-1 border-b px-3 py-2" role="group" aria-label="Show" data-testid="notif-filters">
+                {([{ key: "all", label: "All" }, { key: "action", label: "Needs action" }, { key: "money", label: "Money" }] as const).map((f) => {
+                  const n = applyBellFilter(notifications, f.key, (n: Notification) => sectionOf(n)).length;
+                  return (
+                    <button key={f.key} type="button" aria-pressed={bellFilter === f.key} onClick={() => setBellFilter(f.key)} data-testid={`notif-filter-${f.key}`}
+                      className={`min-h-9 shrink-0 rounded-full px-3 text-xs font-semibold ${bellFilter === f.key ? "bg-[#1E6FBF] text-white" : "bg-muted text-foreground/80 hover:bg-accent"}`}>
+                      {f.label}<span className="ml-1 opacity-70">{n}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {sections.length === 0 && (
+                <div className="px-4 py-8 text-center text-sm text-muted-foreground" data-testid="notif-filter-empty">
+                  {bellFilter === "money" ? "No payment or invoice alerts open." : "Nothing waiting on you right now."}
+                  <button type="button" className="ml-1 font-semibold text-primary" onClick={() => setBellFilter("all")}>Show all</button>
+                </div>
+              )}
               {sections.map((sec) => {
                 const isCollapsed = collapsed.has(sec.key);
                 const all = showAll.has(sec.key);
