@@ -322,7 +322,7 @@ function TemplateEditorDialog({ template, canManage, onClose, onSaved }: {
               {list.map((s, i) => (canManage && mode === "edit") ? (
                 <Card key={`${s.doc_kind}-${i}`} className="space-y-2 p-3" data-testid="template-section-editor">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#136386] text-xs font-bold text-white">{sectionChip(s, i)}</span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#29A9E1] text-xs font-bold text-[#2B3138]">{sectionChip(s, i)}</span>
                     <Input value={s.heading} onChange={(e) => patch(i, { heading: e.target.value })} className="h-8 font-semibold" aria-label="Section heading" />
                     <div className="flex shrink-0">
                       <Button size="icon" variant="ghost" className="h-8 w-8" disabled={i === 0} onClick={() => change(moveSection(sections, doc, i, -1))} aria-label="Move up"><ArrowUp className="h-4 w-4" /></Button>

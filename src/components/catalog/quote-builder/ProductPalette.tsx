@@ -889,7 +889,7 @@ const ProductPalette = ({
                 type="button"
                 data-testid="palette-bundles-pill"
                 className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                  bundlesVisible ? "border-primary bg-primary text-primary-foreground" : "border-primary/40 bg-primary/5 text-primary hover:bg-primary/10"
+                  bundlesVisible ? "border-primary bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "border-primary/40 bg-primary/5 text-primary hover:bg-primary/10"
                 }`}
                 onClick={() => setPipingKitsCollapsed((collapsed) => !collapsed)}
                 aria-expanded={bundlesVisible}

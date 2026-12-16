@@ -876,7 +876,7 @@ export default function EstimateBuilder({
                       <div role="tablist" className="inline-flex rounded-full p-0.5 ring-1 ring-slate-200" data-testid="pane-switch">
                         {(["preview", "pricelist", "chosen"] as const).map((m) => (
                           <button key={m} type="button" role="tab" aria-selected={paneMode === m} onClick={() => setPaneMode(m)}
-                            className={`rounded-full px-3 py-1 text-xs ${paneMode === m ? "bg-[var(--fl-b1,#136386)] text-white" : "opacity-70"}`}>
+                            className={`rounded-full px-3 py-1 text-xs ${paneMode === m ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "opacity-70"}`}>
                             {m === "preview" ? "Preview" : m === "pricelist" ? "Price list" : `Chosen (${savedPdfBasket.length})`}
                           </button>
                         ))}

@@ -132,7 +132,7 @@ export function LegacyJobsHubPage() {
         <div className="inline-flex rounded-lg border p-1">
           {viewsFor(tab).map((v) => (
             <button key={v} onClick={() => go(tab, v)} aria-pressed={view === v}
-              className={cn("inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold", view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+              className={cn("inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold", view === v ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "text-muted-foreground")}>
               {v === "cards" ? <LayoutGrid className="h-3.5 w-3.5" /> : v === "calendar" ? <CalendarDays className="h-3.5 w-3.5" /> : <Columns3 className="h-3.5 w-3.5" />}{VIEW_LABEL[v]}
             </button>
           ))}

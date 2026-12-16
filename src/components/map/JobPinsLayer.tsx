@@ -24,7 +24,7 @@ export default function JobPinsLayer({ getMap, jobs, visible, jobPath = (id) => 
       for (const j of jobs) {
         const el = document.createElement("div");
         el.setAttribute("data-job-pin", j.id);
-        el.style.cssText = "width:22px;height:22px;border-radius:6px;background:#136386;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font:700 11px sans-serif";
+        el.style.cssText = "width:22px;height:22px;border-radius:6px;background:#1689C4;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font:700 11px sans-serif";
         el.textContent = "J";
         const when = j.scheduled_for ? new Date(j.scheduled_for).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "Not booked";
         const html = `<div style="min-width:180px"><div style="font-weight:600">${esc(j.customer_name || j.title)}</div>

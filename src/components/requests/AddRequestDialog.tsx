@@ -37,7 +37,7 @@ export default function AddRequestDialog({ open, onOpenChange, onCreated }: { op
           <input className={field} placeholder="Phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
           <input className={field} placeholder="Area" value={area} onChange={(e) => setArea(e.target.value)} />
           <textarea className="min-h-24 w-full rounded-xl border p-3 text-[16px]" placeholder="What do they need?" value={text} onChange={(e) => setText(e.target.value)} />
-          <button disabled={busy || !type} onClick={save} className="min-h-12 w-full rounded-xl bg-[#136386] text-[16px] font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Add request"}</button>
+          <button disabled={busy || !type} onClick={save} className="min-h-12 w-full rounded-xl bg-[#1689C4] text-[16px] font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Add request"}</button>
         </div>
       </DialogContent>
     </Dialog>

@@ -10,7 +10,7 @@ const CT = "361bf031-9cdb-4d7f-9bde-9eb95fa4725e";
 function Page() {
   return (
     <div className="min-h-screen bg-[#F3F6FA] p-4" data-testid="harness-terms">
-      <p className="mx-auto mb-3 max-w-[820px] rounded-lg bg-[#136386] px-3 py-2 text-sm font-semibold text-white">
+      <p className="mx-auto mb-3 max-w-[820px] rounded-lg bg-[#2B3138] px-3 py-2 text-sm font-semibold text-white">
         Demo harness, sample quote. Not a live quote. Terms page as the PDF prints it.
       </p>
       <div className="mx-auto w-[820px] bg-white shadow-sm" data-testid="harness-terms-sheet">

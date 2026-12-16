@@ -42,7 +42,7 @@ export default function SalesHeartbeat({ hideRequests }: { hideRequests?: boolea
   const escFor = (id: string) => esc.find((e) => e.entity_id === id);
   return (
     <div className="space-y-3" data-testid="sales-heartbeat">
-      <section className="rounded-2xl bg-[#136386] dark:bg-[#2B3138] p-4 text-white lg:p-5">
+      <section className="rounded-2xl bg-[#1689C4] dark:bg-[#2B3138] p-4 text-white lg:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="text-[13px] font-semibold text-[#EAF6FC]">Sales heartbeat · last 24 h · {fmtRandShort(hb.openValue)} open</div>

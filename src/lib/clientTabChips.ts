@@ -98,7 +98,7 @@ export function clientTabChips(input: ClientTabInput): ClientTabChip[] {
  */
 export function clientTabChipClass(selected: boolean, chip: { weight: ChipWeight; money?: boolean }): string {
   const size = chip.weight === "heavy" ? "text-base font-semibold" : chip.weight === "mid" ? "text-sm font-semibold" : "text-sm font-normal";
-  if (selected) return `${BASE} ${size} border-transparent bg-[#136386] text-white shadow-sm`;
+  if (selected) return `${BASE} ${size} border-transparent bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white shadow-sm`;
   if (chip.weight === "heavy" && chip.money) {
     return `${BASE} ${size} border-[#F97316] bg-[#FFF7ED] text-[#C2410C] shadow-sm dark:border-orange-300/80 dark:bg-orange-500/15 dark:text-orange-100`;
   }

@@ -16,7 +16,7 @@
 .fl-qb-title{font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
 .fl-qb-pill{background:var(--qb-in);border:1px solid var(--qb-bd)}
 .fl-qb-link{color:var(--qb-b2)}.dark .fl-qb-link{color:var(--qb-b1)}
-.fl-qb-total{background:linear-gradient(180deg,#157098,#136386 55%,#125C7D);color:#fff;box-shadow:0 6px 18px rgba(41,169,225,.35)}
+.fl-qb-total{background:linear-gradient(180deg,#157098,#1689C4 55%,#125C7D);color:#fff;box-shadow:0 6px 18px rgba(41,169,225,.35)}
 .fl-qb-seg{background:var(--qb-in);border:1px solid var(--qb-bd)}
 .fl-qb-strip{background:var(--qb-card);border:1px solid var(--qb-bd)}
 .fl-qb-actions{background:var(--qb-card);border-color:var(--qb-bd)}

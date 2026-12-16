@@ -747,7 +747,7 @@ const CreateInvoicePage = ({
           <Button variant="outline" size="sm" className="hidden lg:inline-flex" onClick={() => saveInvoice("draft")} disabled={loading || !editLoaded}>
             Save Draft
           </Button>
-          <Button size="sm" className="hidden lg:inline-flex text-white" style={{ backgroundColor: "#136386" }} onClick={() => saveInvoice("sent")} disabled={loading || !editLoaded}>
+          <Button size="sm" className="hidden lg:inline-flex text-white" style={{ backgroundColor: "#1689C4" }} onClick={() => saveInvoice("sent")} disabled={loading || !editLoaded}>
             {loading && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
             Send To…
           </Button>
@@ -1070,7 +1070,7 @@ const CreateInvoicePage = ({
         <Button variant="outline" size="sm" onClick={() => saveInvoice("draft")} disabled={loading || !editLoaded}>
           Save Draft
         </Button>
-        <Button size="sm" className="text-white" style={{ backgroundColor: "#136386" }} onClick={() => saveInvoice("sent")} disabled={loading || !editLoaded}>
+        <Button size="sm" className="text-white" style={{ backgroundColor: "#1689C4" }} onClick={() => saveInvoice("sent")} disabled={loading || !editLoaded}>
           {loading && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
           Send Invoice
         </Button>

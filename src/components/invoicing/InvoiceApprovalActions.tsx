@@ -32,7 +32,7 @@ export default function InvoiceApprovalActions({ invoiceId, status = "pending", 
   };
   return (
     <div className={className ?? "flex flex-wrap gap-1"} onClick={stop} data-testid="invoice-approval-actions">
-      <Button size="sm" className="h-7 bg-[#136386] px-2 text-xs text-white hover:bg-[#125C7D]" disabled={!!busy} onClick={() => act("send")}>
+      <Button size="sm" className="h-7 bg-[#1689C4] px-2 text-xs text-white hover:bg-[#125C7D]" disabled={!!busy} onClick={() => act("send")}>
         <Send className="mr-1 h-3 w-3" />{busy === "send" ? "Sending…" : "Send invoice now"}
       </Button>
       <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={!!busy} onClick={() => act("edit")}>

@@ -19,7 +19,7 @@ export function InvoiceApprovalList({ items, now, className }: { items: InvoiceS
         {items.map((a) => (
           <li key={a.id} className="flex flex-wrap items-center gap-2 py-1.5" data-testid={`invoice-approval-${a.status}`}>
             <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold",
-              a.status === "pending" ? "bg-[#136386] text-white" : a.status === "blocked" ? "bg-[#F97316] text-white" : "bg-muted text-muted-foreground")}>
+              a.status === "pending" ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : a.status === "blocked" ? "bg-[#F97316] text-white" : "bg-muted text-muted-foreground")}>
               {a.status === "pending" ? "Accepted" : a.status === "blocked" ? "Not sent" : "On hold"}
             </span>
             <span className="min-w-0 flex-1 text-xs">

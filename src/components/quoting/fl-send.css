@@ -7,7 +7,7 @@
 .fl-send-eyebrow{font:600 10.5px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--fs-b1)}
 .fl-send-title{font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
 .fl-send-sub{color:var(--fs-mu);font-size:13.5px;line-height:1.45}
-.fl-send-total{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-weight:800;font-size:12.5px;color:#fff;background:linear-gradient(180deg,#157098,#136386 55%,#125C7D);box-shadow:0 4px 12px rgba(41,169,225,.30)}
+.fl-send-total{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-weight:800;font-size:12.5px;color:#fff;background:linear-gradient(180deg,#157098,#1689C4 55%,#125C7D);box-shadow:0 4px 12px rgba(41,169,225,.30)}
 .fl-send-card{background:var(--fs-card);border:1px solid var(--fs-bd);border-radius:16px;padding:12px}
 .fl-send-label{font:600 10px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--fs-mu);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fl-send-label b{font-family:Inter,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:0;text-transform:none;font-size:11px;color:var(--fs-ac)}
@@ -24,7 +24,7 @@ textarea.fl-send-field{height:auto!important;min-height:88px;padding-top:10px}
 .fl-sbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;font-weight:800;font-size:14.5px;white-space:nowrap;border:1px solid transparent;transition:background .2s,box-shadow .2s,transform .1s;cursor:pointer;color:#fff}
 .fl-sbtn:active:not(:disabled){transform:scale(.98)}
 .fl-sbtn:disabled{cursor:default}
-.fl-sbtn.is-idle{background:linear-gradient(180deg,#157098,#136386 55%,#125C7D);box-shadow:0 6px 18px rgba(41,169,225,.35)}
+.fl-sbtn.is-idle{background:linear-gradient(180deg,#157098,#1689C4 55%,#125C7D);box-shadow:0 6px 18px rgba(41,169,225,.35)}
 .fl-sbtn.is-idle:disabled{opacity:.45;box-shadow:none}
 .fl-sbtn.is-busy,.fl-sbtn.is-slow{background:linear-gradient(180deg,#FB923C,#F97316 55%,#EA580C);box-shadow:0 6px 18px rgba(249,115,22,.35);opacity:1}
 .fl-sbtn.is-slow{animation:flsPulse 1.6s infinite}

@@ -105,7 +105,7 @@ export function MultiDayPickerView({ days, onDaysChange, techId, date, isAdmin, 
           <button key={o.label} type="button" role="radio" aria-checked={multi === o.k} disabled={disabled}
             onClick={() => set(o.k ? Math.max(2, days) : 1)} data-testid={o.k ? "days-multi" : "days-single"}
             className={cn("h-10 rounded-lg border text-sm font-medium transition-colors",
-              multi === o.k ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-muted")}>
+              multi === o.k ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground border-primary" : "bg-background border-border hover:bg-muted")}>
             {o.label}
           </button>
         ))}
@@ -118,7 +118,7 @@ export function MultiDayPickerView({ days, onDaysChange, techId, date, isAdmin, 
                 <button key={q.key} type="button" disabled={disabled} onClick={() => choose(q.pick)} data-testid={`days-quick-${q.key}`}
                   aria-pressed={active(q.pick)}
                   className={cn("h-8 rounded-full border px-3 text-xs font-medium transition-colors",
-                    active(q.pick) ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-muted")}>
+                    active(q.pick) ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground border-primary" : "bg-background border-border hover:bg-muted")}>
                   {q.label}
                 </button>
               ))}

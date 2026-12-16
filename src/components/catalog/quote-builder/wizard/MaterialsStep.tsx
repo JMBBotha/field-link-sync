@@ -362,7 +362,7 @@ function MaterialPicker({
         {MATERIAL_CATEGORIES.map((c) => (
           <button
             key={c.key}
-            className={`px-2 py-0.5 rounded text-xs transition-colors ${category === c.key ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-accent"}`}
+            className={`px-2 py-0.5 rounded text-xs transition-colors ${category === c.key ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "bg-muted hover:bg-accent"}`}
             onClick={() => setCategory(c.key)}
           >
             {c.label}

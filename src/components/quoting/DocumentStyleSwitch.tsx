@@ -80,7 +80,7 @@ export default function DocumentStyleSwitch({ companyId, onPicked }: { companyId
             className={
               "h-7 rounded-full px-3 text-xs font-semibold transition " +
               (on
-                ? "bg-primary text-primary-foreground"
+                ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground"
                 : "text-ink-secondary hover:bg-slate-100 hover:text-slate-800")
             }
           >

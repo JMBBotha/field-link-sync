@@ -94,7 +94,7 @@ export default function AdminRequestsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-3 p-3 lg:p-5" data-testid="requests-page">
       <PageHeaderCard eyebrow="Requests" title="Every request, one place" subtitle="Sort it, contact the client within 2 working hours, then assign or schedule."
-        actions={<button onClick={() => setAdding(true)} data-testid="add-request" className="rounded-xl bg-[#136386] px-4 py-3 text-[16px] font-semibold text-white">+ Add request</button>} />
+        actions={<button onClick={() => setAdding(true)} data-testid="add-request" className="rounded-xl bg-[#1689C4] px-4 py-3 text-[16px] font-semibold text-white">+ Add request</button>} />
       <div className="flex gap-2 overflow-x-auto pb-1" role="tablist">
         {chips.map((c) => (
           <button key={c.k} role="tab" aria-selected={filter === c.k} onClick={() => setFilter(c.k)}

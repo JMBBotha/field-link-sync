@@ -120,7 +120,7 @@ const EquipmentList = ({ customerId, onSelectEquipment, compact = false }: Equip
         <Button
           size="sm"
           className="h-8 rounded-full"
-          style={{ backgroundColor: '#136386', color: '#FFFFFF' }}
+          style={{ backgroundColor: '#1689C4', color: '#FFFFFF' }}
           onClick={() => setShowForm(true)}
         >
           <Plus className="h-3.5 w-3.5 mr-1" />

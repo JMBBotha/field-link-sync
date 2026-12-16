@@ -33,7 +33,7 @@ function JobSteps({ assignmentStatus, jobStatus }: { assignmentStatus: string; j
     <ol className="grid grid-cols-4 gap-1" aria-label="Job progress" data-testid="job-steps">
       {steps.map((s, i) => (
         <li key={s} className={cn("rounded-md px-1 py-1 text-center text-xs font-semibold",
-          i < done ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>{s}</li>
+          i < done ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "bg-muted text-muted-foreground")}>{s}</li>
       ))}
     </ol>
   );

@@ -185,7 +185,7 @@ export default function V8PipelineBoard() {
         <div className="text-xs font-semibold text-muted-foreground">Lead → Quoted → Accepted → Job booked → Invoiced → Paid</div>
         <div className="ml-auto inline-flex rounded-md border p-0.5" role="group" aria-label="Lane" data-testid="v8-lane">
           {(["all", "sales", "service"] as const).map((k) => (
-            <button key={k} onClick={() => setLane(k)} className={"rounded px-2.5 py-1 text-xs font-medium " + (lane === k ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>{k === "all" ? "All" : LANE_META[k].label}</button>
+            <button key={k} onClick={() => setLane(k)} className={"rounded px-2.5 py-1 text-xs font-medium " + (lane === k ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "text-muted-foreground")}>{k === "all" ? "All" : LANE_META[k].label}</button>
           ))}
         </div>
         <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} /> Hide test records{hide && hiddenN ? ` (${hiddenN})` : ""}</label>

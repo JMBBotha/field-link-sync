@@ -42,9 +42,9 @@ export default function JobProgressPanel({ steps, onMarkDone, busy, markLabel }:
       <ul className="mt-4 space-y-1" data-testid="job-checklist">
         {steps.map((s) => (
           <li key={s.key} className={cn("flex min-h-11 items-center gap-3 rounded-xl px-2", s.current && "bg-sky-50 dark:bg-sky-500/10")}>
-            <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border", s.done ? "border-[#29A9E1] bg-[#136386] text-white" : "border-slate-300")}>{s.done && <Check className="h-4 w-4" />}</span>
+            <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border", s.done ? "border-[#29A9E1] bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "border-slate-300")}>{s.done && <Check className="h-4 w-4" />}</span>
             <span className={cn("min-w-0 flex-1 text-[14px]", s.done && "text-slate-400 line-through")}>{s.label}</span>
-            {s.current && <span className="rounded-md bg-[#136386] px-2 py-0.5 text-xs font-semibold text-white">Now</span>}
+            {s.current && <span className="rounded-md bg-[#F5C400] px-2 py-0.5 text-xs font-semibold text-[#2B3138] dark:bg-[#136386] dark:text-white">Now</span>}
             {!s.wired && !s.done && <span className="text-xs text-slate-400">Set elsewhere</span>}
           </li>
         ))}

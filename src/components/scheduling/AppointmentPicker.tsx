@@ -208,7 +208,7 @@ const AppointmentPicker = ({ value, onChange, showAgentPicker = true, assignment
                 className={cn(
                   "h-10 rounded-lg text-xs font-medium border transition-all relative",
                   selected
-                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                    ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground border-primary shadow-sm"
                     : busy
                     ? "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 hover:bg-red-100"
                     : "bg-background border-border hover:bg-muted text-foreground"

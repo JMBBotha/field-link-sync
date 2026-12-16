@@ -51,7 +51,7 @@ export function PaymentReminderDialog({ followupId, invoiceId, open, onOpenChang
             <iframe title="Email preview" srcDoc={html} className="h-[520px] w-full rounded-xl border bg-[#eef3f9]" />
             <div className="flex flex-wrap justify-end gap-2">
               <button onClick={() => onOpenChange(false)} className="rounded-xl border bg-white px-4 py-2">Cancel</button>
-              <button disabled={busy} onClick={send} className="rounded-xl bg-[#136386] px-4 py-2 font-semibold text-white">{busy ? "Sending…" : "Send reminder"}</button>
+              <button disabled={busy} onClick={send} className="rounded-xl bg-[#1689C4] px-4 py-2 font-semibold text-white">{busy ? "Sending…" : "Send reminder"}</button>
             </div>
           </div>)}
       </DialogContent>

@@ -83,7 +83,7 @@ export function ClientActivity({ customerId, companyId, quotes, jobs }: { custom
     <div data-testid="client-activity">
       <div className="flex gap-2 mb-3">
         <Input value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addNote()} placeholder="Add a note…" className="rounded-xl" />
-        <Button onClick={addNote} disabled={saving || !note.trim()} className="rounded-xl bg-[#136386] hover:bg-[#125C7D] text-white">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add"}</Button>
+        <Button onClick={addNote} disabled={saving || !note.trim()} className="rounded-xl bg-[#1689C4] hover:bg-[#125C7D] text-white">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add"}</Button>
       </div>
       {isLoading ? <p className="text-sm text-muted-foreground py-6 text-center">Loading activity…</p>
         : items.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">No calls, emails or notes yet.</p>

@@ -601,7 +601,7 @@ const ProposalBuilder = ({
               Convert to Invoice
             </Button>
           )}
-          <Button size="sm" className="text-white" style={{ backgroundColor: "#136386" }} onClick={() => saveProposal("sent")} disabled={loading}>
+          <Button size="sm" className="text-white" style={{ backgroundColor: "#1689C4" }} onClick={() => saveProposal("sent")} disabled={loading}>
             {loading && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
             Send To…
           </Button>
@@ -883,7 +883,7 @@ const ProposalBuilder = ({
         <Button variant="outline" size="sm" onClick={() => saveProposal("draft")} disabled={loading}>
           Save Draft
         </Button>
-        <Button size="sm" className="text-white" style={{ backgroundColor: "#136386" }} onClick={() => saveProposal("sent")} disabled={loading}>
+        <Button size="sm" className="text-white" style={{ backgroundColor: "#1689C4" }} onClick={() => saveProposal("sent")} disabled={loading}>
           {loading && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
           Send Proposal
         </Button>

@@ -261,7 +261,7 @@ export default function QuoteBuilderPopup({ open, onClose, products, bundles, on
               key={i}
               className={cn(
                 "flex items-center gap-1.5 px-2 py-1.5 rounded text-xs transition-colors whitespace-nowrap min-h-[36px] sm:min-h-[28px]",
-                i === currentStep && "bg-primary text-primary-foreground font-medium",
+                i === currentStep && "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground font-medium",
                 i < currentStep && "text-primary cursor-pointer hover:bg-accent",
                 i > currentStep && "text-muted-foreground"
               )}
@@ -271,7 +271,7 @@ export default function QuoteBuilderPopup({ open, onClose, products, bundles, on
               <span className={cn(
                 "flex items-center justify-center h-5 w-5 rounded-full text-xs font-bold border shrink-0",
                 i === currentStep && "bg-primary-foreground text-primary border-transparent",
-                i < currentStep && "bg-primary text-primary-foreground border-transparent",
+                i < currentStep && "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground border-transparent",
                 i > currentStep && "border-muted-foreground/30"
               )}>
                 {i < currentStep ? <Check className="h-3 w-3" /> : i + 1}

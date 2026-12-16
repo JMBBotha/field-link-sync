@@ -497,7 +497,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
               return (
                 <button key={t.key} type="button" role="tab" aria-selected={on} data-testid={`quotes-tab-${t.key}`} onClick={() => setTab(t.key)}
                   className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 px-3 text-[14px] font-semibold lg:rounded-none lg:border-b-2 lg:bg-transparent",
-                    on ? "rounded-xl bg-[#136386] text-white lg:border-[#29A9E1] lg:text-[#14324d] dark:lg:text-white" : "rounded-xl bg-white text-slate-600 ring-1 ring-slate-200 lg:border-transparent lg:ring-0 dark:bg-card dark:text-slate-300 dark:ring-white/10")}>
+                    on ? "rounded-xl bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white lg:border-[#29A9E1] lg:text-[#14324d] dark:lg:text-white" : "rounded-xl bg-white text-slate-600 ring-1 ring-slate-200 lg:border-transparent lg:ring-0 dark:bg-card dark:text-slate-300 dark:ring-white/10")}>
                   {t.label}
                   <span className={cn("rounded-md px-1.5 text-[12px] tabular-nums", on ? "bg-white/10 lg:bg-sky-100 lg:text-[#157098]" : "bg-slate-100 dark:bg-white/10")}>{tabCounts[t.key]}</span>
                 </button>
@@ -507,7 +507,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
           <div className="inline-flex shrink-0 self-start rounded-xl bg-white p-1 ring-1 ring-slate-200 dark:bg-card dark:ring-white/10" role="group" aria-label="Whose quotes" data-testid="quotes-who">
             {([false, true] as const).map((v) => (
               <button key={String(v)} type="button" aria-pressed={mine === v} onClick={() => setMine(v)}
-                className={cn("min-h-11 rounded-lg px-4 text-[14px] font-semibold lg:min-h-9", mine === v ? "bg-[#136386] text-white" : "text-slate-600 dark:text-slate-300")}>
+                className={cn("min-h-11 rounded-lg px-4 text-[14px] font-semibold lg:min-h-9", mine === v ? "bg-[#29A9E1] text-[#2B3138] dark:bg-[#136386] dark:text-white" : "text-slate-600 dark:text-slate-300")}>
                 {v ? "My quotes" : "Everyone"}
               </button>
             ))}

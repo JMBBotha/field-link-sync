@@ -202,7 +202,7 @@ export default function PipelineBoard({ view }: { view: "cards" | "stages" }) {
         )}
         <div className="inline-flex rounded-md border p-0.5">
           {(["all", "sales", "service"] as const).map((k) => (
-            <button key={k} onClick={() => setLane(k)} className={cn("rounded px-2.5 py-1 text-xs font-medium", lane === k ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+            <button key={k} onClick={() => setLane(k)} className={cn("rounded px-2.5 py-1 text-xs font-medium", lane === k ? "bg-[#29A9E1] text-[#2B3138] dark:bg-primary dark:text-primary-foreground" : "text-muted-foreground")}>
               {k === "all" ? "All" : LANE_META[k].label}
             </button>
           ))}
