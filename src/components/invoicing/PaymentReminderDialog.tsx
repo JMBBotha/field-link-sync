@@ -42,7 +42,7 @@ export function PaymentReminderDialog({ followupId, invoiceId, open, onOpenChang
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto" data-testid="reminder-preview">
-        <DialogHeader><DialogTitle className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#1590D6]" />Payment reminder preview</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#157098]" />Payment reminder preview</DialogTitle></DialogHeader>
         {!pre ? <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin" /></div> : (
           <div className="space-y-3 text-sm">
             <div className="text-muted-foreground">To <b className="text-foreground">{pre.to}</b> · nothing is sent until you press Send.</div>
@@ -51,7 +51,7 @@ export function PaymentReminderDialog({ followupId, invoiceId, open, onOpenChang
             <iframe title="Email preview" srcDoc={html} className="h-[520px] w-full rounded-xl border bg-[#eef3f9]" />
             <div className="flex flex-wrap justify-end gap-2">
               <button onClick={() => onOpenChange(false)} className="rounded-xl border bg-white px-4 py-2">Cancel</button>
-              <button disabled={busy} onClick={send} className="rounded-xl bg-[#1AA7EC] px-4 py-2 font-semibold text-white">{busy ? "Sending…" : "Send reminder"}</button>
+              <button disabled={busy} onClick={send} className="rounded-xl bg-[#136386] px-4 py-2 font-semibold text-white">{busy ? "Sending…" : "Send reminder"}</button>
             </div>
           </div>)}
       </DialogContent>

@@ -21,7 +21,7 @@ export default function ReassignRequestsBanner({ onOpen }: { onOpen: (leadId: st
         {data.map((r) => (
           <li key={r.id} className="flex items-center justify-between gap-2">
             <span className="min-w-0 truncate">{(r.customer_name || "Lead").trim()} · from {(r.requested_by_name || "sales").trim()}</span>
-            <button onClick={() => onOpen(r.lead_id)} className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#1590D6] shadow-sm dark:bg-background">Review</button>
+            <button onClick={() => onOpen(r.lead_id)} className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#157098] shadow-sm dark:bg-background">Review</button>
           </li>
         ))}
       </ul>

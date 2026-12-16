@@ -19,7 +19,7 @@ function InvoiceSample() {
   const money = (n: number) => formatRand(n);
   return (
     <section className="min-h-screen bg-[#F3F6FA] p-4" data-testid="harness-invoice">
-      <p className="mb-3 rounded-lg bg-[#3D9BE8] px-3 py-2 text-sm font-semibold text-white">Demo harness, sample data. Not a live invoice.</p>
+      <p className="mb-3 rounded-lg bg-[#136386] px-3 py-2 text-sm font-semibold text-white">Demo harness, sample data. Not a live invoice.</p>
       <div className="mx-auto max-w-2xl space-y-3">
         <section className="rounded-2xl bg-white p-5 text-center shadow-sm" data-testid="client-amount-due">
           <p className="text-sm font-medium text-muted-foreground">Amount due now</p>
@@ -42,7 +42,7 @@ function InvoiceSample() {
 function PaymentSample() {
   return (
     <section className="min-h-screen bg-[#F3F6FA] p-4" data-testid="harness-payment">
-      <p className="mb-3 rounded-lg bg-[#3D9BE8] px-3 py-2 text-sm font-semibold text-white">Demo harness, sample payment checks.</p>
+      <p className="mb-3 rounded-lg bg-[#136386] px-3 py-2 text-sm font-semibold text-white">Demo harness, sample payment checks.</p>
       <div className="mx-auto max-w-md space-y-3 rounded-2xl bg-white p-5 shadow-sm">
         <p className="text-sm font-bold">Record payment · INV-SAMPLE · outstanding R 8 591,53</p>
         <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800" data-testid="payment-guard" role="alert">{PAYMENT_OVERPAY_MESSAGE}</p>
@@ -57,7 +57,7 @@ function PaymentSample() {
 function ProposalSample() {
   return (
     <section className="min-h-screen bg-[#F3F6FA] p-4" data-testid="harness-proposal">
-      <p className="mb-3 rounded-lg bg-[#3D9BE8] px-3 py-2 text-sm font-semibold text-white">Demo harness, sample accepted quote. Pay by EFT.</p>
+      <p className="mb-3 rounded-lg bg-[#136386] px-3 py-2 text-sm font-semibold text-white">Demo harness, sample accepted quote. Pay by EFT.</p>
       <div className="mx-auto flex max-w-md flex-col items-center rounded-2xl border-t-4 border-t-emerald-500 bg-emerald-50 p-6">
         <h3 className="text-lg font-bold text-emerald-800">Quote accepted</h3>
         <div className="mt-3 w-full" data-testid="no-payfast">
@@ -75,7 +75,7 @@ function ProposalSample() {
 function ShortageSample() {
   return (
     <section className="min-h-screen bg-[#F3F6FA] p-4" data-testid="harness-shortage">
-      <p className="mb-3 rounded-lg bg-[#3D9BE8] px-3 py-2 text-sm font-semibold text-white">Demo harness, sample stock alert. No prices.</p>
+      <p className="mb-3 rounded-lg bg-[#136386] px-3 py-2 text-sm font-semibold text-white">Demo harness, sample stock alert. No prices.</p>
       <article className="mx-auto max-w-md rounded-2xl border border-amber-300 bg-white p-5 shadow-sm" data-testid="shortage-alert">
         <p className="text-xs font-bold uppercase tracking-wide text-amber-800">In-app alert</p>
         <h2 className="mt-1 text-lg font-bold text-ink">Stock short</h2>

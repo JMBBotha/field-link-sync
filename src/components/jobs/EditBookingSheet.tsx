@@ -49,7 +49,7 @@ export default function EditBookingSheet({ open, onOpenChange, booking, perms, o
           {!notesOnly && !f.service && <p className="text-xs text-muted-foreground">You can change the date, time and notes. Ask an admin to change the service or address.</p>}
           <div className="flex justify-end gap-2 pt-1">
             <Button variant="outline" className="min-h-11" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button className="min-h-11 bg-[#1590D6]" disabled={saving} onClick={save} data-testid="eb-save">{saving ? "Saving…" : "Save"}</Button>
+            <Button className="min-h-11 bg-[#136386]" disabled={saving} onClick={save} data-testid="eb-save">{saving ? "Saving…" : "Save"}</Button>
           </div>
         </div>
       </DialogContent>

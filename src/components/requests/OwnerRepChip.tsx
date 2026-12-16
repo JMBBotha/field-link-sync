@@ -29,7 +29,7 @@ export default function OwnerRepChip({ customerId, companyId, ownerRepId, canEdi
     if (r.ok) { toast.success("Client's rep updated"); setEditing(false); setReason(""); qc.invalidateQueries(); } else toast.error(r.message || "Could not save");
   };
   return (
-    <div className="mt-2 text-sm text-[#CFE6F6]" data-testid="owner-rep">
+    <div className="mt-2 text-sm text-[#EAF6FC]" data-testid="owner-rep">
       Client's rep: <span className="font-semibold text-white">{ownerName?.trim() || "not set"}</span>
       <span className="opacity-80"> · moves go to them as an internal sale</span>
       {canEdit && !editing && <button onClick={() => setEditing(true)} className="ml-2 font-semibold text-white underline">Change</button>}

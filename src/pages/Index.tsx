@@ -43,7 +43,7 @@ const Index = () => {
 
   if (loading || authLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[#081321]"><Loader2 className="h-8 w-8 animate-spin text-[#1AA7EC]" /></div>
+      <div className="flex items-center justify-center min-h-screen bg-[#081321]"><Loader2 className="h-8 w-8 animate-spin text-[#157098]" /></div>
     );
   }
 

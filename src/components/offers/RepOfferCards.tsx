@@ -14,7 +14,7 @@ export function RepOfferCard({ offer, now = Date.now(), busy, onAccept, onPass }
   return (
     <div data-testid="rep-offer" data-state={offer.state} className="rounded-2xl bg-[#1E3A5F] p-4 text-white shadow-sm">
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded-full bg-[#3D9BEB] px-2.5 py-0.5 text-xs font-semibold">{offer.job_type}</span>
+        <span className="rounded-full bg-[#29A9E1] px-2.5 py-0.5 text-xs font-semibold">{offer.job_type}</span>
         <span className="text-xs text-white/70">{ago(offer.offered_at, now)}</span>
       </div>
       <p className="mt-2 flex items-center gap-1.5 text-lg font-semibold"><MapPin className="h-4 w-4" />{offer.area}</p>

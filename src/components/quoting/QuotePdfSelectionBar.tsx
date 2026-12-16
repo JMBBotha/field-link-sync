@@ -41,7 +41,7 @@ export default function QuotePdfSelectionBar({
   return (
     <div
       data-testid="quotes-selection-bar"
-      className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#3D9BEB] px-3 py-2 text-white"
+      className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#136386] px-3 py-2 text-white"
     >
       <div className="min-w-0">
         <p className="break-words text-sm text-white/90">

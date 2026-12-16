@@ -42,22 +42,22 @@ export default function SalesHeartbeat({ hideRequests }: { hideRequests?: boolea
   const escFor = (id: string) => esc.find((e) => e.entity_id === id);
   return (
     <div className="space-y-3" data-testid="sales-heartbeat">
-      <section className="rounded-2xl bg-[#0081F4] dark:bg-[#0B1A2E] p-4 text-white lg:p-5">
+      <section className="rounded-2xl bg-[#136386] dark:bg-[#2B3138] p-4 text-white lg:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="text-[13px] font-semibold text-[#CFE6F6]">Sales heartbeat · last 24 h · {fmtRandShort(hb.openValue)} open</div>
+            <div className="text-[13px] font-semibold text-[#EAF6FC]">Sales heartbeat · last 24 h · {fmtRandShort(hb.openValue)} open</div>
             <h2 className="text-[20px] font-semibold">{hb.flatline ? "Flatline: nothing has moved" : hb.strength < 0.7 ? "Weak pulse: items stalling" : "Heartbeat healthy"}</h2>
           </div>
           <button type="button" data-testid="hb-pulse" onClick={() => navigate(isSalesRep ? "/admin/my-appointments" : "/admin/requests?filter=new_sale")} className="min-h-11 rounded-xl px-2 text-right hover:bg-white/10 active:opacity-80" title="Sales leads in the last 7 days answered within the contact limit">
-            <div className="text-[13px] text-[#CFE6F6]">Leads answered in time · 7 days</div>
+            <div className="text-[13px] text-[#EAF6FC]">Leads answered in time · 7 days</div>
             <div className="text-[25px] font-semibold">{hb.pulse.pct == null ? "–" : `${hb.pulse.pct}%`}</div>
-            <div className="text-[13px] text-[#CFE6F6]">{hb.pulse.answered} of {hb.pulse.total} · open →</div>
+            <div className="text-[13px] text-[#EAF6FC]">{hb.pulse.answered} of {hb.pulse.total} · open →</div>
           </button>
         </div>
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="mt-2 h-10 w-full" aria-label={`Heartbeat: ${hb.beats.length} actions, ${last}`}>
           <polyline fill="none" stroke={hb.flatline ? "#FF8A80" : "#fff"} strokeWidth="2" points={pts} />
         </svg>
-        <div className="mb-3 flex justify-between text-[13px] text-[#CFE6F6]"><span>24 h ago</span><span>{hb.beats.length} actions · {last}</span><span>now</span></div>
+        <div className="mb-3 flex justify-between text-[13px] text-[#EAF6FC]"><span>24 h ago</span><span>{hb.beats.length} actions · {last}</span><span>now</span></div>
         {hb.flatline && <button type="button" role="alert" data-testid="hb-flatline-go" onClick={() => (hb.next ? navigate(hb.next.next.to) : document.querySelector("[data-testid=hb-next-card]")?.scrollIntoView({ behavior: "smooth", block: "center" }))}
           className="mb-3 block min-h-11 w-full rounded-lg bg-[#C62828] px-3 py-2 text-left text-[13px] font-semibold hover:bg-[#B71C1C] active:opacity-80">No sales actions while {hb.items.length} items wait. {hb.next ? `Open the first: ${hb.next.title} →` : "Pick up the next step below."}</button>}
         <div className="flex gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-8 lg:overflow-visible">{hb.stages.map((s) => <StageTile key={s.key} s={s} items={hb.items} onClick={() => navigate(stageHref(s.key, isSalesRep))} />)}</div>
@@ -94,7 +94,7 @@ function StageTile({ s, items, onClick }: { s: HbStage; items: HbItem[]; onClick
   // Solid tints (Johan 15:54): translucent red over the navy gradient read as purple. Stalled = amber, overdue 2x+ the limit = red.
   const state = s.stalled ? (worst >= 2 ? "red" : "amber") : s.close ? "soon" : "ok";
   const tone = state === "red" ? "border-red-400 bg-[#7A1F1F]" : state === "amber" ? "border-amber-400 bg-[#5C4310]" : state === "soon" ? "border-amber-300/70 bg-white/10" : "border-white/20 bg-white/10";
-  const sub = state === "red" ? "text-red-200" : state === "amber" ? "text-amber-200" : "text-[#CFE6F6]";
+  const sub = state === "red" ? "text-red-200" : state === "amber" ? "text-amber-200" : "text-[#EAF6FC]";
   const bar = state === "red" ? "bg-red-300" : state === "amber" || state === "soon" ? "bg-amber-300" : "bg-white";
   return (
     <button onClick={onClick} className={`min-w-[116px] rounded-xl border p-2.5 text-left ${tone}`} data-stage={s.key} data-state={state}>

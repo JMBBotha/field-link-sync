@@ -23,7 +23,7 @@ const showLinked = q.get("linked") === "1";
 if (theme === "dark") document.documentElement.classList.add("dark");
 const img = (c: string) => `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='${c}'/></svg>`;
 const shot = (title: string, sky: string, wall: string) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="${sky}"/><polygon points="40,190 200,70 360,190" fill="#3D9BEB"/><rect x="80" y="190" width="240" height="150" fill="${wall}"/><rect x="165" y="250" width="70" height="90" fill="#0F1B2A"/><text x="200" y="40" text-anchor="middle" font-size="22" font-family="sans-serif" fill="#0F1B2A">${title}</text></svg>`)}`;
+  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="${sky}"/><polygon points="40,190 200,70 360,190" fill="#29A9E1"/><rect x="80" y="190" width="240" height="150" fill="${wall}"/><rect x="165" y="250" width="70" height="90" fill="#0F1B2A"/><text x="200" y="40" text-anchor="middle" font-size="22" font-family="sans-serif" fill="#0F1B2A">${title}</text></svg>`)}`;
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false, enabled: false } } });
 const empty = state === "empty";
 qc.setQueryData(["dispatchable-techs", "co"], [{ id: "t1", name: "Demo Tech A" }, { id: "t2", name: "Demo Tech B" }]);
@@ -50,7 +50,7 @@ function LinkedDemo() {
     <div className="min-h-screen bg-background pb-8 text-foreground" data-testid="job-linked-harness">
       <div className="v8-bar-hdr p-4 text-white font-semibold" style={{ background: "var(--v8-bar)" }}>{tech ? "Job sheet" : "Job"} · Mark Le Grange</div>
       <div className="space-y-4 p-4">
-        <p className="rounded-lg px-3 py-2 text-sm font-semibold text-white" style={{ background: "#3D9BEB" }} data-testid="linked-demo-banner">
+        <p className="rounded-lg px-3 py-2 text-sm font-semibold text-white" style={{ background: "#136386" }} data-testid="linked-demo-banner">
           Demo harness. Sample photos, not a live job. {theme === "dark" ? "Dark mode." : "Light mode."} {tech ? "Technician view." : "Admin job page."}
         </p>
         <Card className="rounded-2xl"><CardContent className="p-4 text-sm">

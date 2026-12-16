@@ -56,7 +56,7 @@ export default function V8SectionTabs({ section }: { section: SectionKey }) {
         <nav className="mx-auto mb-1 flex max-w-6xl gap-1 overflow-x-auto px-4 pt-3 md:px-6" role="tablist" data-testid={`section-tabs-${section}`}>
           {tabs.map((t) => (
             <button key={t.label} role="tab" type="button" aria-selected={isOn(t)} onClick={() => navigate(t.path + (t.search ? `?${t.search}` : ""))}
-              className={cn("h-8 shrink-0 whitespace-nowrap rounded-lg px-3 text-sm font-semibold", isOn(t) ? "bg-[#1590d6] text-white" : "text-muted-foreground hover:bg-muted")}>{t.label}</button>
+              className={cn("h-8 shrink-0 whitespace-nowrap rounded-lg px-3 text-sm font-semibold", isOn(t) ? "bg-[#136386] text-white" : "text-muted-foreground hover:bg-muted")}>{t.label}</button>
           ))}
         </nav>
       )}

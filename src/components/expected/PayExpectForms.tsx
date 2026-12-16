@@ -113,7 +113,7 @@ export function ProjectExpectForm({
       )}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <Save label="Save project rule" onClick={onSave} />
-        <button type="button" onClick={onClear} style={{ minHeight: 44, padding: "8px 14px", borderRadius: 10, border: "1px solid #3D9BE8", background: "#fff", color: "#1d3a54", fontWeight: 700 }}>
+        <button type="button" onClick={onClear} style={{ minHeight: 44, padding: "8px 14px", borderRadius: 10, border: "1px solid #29A9E1", background: "#fff", color: "#1d3a54", fontWeight: 700 }}>
           Use automatic
         </button>
       </div>

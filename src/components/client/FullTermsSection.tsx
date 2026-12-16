@@ -29,10 +29,10 @@ export default function FullTermsSection({ banking, profile }: { banking?: unkno
       {list.map((s, i) => (
         <div key={i}>
           <div className="flex items-center gap-2 border-b border-slate-200 pb-1">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1AA7EC] text-xs font-bold text-white">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#136386] text-xs font-bold text-white">
               {String(start + i + 1).padStart(2, "0")}
             </span>
-            <h4 className="text-xs font-bold uppercase tracking-wide text-[#1AA7EC]">{s.heading || "Terms"}</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wide text-[#157098]">{s.heading || "Terms"}</h4>
           </div>
           <div className="mt-1.5 space-y-1.5">
             {s.items.map((it, j) => (

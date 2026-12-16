@@ -382,7 +382,7 @@ const ClientProposalView = () => {
       {preview && token && <Suspense fallback={null}><StaffPreviewBar token={token} allowEdit={staffCanEdit} /></Suspense>}
       <main className="max-w-4xl mx-auto p-3 md:p-8 space-y-4 md:space-y-6">
         {bundleToken && (
-          <a href={`/quote/all/${encodeURIComponent(bundleToken)}`} className="inline-block text-sm text-[#0B4FA8] underline print:hidden">← Back to all quotes</a>
+          <a href={`/quote/all/${encodeURIComponent(bundleToken)}`} className="inline-block text-sm text-[#157098] underline print:hidden">← Back to all quotes</a>
         )}
         {isVariation && token && !preview && (
           <VariationResponseCard token={token} status={quote.status} summary={quote.variation_summary ?? null}
@@ -395,12 +395,12 @@ const ClientProposalView = () => {
             <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-muted-foreground">{customerName} · Quote {quote.quote_number}</p>
-                <p className="text-xl font-extrabold text-[#0B4FA8]">{fmtR(Number(quote.total) || 0)} <span className="text-xs font-medium text-muted-foreground">incl. VAT</span></p>
+                <p className="text-xl font-extrabold text-[#157098]">{fmtR(Number(quote.total) || 0)} <span className="text-xs font-medium text-muted-foreground">incl. VAT</span></p>
                 {quote.valid_until && <p className="text-xs text-muted-foreground">Valid until {new Date(quote.valid_until).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })}</p>}
               </div>
               <div className="flex gap-2">
                 {hasAlternatives && (
-                  <Button variant="outline" className="h-11 rounded-xl text-[#0B4FA8]" onClick={openCompare}>Compare brands</Button>
+                  <Button variant="outline" className="h-11 rounded-xl text-[#157098]" onClick={openCompare}>Compare brands</Button>
                 )}
                 <Button className="h-11 flex-1 sm:flex-none rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold" onClick={() => goTo(acceptRef.current)}>
                   <CheckCircle className="h-4 w-4 mr-2" /> Accept quote
@@ -506,7 +506,7 @@ const ClientProposalView = () => {
                 <Input value={changePhone} onChange={(e) => setChangePhone(e.target.value)} placeholder="Best number to reach you (optional)" className="rounded-xl" inputMode="tel" />
                 <div className="flex justify-end gap-2">
                   <Button variant="ghost" onClick={() => setShowChanges(false)} disabled={submitting}>Cancel</Button>
-                  <Button onClick={handleRequestChanges} disabled={submitting} className="bg-[#0B4FA8] hover:bg-[#0B4FA8]/90 text-white rounded-lg">
+                  <Button onClick={handleRequestChanges} disabled={submitting} className="bg-[#136386] hover:bg-[#136386]/90 text-white rounded-lg">
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <MessageSquare className="h-4 w-4 mr-2" />}
                     Send request
                   </Button>
@@ -547,7 +547,7 @@ const ClientProposalView = () => {
                 Accept quote · {fmtR(Number(quote.total) || 0)}
               </Button>
               <div className="flex items-center justify-center gap-4">
-                <Button size="sm" variant="outline" className="h-8 text-xs text-[#0B4FA8]" onClick={() => { setShowChanges(true); setTimeout(() => goTo(changesRef.current), 50); }}>
+                <Button size="sm" variant="outline" className="h-8 text-xs text-[#157098]" onClick={() => { setShowChanges(true); setTimeout(() => goTo(changesRef.current), 50); }}>
                   Ask for changes
                 </Button>
                 <button type="button" onClick={handleDecline} disabled={submitting} className="text-xs text-muted-foreground underline">Decline</button>
@@ -606,10 +606,10 @@ const ClientProposalView = () => {
           <div className="max-w-4xl mx-auto px-3 py-2 flex items-center gap-2">
             <div className="min-w-0 flex-1 leading-tight">
               <div className="text-xs text-muted-foreground">Total incl. VAT</div>
-              <b className="text-[#0B4FA8] text-sm">{fmtR(Number(quote.total) || 0)}</b>
+              <b className="text-[#157098] text-sm">{fmtR(Number(quote.total) || 0)}</b>
             </div>
             {hasAlternatives && (
-              <Button variant="outline" className="h-11 px-3 rounded-xl text-[#0B4FA8] text-sm" onClick={openCompare}>Compare brands</Button>
+              <Button variant="outline" className="h-11 px-3 rounded-xl text-[#157098] text-sm" onClick={openCompare}>Compare brands</Button>
             )}
             <Button onClick={() => goTo(acceptRef.current)} disabled={submitting} className="h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
               <CheckCircle className="h-4 w-4 mr-1.5" /> Accept

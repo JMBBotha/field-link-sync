@@ -19,7 +19,7 @@ const Switch = React.forwardRef<
     className={cn(
       "peer inline-flex h-[28px] w-[52px] min-h-[28px] min-w-[52px] max-h-[28px] shrink-0 cursor-pointer items-center rounded-full p-[3px] transition-colors",
       "data-[state=checked]:bg-[#1F4E73] data-[state=unchecked]:bg-[#D0D5DC]",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D9BEB] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#29A9E1] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       "disabled:cursor-not-allowed disabled:opacity-50",
       className,
     )}

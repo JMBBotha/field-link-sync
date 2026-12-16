@@ -17,8 +17,8 @@ describe("richer-halo tablet and desktop sidebar", () => {
   const layout = src("src/components/admin/AdminLayout.tsx");
 
   it("paints option 5 on --brand-bar and leaves the rejected washes out", () => {
-    expect(css).toContain("background-color: #0081F4"); // solid Kasboek blue (Johan 15 Dec 2026)
-    expect(css).toContain("--brand-bar:#0081F4");
+    expect(css).toContain("background-color: #136386"); // solid Kasboek blue (Johan 15 Dec 2026)
+    expect(css).toContain("--brand-bar:#136386");
     expect(css).not.toContain(RICHER_HALO); // gradient removed (Johan 15 Dec 2026)
     expect(css).not.toContain("rgba(255,255,255,.055)");
     expect(css).not.toContain("rgba(255,255,255,.035)");
@@ -105,6 +105,6 @@ describe("sidebar bottom-corner fix (Johan 15 Dec 2026)", () => {
     expect(side).not.toMatch(/data-testid="v8-create-lead"[^>]*title="Create lead"/);
   });
   it("uses a solid darker blue in dark mode", () => {
-    expect(css).toContain(".dark .v8-richer-halo { background-color: #0B1A2E; }");
+    expect(css).toContain(".dark .v8-richer-halo { background-color: #2B3138; }");
   });
 });

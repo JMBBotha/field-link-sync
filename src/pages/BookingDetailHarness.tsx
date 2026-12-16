@@ -38,7 +38,7 @@ export default function BookingDetailHarness() {
   const shot = params.get("shot") || "page";
   return (
     <div className="min-h-screen bg-[#eef6fb] text-[#0F1B2A]" data-testid="booking-harness">
-      <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: "#3D9BEB" }}>
+      <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: "#136386" }}>
         <b>Booking</b>
         <small className="text-[11px] font-semibold">Demo — harness, not live client data</small>
       </header>

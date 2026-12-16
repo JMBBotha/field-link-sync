@@ -18,15 +18,15 @@ const CHROME = [
 
 /** Old bar fills that made the header, footer, sidebar and search feel like different blues. */
 const OLD_BAR_FILLS = [
-  "dark:bg-[#0b1a2e]",
+  "dark:bg-[#2b3138]",
   "dark:from-[#070e1a]",
-  "dark:via-[#153258]",
+  "dark:via-[#3A4048]",
   "dark:to-[#08111f]",
-  "dark:from-[#0b1a2e]",
+  "dark:from-[#2b3138]",
   "dark:to-[#08111f]",
-  "bg-[#1590D6]",
-  "from-[#1AA7EC]",
-  "to-[#1590D6]",
+  "bg-[#29A9E1]",
+  "from-[#29A9E1]",
+  "to-[#29A9E1]",
   "border-[#006699]",
   "from-slate-800",
   "to-slate-900",
@@ -41,20 +41,20 @@ describe("brand-bar chrome tokens", () => {
   const theme = src("src/hooks/useTheme.ts");
 
   it("defines one bar colour per mode and aliases the V8 bar tokens to it", () => {
-    expect(css).toContain("--brand-bar:#0081F4");
-    expect(css).toContain("--brand-bar-hover:#2F86D1");
-    expect(css).toContain("--brand-bar-active:#2F86D1");
-    expect(css).toContain("--brand-bar-bd:#2F86D1");
+    expect(css).toContain("--brand-bar:#136386");
+    expect(css).toContain("--brand-bar-hover:#125C7D");
+    expect(css).toContain("--brand-bar-active:#125C7D");
+    expect(css).toContain("--brand-bar-bd:#125C7D");
     expect(css).toContain("--brand-bar-pill:rgba(255,255,255,.15)");
     expect(css).toContain("--brand-bar-pill-hover:rgba(255,255,255,.25)");
-    expect(css).toMatch(/\.dark\{[^}]*--brand-bar:#0B1A2E/s);
-    expect(css).toMatch(/\.dark\{[^}]*--brand-bar-hover:#153258/s);
+    expect(css).toMatch(/\.dark\{[^}]*--brand-bar:#2B3138/s);
+    expect(css).toMatch(/\.dark\{[^}]*--brand-bar-hover:#3A4048/s);
     expect(css).toMatch(/\.dark\{[^}]*--brand-bar-bd:#1F3550/s);
     expect(css).toContain("--v8-bar:var(--brand-bar)");
     expect(css).toContain("--v8-top:var(--brand-bar)");
     expect(css).toContain("--v8-bar-bd:var(--brand-bar-bd)");
-    expect(BRAND_BAR.light).toBe("#0081F4");
-    expect(BRAND_BAR.dark).toBe("#0B1A2E");
+    expect(BRAND_BAR.light).toBe("#136386");
+    expect(BRAND_BAR.dark).toBe("#2B3138");
   });
 
   it("paints the header, tabs, halo, status-bar strip and iPhone theme-color from the token", () => {
@@ -62,11 +62,11 @@ describe("brand-bar chrome tokens", () => {
     expect(css).not.toContain(".dark .v8-bar-hdr{background:var(--v8-top)!important");
     expect(css).toContain(".v8-tabs{background:var(--brand-bar)");
     expect(css).not.toContain(".dark .v8-tabs{background:var(--v8-side)");
-    expect(css).toContain("background-color: #0081F4"); // sidebar solid Kasboek blue since 15 Dec 2026; header, tabs, footer keep --brand-bar
+    expect(css).toContain("background-color: #136386"); // sidebar solid Kasboek blue since 15 Dec 2026; header, tabs, footer keep --brand-bar
     expect(css).toContain("body::before{content:\"\";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--brand-bar)");
-    expect(css).not.toContain("background:#3D9BEB;z-index:2147483000");
-    expect(html).toContain('<meta name="theme-color" content="#0081F4"');
-    expect(html).toContain('setAttribute("content", "#0B1A2E")');
+    expect(css).not.toContain("background:#29A9E1;z-index:2147483000");
+    expect(html).toContain('<meta name="theme-color" content="#136386"');
+    expect(html).toContain('setAttribute("content", "#2B3138")');
     expect(theme).toContain("syncThemeColor");
     expect(theme).toContain('getPropertyValue("--brand-bar")');
   });

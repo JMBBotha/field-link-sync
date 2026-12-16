@@ -103,10 +103,10 @@ export default function ClientAdjustQuote({ token, defaultName, onEditingChange,
       <CardContent className="p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="font-semibold text-foreground flex items-center gap-2"><SlidersHorizontal className="h-4 w-4 text-[#0B4FA8]" /> {hasAlternatives ? "Compare brands & adjust" : "Adjust your quote"}</h3>
+            <h3 className="font-semibold text-foreground flex items-center gap-2"><SlidersHorizontal className="h-4 w-4 text-[#157098]" /> {hasAlternatives ? "Compare brands & adjust" : "Adjust your quote"}</h3>
             <p className="text-xs text-muted-foreground">{hasAlternatives ? "See the same size in other brands, or remove a room. " : "Remove a room you don't need. "}Each price includes that room's full installation.</p>
           </div>
-          {!open && <Button size="sm" variant="outline" className="text-[#0B4FA8]" onClick={() => setOpen(true)}>{hasAlternatives ? "Compare" : "Adjust"}</Button>}
+          {!open && <Button size="sm" variant="outline" className="text-[#157098]" onClick={() => setOpen(true)}>{hasAlternatives ? "Compare" : "Adjust"}</Button>}
         </div>
         {data.pending && (
           <div className="rounded-lg bg-amber-50 text-amber-800 text-sm p-3 dark:bg-amber-500/15 dark:text-amber-100">
@@ -130,7 +130,7 @@ export default function ClientAdjustQuote({ token, defaultName, onEditingChange,
                       <div className="text-xs text-muted-foreground">Installation & extras for this room: {fmtZAR(Number(l.install_per_unit))}{Number(l.quantity) > 1 ? " each" : ""}</div>
                     </div>
                     {removed ? (
-                      <Button size="sm" variant="ghost" className="h-8 text-[#0B4FA8]" onClick={() => pick(l.item_id, l.product_id ?? null)}><Undo2 className="h-4 w-4 mr-1" /> Keep</Button>
+                      <Button size="sm" variant="ghost" className="h-8 text-[#157098]" onClick={() => pick(l.item_id, l.product_id ?? null)}><Undo2 className="h-4 w-4 mr-1" /> Keep</Button>
                     ) : (
                       <Button size="sm" variant="ghost" className="h-8 text-destructive" onClick={() => remove(l.item_id)} aria-label={`Remove ${l.area_name || l.name}`}><Trash2 className="h-4 w-4 mr-1" /> Remove</Button>
                     )}
@@ -142,11 +142,11 @@ export default function ClientAdjustQuote({ token, defaultName, onEditingChange,
                         const diff = o.unit_price - Number(l.unit_price);
                         return (
                           <button key={o.product_id ?? "orig"} type="button" role="radio" aria-checked={active} onClick={() => pick(l.item_id, o.product_id)}
-                            className={`w-full text-left rounded-lg border px-3 py-2 text-sm flex items-center gap-2 ${active ? "border-[#0B4FA8] bg-blue-50" : "hover:bg-blue-50/50"}`}>
-                            <span className={`h-4 w-4 shrink-0 rounded-full border flex items-center justify-center ${active ? "bg-[#0B4FA8] border-[#0B4FA8]" : ""}`}>{active && <Check className="h-3 w-3 text-white" />}</span>
+                            className={`w-full text-left rounded-lg border px-3 py-2 text-sm flex items-center gap-2 ${active ? "border-[#29A9E1] bg-blue-50" : "hover:bg-blue-50/50"}`}>
+                            <span className={`h-4 w-4 shrink-0 rounded-full border flex items-center justify-center ${active ? "bg-[#136386] border-[#29A9E1]" : ""}`}>{active && <Check className="h-3 w-3 text-white" />}</span>
                             <span className="min-w-0 flex-1 break-words">{o.name}{o.quoted && <span className="ml-1 text-xs text-muted-foreground">(quoted)</span>}</span>
                             <span className="text-right whitespace-nowrap">
-                              <span className="block font-semibold text-[#0B4FA8]">{fmtZAR(o.unit_price)}</span>
+                              <span className="block font-semibold text-[#157098]">{fmtZAR(o.unit_price)}</span>
                               {!o.quoted && <span className={`block text-xs ${diff > 0 ? "text-amber-700" : "text-emerald-700"}`}>{diff > 0 ? "+" : "−"}{fmtZAR(Math.abs(diff))}</span>}
                             </span>
                           </button>
@@ -165,13 +165,13 @@ export default function ClientAdjustQuote({ token, defaultName, onEditingChange,
                 {changed && (<>
                   {totals.discount > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Discount</span><span>-{fmtZAR(totals.discount)}</span></div>}
                   <div className="flex justify-between"><span className="text-muted-foreground">VAT</span><span>{fmtZAR(totals.vat)}</span></div>
-                  <div className="flex justify-between font-bold text-[#0B4FA8] text-base"><span>New total incl. VAT</span><span>{fmtZAR(totals.total)}</span></div>
+                  <div className="flex justify-between font-bold text-[#157098] text-base"><span>New total incl. VAT</span><span>{fmtZAR(totals.total)}</span></div>
                 </>)}
               </div>
             )}
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => { setOpen(false); load(); }} disabled={busy}>Cancel</Button>
-              <Button onClick={submit} disabled={busy || !keptCount || !changed} className="bg-[#0B4FA8] hover:bg-[#0B4FA8]/90 text-white">
+              <Button onClick={submit} disabled={busy || !keptCount || !changed} className="bg-[#136386] hover:bg-[#136386]/90 text-white">
                 {busy && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Send for approval
               </Button>
             </div>

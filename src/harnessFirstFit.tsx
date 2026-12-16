@@ -82,7 +82,7 @@ function Screen({ dark }: { dark: boolean }) {
   const show = (name: string) => shot === "all" || shot === name;
   return (
     <div className={dark ? "dark bg-background text-foreground" : "bg-[#EEF3F8] text-foreground"}>
-      <header className="v8-bar-hdr flex h-14 items-center px-4 text-lg font-bold text-white" style={{ background: "#3D9BEB" }}>
+      <header className="v8-bar-hdr flex h-14 items-center px-4 text-lg font-bold text-white" style={{ background: "#136386" }}>
         {shot === "covers" ? "Invoices" : shot === "covered" ? "ERF 17528 · Stellenbosch Village" : shot === "skip" ? "ERF 17529 · draft skipped" : "House 32 · AVEC"}
       </header>
       <div className="mx-auto max-w-md space-y-4 p-3">

@@ -518,7 +518,7 @@ const AdminCustomerDetailPage = () => {
       )}
 
       {/* Header: name, contact, quick actions, money */}
-      <div className="rounded-2xl bg-[#0081F4] dark:bg-[#0B1A2E] p-4 text-white sm:p-5">
+      <div className="rounded-2xl bg-[#136386] dark:bg-[#2B3138] p-4 text-white sm:p-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -526,10 +526,10 @@ const AdminCustomerDetailPage = () => {
               <PinStar kind="client" id={customer.id} className="-my-2 text-white/70 hover:bg-white/15 aria-pressed:text-amber-300" />
               {customer.status === "archived" && <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">Archived</span>}
             </div>
-            <p className="mt-1 text-sm text-[#CFE6F6] break-words">
+            <p className="mt-1 text-sm text-[#EAF6FC] break-words">
               {[(customer as any).client_type && String((customer as any).client_type).replace(/^./, (c: string) => c.toUpperCase()), customerSourceLabel(customer as any), (customer as any).owner_rep_id && salesReps.find((r) => r.id === (customer as any).owner_rep_id)?.full_name && `Rep: ${salesReps.find((r) => r.id === (customer as any).owner_rep_id)?.full_name}`].filter(Boolean).join(" · ")}
             </p>
-            <p className="mt-0.5 text-sm text-[#CFE6F6] break-words">{[contactName && contactName !== headerName ? contactName : null, phone, email, fullAddress].filter(Boolean).join(" · ") || "No contact details yet"}</p>
+            <p className="mt-0.5 text-sm text-[#EAF6FC] break-words">{[contactName && contactName !== headerName ? contactName : null, phone, email, fullAddress].filter(Boolean).join(" · ") || "No contact details yet"}</p>
             <UpcomingLine customerId={customer.id} />
             <OwnerRepChip customerId={customer.id} companyId={(customer as any).company_id} ownerRepId={(customer as any).owner_rep_id} canEdit={isAdmin && !isSalesRep} />
             <div className="mt-2"><PaymentTermsChip customerId={customer.id} basis={(customer as any).payment_terms_basis} days={(customer as any).payment_terms_days} finalDays={(customer as any).final_after_days} canEdit={isAdmin && !isSalesRep} onSaved={() => qc.invalidateQueries({ queryKey: ["customer-detail", id] })} /></div>
@@ -596,7 +596,7 @@ const AdminCustomerDetailPage = () => {
           <div className="flex gap-1.5 flex-wrap items-center text-xs" data-testid="site-filter">
             <span className="text-muted-foreground">Site:</span>
             {[{ id: "all", label: "All" }, ...locations].map((l: any) => (
-              <button key={l.id} type="button" onClick={() => setSite(l.id)} className={cn("rounded-full px-2.5 py-1", site === l.id ? "bg-[#1590D6] text-white" : "bg-card border")}>{l.label || l.address || "Site"}</button>))}
+              <button key={l.id} type="button" onClick={() => setSite(l.id)} className={cn("rounded-full px-2.5 py-1", site === l.id ? "bg-[#136386] text-white" : "bg-card border")}>{l.label || l.address || "Site"}</button>))}
           </div>
         )}
       </div>
@@ -663,7 +663,7 @@ const AdminCustomerDetailPage = () => {
                           <Fragment key={inv.id}>
                           <TableRow className="cursor-pointer hover:bg-muted/50" onClick={() => openFromClient(`/admin/invoices/${inv.id}`, "invoices")}>
                             <TableCell className="font-medium">{inv.invoice_number || "—"}</TableCell>
-                            <TableCell className="min-w-[160px] max-w-[320px] text-muted-foreground text-xs">{invoiceHouseLabel(inv) && <div data-testid="invoice-house" className="font-bold text-sm text-foreground">{invoiceHouseHref(inv) ? <Link to={invoiceHouseHref(inv)!} onClick={(e) => e.stopPropagation()} data-testid="invoice-house-link" className="text-[#1590D6] hover:underline">{invoiceHouseLabel(inv)} ↗</Link> : invoiceHouseLabel(inv)}</div>}<div className="line-clamp-2 break-words" title={inv.notes || undefined}>{inv.notes || "—"}</div></TableCell>
+                            <TableCell className="min-w-[160px] max-w-[320px] text-muted-foreground text-xs">{invoiceHouseLabel(inv) && <div data-testid="invoice-house" className="font-bold text-sm text-foreground">{invoiceHouseHref(inv) ? <Link to={invoiceHouseHref(inv)!} onClick={(e) => e.stopPropagation()} data-testid="invoice-house-link" className="text-[#157098] hover:underline">{invoiceHouseLabel(inv)} ↗</Link> : invoiceHouseLabel(inv)}</div>}<div className="line-clamp-2 break-words" title={inv.notes || undefined}>{inv.notes || "—"}</div></TableCell>
                             <TableCell className="text-xs">{inv.issue_date ? format(new Date(inv.issue_date), "dd MMM yyyy") : "—"}</TableCell>
                             <TableCell className="text-xs">{inv.due_date ? format(new Date(inv.due_date), "dd MMM yyyy") : "—"}</TableCell>
                             <TableCell className="text-right font-medium">{formatRand(Number(inv.grand_total || 0))}</TableCell>
@@ -841,7 +841,7 @@ const AdminCustomerDetailPage = () => {
                 </div>
                 <div className="flex flex-col items-center text-center gap-3">
                   <Avatar className="h-20 w-20">
-                    <AvatarFallback className="bg-[#0066CC] text-white text-xl font-bold">
+                    <AvatarFallback className="bg-[#136386] text-white text-xl font-bold">
                       {getInitials(customer.first_name, customer.last_name, customer.company_name)}
                     </AvatarFallback>
                   </Avatar>
@@ -878,7 +878,7 @@ const AdminCustomerDetailPage = () => {
                         contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }}
                         formatter={(v: number) => formatRand(v)}
                       />
-                      <Bar dataKey="amount" fill="#0066CC" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="amount" fill="#29A9E1" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -981,10 +981,10 @@ const ContactRow = ({
 const MoneyTile = ({ label, value, sub, sub2, hot, onClick, action, action2, testId }: { label: string; value: string; sub?: string; sub2?: string; hot?: boolean; onClick?: () => void; action?: { label: string; onClick: () => void }; action2?: { label: string; onClick: () => void }; testId?: string }) => (
   <div data-testid={testId} className="flex min-w-0 flex-col rounded-xl border border-white/25 hover:bg-white/10">
     <button type="button" onClick={onClick} className="min-w-0 flex-1 px-2.5 py-2 text-left sm:px-3">
-      <span className="block truncate text-xs text-[#CFE6F6]">{label}</span>
+      <span className="block truncate text-xs text-[#EAF6FC]">{label}</span>
       <span className={cn("block truncate font-semibold leading-tight text-sm sm:text-lg", hot && "text-[#FFB4B6]")}>{value}</span>
       {sub && <span className="mt-0.5 inline-block rounded-full bg-[#E5484D]/30 px-2 text-[11px]">{sub}</span>}
-      {sub2 && <span className="mt-0.5 block text-[11px] text-[#CFE6F6]">{sub2}</span>}
+      {sub2 && <span className="mt-0.5 block text-[11px] text-[#EAF6FC]">{sub2}</span>}
     </button>
     {action && <button type="button" data-testid={testId ? `${testId}-add-payment` : undefined} onClick={action.onClick} className="mx-1.5 mb-1.5 min-h-11 rounded-lg bg-[#F7941D] px-1 text-xs font-semibold text-white hover:bg-[#e08310]">+ {action.label}</button>}
     {action2 && <button type="button" data-testid={testId ? `${testId}-send-reminder` : undefined} onClick={action2.onClick} className="mx-1.5 mb-1.5 min-h-11 rounded-lg border border-white/40 bg-white/10 px-1 text-xs font-semibold text-white hover:bg-white/20">{action2.label}</button>}

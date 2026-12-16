@@ -415,7 +415,7 @@ const NotificationsList = ({
                           </p>
                           {!handledView && notification.type !== ACCEPT_ALERT_TYPE && bellActionLabel(notification.type, sectionOf(notification)) && (
                             <span role="button" tabIndex={0} data-testid="notif-action"
-                              className="mt-2 inline-flex min-h-9 items-center rounded-full bg-[#1E6FBF] px-3 text-xs font-semibold text-white hover:bg-[#185c9e]"
+                              className="mt-2 inline-flex min-h-9 items-center rounded-full bg-[#136386] px-3 text-xs font-semibold text-white hover:bg-[#185c9e]"
                               onClick={(e) => { e.stopPropagation(); openNotification(notification); }}
                               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openNotification(notification); } }}>
                               {bellActionLabel(notification.type, sectionOf(notification))}
@@ -661,7 +661,7 @@ const NotificationsList = ({
                   const n = applyBellFilter(notifications, f.key, (n: Notification) => sectionOf(n)).length;
                   return (
                     <button key={f.key} type="button" aria-pressed={bellFilter === f.key} onClick={() => setBellFilter(f.key)} data-testid={`notif-filter-${f.key}`}
-                      className={`min-h-9 shrink-0 rounded-full px-3 text-xs font-semibold ${bellFilter === f.key ? "bg-[#1E6FBF] text-white" : "bg-muted text-foreground/80 hover:bg-accent"}`}>
+                      className={`min-h-9 shrink-0 rounded-full px-3 text-xs font-semibold ${bellFilter === f.key ? "bg-[#136386] text-white" : "bg-muted text-foreground/80 hover:bg-accent"}`}>
                       {f.label}<span className="ml-1 opacity-70">{n}</span>
                     </button>
                   );

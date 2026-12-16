@@ -72,9 +72,9 @@ function LeadCard({ l, now, onCall, onAssign, onOpen }: { l: CalmLead; now?: Dat
       </div>
       <div className="mt-1.5 flex flex-wrap gap-1"><LaneTag lane={l.lane} />{l.tag && <span className="rounded bg-sky-50 dark:bg-sky-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300">{l.tag}</span>}</div>
       <div className="mt-2.5 grid grid-cols-2 gap-2" onClick={(e) => e.stopPropagation()}>
-        {l.phone ? <a href={`tel:${l.phone}`} onClick={onCall} className="rounded-full bg-[#1AA7EC] py-1.5 text-center text-[13px] font-semibold text-white hover:bg-[#1590D6]">Call</a>
+        {l.phone ? <a href={`tel:${l.phone}`} onClick={onCall} className="rounded-full bg-[#136386] py-1.5 text-center text-[13px] font-semibold text-white hover:bg-[#136386]">Call</a>
           : <span className="rounded-full bg-slate-100 dark:bg-white/10 py-1.5 text-center text-[13px] text-slate-400">No number</span>}
-        <button onClick={onAssign} className="rounded-full bg-sky-50 dark:bg-sky-500/15 py-1.5 text-[13px] font-semibold text-[#1590D6] hover:bg-sky-100 dark:text-sky-300 dark:hover:bg-sky-500/25">Assign</button>
+        <button onClick={onAssign} className="rounded-full bg-sky-50 dark:bg-sky-500/15 py-1.5 text-[13px] font-semibold text-[#157098] hover:bg-sky-100 dark:text-sky-300 dark:hover:bg-sky-500/25">Assign</button>
       </div>
     </div>
   );
@@ -92,7 +92,7 @@ function Block({ b, onOpen, onDrop, compact, showEdit }: { b: CalmBlock; onOpen:
       </div>
       <div className="truncate text-[12px]">{b.title}</div>
       {b.place && <div className="truncate text-[11px] opacity-75">{b.place}</div>}
-      {showEdit && <div className="text-[11px] font-semibold text-[#1590D6]">Edit</div>}
+      {showEdit && <div className="text-[11px] font-semibold text-[#157098]">Edit</div>}
     </>
   );
   if (compact || !pos) {
@@ -132,13 +132,13 @@ export default function JobsCalmView(p: Props) {
             return (
               <div key={c.day} className={cn("min-h-[104px] space-y-1 bg-white dark:bg-card p-1.5", !c.inMonth && "bg-slate-50/70")} data-calm-month-day>
                 <button onClick={() => p.onPickDay?.(c.day)} className={cn("grid h-6 w-6 place-items-center rounded-full text-[12px] font-semibold",
-                  c.day === p.todayDay ? "bg-[#1AA7EC] text-white" : c.inMonth ? "text-slate-700 dark:text-slate-300 hover:bg-sky-50" : "text-slate-300")}>{Number(c.day.slice(8))}</button>
+                  c.day === p.todayDay ? "bg-[#136386] text-white" : c.inMonth ? "text-slate-700 dark:text-slate-300 hover:bg-sky-50" : "text-slate-300")}>{Number(c.day.slice(8))}</button>
                 {bs.slice(0, 3).map((b) => (
                   <button key={b.id} onClick={() => p.onOpenBlock(b)} className={cn("block w-full truncate rounded-md border px-1.5 py-0.5 text-left text-[11px]", BLOCK_STYLE[b.block])}>
                     {b.start !== null && <span className="font-semibold">{hhmm(b.start)} </span>}{b.title}
                   </button>
                 ))}
-                {bs.length > 3 && <button onClick={() => p.onPickDay?.(c.day)} className="text-[11px] font-semibold text-[#1590D6]">+{bs.length - 3} more</button>}
+                {bs.length > 3 && <button onClick={() => p.onPickDay?.(c.day)} className="text-[11px] font-semibold text-[#157098]">+{bs.length - 3} more</button>}
               </div>
             );
           })}
@@ -153,7 +153,7 @@ export default function JobsCalmView(p: Props) {
               return (
                 <button key={c.day} onClick={() => setPhoneDay(c.day)} className="flex flex-col items-center gap-0.5 py-1">
                   <span className={cn("grid h-7 w-7 place-items-center rounded-full text-[13px]",
-                    (phoneDay || p.todayDay) === c.day ? "bg-[#1AA7EC] font-semibold text-white" : c.inMonth ? "text-slate-700 dark:text-slate-300" : "text-slate-300")}>{Number(c.day.slice(8))}</span>
+                    (phoneDay || p.todayDay) === c.day ? "bg-[#136386] font-semibold text-white" : c.inMonth ? "text-slate-700 dark:text-slate-300" : "text-slate-300")}>{Number(c.day.slice(8))}</span>
                   <span className="flex h-1.5 gap-0.5">{kinds.map((k) => <span key={k} className={cn("h-1.5 w-1.5 rounded-full", DOTC[k])} />)}</span>
                 </button>
               );
@@ -177,7 +177,7 @@ export default function JobsCalmView(p: Props) {
       <h3 className="flex items-center justify-between text-[13px] font-semibold text-slate-500 dark:text-slate-400">Needs you <span>{p.leadsTotal}</span></h3>
       {p.leads.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-[13px] text-slate-500 dark:text-slate-400">No new leads</div>
         : p.leads.map((l) => <LeadCard key={l.id} l={l} now={p.now} onCall={() => p.onCallLead(l)} onAssign={() => p.onAssignLead(l)} onOpen={() => p.onOpenLead(l)} />)}
-      {p.leadsTotal > p.leads.length && !p.showAllLeads && <button onClick={p.onShowAll} className="w-full py-1 text-[13px] font-semibold text-[#1590D6]">Show all ({p.leadsTotal})</button>}
+      {p.leadsTotal > p.leads.length && !p.showAllLeads && <button onClick={p.onShowAll} className="w-full py-1 text-[13px] font-semibold text-[#157098]">Show all ({p.leadsTotal})</button>}
     </section>
   );
   const unassignedRail = p.unassigned.length > 0 && (
@@ -191,8 +191,8 @@ export default function JobsCalmView(p: Props) {
           {u.sub && <div className="truncate text-[13px] text-slate-500 dark:text-slate-400">{u.sub}</div>}
           <div className="mt-1.5 flex gap-1"><span className="rounded bg-red-50 dark:bg-red-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-red-600 dark:text-red-300">Unassigned</span><LaneTag lane={u.lane} /></div>
           <div className="mt-2.5 grid grid-cols-2 gap-2">
-            <button type="button" data-testid="jobs-edit" onClick={(e) => { e.stopPropagation(); p.onOpenJob(u.id); }} className="rounded-full bg-white py-1.5 text-[13px] font-semibold text-[#1590D6] ring-1 ring-sky-200">Edit</button>
-            <button type="button" onClick={(e) => { e.stopPropagation(); p.onAssignJob(u.id); }} className="rounded-full bg-sky-50 dark:bg-sky-500/15 py-1.5 text-[13px] font-semibold text-[#1590D6] hover:bg-sky-100 dark:text-sky-300 dark:hover:bg-sky-500/25">Assign</button>
+            <button type="button" data-testid="jobs-edit" onClick={(e) => { e.stopPropagation(); p.onOpenJob(u.id); }} className="rounded-full bg-white py-1.5 text-[13px] font-semibold text-[#157098] ring-1 ring-sky-200">Edit</button>
+            <button type="button" onClick={(e) => { e.stopPropagation(); p.onAssignJob(u.id); }} className="rounded-full bg-sky-50 dark:bg-sky-500/15 py-1.5 text-[13px] font-semibold text-[#157098] hover:bg-sky-100 dark:text-sky-300 dark:hover:bg-sky-500/25">Assign</button>
           </div>
           {p.onCancelJob && (
             <button type="button" data-testid="jobs-cancel-card" onClick={(e) => { e.stopPropagation(); p.onCancelJob!(u.id); }} className="mt-1.5 w-full rounded-full py-1.5 text-[13px] font-semibold text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/15">Cancel job</button>
@@ -231,7 +231,7 @@ export default function JobsCalmView(p: Props) {
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">{per.name}</div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">{per.role}</div>
-                    <div className="mt-1 h-1 w-14 rounded bg-slate-100 dark:bg-white/10"><div className="h-1 rounded bg-[#1AA7EC]" style={{ width: `${dayProgress(bs.map((b) => b.block))}%` }} /></div>
+                    <div className="mt-1 h-1 w-14 rounded bg-slate-100 dark:bg-white/10"><div className="h-1 rounded bg-[#29A9E1]" style={{ width: `${dayProgress(bs.map((b) => b.block))}%` }} /></div>
                   </div>
                 </div>
                 <div className={cn("relative h-[72px] flex-1 rounded-lg", dragOver === per.id && "bg-sky-50 dark:bg-sky-500/15")}
@@ -314,7 +314,7 @@ export default function JobsCalmView(p: Props) {
       <div className="inline-flex rounded-xl bg-white p-1 ring-1 ring-slate-200 dark:bg-card dark:ring-white/10" role="group" aria-label="Jobs view">
         {(["cards", "timeline"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
-            className={cn("min-h-11 rounded-lg px-4 text-[14px] font-semibold md:min-h-9", view === k ? "bg-[#1E6FBF] text-white" : "text-slate-600 dark:text-slate-300")}>
+            className={cn("min-h-11 rounded-lg px-4 text-[14px] font-semibold md:min-h-9", view === k ? "bg-[#136386] text-white" : "text-slate-600 dark:text-slate-300")}>
             {k === "cards" ? (p.tab === "week" && p.weekAgenda ? "Days" : "Cards") : "Timeline"}
           </button>
         ))}
@@ -324,17 +324,17 @@ export default function JobsCalmView(p: Props) {
 
   return (
     <div className="min-h-full bg-[#F3F6FA] dark:bg-background p-3 sm:p-4 md:p-6" data-jobs-calm>
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#0081F4] p-3 text-white dark:bg-[#0B1A2E] sm:px-4" data-testid="v8-page-header">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#136386] p-3 text-white dark:bg-[#2B3138] sm:px-4" data-testid="v8-page-header">
         <h1 className="text-[25px] font-semibold tracking-tight text-white">Jobs</h1>
         <div className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/20" role="tablist">
           {(["today", "week", "month", "pipeline"] as CalmTab[]).map((t) => (
             <button key={t} role="tab" aria-selected={p.tab === t} onClick={() => p.onTab(t)}
-              className={cn("rounded-full px-3.5 py-1 text-[13px] font-semibold", p.tab === t ? "bg-white text-[#0F2A44]" : "text-white/80")}>
+              className={cn("rounded-full px-3.5 py-1 text-[13px] font-semibold", p.tab === t ? "bg-white text-[#0F2A44]" : "text-white")}>
               {t === "today" ? "Today" : t === "week" ? "Week" : t === "month" ? "Month" : "Pipeline"}
             </button>
           ))}
         </div>
-        <span className="hidden text-[13px] text-white/75 sm:inline">{p.dateLabel}</span>
+        <span className="hidden text-[13px] text-white sm:inline">{p.dateLabel}</span>
         <button onClick={p.onNew} data-testid="v8-next-step" aria-label="Add job" className="ml-auto rounded-full bg-[#F7941D] px-4 py-1.5 text-[13px] font-semibold text-white shadow-sm hover:bg-[#e08310]">Add job</button>
       </div>
       {p.tab !== "pipeline" && chips.length > 0 && (
@@ -344,7 +344,7 @@ export default function JobsCalmView(p: Props) {
             <button key={c.key} onClick={() => p.onChip(p.chip === c.key ? null : c.key)} aria-pressed={p.chip === c.key}
               className={cn("inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[12px] font-semibold",
                 c.tone === "red" ? "border-red-200 bg-red-50 text-red-600 dark:border-red-400/30 dark:bg-red-500/15 dark:text-red-300" : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300",
-                p.chip === c.key && "ring-2 ring-[#1AA7EC]/50")}>
+                p.chip === c.key && "ring-2 ring-[#29A9E1]/50")}>
               <span className={cn("grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] text-white", c.tone === "red" ? "bg-red-500" : "bg-amber-500")}>{c.n}</span>{c.label}
             </button>
           ))}
@@ -398,7 +398,7 @@ function CancelledList({ c }: { c: CancelledCtl }) {
           </button>
           <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-600 dark:bg-red-500/15 dark:text-red-300">Cancelled</span>
           <button type="button" data-testid="jobs-reopen" disabled={c.busyId === r.id} onClick={() => c.onReopen(r)}
-            className="rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-[#1590D6] ring-1 ring-sky-200 hover:bg-sky-50 disabled:opacity-50 dark:bg-card">
+            className="rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-[#157098] ring-1 ring-sky-200 hover:bg-sky-50 disabled:opacity-50 dark:bg-card">
             {c.busyId === r.id ? "Reopening…" : "Reopen job"}
           </button>
         </div>

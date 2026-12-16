@@ -19,7 +19,7 @@ export function InvoiceTermsOverride({ invoice }: { invoice: { id: string; payme
     qc.invalidateQueries({ queryKey: ["invoice-due"] }); qc.invalidateQueries({ queryKey: ["customer-invoices"] });
   };
   if (!open) return (
-    <button type="button" onClick={(e) => { e.stopPropagation(); setOpen(true); }} className="mt-2 text-xs text-[#1590D6] hover:underline" data-testid="invoice-terms-override">
+    <button type="button" onClick={(e) => { e.stopPropagation(); setOpen(true); }} className="mt-2 text-xs text-[#157098] hover:underline" data-testid="invoice-terms-override">
       Terms for this invoice: {invoice.payment_terms_basis ? termsLabel(invoice.payment_terms_basis, invoice.payment_terms_days) : "same as client"} · change
     </button>);
   return (

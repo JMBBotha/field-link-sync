@@ -145,12 +145,12 @@ export default function LeadPageC({ lead, techView, next, stickyBar = true, chil
   return (
     <div className={cn("space-y-4", className)} data-testid="lead-page-c">
       {/* 1. Summary header (B look) */}
-      <section className="rounded-[14px] bg-[#0081F4] dark:bg-[#0B1A2E] p-4 text-white sm:p-5" data-testid="lead-c-header">
+      <section className="rounded-[14px] bg-[#136386] dark:bg-[#2B3138] p-4 text-white sm:p-5" data-testid="lead-c-header">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold leading-tight sm:text-2xl break-words">{lead?.customer_name || "Unnamed client"}</h1>
-            {contact && <p className="mt-1 text-sm text-[#CFE6F6] break-words">{contact}</p>}
-            {lead?.service_type && <p className="mt-0.5 text-sm text-[#CFE6F6] break-words">{lead.service_type}</p>}
+            {contact && <p className="mt-1 text-sm text-[#EAF6FC] break-words">{contact}</p>}
+            {lead?.service_type && <p className="mt-0.5 text-sm text-[#EAF6FC] break-words">{lead.service_type}</p>}
             {headerExtra}
           </div>
           <div className="flex shrink-0 items-start gap-1.5">
@@ -166,20 +166,20 @@ export default function LeadPageC({ lead, techView, next, stickyBar = true, chil
         <div className="mt-3.5 flex gap-2.5">
           {!techView && (
             <div className="min-w-0 flex-1 rounded-xl border border-white/25 px-3 py-2 sm:max-w-[200px]" data-testid="lead-c-clock">
-              <span className="block text-xs text-[#CFE6F6]">{clock ? (clock.stage === 1 ? `Respond within ${sla.contactMinutes} min` : clock.stage === 2 ? `${clock.stage2Label} clock` : "Response") : "Response"}</span>
+              <span className="block text-xs text-[#EAF6FC]">{clock ? (clock.stage === 1 ? `Respond within ${sla.contactMinutes} min` : clock.stage === 2 ? `${clock.stage2Label} clock` : "Response") : "Response"}</span>
               <span className="block text-lg font-semibold leading-tight">{clock ? clock.big : lead?.status === "pending" ? "—" : "Contacted"}</span>
-              {clock?.sub && <span className="block truncate text-xs text-[#CFE6F6]">{clock.sub}</span>}
+              {clock?.sub && <span className="block truncate text-xs text-[#EAF6FC]">{clock.sub}</span>}
             </div>
           )}
           <div className="min-w-0 flex-1 rounded-xl border border-white/25 px-3 py-2 sm:max-w-[200px]">
-            <span className="block text-xs text-[#CFE6F6]">{techView ? "Created" : "Lead age"}</span>
+            <span className="block text-xs text-[#EAF6FC]">{techView ? "Created" : "Lead age"}</span>
             <span className="block text-lg font-semibold leading-tight">{ageMs != null ? hm(ageMs) : "—"}</span>
           </div>
         </div>
         <div className="mt-3.5 flex gap-1.5" aria-label={`Stage: ${steps[st]}`}>
           {steps.map((s, i) => <span key={s} className={cn("h-1.5 flex-1 rounded-full", i <= st ? "bg-white" : "bg-white/25")} />)}
         </div>
-        <p className="mt-1.5 text-xs text-[#CFE6F6]">{steps.join(" → ")}</p>
+        <p className="mt-1.5 text-xs text-[#EAF6FC]">{steps.join(" → ")}</p>
       </section>
 
       {/* 2. Call summary (bullets, transcript behind a link) */}

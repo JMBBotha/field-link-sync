@@ -42,7 +42,7 @@ describe("client section chip weight", () => {
     expect(by.projects).toMatchObject({ weight: "heavy", cue: "119 houses" });
     expect(by.projects.count).toBeUndefined();
 
-    expect(clientTabChipClass(true, by.invoices)).toContain("bg-[#1590D6]");
+    expect(clientTabChipClass(true, by.invoices)).toContain("bg-[#136386]");
     expect(clientTabChipClass(true, by.invoices)).toContain("text-white");
     expect(clientTabChipClass(true, by.invoices)).not.toContain("#F97316");
     expect(clientTabChipClass(false, by.invoices)).toContain("#F97316");

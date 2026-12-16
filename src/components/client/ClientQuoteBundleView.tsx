@@ -22,7 +22,7 @@ export default function ClientQuoteBundleView() {
     })();
   }, [token]);
 
-  if (state === "loading") return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-[#0B4FA8]" /></div>;
+  if (state === "loading") return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-[#157098]" /></div>;
   if (state === "missing" || !b) return <div className="min-h-screen flex items-center justify-center p-6 text-center text-muted-foreground">This link is no longer available. Please contact us for your quotes.</div>;
 
   const open = (q: Q, action?: string) => {
@@ -35,7 +35,7 @@ export default function ClientQuoteBundleView() {
 
   return (
     <div className="min-h-screen bg-[#eef3f9]">
-      <header className="bg-[#0B4FA8] bg-gradient-to-r from-[#0B4FA8] to-[#1AA7EC] text-white">
+      <header className="bg-[#136386] bg-gradient-to-r from-[#136386] to-[#136386] text-white">
         <div className="max-w-3xl mx-auto px-4 py-5">
           {b.logo_url && <img src={b.logo_url} alt="" className="h-10 w-auto mb-2 bg-white rounded px-2 py-1" />}
           <div className="text-xl font-extrabold break-words">{b.company_name || "Your quotes"}</div>
@@ -55,14 +55,14 @@ export default function ClientQuoteBundleView() {
                   {q.valid_until && <div className="text-xs text-ink-muted mt-1">Valid until {fd(q.valid_until)}</div>}
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="text-lg font-extrabold text-[#0B4FA8] whitespace-nowrap">{fmtR(Number(q.total) || 0)}</div>
+                  <div className="text-lg font-extrabold text-[#157098] whitespace-nowrap">{fmtR(Number(q.total) || 0)}</div>
                   <div className="text-xs text-ink-muted">incl. VAT</div>
                 </div>
               </div>
               {q.status === "accepted" && <div className="mt-3 text-sm font-semibold text-emerald-700 flex items-center gap-1"><CheckCircle className="h-4 w-4" /> Accepted, thank you</div>}
               {q.changes_open && !done && <div className="mt-3 text-xs text-[#b45f06]">Changes requested. We'll send you an updated quote.</div>}
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <button onClick={() => open(q)} className="h-11 rounded-xl border border-[#0B4FA8] text-[#0B4FA8] font-semibold text-sm flex items-center justify-center gap-1.5"><FileText className="h-4 w-4" /> View</button>
+                <button onClick={() => open(q)} className="h-11 rounded-xl border border-[#29A9E1] text-[#157098] font-semibold text-sm flex items-center justify-center gap-1.5"><FileText className="h-4 w-4" /> View</button>
                 {!done && <button onClick={() => open(q, "accept")} className="h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-1.5"><CheckCircle className="h-4 w-4" /> Accept quote</button>}
                 {!done && <button onClick={() => open(q, "changes")} className="h-11 rounded-xl border border-slate-300 text-ink font-semibold text-sm flex items-center justify-center gap-1.5"><MessageSquare className="h-4 w-4" /> Ask for changes</button>}
               </div>

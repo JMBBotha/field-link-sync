@@ -72,14 +72,14 @@ export function HowCountedSheet({ figure, onClose }: { figure: CountFigure; onCl
         </div>
         {dated && (
           <div className="mb-1.5 flex gap-2" role="group" aria-label="Sort the list">
-            <button type="button" aria-pressed={!byFinal} data-testid="how-counted-sort-amount" onClick={() => setByFinal(false)} className={`h-9 rounded-full border border-[#3D9BE8] px-3 text-[13px] font-bold ${byFinal ? "" : "bg-[#143a5c] text-white"}`}>Amount</button>
-            <button type="button" aria-pressed={byFinal} data-testid="how-counted-sort-final" onClick={() => setByFinal(true)} className={`h-9 rounded-full border border-[#3D9BE8] px-3 text-[13px] font-bold ${byFinal ? "bg-[#143a5c] text-white" : ""}`}>Expected final payment</button>
+            <button type="button" aria-pressed={!byFinal} data-testid="how-counted-sort-amount" onClick={() => setByFinal(false)} className={`h-9 rounded-full border border-[#29A9E1] px-3 text-[13px] font-bold ${byFinal ? "" : "bg-[#143a5c] text-white"}`}>Amount</button>
+            <button type="button" aria-pressed={byFinal} data-testid="how-counted-sort-final" onClick={() => setByFinal(true)} className={`h-9 rounded-full border border-[#29A9E1] px-3 text-[13px] font-bold ${byFinal ? "bg-[#143a5c] text-white" : ""}`}>Expected final payment</button>
           </div>
         )}
         <ul>
           {lines.map((line) => (
             <li key={line.id} className="border-b border-[#E3E8EF] dark:border-white/15">
-              <Link to={line.href} data-testid={`how-counted-line-${line.id}`} className="flex items-center justify-between gap-2 py-1.5 text-[13px] leading-snug hover:text-[#1478C8]" onClick={onClose}>
+              <Link to={line.href} data-testid={`how-counted-line-${line.id}`} className="flex items-center justify-between gap-2 py-1.5 text-[13px] leading-snug hover:text-[#157098]" onClick={onClose}>
                 <span className="min-w-0 flex-1">
                   {line.label}
                   {line.finalLabel ? <span className="mt-0.5 block text-[12px] font-semibold text-[#4e6d86] dark:text-muted-foreground" data-testid={`how-counted-final-${line.id}`}>{line.finalLabel}</span> : null}
@@ -198,7 +198,7 @@ export function AdminHomePies({ counts, onOpen }: { counts: AdminHomeCounts; onO
       <section className="rounded-2xl border bg-card p-3.5 shadow-sm">
         <div className="mb-2 flex items-center justify-between gap-2">
           <b className="text-sm">This month&apos;s work</b>
-          <button type="button" className="text-xs font-semibold text-[#1590d6]" onClick={() => onOpen(counts.work)}>How this was counted</button>
+          <button type="button" className="text-xs font-semibold text-[#157098]" onClick={() => onOpen(counts.work)}>How this was counted</button>
         </div>
         <div className="flex items-center gap-2.5">
           <Donut parts={counts.workSlices.map((s) => ({ key: s.key, value: s.figure.count }))} center={String(counts.work.count)} sub="jobs" onSlice={goWork} />
@@ -208,7 +208,7 @@ export function AdminHomePies({ counts, onOpen }: { counts: AdminHomeCounts; onO
       <section className="rounded-2xl border bg-card p-3.5 shadow-sm">
         <div className="mb-2 flex items-center justify-between gap-2">
           <b className="text-sm">Where the money sits</b>
-          <span className="inline-flex items-center text-xs font-semibold text-[#1590d6]">
+          <span className="inline-flex items-center text-xs font-semibold text-[#157098]">
             <button type="button" onClick={() => navigate(counts.money.actionHref)}>incl. VAT</button>
             <InfoMark label="How the money total was counted" onClick={() => onOpen(counts.money)} />
           </span>

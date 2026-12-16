@@ -601,7 +601,7 @@ const ProposalBuilder = ({
               Convert to Invoice
             </Button>
           )}
-          <Button size="sm" className="text-white" style={{ backgroundColor: "#0077B6" }} onClick={() => saveProposal("sent")} disabled={loading}>
+          <Button size="sm" className="text-white" style={{ backgroundColor: "#136386" }} onClick={() => saveProposal("sent")} disabled={loading}>
             {loading && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
             Send To…
           </Button>
@@ -666,7 +666,7 @@ const ProposalBuilder = ({
 
             <div className="space-y-1">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Estimated Amount (ZAR)</p>
-              <p className="text-3xl font-bold px-2 py-0.5" style={{ color: "#0077B6" }}>{formatCurrency(grandTotal)}</p>
+              <p className="text-3xl font-bold px-2 py-0.5" style={{ color: "#157098" }}>{formatCurrency(grandTotal)}</p>
             </div>
           </div>
 
@@ -744,7 +744,7 @@ const ProposalBuilder = ({
               <span>{formatCurrency(taxAmount)}</span>
             </div>
             <div className="h-px bg-border" />
-            <div className="flex justify-between text-base font-bold p-2 rounded" style={{ backgroundColor: "#0077B610", color: "#0077B6" }}>
+            <div className="flex justify-between text-base font-bold p-2 rounded" style={{ backgroundColor: "#29A9E110", color: "#157098" }}>
               <span>Total (ZAR)</span>
               <span>{formatCurrency(grandTotal)}</span>
             </div>
@@ -883,7 +883,7 @@ const ProposalBuilder = ({
         <Button variant="outline" size="sm" onClick={() => saveProposal("draft")} disabled={loading}>
           Save Draft
         </Button>
-        <Button size="sm" className="text-white" style={{ backgroundColor: "#0077B6" }} onClick={() => saveProposal("sent")} disabled={loading}>
+        <Button size="sm" className="text-white" style={{ backgroundColor: "#136386" }} onClick={() => saveProposal("sent")} disabled={loading}>
           {loading && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
           Send Proposal
         </Button>

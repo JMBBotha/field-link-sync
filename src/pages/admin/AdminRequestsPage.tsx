@@ -24,7 +24,7 @@ export function SummaryText({ text }: { text: string }) {
   const clean = text.replace(/\s*\((-?\d+\.\d+),\s*(-?\d+\.\d+)\)/g, "").replace(/^Map pin:\s*/i, "");
   const parts = clean.split(URL_RE);
   return <>{parts.map((p, i) => /^https?:\/\//.test(p)
-    ? <a key={i} href={p} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="font-semibold text-[#1590D6] underline">{/maps|goo\.gl/i.test(p) ? "Open map" : "Open link"}</a>
+    ? <a key={i} href={p} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="font-semibold text-[#157098] underline">{/maps|goo\.gl/i.test(p) ? "Open map" : "Open link"}</a>
     : <span key={i}>{p.replace(/^\.\s*$/, "")}</span>)}</>;
 }
 /** Where a request row opens: its job, else its lead (reps -> My jobs item, office -> visit page). */
@@ -94,7 +94,7 @@ export default function AdminRequestsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-3 p-3 lg:p-5" data-testid="requests-page">
       <PageHeaderCard eyebrow="Requests" title="Every request, one place" subtitle="Sort it, contact the client within 2 working hours, then assign or schedule."
-        actions={<button onClick={() => setAdding(true)} data-testid="add-request" className="rounded-xl bg-[#1590D6] px-4 py-3 text-[16px] font-semibold text-white">+ Add request</button>} />
+        actions={<button onClick={() => setAdding(true)} data-testid="add-request" className="rounded-xl bg-[#136386] px-4 py-3 text-[16px] font-semibold text-white">+ Add request</button>} />
       <div className="flex gap-2 overflow-x-auto pb-1" role="tablist">
         {chips.map((c) => (
           <button key={c.k} role="tab" aria-selected={filter === c.k} onClick={() => setFilter(c.k)}
@@ -173,8 +173,8 @@ export function RequestCard({ r, isAdmin = false, changing, onChange, onType, on
     : sorting ? null
     : r.type === "admin" ? { label: "Done", on: onDone, cls: "bg-[#2E7D32]", id: "request-done" }
     : !contacted ? { label: "Mark contacted", on: () => onContacted("phone"), cls: "bg-[#0F2A44]", id: "mark-contacted" }
-    : canAssign && !r.scheduled_for && !isAssigned(r) ? { label: "Assign / schedule", on: onAssign, cls: "bg-[#1590D6]", id: "request-assign" }
-    : (r.lead_id || r.job_id) ? { label: r.job_id ? "Open job" : "Open booking", on: onOpen, cls: "bg-[#1590D6]", id: "request-open" }
+    : canAssign && !r.scheduled_for && !isAssigned(r) ? { label: "Assign / schedule", on: onAssign, cls: "bg-[#29A9E1]", id: "request-assign" }
+    : (r.lead_id || r.job_id) ? { label: r.job_id ? "Open job" : "Open booking", on: onOpen, cls: "bg-[#29A9E1]", id: "request-open" }
     : null;
   return (
     <li data-testid="request-card" data-type={r.type ?? "sorting"}
@@ -188,7 +188,7 @@ export function RequestCard({ r, isAdmin = false, changing, onChange, onType, on
       </div>
       <div data-testid="request-status" className={cn("mt-1 text-[15px] font-semibold", STATUS_TONE[st.tone])}>{st.text}</div>
       {(area || map) && (
-        <div className="mt-0.5 text-[14px]">{area}{area && map ? " · " : ""}{map && <a href={map} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#1590D6] underline">Open map</a>}</div>
+        <div className="mt-0.5 text-[14px]">{area}{area && map ? " · " : ""}{map && <a href={map} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#157098] underline">Open map</a>}</div>
       )}
       {jobInfo && <p className="mt-0.5 line-clamp-2 text-[14px] break-words" data-testid="request-summary">{jobInfo}</p>}
       {isAdmin && r.owner_rep_name && <div className="mt-0.5 text-[13px]">Client's rep: <span className="font-semibold">{r.owner_rep_name.trim()}</span></div>}
@@ -198,7 +198,7 @@ export function RequestCard({ r, isAdmin = false, changing, onChange, onType, on
       {(sorting || changing) && isOpen && (
         <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4" data-testid="type-chips">
           {REQUEST_TYPES.map((t) => (
-            <button key={t.v} onClick={() => onType(t.v)} className={cn("min-h-12 rounded-xl border-2 px-3 text-left", r.suggested_type === t.v && "border-[#1590D6]")}>
+            <button key={t.v} onClick={() => onType(t.v)} className={cn("min-h-12 rounded-xl border-2 px-3 text-left", r.suggested_type === t.v && "border-[#29A9E1]")}>
               <div className="text-[15px] font-semibold">{t.l}</div><div className="text-[12px] text-muted-foreground">{t.hint}</div>
             </button>
           ))}

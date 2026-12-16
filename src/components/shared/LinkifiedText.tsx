@@ -6,7 +6,7 @@ export default function LinkifiedText({ text }: { text: string }) {
     <>
       {linkParts(text).map((p, i) =>
         p.url ? (
-          <a key={i} href={p.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="break-all text-[#1590D6] underline">{p.t}</a>
+          <a key={i} href={p.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="break-all text-[#157098] underline">{p.t}</a>
         ) : <span key={i}>{p.t}</span>,
       )}
     </>

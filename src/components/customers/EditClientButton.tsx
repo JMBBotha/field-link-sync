@@ -30,13 +30,13 @@ export function ClientRowEditButton({ name, onClick }: { name: string; onClick: 
       data-testid="edit-client-row"
       aria-label={`Edit ${name}`}
       title="Edit client"
-      className="h-9 shrink-0 gap-1 border-[#1590D6]/50 bg-white px-2.5 font-semibold text-[#0F2A44] hover:bg-[#E8F6FE]"
+      className="h-9 shrink-0 gap-1 border-[#29A9E1]/50 bg-white px-2.5 font-semibold text-[#0F2A44] hover:bg-[#E8F6FE]"
       onClick={(e) => {
         e.stopPropagation();
         onClick();
       }}
     >
-      <Pencil className="h-4 w-4 text-[#1590D6]" />
+      <Pencil className="h-4 w-4 text-[#157098]" />
       Edit
     </Button>
   );

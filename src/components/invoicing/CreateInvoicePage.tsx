@@ -747,7 +747,7 @@ const CreateInvoicePage = ({
           <Button variant="outline" size="sm" className="hidden lg:inline-flex" onClick={() => saveInvoice("draft")} disabled={loading || !editLoaded}>
             Save Draft
           </Button>
-          <Button size="sm" className="hidden lg:inline-flex text-white" style={{ backgroundColor: "#0077B6" }} onClick={() => saveInvoice("sent")} disabled={loading || !editLoaded}>
+          <Button size="sm" className="hidden lg:inline-flex text-white" style={{ backgroundColor: "#136386" }} onClick={() => saveInvoice("sent")} disabled={loading || !editLoaded}>
             {loading && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
             Send To…
           </Button>
@@ -836,7 +836,7 @@ const CreateInvoicePage = ({
 
             <div className="space-y-1">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Amount Due (ZAR)</p>
-              <p className="text-xl sm:text-3xl font-bold px-2 py-0.5 whitespace-nowrap" style={{ color: "#0077B6" }}>{formatCurrency(amountDue)}</p>
+              <p className="text-xl sm:text-3xl font-bold px-2 py-0.5 whitespace-nowrap" style={{ color: "#157098" }}>{formatCurrency(amountDue)}</p>
             </div>
           </div>
 
@@ -982,7 +982,7 @@ const CreateInvoicePage = ({
               <span className="text-sm text-muted-foreground">Amount Paid</span>
               <GhostInput type="number" min="0" className="w-28 text-right" value={amountPaid || ""} onChange={(e) => setAmountPaid(Number(e.target.value) || 0)} />
             </div>
-            <div className="flex justify-between text-base font-bold mt-1 p-2 rounded" style={{ backgroundColor: "#0077B610", color: "#0077B6" }}>
+            <div className="flex justify-between text-base font-bold mt-1 p-2 rounded" style={{ backgroundColor: "#29A9E110", color: "#157098" }}>
               <span>Amount Due (ZAR)</span>
               <span>{formatCurrency(amountDue)}</span>
             </div>
@@ -1070,7 +1070,7 @@ const CreateInvoicePage = ({
         <Button variant="outline" size="sm" onClick={() => saveInvoice("draft")} disabled={loading || !editLoaded}>
           Save Draft
         </Button>
-        <Button size="sm" className="text-white" style={{ backgroundColor: "#0077B6" }} onClick={() => saveInvoice("sent")} disabled={loading || !editLoaded}>
+        <Button size="sm" className="text-white" style={{ backgroundColor: "#136386" }} onClick={() => saveInvoice("sent")} disabled={loading || !editLoaded}>
           {loading && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
           Send Invoice
         </Button>

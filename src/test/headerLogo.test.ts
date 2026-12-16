@@ -27,7 +27,7 @@ describe("V8 top bar company logo", () => {
     expect(shell.indexOf("<V8Sidebar")).toBeLessThan(shell.indexOf("v8-field-top-bar"));
 
     const css = src("src/components/v8/v8.css");
-    expect(css).toContain("--brand-bar:#0081F4");
+    expect(css).toContain("--brand-bar:#136386");
     expect(css).toContain("--v8-top:var(--brand-bar)");
     expect(css).toContain(".v8-richer-halo .v8-logo-light");
     expect(css).toContain("display: none !important");

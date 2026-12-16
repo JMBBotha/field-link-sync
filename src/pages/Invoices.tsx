@@ -61,7 +61,7 @@ const Invoices = () => {
     <Layout>
       <div className="flex flex-col h-screen">
         {/* Header */}
-        <header className="border-b px-4 py-3 flex items-center justify-between shrink-0" style={{ backgroundColor: '#0077B6', borderColor: '#006699' }}>
+        <header className="border-b px-4 py-3 flex items-center justify-between shrink-0" style={{ backgroundColor: '#29A9E1', borderColor: '#006699' }}>
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" className="text-white hover:bg-blue-500 h-9 w-9" onClick={() => navigate(isAdmin ? "/admin" : "/field")}>
               <ArrowLeft className="h-5 w-5" />

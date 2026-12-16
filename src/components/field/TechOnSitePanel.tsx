@@ -41,7 +41,7 @@ export default function TechOnSitePanel({ jobId, status, packed, packTotal, note
                 data-testid={`onsite-step-${s.key}`}
                 className={cn("flex min-h-14 w-full items-center gap-3 rounded-2xl border px-3 py-2 text-left disabled:cursor-default",
                   s.done ? "border-sky-200 bg-sky-50 dark:border-sky-400/20 dark:bg-sky-500/10" : "border-slate-200 bg-white dark:border-white/10 dark:bg-transparent")}>
-                <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2", s.done ? "border-[#1E6FBF] bg-[#1E6FBF] text-white" : "border-slate-300")}>
+                <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2", s.done ? "border-[#29A9E1] bg-[#136386] text-white" : "border-slate-300")}>
                   {s.done && <Check className="h-5 w-5" />}
                 </span>
                 <span className="min-w-0 flex-1">

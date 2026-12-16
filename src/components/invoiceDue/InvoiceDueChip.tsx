@@ -9,7 +9,7 @@ import { onCompletionLabel, fmtDay } from "@/lib/balanceDue";
 import { PaymentReminderDialog } from "@/components/invoicing/PaymentReminderDialog";
 
 const TONE: Record<string, string> = {
-  blue: "bg-[#E8F6FE] text-[#1590D6] dark:bg-sky-500/15 dark:text-sky-300", amber: "bg-[#FFF4E0] text-[#B5730A] dark:bg-amber-500/15 dark:text-amber-300", orange: "bg-[#FFEBDD] text-[#C2570C] dark:bg-orange-500/15 dark:text-orange-300", red: "bg-[#FDECEC] text-[#C9373C] dark:bg-red-500/15 dark:text-red-300",
+  blue: "bg-[#E8F6FE] text-[#157098] dark:bg-sky-500/15 dark:text-sky-300", amber: "bg-[#FFF4E0] text-[#B5730A] dark:bg-amber-500/15 dark:text-amber-300", orange: "bg-[#FFEBDD] text-[#C2570C] dark:bg-orange-500/15 dark:text-orange-300", red: "bg-[#FDECEC] text-[#C9373C] dark:bg-red-500/15 dark:text-red-300",
 };
 
 /** Soft due chip for an invoice row. Pressing it opens the inline review (when there is a draft). */
@@ -55,20 +55,20 @@ export function FollowupReview({ row, onDone }: { row: DueRow; onDone?: () => vo
   const pending = row.followup_status === "pending";
   return (
     <div onClick={stop} className="mt-2 space-y-2 rounded-xl border border-[#BFE3F8] bg-[#F3FAFE] p-3 text-sm" data-testid="followup-review">
-      <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[#1590D6]"><Mail className="h-4 w-4" />
+      <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[#157098]"><Mail className="h-4 w-4" />
         Client reminder · {STEP_LABEL[row.followup_step || ""] || "reminder"} · email to {row.customer_email || "no email on invoice"}</div>
       {pending ? (<>
         <input value={subject} onChange={(e) => setSubject(e.target.value)} disabled={!owner} aria-label="Subject" className="w-full rounded-lg border bg-white px-3 py-2" />
         <textarea value={body} onChange={(e) => setBody(e.target.value)} disabled={!owner} aria-label="Message" rows={6} className="w-full rounded-lg border bg-white px-3 py-2" />
         {owner ? (
           <div className="flex flex-wrap gap-2">
-            <button disabled={busy} onClick={() => decide(true)} className="rounded-xl bg-[#1AA7EC] px-4 py-2 font-semibold text-white">Approve</button>
+            <button disabled={busy} onClick={() => decide(true)} className="rounded-xl bg-[#136386] px-4 py-2 font-semibold text-white">Approve</button>
             <button disabled={busy} onClick={() => decide(false)} className="rounded-xl border bg-white px-4 py-2">Decline</button>
           </div>) : <div className="text-muted-foreground">Waiting for the owner to edit and approve.</div>}
       </>) : (<>
         <div className="font-semibold">{row.followup_subject}</div>
         <div className="whitespace-pre-wrap text-muted-foreground">{row.followup_message}</div>
-        <button disabled={busy} onClick={send} className="rounded-xl bg-[#1AA7EC] px-4 py-2 font-semibold text-white">Preview &amp; send email</button>
+        <button disabled={busy} onClick={send} className="rounded-xl bg-[#136386] px-4 py-2 font-semibold text-white">Preview &amp; send email</button>
       </>)}
       <PaymentReminderDialog followupId={row.followup_id} open={preview} onOpenChange={setPreview} onSent={refresh} />
     </div>

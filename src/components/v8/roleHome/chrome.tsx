@@ -5,7 +5,7 @@ import type { CashSlice } from "@/lib/roleHome";
 import { ADMIN_HOME_ROUTES } from "@/lib/roleHome";
 import "./roleHome.css";
 
-const BLUE = "#3D9BEB";
+const BLUE = "#29A9E1";
 
 function mix(t: number): string {
   const a = [0x3d, 0x9b, 0xeb];

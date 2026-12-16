@@ -51,7 +51,7 @@ export default function ClosedLeadsDialog({ className }: { className?: string })
           <DialogHeader><DialogTitle className="text-[#0F2A44]">Dismissed &amp; closed leads</DialogTitle></DialogHeader>
           <div className="flex flex-wrap gap-1.5">
             {([["dismissed", "Dismissed"], ["closed", "Closed"], ["followup", "Follow up later"], ["archived", "Archived"]] as const).map(([k, l]) => (
-              <Button key={k} size="sm" variant="outline" className={tab === k ? "border-[#1590D6] bg-[#EEF6FC] text-[#0F6FA8] font-semibold hover:bg-[#EEF6FC]" : V8_OUTLINE} onClick={() => setTab(k)} data-testid={k === "archived" ? "leads-archived-filter" : undefined}>{l}</Button>
+              <Button key={k} size="sm" variant="outline" className={tab === k ? "border-[#29A9E1] bg-[#EEF6FC] text-[#0F6FA8] font-semibold hover:bg-[#EEF6FC]" : V8_OUTLINE} onClick={() => setTab(k)} data-testid={k === "archived" ? "leads-archived-filter" : undefined}>{l}</Button>
             ))}
           </div>
           <div className="space-y-2">

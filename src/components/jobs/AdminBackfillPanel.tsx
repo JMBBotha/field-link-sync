@@ -163,10 +163,10 @@ export default function AdminBackfillPanel({ jobId, leadId, companyId, defaultTe
         <p className="text-xs text-muted-foreground">For work the tech didn't log in the app. Backdated entries don't message the client or alert reps.</p>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="outline" className={btn} onClick={() => setMode("visit")} data-testid="backfill-visit-btn"><CalendarClock className="h-4 w-4 text-[#1590D6]" />Add past visit</Button>
-        <Button variant="outline" className={btn} onClick={() => setMode("photos")} disabled={!leadId}><Camera className="h-4 w-4 text-[#1590D6]" />Add photos</Button>
-        <Button variant="outline" className={btn} onClick={() => setMode("unit")}><Wrench className="h-4 w-4 text-[#1590D6]" />Model &amp; serial</Button>
-        <Button variant="outline" className={btn} onClick={() => setMode("material")}><Package className="h-4 w-4 text-[#1590D6]" />Materials used</Button>
+        <Button variant="outline" className={btn} onClick={() => setMode("visit")} data-testid="backfill-visit-btn"><CalendarClock className="h-4 w-4 text-[#157098]" />Add past visit</Button>
+        <Button variant="outline" className={btn} onClick={() => setMode("photos")} disabled={!leadId}><Camera className="h-4 w-4 text-[#157098]" />Add photos</Button>
+        <Button variant="outline" className={btn} onClick={() => setMode("unit")}><Wrench className="h-4 w-4 text-[#157098]" />Model &amp; serial</Button>
+        <Button variant="outline" className={btn} onClick={() => setMode("material")}><Package className="h-4 w-4 text-[#157098]" />Materials used</Button>
       </div>
 
       {!!d?.visits?.length && (
@@ -223,7 +223,7 @@ export default function AdminBackfillPanel({ jobId, leadId, companyId, defaultTe
               </div>
               <label className="flex items-center justify-between rounded-xl border p-3 text-sm"><span>Whole job finished on this visit</span><Switch checked={completed} onCheckedChange={setCompleted} /></label>
               <Input placeholder="Note (optional)" className="h-11" value={note} onChange={(e) => setNote(e.target.value)} />
-              <Button className="h-11 w-full bg-[#1590D6] hover:bg-[#0F7BBB]" disabled={busy || !arrive} onClick={saveVisit} data-testid="backfill-visit-save">{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save visit</Button>
+              <Button className="h-11 w-full bg-[#136386] hover:bg-[#125C7D]" disabled={busy || !arrive} onClick={saveVisit} data-testid="backfill-visit-save">{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save visit</Button>
             </>)}
             {mode === "photos" && (<>
               <label className="block text-sm"><span className="mb-1 block text-muted-foreground">Time (for the photo date)</span><TimeInput24 className="mt-1" value={arrive} onChange={(e) => setArrive(e.target.value)} /></label>
@@ -234,7 +234,7 @@ export default function AdminBackfillPanel({ jobId, leadId, companyId, defaultTe
               <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { uploadPhotos(e.target.files); e.target.value = ""; }} />
               <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { uploadPhotos(e.target.files); e.target.value = ""; }} />
               <div className="grid grid-cols-2 gap-2">
-                <Button className="h-11 bg-[#1590D6] hover:bg-[#0F7BBB]" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImagePlus className="mr-2 h-4 w-4" />}From photos</Button>
+                <Button className="h-11 bg-[#136386] hover:bg-[#125C7D]" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImagePlus className="mr-2 h-4 w-4" />}From photos</Button>
                 <Button variant="outline" className="h-11" disabled={busy} onClick={() => camRef.current?.click()}><Camera className="mr-2 h-4 w-4" />Camera</Button>
               </div>
             </>)}
@@ -248,7 +248,7 @@ export default function AdminBackfillPanel({ jobId, leadId, companyId, defaultTe
               <Input placeholder="Model number" className="h-11" value={unit.model} onChange={(e) => setUnit({ ...unit, model: e.target.value })} />
               <Input placeholder="Serial number" className="h-11" value={unit.serial} onChange={(e) => setUnit({ ...unit, serial: e.target.value })} />
               <p className="text-xs text-muted-foreground">Also saved to the client's equipment list.</p>
-              <Button className="h-11 w-full bg-[#1590D6] hover:bg-[#0F7BBB]" disabled={busy || (!unit.model && !unit.serial)} onClick={saveUnit}>Save unit</Button>
+              <Button className="h-11 w-full bg-[#136386] hover:bg-[#125C7D]" disabled={busy || (!unit.model && !unit.serial)} onClick={saveUnit}>Save unit</Button>
             </>)}
             {mode === "material" && (<>
               <label className="block text-sm"><span className="text-muted-foreground">From stock (optional)</span>
@@ -259,7 +259,7 @@ export default function AdminBackfillPanel({ jobId, leadId, companyId, defaultTe
               <Input placeholder="Item" className="h-11" value={mat.item} onChange={(e) => setMat({ ...mat, item: e.target.value })} />
               <Input type="number" inputMode="decimal" min="0" step="any" placeholder="Qty" className="h-11" value={mat.qty} onChange={(e) => setMat({ ...mat, qty: e.target.value })} />
               {mat.stock && <label className="flex items-center justify-between rounded-xl border p-3 text-sm"><span>Take it off stock</span><Switch checked={mat.draw} onCheckedChange={(v) => setMat({ ...mat, draw: v })} /></label>}
-              <Button className="h-11 w-full bg-[#1590D6] hover:bg-[#0F7BBB]" disabled={busy || !mat.item || !(Number(mat.qty) > 0)} onClick={saveMaterial}>Save material</Button>
+              <Button className="h-11 w-full bg-[#136386] hover:bg-[#125C7D]" disabled={busy || !mat.item || !(Number(mat.qty) > 0)} onClick={saveMaterial}>Save material</Button>
             </>)}
           </div>
         </DialogContent>

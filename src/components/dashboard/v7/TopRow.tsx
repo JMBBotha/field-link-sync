@@ -12,9 +12,9 @@ import { periodRange, type PeriodKind } from "@/lib/dashboardV7";
 const Tile = ({ title, icon: I, count, right, children, testId }: { title: string; icon: any; count?: number; right?: React.ReactNode; children: React.ReactNode; testId?: string }) => (
   <section data-testid={testId} className="flex h-full min-w-0 flex-col rounded-xl border border-white/70 bg-white/95 shadow-[0_1px_3px_rgba(15,23,42,0.08),0_4px_14px_rgba(15,23,42,0.06)] backdrop-blur-md dark:border-white/10 dark:bg-[#111a2b]/95 p-3">
     <div className="mb-2 flex flex-wrap items-center gap-2">
-      <I className="h-4 w-4 text-[#1AA7EC]" />
+      <I className="h-4 w-4 text-[#157098]" />
       <h2 className="text-sm font-semibold">{title}</h2>
-      {count != null && <span className="rounded-full bg-[#1AA7EC]/15 px-2 text-xs font-bold text-[#0b5e8a] dark:text-[#7cc8f0]">{count}</span>}
+      {count != null && <span className="rounded-full bg-[#29A9E1]/15 px-2 text-xs font-bold text-[#0b5e8a] dark:text-[#7cc8f0]">{count}</span>}
       <div className="ml-auto">{right}</div>
     </div>
     <div className="min-h-0 flex-1">{children}</div>
@@ -72,7 +72,7 @@ export function BookedJobsTile() {
   return (
     <Tile title="Booked jobs" icon={CalendarClock} count={rows.length} testId="v7-booked-jobs"
       right={<div className="flex gap-0.5" data-testid="v7-booked-toggle">{RANGES.map((x) => (
-        <button key={x.k} onClick={() => setK(x.k)} className={cn("rounded-full px-2 py-0.5 text-xs", k === x.k ? "bg-[#1AA7EC] text-white" : "text-muted-foreground hover:bg-muted")}>{x.label}</button>
+        <button key={x.k} onClick={() => setK(x.k)} className={cn("rounded-full px-2 py-0.5 text-xs", k === x.k ? "bg-[#136386] text-white" : "text-muted-foreground hover:bg-muted")}>{x.label}</button>
       ))}</div>}>
       {isLoading ? <div className="h-16 animate-pulse rounded bg-muted/60" /> : rows.length === 0 ? (
         <EmptyNote text={`No booked jobs ${k === "today" ? "today" : k === "week" ? "this week" : "this month"}`} action="Book a job" to="/admin/schedule" />

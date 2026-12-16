@@ -141,7 +141,7 @@ export default function V8RoleHome({ role, hideRequests, companyId: companyIdPro
     <div className="space-y-4" data-testid={`v8-home-${role}`}>
       {!hideGreeting && (
         <div>
-          <div className="text-xs font-bold uppercase tracking-wide text-[#1590d6]">{today}{role === "owner" && settings?.company_name ? ` · ${settings.company_name}` : ""}</div>
+          <div className="text-xs font-bold uppercase tracking-wide text-[#157098]">{today}{role === "owner" && settings?.company_name ? ` · ${settings.company_name}` : ""}</div>
           <h1 className="text-2xl font-extrabold" data-testid="v8-role-greeting">{greetingTitle(now, identity?.name)}</h1>
         </div>
       )}
@@ -209,7 +209,7 @@ export default function V8RoleHome({ role, hideRequests, companyId: companyIdPro
       {showFigures && figures.isError && <p className="text-sm text-muted-foreground">Couldn&apos;t load this month&apos;s work and money pies.</p>}
       <div className="rounded-2xl border bg-card p-3">
         <div className="mb-2 flex items-center justify-between"><span className="text-sm font-bold">The flow · all open deals, incl. VAT</span>
-          <button className="text-xs font-semibold text-[#1590d6]" onClick={() => navigate("/admin/jobs?tab=pipeline")}>Open pipeline →</button></div>
+          <button className="text-xs font-semibold text-[#157098]" onClick={() => navigate("/admin/jobs?tab=pipeline")}>Open pipeline →</button></div>
         <div className="v8-flow">
           {V8_COLS.filter((c) => !(own && c.key === "lead")).map((c) => (
             <button key={c.key} onClick={() => navigate(c.key === "lead" ? "/admin/dispatch" : "/admin/jobs?tab=pipeline")}>
@@ -224,7 +224,7 @@ export default function V8RoleHome({ role, hideRequests, companyId: companyIdPro
         {!own && (
           <div className="rounded-2xl border bg-card p-3">
             <div className="mb-1 flex items-center justify-between"><span className="text-sm font-bold">New leads · reply within 5 min</span>
-              <button className="text-xs font-semibold text-[#1590d6]" onClick={() => navigate("/admin/dispatch")}>Inbox ({inboxCount}) →</button></div>
+              <button className="text-xs font-semibold text-[#157098]" onClick={() => navigate("/admin/dispatch")}>Inbox ({inboxCount}) →</button></div>
             {(inbox as any[]).slice(0, 3).map((l) => (
               <div key={l.id} className="flex items-center gap-2 border-t py-2 text-sm first:border-t-0">
                 <span className="min-w-0 flex-1 truncate font-semibold">{l.customer_name || "New lead"}<span className="ml-2 font-normal text-muted-foreground">{l.source || ""}</span></span>

@@ -24,14 +24,14 @@ export default function ChosenItemsList({ basket, onChange, refs, compact = fals
           <div key={b.code} data-testid="chosen-item" role={hits.length ? "button" : undefined} tabIndex={hits.length ? 0 : undefined}
             onClick={() => hits[0] && jumpToQuoteLine(hits[0].lineId)}
             onKeyDown={(e) => { if (e.key === "Enter" && hits[0]) jumpToQuoteLine(hits[0].lineId); }}
-            className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-xl border border-[var(--fl-pane-bd,#DCE7F0)] bg-white ${compact ? "p-2" : "p-3"} ${hits.length ? "cursor-pointer hover:border-[var(--fl-b1,#1AA7EC)]" : ""}`}>
+            className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-xl border border-[var(--fl-pane-bd,#DCE7F0)] bg-white ${compact ? "p-2" : "p-3"} ${hits.length ? "cursor-pointer hover:border-[var(--fl-b1,#29A9E1)]" : ""}`}>
             <div className="min-w-0">
               <div className="text-sm font-semibold leading-snug">{b.pdfDescription || b.description}</div>
               {model && <div className="font-mono text-xs opacity-70">{model}</div>}
               <div className="mt-1 flex flex-wrap gap-1">
                 {hits.length ? hits.map((h) => (
                   <button key={h.lineId} type="button" data-testid="chosen-area-chip" onClick={(e) => { e.stopPropagation(); jumpToQuoteLine(h.lineId); }}
-                    className="rounded-full bg-sky-50 px-2 py-0.5 text-xs text-[var(--fl-b2,#1590D6)]">↳ {h.areaName}</button>
+                    className="rounded-full bg-sky-50 px-2 py-0.5 text-xs text-[var(--fl-b2,#157098)]">↳ {h.areaName}</button>
                 )) : <span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs text-orange-700 dark:bg-orange-500/15 dark:text-orange-200" data-testid="chosen-not-in-quote">Not in quote yet</span>}
               </div>
             </div>

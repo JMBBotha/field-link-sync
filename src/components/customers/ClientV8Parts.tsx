@@ -83,16 +83,16 @@ export function ClientActivity({ customerId, companyId, quotes, jobs }: { custom
     <div data-testid="client-activity">
       <div className="flex gap-2 mb-3">
         <Input value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addNote()} placeholder="Add a note…" className="rounded-xl" />
-        <Button onClick={addNote} disabled={saving || !note.trim()} className="rounded-xl bg-[#1590D6] hover:bg-[#127bb8] text-white">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add"}</Button>
+        <Button onClick={addNote} disabled={saving || !note.trim()} className="rounded-xl bg-[#136386] hover:bg-[#125C7D] text-white">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add"}</Button>
       </div>
       {isLoading ? <p className="text-sm text-muted-foreground py-6 text-center">Loading activity…</p>
         : items.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">No calls, emails or notes yet.</p>
         : <ul className="divide-y">{items.slice(0, 80).map((it) => { const I = ICON[it.kind]; return (
           <li key={it.id} className="flex items-start gap-3 py-2.5">
-            <span className="mt-0.5 rounded-full bg-[#E8F6FE] p-1.5 text-[#1590D6] dark:bg-sky-500/15 dark:text-sky-300"><I className="h-3.5 w-3.5" /></span>
+            <span className="mt-0.5 rounded-full bg-[#E8F6FE] p-1.5 text-[#157098] dark:bg-sky-500/15 dark:text-sky-300"><I className="h-3.5 w-3.5" /></span>
             {it.href
-              ? <div className="min-w-0 flex-1"><Link to={it.href} data-testid={it.jobId ? "activity-job-link" : "activity-record-link"} className="block rounded-md hover:bg-muted/50"><p className="text-sm break-words font-medium text-[#1590D6]">{it.text} ›</p>{it.sub && <p className="text-xs text-muted-foreground line-clamp-2 break-words">{it.sub}</p>}</Link>
-                {it.house && <Link to={it.house.href} data-testid="activity-house-link" className="mt-0.5 inline-block rounded-full bg-[#E8F6FE] px-2 py-0.5 text-[11px] font-semibold text-[#1590D6]">{it.house.label} ↗</Link>}</div>
+              ? <div className="min-w-0 flex-1"><Link to={it.href} data-testid={it.jobId ? "activity-job-link" : "activity-record-link"} className="block rounded-md hover:bg-muted/50"><p className="text-sm break-words font-medium text-[#157098]">{it.text} ›</p>{it.sub && <p className="text-xs text-muted-foreground line-clamp-2 break-words">{it.sub}</p>}</Link>
+                {it.house && <Link to={it.house.href} data-testid="activity-house-link" className="mt-0.5 inline-block rounded-full bg-[#E8F6FE] px-2 py-0.5 text-[11px] font-semibold text-[#157098]">{it.house.label} ↗</Link>}</div>
               : <div className="min-w-0 flex-1"><p className="text-sm break-words">{it.text}</p>{it.sub && <p className="text-xs text-muted-foreground line-clamp-2 break-words">{it.sub}</p>}</div>}
             <span className="shrink-0 text-xs text-muted-foreground">{format(new Date(it.at), "dd MMM HH:mm")}</span>
           </li>); })}</ul>}
@@ -115,7 +115,7 @@ export function PaymentTermsChip({ customerId, basis, days, finalDays, canEdit, 
   };
   return (<>
     <button type="button" data-testid="payment-terms-chip" disabled={!canEdit} onClick={() => { setB(basis || "default"); setD(days ?? (basis === "completion" ? 30 : 7)); setFd(finalDays == null ? "" : String(finalDays)); setOpen(true); }}
-      className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", tone === "dark" ? "bg-white/15 text-white" : "bg-[#E8F6FE] text-[#1590D6]", canEdit ? "hover:bg-white/25" : "cursor-default")}>
+      className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", tone === "dark" ? "bg-white/15 text-white" : "bg-[#E8F6FE] text-[#157098]", canEdit ? "hover:bg-white/25" : "cursor-default")}>
       Payment terms: {termsLabel(basis, days)}
     </button>
     <Dialog open={open} onOpenChange={setOpen}>
@@ -125,7 +125,7 @@ export function PaymentTermsChip({ customerId, basis, days, finalDays, canEdit, 
         <div className="flex flex-wrap gap-2">
           {[["default", "Company default (7 days after invoice)"], ["invoice", "Days after invoice"], ["completion", "Days after job completion"]].map(([v, l]) => (
             <button key={v} type="button" onClick={() => { setB(v); if (v === "completion" && b !== "completion") setD(30); }}
-              className={cn("rounded-full border px-3 py-1.5 text-sm", b === v ? "border-[#1590D6] bg-[#E8F6FE] text-[#1590D6] font-semibold" : "")}>{l}</button>))}
+              className={cn("rounded-full border px-3 py-1.5 text-sm", b === v ? "border-[#29A9E1] bg-[#E8F6FE] text-[#157098] font-semibold" : "")}>{l}</button>))}
         </div>
         {b !== "default" && <label className="flex items-center gap-2 text-sm">Days <Input type="number" min={0} max={365} value={d} onChange={(e) => setD(Math.max(0, Math.min(365, Number(e.target.value) || 0)))} className="w-24 rounded-xl" /></label>}
         <label className="flex flex-wrap items-center gap-2 text-sm" data-testid="final-after-days">Final payment expected <Input type="number" min={0} max={365} placeholder="30" value={fd} onChange={(e) => setFd(e.target.value)} className="w-24 rounded-xl" /> days after the deposit (cash-flow forecast only)</label>
@@ -141,8 +141,8 @@ export function SitesOverview({ locations, quotes, jobs, invoices, onPick }: { l
   return (
     <div className="grid gap-2 sm:grid-cols-2" data-testid="sites-overview">
       {locations.map((l) => (
-        <button key={l.id} type="button" onClick={() => onPick(l.id)} className="rounded-2xl border p-3 text-left hover:border-[#1590D6]">
-          <p className="font-semibold text-sm">{l.label || "Site"}{l.is_primary && <span className="ml-2 rounded-full bg-[#E8F6FE] px-2 py-0.5 text-[11px] text-[#1590D6] dark:bg-sky-500/15 dark:text-sky-300">Primary</span>}</p>
+        <button key={l.id} type="button" onClick={() => onPick(l.id)} className="rounded-2xl border p-3 text-left hover:border-[#29A9E1]">
+          <p className="font-semibold text-sm">{l.label || "Site"}{l.is_primary && <span className="ml-2 rounded-full bg-[#E8F6FE] px-2 py-0.5 text-[11px] text-[#157098] dark:bg-sky-500/15 dark:text-sky-300">Primary</span>}</p>
           <p className="text-xs text-muted-foreground break-words">{l.address}</p>
           <p className="mt-1 text-xs">{n(quotes, l.id)} quotes · {n(jobs, l.id)} jobs · {n(invoices, l.id)} invoices</p>
         </button>))}

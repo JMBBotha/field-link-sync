@@ -181,13 +181,13 @@ const AdminCustomersPage = () => {
   };
 
   const ago = (iso?: string | null) => { if (!iso) return "—"; const d = Math.floor((Date.now() - +new Date(iso)) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d < 30 ? `${d} days ago` : format(new Date(iso), "dd MMM yyyy"); };
-  const fChip = (on: boolean) => cn("shrink-0 rounded-full border px-3 py-1 text-xs font-medium", on ? "border-[#1590D6] bg-[#1590D6] text-white" : "bg-card hover:border-[#1590D6]");
+  const fChip = (on: boolean) => cn("shrink-0 rounded-full border px-3 py-1 text-xs font-medium", on ? "border-[#29A9E1] bg-[#136386] text-white" : "bg-card hover:border-[#29A9E1]");
   const newLeads = hb?.hot.length ?? 0;
   return (
     <div className="p-4 md:p-6 space-y-4 max-w-6xl mx-auto" data-testid="clients-list-v8">
-      <div className="rounded-2xl bg-[#0081F4] dark:bg-[#0B1A2E] p-4 text-white sm:p-5">
+      <div className="rounded-2xl bg-[#136386] dark:bg-[#2B3138] p-4 text-white sm:p-5">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h1 className="text-xl font-semibold sm:text-2xl">Clients <span className="text-sm font-normal text-[#CFE6F6]">{isSalesRep ? `${customers.length} of yours` : `${customers.length} ${showArchived ? "archived" : "active"}`}</span></h1>
+          <h1 className="text-xl font-semibold sm:text-2xl">Clients <span className="text-sm font-normal text-[#EAF6FC]">{isSalesRep ? `${customers.length} of yours` : `${customers.length} ${showArchived ? "archived" : "active"}`}</span></h1>
           <div className="flex gap-1.5">
             <Button onClick={() => setShowCreate(true)} className="rounded-xl bg-[#F7941D] hover:bg-[#e08310] text-white"><Plus className="h-4 w-4 mr-1" /> New client</Button>
             <DropdownMenu>
@@ -205,13 +205,13 @@ const AdminCustomersPage = () => {
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => navigate(TILE_LINKS.overdueInvoices)} className="min-w-0 rounded-xl border border-white/25 px-3 py-2 text-left hover:bg-white/10">
-            <span className="block truncate text-xs text-[#CFE6F6]">Overdue{money.overdueN ? ` · ${money.overdueN} client${money.overdueN === 1 ? "" : "s"}` : ""}</span>
+            <span className="block truncate text-xs text-[#EAF6FC]">Overdue{money.overdueN ? ` · ${money.overdueN} client${money.overdueN === 1 ? "" : "s"}` : ""}</span>
             <span className={cn("block truncate text-lg font-semibold", money.overdue > 0 && "text-[#FFB4B6]")}>{randShort(money.overdue)}</span>
           </button>
           <button type="button" onClick={() => navigate("/admin/invoices?state=unpaid")} className="min-w-0 rounded-xl border border-white/25 px-3 py-2 text-left hover:bg-white/10">
-            <span className="block truncate text-xs text-[#CFE6F6]">Outstanding{money.outN ? ` · ${money.outN} client${money.outN === 1 ? "" : "s"}` : ""}</span>
+            <span className="block truncate text-xs text-[#EAF6FC]">Outstanding{money.outN ? ` · ${money.outN} client${money.outN === 1 ? "" : "s"}` : ""}</span>
             <span className="block truncate text-lg font-semibold">{randShort(money.outstanding)}</span>
-            {money.waiting > 0 && <span className="block truncate text-[11px] text-[#CFE6F6]">{randShort(money.waiting)} waiting for job completion</span>}
+            {money.waiting > 0 && <span className="block truncate text-[11px] text-[#EAF6FC]">{randShort(money.waiting)} waiting for job completion</span>}
           </button>
         </div>
       </div>
@@ -253,7 +253,7 @@ const AdminCustomersPage = () => {
                   <div className="flex items-center justify-end md:justify-start gap-1.5 whitespace-nowrap">
                     <span className={cn(out > 0 ? "font-semibold" : "text-muted-foreground")}>{randShort(out)}</span>
                     {d && d.overdue > 0 ? <span className="rounded-full bg-[#FDECEC] px-2 text-[11px] font-semibold text-[#C9373C] dark:bg-red-500/15 dark:text-red-300">{d.maxLate}d</span>
-                      : d && d.waiting > 0 ? <span className="rounded-full bg-[#E8F6FE] px-2 text-[11px] font-semibold text-[#1590D6] dark:bg-sky-500/15 dark:text-sky-300">after completion</span> : null}
+                      : d && d.waiting > 0 ? <span className="rounded-full bg-[#E8F6FE] px-2 text-[11px] font-semibold text-[#157098] dark:bg-sky-500/15 dark:text-sky-300">after completion</span> : null}
                   </div>
                   <div className="hidden md:block text-xs text-muted-foreground">{ago(st?.last_activity || c.updated_at)}</div>
                   <div className="flex justify-end">
@@ -285,9 +285,9 @@ const AdminCustomersPage = () => {
   );
 };
 
-const ATT_TONE = { red: "bg-[#FDECEC] text-[#C9373C] dark:bg-red-500/15 dark:text-red-300", amber: "bg-[#FFF4E0] text-[#B5730A] dark:bg-amber-500/15 dark:text-amber-300", sky: "bg-[#E8F6FE] text-[#1590D6] dark:bg-sky-500/15 dark:text-sky-300" } as const;
+const ATT_TONE = { red: "bg-[#FDECEC] text-[#C9373C] dark:bg-red-500/15 dark:text-red-300", amber: "bg-[#FFF4E0] text-[#B5730A] dark:bg-amber-500/15 dark:text-amber-300", sky: "bg-[#E8F6FE] text-[#157098] dark:bg-sky-500/15 dark:text-sky-300" } as const;
 const AttCard = ({ tone, chip, text, onClick }: { tone: keyof typeof ATT_TONE; chip: string; text: string; onClick: () => void }) => (
-  <button type="button" onClick={onClick} className="min-w-[160px] flex-1 rounded-2xl border bg-card p-3 text-left hover:border-[#1590D6]">
+  <button type="button" onClick={onClick} className="min-w-[160px] flex-1 rounded-2xl border bg-card p-3 text-left hover:border-[#29A9E1]">
     <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", ATT_TONE[tone])}>{chip}</span>
     <p className="mt-1.5 text-sm break-words">{text}</p>
   </button>
@@ -299,8 +299,8 @@ const SummaryCard = ({ label, amount, accent, onClick }: { label: string; amount
     className={cn(onClick && "cursor-pointer hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     "border-none text-white overflow-hidden",
     accent
-      ? "bg-gradient-to-br from-[#0066CC] to-[#004999]"
-      : "bg-gradient-to-br from-[#0077DD] to-[#0066CC]",
+      ? "bg-gradient-to-br from-[#29A9E1] to-[#004999]"
+      : "bg-gradient-to-br from-[#0077DD] to-[#29A9E1]",
   )}>
     <CardContent className="p-5">
       <p className="text-xs uppercase tracking-wide text-white/80">{label}</p>

@@ -59,7 +59,7 @@ export default function VariationResponseCard({ token, status, summary, total, p
         {s.absorbed && <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">The extra work is at no charge to you.</p>}
         <div className="grid grid-cols-2 gap-2 text-sm">
           {parentTotal != null && <div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">Was</p><b>{fmtR(parentTotal)}</b></div>}
-          <div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">Now (incl. VAT)</p><b className="text-[#0B4FA8]">{fmtR(total)}</b>
+          <div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">Now (incl. VAT)</p><b className="text-[#157098]">{fmtR(total)}</b>
             {diff != null && diff > 0 && <p className="text-xs text-muted-foreground">+{fmtR(diff)}, added to your balance</p>}</div>
         </div>
         {done === "approved" ? (

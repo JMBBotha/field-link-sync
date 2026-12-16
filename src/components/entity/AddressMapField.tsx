@@ -18,7 +18,7 @@ export interface AddressMapValue { address: string | null; lat: number | null; l
 
 /** One-request static Mapbox thumbnail with a pin (no JS map in view mode). */
 export const staticMapUrl = (token: string, lat: number, lng: number, w = 480, h = 140) =>
-  `https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-s+0077b6(${lng},${lat})/${lng},${lat},15/${w}x${h}@2x?access_token=${token}`;
+  `https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-s+157098(${lng},${lat})/${lng},${lat},15/${w}x${h}@2x?access_token=${token}`;
 
 const toPin = (lat: unknown, lng: unknown): Pin | null =>
   hasValidCoords(lat, lng) ? { lat: Number(lat), lng: Number(lng) } : null;

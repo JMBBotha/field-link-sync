@@ -12,7 +12,7 @@ import { closedLabel, DISMISS_EXAMPLES, LOST_LABEL, LOST_REASONS, NOT_REAL_JOB_L
 const rpc = (fn: string, args: Record<string, unknown>) => (supabase.rpc as any)(fn, args);
 
 /** Dismiss (main company admin/sales) · Close lead (any company admin/sales) · Restore (admin). Server enforces all rules. */
-export const V8_PRIMARY = "bg-[#1590D6] text-white hover:bg-[#127FBF] font-semibold";
+export const V8_PRIMARY = "bg-[#136386] text-white hover:bg-[#125C7D] font-semibold";
 export const V8_OUTLINE = "border-[#D6E4EF] bg-white text-[#0F2A44] hover:bg-[#EEF6FC] hover:text-[#0F2A44]";
 
 export default function LeadCloseActions({ lead, compact, onDone, closeOnly, closeLabel, forceOpen, hideTrigger, onForceClose }: {
@@ -87,7 +87,7 @@ export default function LeadCloseActions({ lead, compact, onDone, closeOnly, clo
   }
 
   const reasons = mode === "dismiss" ? DISMISS_EXAMPLES : outcome === "lost" ? LOST_REASONS : NOT_REAL_JOB_REASONS;
-  const pill = (active: boolean) => cn("rounded-full border px-3 py-1.5 text-sm", active ? "border-[#1590D6] bg-[#EEF6FC] text-[#0F6FA8] font-semibold" : "border-[#D6E4EF] bg-white text-[#4A5D70] hover:bg-[#F5F9FC]");
+  const pill = (active: boolean) => cn("rounded-full border px-3 py-1.5 text-sm", active ? "border-[#29A9E1] bg-[#EEF6FC] text-[#0F6FA8] font-semibold" : "border-[#D6E4EF] bg-white text-[#4A5D70] hover:bg-[#F5F9FC]");
 
   return (
     <>

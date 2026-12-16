@@ -102,12 +102,12 @@ export default function SendQuotesTogetherDialog({ open, onOpenChange, quoteIds,
               <div key={r.id} className="rounded-lg border p-3 space-y-1.5">
                 <div className="flex justify-between gap-2 text-sm">
                   <b className="break-all">{r.quote_number || "Quote"}</b>
-                  <b className="text-[#0B4FA8] whitespace-nowrap">{fmtR(Number(r.total) || 0)}</b>
+                  <b className="text-[#157098] whitespace-nowrap">{fmtR(Number(r.total) || 0)}</b>
                 </div>
                 <Label className="text-xs text-muted-foreground" htmlFor={`d-${r.id}`}>One-line description (optional)</Label>
                 <Textarea id={`d-${r.id}`} rows={2} className="min-h-0 resize-none text-sm" value={desc[r.id] ?? ""} maxLength={200} placeholder="e.g. 2x Samsung 12k midwall (bedrooms)" onChange={(e) => setDesc((d) => ({ ...d, [r.id]: e.target.value }))} />
                 {r.auto_summary && (desc[r.id] || "") !== r.auto_summary && (
-                  <button type="button" className="text-xs text-[#0B4FA8] underline" onClick={() => setDesc((d) => ({ ...d, [r.id]: r.auto_summary || "" }))}>Use auto text</button>
+                  <button type="button" className="text-xs text-[#157098] underline" onClick={() => setDesc((d) => ({ ...d, [r.id]: r.auto_summary || "" }))}>Use auto text</button>
                 )}
               </div>
             ))}

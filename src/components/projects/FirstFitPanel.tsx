@@ -91,7 +91,7 @@ function ScheduleLine({ title, line, showMoney }: { title: string; line?: FirstF
         {showMoney && line.amount != null && <div className="text-xs text-muted-foreground">{formatRand(line.amount)}{line.number ? ` · ${line.number}` : ""}</div>}
         {!showMoney && line.number && <div className="text-xs text-muted-foreground">{line.number}</div>}
         {line.flag && <div className="text-xs font-medium text-amber-800 dark:text-amber-200">{line.flag}</div>}
-        {line.id && showMoney && <Link to={`/admin/invoices/${line.id}`} className="text-xs font-semibold text-[#3D9BEB] hover:underline">Open draft</Link>}
+        {line.id && showMoney && <Link to={`/admin/invoices/${line.id}`} className="text-xs font-semibold text-[#157098] hover:underline">Open draft</Link>}
       </div>
       <span className={cn("shrink-0 rounded-md px-2 py-1 text-[11px] font-bold", chip[state])}>{ISSUE_LABEL[state]}</span>
     </div>
@@ -228,7 +228,7 @@ export default function FirstFitPanel({
         <ScheduleLine title="Balance" line={view.balance} showMoney={view.showMoney} />
         {view.showMoney && view.quote?.id && (
           <div className="mt-2 text-sm">
-            <Link to={quoteHref(view.quote.id)} className="font-semibold text-[#3D9BEB] hover:underline" data-testid="first-fit-quote">{view.quote.number || "Draft quote"}</Link>
+            <Link to={quoteHref(view.quote.id)} className="font-semibold text-[#157098] hover:underline" data-testid="first-fit-quote">{view.quote.number || "Draft quote"}</Link>
             {view.quote.total != null && <span className="text-muted-foreground"> · {formatRand(view.quote.total)}</span>}
             {view.quote.status === "draft" && <span className="text-muted-foreground"> · draft, not sent</span>}
           </div>

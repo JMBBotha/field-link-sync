@@ -68,18 +68,18 @@ export default function ProjectView({ projectId, backTo }: { projectId: string; 
   return (
     <div className="p-4 md:p-6 space-y-4 max-w-7xl mx-auto" data-testid="project-view">
       {backTo && <Link to={backTo.to} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="h-4 w-4" /> {backTo.label}</Link>}
-      <div className="rounded-2xl bg-[#0081F4] dark:bg-[#0B1A2E] p-4 text-white sm:p-5">
+      <div className="rounded-2xl bg-[#136386] dark:bg-[#2B3138] p-4 text-white sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold sm:text-2xl">{p.name}</h1>
-            <p className="mt-1 text-sm text-[#CFE6F6]">
+            <p className="mt-1 text-sm text-[#EAF6FC]">
               <Link to={`/admin/customers/${p.customer_id}`} className="underline-offset-2 hover:underline">{clientName(p.customers)}</Link>
               {p.po_number ? ` · PO ${p.po_number}` : ""} · {data.houses.length} houses
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2 text-right">
-            <div className="rounded-xl bg-white/10 px-3 py-2"><div className="text-[11px] uppercase tracking-wide text-[#CFE6F6]">Invoiced</div><div className="font-semibold">{formatRand(tot.inv)}</div></div>
-            <div className="rounded-xl bg-white/10 px-3 py-2"><div className="text-[11px] uppercase tracking-wide text-[#CFE6F6]">Paid</div><div className="font-semibold">{formatRand(tot.paid)}</div></div>
+            <div className="rounded-xl bg-white/10 px-3 py-2"><div className="text-[11px] uppercase tracking-wide text-[#EAF6FC]">Invoiced</div><div className="font-semibold">{formatRand(tot.inv)}</div></div>
+            <div className="rounded-xl bg-white/10 px-3 py-2"><div className="text-[11px] uppercase tracking-wide text-[#EAF6FC]">Paid</div><div className="font-semibold">{formatRand(tot.paid)}</div></div>
           </div>
         </div>
       </div>
@@ -89,9 +89,9 @@ export default function ProjectView({ projectId, backTo }: { projectId: string; 
       <div className="flex flex-wrap items-center gap-1.5" role="tablist">
         {phases.map((ph) => (
           <button key={ph.id} role="tab" aria-selected={activeTab === ph.id} onClick={() => setTab(ph.id)}
-            className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", activeTab === ph.id ? "bg-[#1590D6] text-white" : "bg-card border hover:border-[#1590D6]")}>{phaseLabel(ph)}</button>))}
-        <button role="tab" aria-selected={activeTab === "all"} onClick={() => setTab("all")} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", activeTab === "all" ? "bg-[#1590D6] text-white" : "bg-card border")}>All{unphased ? ` (${unphased} no phase)` : ""}</button>
-        <button role="tab" aria-selected={activeTab === "map"} onClick={() => setTab("map")} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium inline-flex items-center gap-1", activeTab === "map" ? "bg-[#1590D6] text-white" : "bg-card border")}><MapIcon className="h-4 w-4" /> Site map</button>
+            className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", activeTab === ph.id ? "bg-[#136386] text-white" : "bg-card border hover:border-[#29A9E1]")}>{phaseLabel(ph)}</button>))}
+        <button role="tab" aria-selected={activeTab === "all"} onClick={() => setTab("all")} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", activeTab === "all" ? "bg-[#136386] text-white" : "bg-card border")}>All{unphased ? ` (${unphased} no phase)` : ""}</button>
+        <button role="tab" aria-selected={activeTab === "map"} onClick={() => setTab("map")} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium inline-flex items-center gap-1", activeTab === "map" ? "bg-[#136386] text-white" : "bg-card border")}><MapIcon className="h-4 w-4" /> Site map</button>
         <div className="ml-auto"><PhaseEditor project={p} phases={phases} onSaved={() => invalidate(p.id)} /></div>
       </div>
 
@@ -100,7 +100,7 @@ export default function ProjectView({ projectId, backTo }: { projectId: string; 
       ) : (<>
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {ORDER.map((s) => (
-            <button key={s} onClick={() => setFilter(filter === s ? null : s)} className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1", filter === s && "ring-2 ring-[#1590D6]")}>
+            <button key={s} onClick={() => setFilter(filter === s ? null : s)} className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1", filter === s && "ring-2 ring-[#29A9E1]")}>
               <span className={cn("h-2.5 w-2.5 rounded-sm", STATUS_META[s].dot)} /> {STATUS_META[s].label} <span className="text-muted-foreground">{counts[s]}</span>
             </button>))}
           <div className="ml-auto flex items-center gap-1.5">
@@ -133,7 +133,7 @@ export function HouseCard({ h, status, money, photos, docs, fit, onOpen }: { h: 
   return (
     <div role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => e.key === "Enter" && onOpen()} data-status={status} title={label}
       style={{ touchAction: "manipulation" }} data-testid="house-card"
-      className={cn("cursor-pointer select-none rounded-xl border-[3px] bg-card p-2.5 text-left shadow-sm transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#1590D6]", STATUS_META[status].ring)}>
+      className={cn("cursor-pointer select-none rounded-xl border-[3px] bg-card p-2.5 text-left shadow-sm transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#29A9E1]", STATUS_META[status].ring)}>
       <button type="button" data-testid="house-open" onClick={(e) => { e.stopPropagation(); onOpen(); }} className="block w-full text-left text-base font-semibold">House {h.house_no}</button>
       <div className="truncate text-xs text-muted-foreground">{[h.make, h.unit_sizes].filter(Boolean).join(" ") || "No units set"}</div>
       <span data-testid="stage-chip" className={cn("mt-1 inline-block rounded-md px-1.5 py-0.5 text-[10px] font-bold", STATUS_META[status].chip)}>{label}</span>
@@ -147,15 +147,15 @@ export function HouseCard({ h, status, money, photos, docs, fit, onOpen }: { h: 
       {inv ? (
         <div className="mt-1 flex items-center justify-between gap-1 text-xs">
           <span className="text-muted-foreground">Invoice</span>
-          <Link to={`/admin/invoices/${inv.id}`} onClick={(e) => e.stopPropagation()} data-testid="house-invoice-link" className="font-semibold text-[#1590D6] hover:underline">{inv.number || "draft"} ↗</Link>
+          <Link to={`/admin/invoices/${inv.id}`} onClick={(e) => e.stopPropagation()} data-testid="house-invoice-link" className="font-semibold text-[#157098] hover:underline">{inv.number || "draft"} ↗</Link>
         </div>) : showNoInvoice(status, money) && !fit?.alreadyInvoicedOn && !fit?.labourInvoice ? <div className="mt-1 text-xs text-red-600" data-testid="house-no-invoice">no invoice</div> : null}
       {money && <div className="truncate text-xs">{formatRand(money.paid)} / {formatRand(money.invoiced)} paid</div>}
       {photos && photos.jobs.length > 0 && (
         <Link to={`/admin/jobs/${(photos.jobs.find((j) => j.count) || photos.jobs[0]).id}#job-photos`} onClick={(e) => e.stopPropagation()} data-testid="house-photos-link"
-          className="mt-0.5 inline-block text-xs font-medium text-[#1590D6] hover:underline">📷 {photos.count} photo{photos.count === 1 ? "" : "s"}</Link>)}
+          className="mt-0.5 inline-block text-xs font-medium text-[#157098] hover:underline">📷 {photos.count} photo{photos.count === 1 ? "" : "s"}</Link>)}
       {docs && docs.count > 0 && (docs.count === 1
-        ? <Link to={supplierDocHref(docs.docs[0].id)} onClick={(e) => e.stopPropagation()} data-testid="house-docs-count" className="block text-xs font-medium text-[#1590D6] hover:underline">📄 1 supplier doc</Link>
-        : <button type="button" data-testid="house-docs-count" onClick={(e) => { e.stopPropagation(); onOpen(); setTimeout(() => document.getElementById("house-docs")?.scrollIntoView({ behavior: "smooth" }), 300); }} className="block text-left text-xs font-medium text-[#1590D6] hover:underline">📄 {docs.count} supplier docs</button>)}
+        ? <Link to={supplierDocHref(docs.docs[0].id)} onClick={(e) => e.stopPropagation()} data-testid="house-docs-count" className="block text-xs font-medium text-[#157098] hover:underline">📄 1 supplier doc</Link>
+        : <button type="button" data-testid="house-docs-count" onClick={(e) => { e.stopPropagation(); onOpen(); setTimeout(() => document.getElementById("house-docs")?.scrollIntoView({ behavior: "smooth" }), 300); }} className="block text-left text-xs font-medium text-[#157098] hover:underline">📄 {docs.count} supplier docs</button>)}
       {rem && <div data-testid="house-reminder" className="mt-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-200">🔔 {rem.text}</div>}
       <div className="mt-1.5 grid grid-cols-4 gap-1">
         {h.steps.map((s) => (

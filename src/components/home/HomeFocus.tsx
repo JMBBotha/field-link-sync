@@ -33,7 +33,7 @@ export function HomeFocusView({ steps, due, now = Date.now(), requests }: { step
     <div className="space-y-3" data-testid="home-focus">
       {/* Johan 2 Nov 18:25: V8 colours, not white. Navy-to-blue hero, glass cards, #3D9BEB accents. */}
       <section className="v8-navy rounded-2xl p-4 shadow-md" data-testid="home-next-step">
-        <p className="text-[13px] font-semibold uppercase tracking-wide text-[#CFE6F6]">Your next step{top ? ` · ${STAGE_LABEL[STAGE[top.rule]]}` : ""}</p>
+        <p className="text-[13px] font-semibold uppercase tracking-wide text-[#EAF6FC]">Your next step{top ? ` · ${STAGE_LABEL[STAGE[top.rule]]}` : ""}</p>
         {top ? (<>
           <p className="mt-1 flex items-center gap-2 text-lg font-bold leading-tight"><span className={cn("h-[10px] w-[10px] shrink-0 rounded-full", DOT[urgency(top, now)])} /><span className="min-w-0 break-words">{top.title}</span></p>
           <p className="text-sm text-white/80">{[RULES[top.rule].chip(1).replace(/^1 /, ""), top.detail, amountLabel(top, r)].filter(Boolean).join(" · ")}</p>
@@ -53,7 +53,7 @@ export function HomeFocusView({ steps, due, now = Date.now(), requests }: { step
       {requests}
 
       {rest.length > 0 && (
-        <section className="rounded-2xl border border-white/20 bg-gradient-to-br from-[#1478C8]/95 to-[#3D9BEB]/90 p-3 text-white shadow-md backdrop-blur-sm" data-testid="home-then">
+        <section className="rounded-2xl border border-white/20 bg-gradient-to-br from-[#136386]/95 to-[#136386]/90 p-3 text-white shadow-md backdrop-blur-sm" data-testid="home-then">
           <h3 className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-[#E8F6FE]">Then, in order · {rest.length}</h3>
           <ol className="divide-y divide-white/20">
             {rest.slice(0, 8).map((s, i) => (

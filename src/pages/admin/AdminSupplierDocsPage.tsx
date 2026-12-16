@@ -62,7 +62,7 @@ export default function AdminSupplierDocsPage() {
       <Input placeholder="Search model, serial, supplier, doc or PO number, client" value={q} onChange={(e) => setQ(e.target.value)} data-testid="sjd-search" />
       {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p>
         : (docs.length || focusDoc) ? <div className="space-y-2">
-            {focusDoc && <div id={`sjd-${focusDoc.id}`} data-testid="sjd-focus" className="rounded-xl ring-2 ring-[#1590D6]"><SupplierDocCard doc={focusDoc} canReceive={canReceive} onConfirm={(p) => { setPending(p); setRecv(true); }} onChanged={() => { refetch(); refetchFocus(); }} />
+            {focusDoc && <div id={`sjd-${focusDoc.id}`} data-testid="sjd-focus" className="rounded-xl ring-2 ring-[#29A9E1]"><SupplierDocCard doc={focusDoc} canReceive={canReceive} onConfirm={(p) => { setPending(p); setRecv(true); }} onChanged={() => { refetch(); refetchFocus(); }} />
               <button type="button" className="px-3 pb-2 text-xs text-muted-foreground hover:underline" onClick={() => { const n = new URLSearchParams(params); n.delete("doc"); setParams(n, { replace: true }); }}>Show all documents</button></div>}
             {docs.filter((d: any) => d.id !== focusDoc?.id).map((d: any) => <div key={d.id} id={`sjd-${d.id}`}><SupplierDocCard doc={d} canReceive={canReceive} onConfirm={(p) => { setPending(p); setRecv(true); }} onChanged={() => refetch()} /></div>)}</div>
         : <p className="text-sm text-muted-foreground">No documents found.</p>}

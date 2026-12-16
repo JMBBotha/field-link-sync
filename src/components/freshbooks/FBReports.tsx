@@ -12,7 +12,7 @@ import Papa from "papaparse";
 import { CompanyHistorySummary } from "@/components/company/CompanyHistorySimple";
 
 const fmt = (n: number) => new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR" }).format(n);
-const COLORS = ["#2563EB", "#3B82F6", "#10B981", "#EF4444", "#8B5CF6"];
+const COLORS = ["#157098", "#3B82F6", "#10B981", "#EF4444", "#8B5CF6"];
 
 type Preset = "month" | "quarter" | "year" | "custom";
 
@@ -126,7 +126,7 @@ const FBReports = () => {
   const exportPDF = () => {
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
-    printWindow.document.write(`<html><head><title>Report ${rangeFrom} to ${rangeTo}</title><style>body{font-family:sans-serif;padding:2rem}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #ddd;padding:8px;text-align:left}th{background:#2563EB;color:#fff}h1,h2{color:#333}.summary{display:flex;gap:2rem;margin:1rem 0}.summary div{flex:1;text-align:center;padding:1rem;border:1px solid #eee;border-radius:8px}</style></head><body>`);
+    printWindow.document.write(`<html><head><title>Report ${rangeFrom} to ${rangeTo}</title><style>body{font-family:sans-serif;padding:2rem}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #ddd;padding:8px;text-align:left}th{background:#136386;color:#fff}h1,h2{color:#333}.summary{display:flex;gap:2rem;margin:1rem 0}.summary div{flex:1;text-align:center;padding:1rem;border:1px solid #eee;border-radius:8px}</style></head><body>`);
     printWindow.document.write(`<h1>Financial Report</h1><p>${rangeFrom} — ${rangeTo}</p>`);
     printWindow.document.write(`<div class="summary"><div><h3>Revenue</h3><p>${fmt(totalRevenue)}</p></div><div><h3>Expenses</h3><p>${fmt(totalExpenses)}</p></div><div><h3>Net Profit</h3><p>${fmt(net)}</p></div></div>`);
     printWindow.document.write(`<h2>Invoice Status</h2><table><tr><th>Status</th><th>Count</th></tr>${statusData.map(s => `<tr><td>${s.name}</td><td>${s.value}</td></tr>`).join("")}</table>`);
@@ -205,7 +205,7 @@ const FBReports = () => {
               <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
               <Tooltip formatter={(v: number) => fmt(v)} />
               <Legend />
-              <Bar dataKey="revenue" fill="#2563EB" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="revenue" fill="#29A9E1" radius={[4, 4, 0, 0]} />
               <Bar dataKey="expenses" fill="#EF4444" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
