@@ -75,6 +75,7 @@ import { UpcomingLine, ClientBookingsList, BookingActivity, useClientBookings } 
 import { ClientActivity, PaymentTermsChip, SitesOverview } from "@/components/customers/ClientV8Parts";
 import { InvoiceTermsOverride } from "@/components/invoiceDue/InvoiceTermsOverride";
 import ClientDetailsEditor from "@/components/customers/ClientDetailsEditor";
+import { PinStar } from "@/components/shared/PinStar";
 import { EditClientButton } from "@/components/customers/EditClientButton";
 import { clientHeaderName } from "@/lib/clientAddresses";
 import { useRegisterAssistantContext } from "@/hooks/useAssistantContextTracker";
@@ -521,6 +522,7 @@ const AdminCustomerDetailPage = () => {
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl font-semibold leading-tight sm:text-2xl break-words">{headerName}</h1>
+              <PinStar kind="client" id={customer.id} className="-my-2 text-white/70 hover:bg-white/15 aria-pressed:text-amber-300" />
               {customer.status === "archived" && <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">Archived</span>}
             </div>
             <p className="mt-1 text-sm text-[#CFE6F6] break-words">
