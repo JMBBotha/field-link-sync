@@ -17,15 +17,15 @@ const Footer = ({ leftContent }: FooterProps) => {
 
       {/* Center: Copyright - hidden on mobile, visible on tablet+ */}
       <div className="hidden md:flex flex-1 justify-center">
-        <span className="text-xs text-blue-100">
+        <span className="text-xs text-gray-200 dark:text-blue-100">
           © {new Date().getFullYear()} Field Link Sync. All rights reserved.
         </span>
       </div>
 
       {/* Right: Samsung logo */}
       <div className="flex items-center gap-2">
-        <span className="text-xs text-blue-100 hidden sm:inline">Powered by</span>
-        <img src={samsungLogo} alt="Samsung" className="h-5 w-auto" />
+        <span className="text-xs text-gray-200 dark:text-blue-100 hidden sm:inline">Powered by</span>
+        <img src={samsungLogo} alt="Samsung" className="h-5 w-auto brightness-0 invert dark:brightness-100 dark:invert-0" />
       </div>
     </footer>
   );
