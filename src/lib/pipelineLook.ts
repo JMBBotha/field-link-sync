@@ -12,6 +12,7 @@ export const STAGE_BAR: Record<V8Col, string> = {
   booked: "#0EA5E9",
   invoiced: "#C2410C",
   paid: "#16A34A",
+  lost: "#94A3B8",
 };
 
 export type DealNote = { text: string; overdue: boolean };

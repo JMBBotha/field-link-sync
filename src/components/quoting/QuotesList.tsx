@@ -18,7 +18,7 @@ import { fuzzyFilter } from "@/lib/fuzzySearch";
 import { cn } from "@/lib/utils";
 import EmptyState, { emptyActionClass } from "@/components/shared/EmptyState";
 import { quotesEmptyCopy } from "@/lib/emptyCopy";
-import { QUOTE_TABS, countQuoteTabs, filterQuoteTab, isMyQuote, quoteNextStep, type QuoteTab } from "@/lib/quoteTabs";
+import { QUOTE_TABS, countQuoteTabs, filterQuoteTab, isMyQuote, quoteNextStep, type QuoteTab, type QuoteTabDoc } from "@/lib/quoteTabs";
 import { fetchAllPages } from "@/lib/fetchAllPages";
 import { useMemo } from "react";
 import { topOfListResult, legacyProposalRoute } from "@/lib/mandy/topOfList";
@@ -281,7 +281,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
   const tabParam = searchParams.get("tab") as QuoteTab | null;
   const tab: QuoteTab = QUOTE_TABS.some((t) => t.key === tabParam) ? (tabParam as QuoteTab) : "all";
   const mine = searchParams.get("who") === "mine";
-  const whoFilter = <T extends { raw?: any }>(rows: T[]) => (mine ? rows.filter((d) => isMyQuote(d, user?.id)) : rows);
+  const whoFilter = <T extends QuoteTabDoc>(rows: T[]) => (mine ? rows.filter((d) => isMyQuote(d, user?.id)) : rows);
   const legacyStatus = qf.status.filter((s) => s !== "archived").length > 0;
   // Stat cards: same filter minus status, so clicking a card shows exactly that count.
   const statBase = whoFilter(filterQuoteDocs(searchedDocs, { ...qf, status: showArchived ? ["archived"] : [] }));
