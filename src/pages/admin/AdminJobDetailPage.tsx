@@ -62,6 +62,8 @@ import CancelJobDialog from "@/components/jobs/CancelJobDialog";
 import { isCancelledStatus, reopenCancelledJob, JOB_LIST_QUERY_KEYS } from "@/lib/cancelJob";
 import CallNotes from "@/components/jobs/CallNotes";
 import { isCallDump } from "@/lib/callSummary";
+import JobProgressPanel from "@/components/jobs/JobProgressPanel";
+import { jobSteps, markStepAction } from "@/lib/jobProgress";
 
 const STATUS_COLORS: Record<string, string> = {
   scheduled: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
@@ -252,6 +254,10 @@ const AdminJobDetailPage = () => {
   const bar = jobActionBar(j.status, jobPerms, !isSalesRep || !!jobPerms?.tech);
   const location = j.customer_locations;
   const invoice = depositInvoice ?? j.invoices;
+  // Design 07: progress steps from existing fields; "Mark step done" only runs the same status change as the hero button.
+  const steps = jobSteps({ status: j.status, lead_id: j.lead_id, quote_id: (j as any).quote_id, scheduled_for: (j as any).scheduled_for, started_at: j.started_at, completed_at: j.completed_at, created_at: (j as any).created_at, invoice: j.invoices ?? null });
+  const stepAction = markStepAction(steps, isCancelledStatus(j.status));
+  const canMarkStep = isAdmin && !!stepAction && ((stepAction === "in_progress" && bar.primary === "start") || (stepAction === "completed" && bar.primary === "complete"));
 
   const office = (
     <div className="pb-28 md:pb-24">
@@ -293,6 +299,9 @@ const AdminJobDetailPage = () => {
             <p className="mt-1.5 text-sm text-[#CFE6F6] break-words">{[j.customers?.name, location?.label, location?.address].filter(Boolean).join(" · ")}</p>
           )}
         </div>
+        <JobProgressPanel steps={steps} busy={pendingStatus !== null}
+          markLabel={stepAction === "in_progress" ? "Mark step done: on site" : stepAction === "completed" ? "Mark step done: finished" : undefined}
+          onMarkDone={canMarkStep && stepAction ? () => changeStatus(stepAction) : null} />
         {isCancelledStatus(j.status) && (
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-400/30 dark:bg-red-500/15 dark:text-red-300" data-testid="job-cancelled-banner">
             <span className="font-semibold">Cancelled</span>
