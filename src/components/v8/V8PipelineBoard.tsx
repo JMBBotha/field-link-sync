@@ -21,6 +21,8 @@ import { buildDeals, fmtRandShort, moveBackTarget, NOT_CHOSEN_LABEL, type Deal }
 import { supabase } from "@/integrations/supabase/client";
 import { V8_COLS, v8ColOf, v8Drop, v8CanPark, V8_PARK_FIELD, V8_LOST_FIELD, V8_PARK_REASONS, V8_LOST_REASONS, type V8Col } from "@/lib/v8Flow";
 import { usePipelineData, getHideTest, nameOf, type Q, type L } from "@/components/jobs/PipelineBoard";
+import { STAGE_BAR, colSummary, dealNote } from "@/lib/pipelineLook";
+import { formatRandWhole } from "@/lib/rand";
 import "./v8.css";
 
 /** v8 Simple: one Lead → Paid board. Drag uses ONLY the existing transitions (send/accept/book/lose). */
@@ -131,14 +133,14 @@ export default function V8PipelineBoard() {
     onDragLeave: (e: React.DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver((o) => (o === (key as any) ? null : o)); },
     onDrop: (e: React.DragEvent) => { e.preventDefault(); drop(key); },
   });
-  const card = (d: Deal<Q>) => (
+  const card = (d: Deal<Q>, col?: V8Col) => (
     <div key={d.quote.id} className={cn("v8-card", drag === d.quote.id && "is-lifted")} draggable
       onDragStart={(e) => { e.dataTransfer.setData("text/plain", d.quote.id); setDrag(d.quote.id); }}
       onDragEnd={() => { setDrag(null); setOver(null); }}>
       {(notes.parked[d.quote.id] || (d.stage === "lost" && notes.lost[d.quote.id])) && (
         <div className={cn("v8-note", d.stage === "lost" ? "lost" : "park")}>{d.stage === "lost" ? "Lost: " : "Parked: "}{d.stage === "lost" ? notes.lost[d.quote.id] : notes.parked[d.quote.id]}</div>
       )}
-      <QuoteCard deal={d} density="full" repName={data?.repName[d.quote.sales_engineer_id || ""]} showRep={!ownOnly}
+      <QuoteCard deal={d} density="full" repName={data?.repName[d.quote.sales_engineer_id || ""]} showRep={!ownOnly} note={col ? dealNote(d, col) : null}
         onOpen={() => navigate(`/admin/estimates/${d.quote.id}`)} onBook={() => setBookId(d.quote.id)}
         menuItems={[
           { label: "Open quote", onSelect: () => navigate(`/admin/estimates/${d.quote.id}`) },
@@ -178,7 +180,7 @@ export default function V8PipelineBoard() {
     <div className="space-y-3" data-testid="v8-pipeline">
       <PipelineBookings ownOnly={ownOnly} />
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <div className="v8-eyebrow">Lead → Quoted → Accepted → Job booked → Invoiced → Paid</div>
+        <div className="text-xs font-semibold text-muted-foreground">Lead → Quoted → Accepted → Job booked → Invoiced → Paid</div>
         <div className="ml-auto inline-flex rounded-md border p-0.5" role="group" aria-label="Lane" data-testid="v8-lane">
           {(["all", "sales", "service"] as const).map((k) => (
             <button key={k} onClick={() => setLane(k)} className={"rounded px-2.5 py-1 text-xs font-medium " + (lane === k ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>{k === "all" ? "All" : LANE_META[k].label}</button>
@@ -199,9 +201,15 @@ export default function V8PipelineBoard() {
           return (
             <section key={c.key} {...zone(c.key)} data-v8-col={c.key}
               className={cn("v8-col snap-start", target && "is-over")}>
-              <header className="px-3 pt-3 pb-2">
-                <div className="flex items-center justify-between text-sm font-bold"><span>{c.label}</span><span className="opacity-60">{c.key === "lead" ? leads.length : list.length}</span></div>
-                <div className="text-lg font-bold tabular-nums">{c.key === "lead" ? "—" : fmtRandShort(total(c.key))}</div>
+              <div aria-hidden className="v8-col-bar" style={{ background: STAGE_BAR[c.key] }} />
+              <header className="px-3 pt-2 pb-2" data-testid={`v8-col-head-${c.key}`}>
+                <div className="flex items-center justify-between gap-2 text-sm font-bold">
+                  <span>{c.label}</span>
+                  <span className="rounded-md bg-white px-2 py-0.5 text-xs tabular-nums ring-1 ring-black/5 dark:bg-white/10">{c.key === "lead" ? leads.length : colSummary(list).count}</span>
+                </div>
+                {c.key === "lead"
+                  ? <div className="mt-0.5 text-sm text-muted-foreground">No amount yet</div>
+                  : <div className={cn("mt-0.5 text-base font-bold tabular-nums", total(c.key) > 0 && "text-[#C2410C]")}>{formatRandWhole(total(c.key))}</div>}
                 <div className="text-xs opacity-60">{c.hint}</div>
               </header>
               <div className="flex flex-col gap-2 px-2 pb-2">
@@ -210,7 +218,7 @@ export default function V8PipelineBoard() {
                   ? leads.slice(0, 30).map((l) => (
                     <LeadCardV2 key={l.id} density="compact" lead={l} onOpen={() => navigate(`/admin/dispatch?lead=${l.id}`)}
                       action={<Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" onClick={() => navigate(`/admin/quote-builder?leadId=${l.id}`)}><FileText className="h-3.5 w-3.5" /> Quote</Button>} />))
-                  : list.map(card)}
+                  : list.map((d) => card(d, c.key))}
                 {c.key !== "lead" && list.length === 0 && !target && <div className="rounded-lg border border-dashed p-3 text-center text-xs opacity-60">Nothing here</div>}
               </div>
             </section>
@@ -225,8 +233,8 @@ export default function V8PipelineBoard() {
           <PauseCircle className="h-4 w-4" /> Park · {((cols as any).park || []).length} {drag ? "— drop to park (waiting for stock / no answer)" : showPark ? "(hide)" : "(show)"}
         </div>
       </div>
-      {showPark && <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">{((cols as any).park || []).map(card)}</div>}
-      {showLost && <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">{(cols.lost || []).map(card)}</div>}
+      {showPark && <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">{((cols as any).park || []).map((d: Deal<Q>) => card(d))}</div>}
+      {showLost && <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">{(cols.lost || []).map((d) => card(d))}</div>}
       {staff.dialogs}
       <Dialog open={!!ask} onOpenChange={(o) => { if (!o) { setAsk(null); setWhy(""); setWhyMore(""); } }}>
         <DialogContent className="sm:max-w-sm">

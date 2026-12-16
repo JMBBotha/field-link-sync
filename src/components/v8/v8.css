@@ -362,3 +362,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .v8-richer-halo .v8-leads.tone-blue { background: #fff; color: #0068C9; box-shadow: 0 1px 2px rgba(0,40,90,.18); }
 .v8-richer-halo .v8-leads.tone-blue:hover { background: #EAF4FF; }
 .dark .v8-richer-halo .v8-leads.tone-blue { background: #fff; color: #0B4F9E; }
+
+/* Design 05 (16 Dec 2026): thin stage colour bar on each pipeline column. */
+.v8-col{overflow:hidden}
+.v8-col-bar{height:4px;width:100%}
