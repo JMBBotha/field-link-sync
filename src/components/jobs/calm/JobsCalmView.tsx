@@ -1,5 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import JobCardsView from "./JobCardsView";
+import type { JobCardModel } from "@/lib/jobCards";
 import { BLOCK_STYLE, DAY_START, DAY_END, blockPos, dayProgress, needsYou, ageTone, snapStart, type BlockKind, type ChipKey } from "@/lib/jobsCalm";
 
 /** Presentational only (no queries) so it can be rendered from sample data. Calm Jobs page, Johan 20 Oct. No WhatsApp. */
@@ -33,7 +35,12 @@ type Props = {
   cancelled?: { open: boolean; onToggle: () => void; count: number; rows: CancelledRow[]; onOpen: (r: CancelledRow) => void; onReopen: (r: CancelledRow) => void; busyId?: string | null } | null;
   /** Cancel from an unassigned job card. */
   onCancelJob?: (id: string) => void;
+  /** Design 01 (16 Dec 2026): the same jobs as cards. Shown when the Cards view is picked (the default). */
+  jobCards?: JobCardModel[];
 };
+
+const VIEW_KEY = "fls.jobs.calm.view";
+const readView = (): "cards" | "timeline" => { try { return localStorage.getItem(VIEW_KEY) === "timeline" ? "timeline" : "cards"; } catch { return "cards"; } };
 
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 const DOT = { green: "bg-emerald-500", orange: "bg-orange-500", grey: "bg-slate-300", blue: "bg-sky-500" };
@@ -97,6 +104,8 @@ function Block({ b, onOpen, onDrop, compact, showEdit }: { b: CalmBlock; onOpen:
 }
 
 export default function JobsCalmView(p: Props) {
+  const [view, setViewState] = useState<"cards" | "timeline">(readView);
+  const setView = (next: "cards" | "timeline") => { setViewState(next); try { localStorage.setItem(VIEW_KEY, next); } catch { /* private mode */ } };
   const [dragOver, setDragOver] = useState<string | null>(null);
   const [phoneDay, setPhoneDay] = useState<string | null>(null);
   const DOTC: Record<BlockKind, string> = { install: "bg-sky-400", service: "bg-orange-400", maintenance: "bg-emerald-400", sales: "bg-violet-400", done: "bg-slate-300", late: "bg-red-500" };
@@ -296,6 +305,19 @@ export default function JobsCalmView(p: Props) {
     </div>
   );
 
+  const viewSwitch = (
+    <div className="flex justify-end" data-testid="jobs-view-switch">
+      <div className="inline-flex rounded-xl bg-white p-1 ring-1 ring-slate-200 dark:bg-card dark:ring-white/10" role="group" aria-label="Jobs view">
+        {(["cards", "timeline"] as const).map((k) => (
+          <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
+            className={cn("min-h-11 rounded-lg px-4 text-[14px] font-semibold md:min-h-9", view === k ? "bg-[#1E6FBF] text-white" : "text-slate-600 dark:text-slate-300")}>
+            {k === "cards" ? "Cards" : "Timeline"}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-full bg-[#F3F6FA] dark:bg-background p-3 sm:p-4 md:p-6" data-jobs-calm>
       <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#0081F4] p-3 text-white dark:bg-[#0B1A2E] sm:px-4" data-testid="v8-page-header">
@@ -332,7 +354,12 @@ export default function JobsCalmView(p: Props) {
       {p.tab !== "pipeline" && p.cancelled?.open ? <CancelledList c={p.cancelled} /> : p.tab === "pipeline" ? <div className="mt-4">{p.pipeline}</div> : (
         <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-4">{p.chip !== "late" && p.chip !== "unassigned" && leadsRail}{p.chip !== "leads" && p.chip !== "late" && unassignedRail}</div>
-          {p.chip !== "leads" && (p.tab === "month" ? <div className="min-w-0">{month}</div> : <>{timeline}{phoneJobs}</>)}
+          {p.chip !== "leads" && (p.tab === "month" ? <div className="min-w-0">{month}</div> : p.jobCards && view === "cards" ? (
+            <div className="order-first min-w-0 space-y-3 md:order-none">
+              {viewSwitch}
+              <JobCardsView cards={p.jobCards} onOpen={p.onOpenJob} />
+            </div>
+          ) : <div className="min-w-0 space-y-3">{p.jobCards && viewSwitch}{timeline}{phoneJobs}</div>)}
         </div>
       )}
     </div>
