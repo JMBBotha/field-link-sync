@@ -37,6 +37,8 @@ type Props = {
   onCancelJob?: (id: string) => void;
   /** Design 01 (16 Dec 2026): the same jobs as cards. Shown when the Cards view is picked (the default). */
   jobCards?: JobCardModel[];
+  /** Design 09: admin week as day agendas (replaces the cards view on the Week tab). */
+  weekAgenda?: React.ReactNode;
 };
 
 const VIEW_KEY = "fls.jobs.calm.view";
@@ -311,7 +313,7 @@ export default function JobsCalmView(p: Props) {
         {(["cards", "timeline"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
             className={cn("min-h-11 rounded-lg px-4 text-[14px] font-semibold md:min-h-9", view === k ? "bg-[#1E6FBF] text-white" : "text-slate-600 dark:text-slate-300")}>
-            {k === "cards" ? "Cards" : "Timeline"}
+            {k === "cards" ? (p.tab === "week" && p.weekAgenda ? "Days" : "Cards") : "Timeline"}
           </button>
         ))}
       </div>
@@ -351,7 +353,9 @@ export default function JobsCalmView(p: Props) {
       {p.tab !== "pipeline" && chips.length === 0 && p.cancelled && (
         <div className="mt-3 flex flex-wrap items-center gap-2"><CancelledChip c={p.cancelled} /></div>
       )}
-      {p.tab !== "pipeline" && p.cancelled?.open ? <CancelledList c={p.cancelled} /> : p.tab === "pipeline" ? <div className="mt-4">{p.pipeline}</div> : (
+      {p.tab !== "pipeline" && p.cancelled?.open ? <CancelledList c={p.cancelled} /> : p.tab === "pipeline" ? <div className="mt-4">{p.pipeline}</div> : p.tab === "week" && p.weekAgenda && view === "cards" && p.chip !== "leads" ? (
+        <div className="mt-4 min-w-0 space-y-3">{viewSwitch}{p.weekAgenda}</div>
+      ) : (
         <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-4">{p.chip !== "late" && p.chip !== "unassigned" && leadsRail}{p.chip !== "leads" && p.chip !== "late" && unassignedRail}</div>
           {p.chip !== "leads" && (p.tab === "month" ? <div className="min-w-0">{month}</div> : p.jobCards && view === "cards" ? (

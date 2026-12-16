@@ -22,6 +22,8 @@ import { useNewUncontactedLeads } from "@/hooks/useLeadInbox";
 import CancelJobDialog from "@/components/jobs/CancelJobDialog";
 import { JOB_LIST_QUERY_KEYS, reopenCancelledJob } from "@/lib/cancelJob";
 import { buildJobCard } from "@/lib/jobCards";
+import { dropIso, jhbTimeOf, type AgendaJob } from "@/lib/weekAgenda";
+import WeekAgenda from "./WeekAgenda";
 import JobsCalmView, { type CancelledRow, type CalmBlock, type CalmLead, type CalmPerson, type CalmTab, type CalmUnassigned } from "./JobsCalmView";
 
 type Job = DJob & { address?: string | null; customer_id?: string | null; created_at?: string | null; customers?: { name?: string | null; phone?: string | null } | null; customer_locations?: { address?: string | null } | null };
@@ -142,6 +144,10 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
         return buildJobCard({ id: j.id, title: j.title, job_type: j.job_type, status: j.status, scheduled_for: j.scheduled_for, started_at: j.started_at, place: c.place, clientName: j.customers?.name, assignees: names, late: c.urgency.key === "late" }, now);
       });
   }, [jobs, salesOnly, scopeQ.data]);
+
+  // Design 09: admin week as day agendas, from the week's jobs and the open list already loaded.
+  const toAgenda = (j: Job): AgendaJob => ({ id: j.id, title: j.title ?? null, status: j.status ?? null, scheduled_for: j.scheduled_for ?? null, job_type: (j as any).job_type ?? null,
+    place: jobToCard(j).place, assignee: (j.assignments || []).find((a) => String(a.status || "").toLowerCase() !== "rejected")?.profiles?.full_name ?? null });
 
   const model = useMemo(() => {
     const people: Record<string, CalmPerson & { lane: "sales" | "service" }> = {};
@@ -285,6 +291,11 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
           onOpen: (r) => navigate(r.kind === "job" ? "/admin/jobs/" + r.id : "/admin/bookings/" + r.id), onReopen: (r) => void reopenRow(r) }}
         onCancelJob={salesOnly ? undefined : setCancelJobId}
         jobCards={tab === "today" || tab === "week" ? jobCards : undefined}
+        weekAgenda={tab === "week" && !salesOnly ? (
+          <WeekAgenda days={weekDays.map((d) => ({ day: d.day, label: d.label }))} today={today} jobs={jobs.map(toAgenda)} open={openJobs.map(toAgenda)}
+            nowLabel={jhbTimeOf(new Date().toISOString())} onOpen={(id) => navigate(`/admin/jobs/${id}`)}
+            onMove={(id, day, prev) => move.mutate({ id, iso: dropIso(day, prev), prev })} />
+        ) : undefined}
         pipeline={<V8PipelineBoard />} nowMin={sel === today ? jhbMinutes(new Date().toISOString()) : null} />
       <LeadAssignDialog leadId={assignLeadId} onClose={() => setAssignLeadId(null)} />
       <AssignTechDialog jobId={assignJobId} onClose={() => { setAssignJobId(null); refresh(); }} />
