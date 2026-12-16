@@ -39,6 +39,8 @@ type Props = {
   jobCards?: JobCardModel[];
   /** Design 09: admin week as day agendas (replaces the cards view on the Week tab). */
   weekAgenda?: React.ReactNode;
+  /** Design 13: loading / error / offline for the job cards. */
+  jobCardsState?: { loading?: boolean; error?: boolean; offline?: boolean; onRetry?: () => void };
 };
 
 const VIEW_KEY = "fls.jobs.calm.view";
@@ -361,7 +363,7 @@ export default function JobsCalmView(p: Props) {
           {p.chip !== "leads" && (p.tab === "month" ? <div className="min-w-0">{month}</div> : p.jobCards && view === "cards" ? (
             <div className="order-first min-w-0 space-y-3 md:order-none">
               {viewSwitch}
-              <JobCardsView cards={p.jobCards} onOpen={p.onOpenJob} onAdd={p.onNew} />
+              <JobCardsView cards={p.jobCards} onOpen={p.onOpenJob} onAdd={p.onNew} {...p.jobCardsState} />
             </div>
           ) : <div className="min-w-0 space-y-3">{p.jobCards && viewSwitch}{timeline}{phoneJobs}</div>)}
         </div>

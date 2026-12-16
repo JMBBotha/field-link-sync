@@ -1,5 +1,7 @@
 import { useState } from "react";
 import EmptyState, { emptyActionClass } from "@/components/shared/EmptyState";
+import { JobCardShapeSkeleton, LoadError } from "@/components/shared/LoadStates";
+import { OFFLINE_RECONNECT } from "@/lib/offlineCopy";
 import { jobsEmptyCopy } from "@/lib/emptyCopy";
 import { ClipboardCheck, Droplets, Wind, Wrench, Briefcase, CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -60,7 +62,7 @@ export function JobCard({ c, onOpen }: { c: JobCardModel; onOpen: () => void }) 
   );
 }
 
-export default function JobCardsView({ cards, onOpen, empty, onAdd }: { cards: JobCardModel[]; onOpen: (id: string) => void; onAdd?: () => void; empty?: (filter: JobCardFilter, total: number, clear: () => void) => React.ReactNode }) {
+export default function JobCardsView({ cards, onOpen, empty, onAdd, loading, error, offline, onRetry }: { cards: JobCardModel[]; onOpen: (id: string) => void; onAdd?: () => void; loading?: boolean; error?: boolean; offline?: boolean; onRetry?: () => void; empty?: (filter: JobCardFilter, total: number, clear: () => void) => React.ReactNode }) {
   const [filter, setFilter] = useState<JobCardFilter>("all");
   const counts = jobCardCounts(cards);
   const shown = filterJobCards(cards, filter);
@@ -75,7 +77,8 @@ export default function JobCardsView({ cards, onOpen, empty, onAdd }: { cards: J
           </button>
         ))}
       </div>
-      {shown.length === 0 ? (empty ? empty(filter, cards.length, () => setFilter("all")) : (
+      {offline && cards.length > 0 && <p role="status" data-testid="job-cards-offline" className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] font-semibold text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">{OFFLINE_RECONNECT}</p>}
+      {loading && cards.length === 0 ? <JobCardShapeSkeleton /> : (error || offline) && cards.length === 0 ? <LoadError offline={offline} onRetry={onRetry} /> : shown.length === 0 ? (empty ? empty(filter, cards.length, () => setFilter("all")) : (
         (() => { const e = jobsEmptyCopy(filter, cards.length); return (
           <EmptyState testId="job-cards-empty" icon={<CalendarDays className="h-5 w-5" />} title={e.title} why={e.why}
             action={e.action === "add" ? (onAdd ? <button type="button" onClick={onAdd} className={emptyActionClass + " bg-[#C2410C] text-white"}>{e.actionLabel}</button> : null)

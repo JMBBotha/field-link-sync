@@ -24,6 +24,7 @@ import { JOB_LIST_QUERY_KEYS, reopenCancelledJob } from "@/lib/cancelJob";
 import { buildJobCard } from "@/lib/jobCards";
 import { dropIso, jhbTimeOf, type AgendaJob } from "@/lib/weekAgenda";
 import WeekAgenda from "./WeekAgenda";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import JobsCalmView, { type CancelledRow, type CalmBlock, type CalmLead, type CalmPerson, type CalmTab, type CalmUnassigned } from "./JobsCalmView";
 
 type Job = DJob & { address?: string | null; customer_id?: string | null; created_at?: string | null; customers?: { name?: string | null; phone?: string | null } | null; customer_locations?: { address?: string | null } | null };
@@ -37,6 +38,7 @@ const ageLabel = (iso?: string | null) => { if (!iso) return null; const m = Mat
 export default function JobsCalm({ initialTab = "today", salesOnly = false, initialDay, initialAssign }: { initialTab?: CalmTab; salesOnly?: boolean; initialDay?: string; initialAssign?: string | null }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { isOnline } = useOnlineStatus();
   const { toast } = useToast();
   const [sp, setSp] = useSearchParams();
   const [tab, setTab] = useState<CalmTab>(initialTab);
@@ -76,7 +78,7 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
       return scopeFromRpc(data);
     },
   });
-  const { data: jobs = [] } = useQuery({
+  const { data: jobs = [], isLoading: jobsLoading, isError: jobsError, refetch: refetchJobs } = useQuery({
     queryKey: ["jobs-calm", from, to], refetchInterval: 30_000, enabled: tab !== "pipeline",
     queryFn: async () => {
       const { data, error } = await (supabase.from("jobs") as any).select(JOB_COLS)
@@ -291,6 +293,7 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
           onOpen: (r) => navigate(r.kind === "job" ? "/admin/jobs/" + r.id : "/admin/bookings/" + r.id), onReopen: (r) => void reopenRow(r) }}
         onCancelJob={salesOnly ? undefined : setCancelJobId}
         jobCards={tab === "today" || tab === "week" ? jobCards : undefined}
+        jobCardsState={{ loading: jobsLoading, error: jobsError, offline: !isOnline, onRetry: () => void refetchJobs() }}
         weekAgenda={tab === "week" && !salesOnly ? (
           <WeekAgenda days={weekDays.map((d) => ({ day: d.day, label: d.label }))} today={today} jobs={jobs.map(toAgenda)} open={openJobs.map(toAgenda)}
             nowLabel={jhbTimeOf(new Date().toISOString())} onOpen={(id) => navigate(`/admin/jobs/${id}`)}
