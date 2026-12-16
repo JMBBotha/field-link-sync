@@ -13,6 +13,8 @@ import { YardHome, YardMoneyStrip, YardWork } from "./YardHome";
 import type { ExpectedDraft, InvoiceChoice } from "./ExpectedMoneyBand";
 import type { UnitShortageRow } from "@/lib/jobPurchaseOrder";
 import { StockOrdersCard } from "@/components/purchasing/StockOrdersCard";
+import { HomeKpiStrip } from "./HomeKpiStrip";
+import type { HomeKpi } from "@/lib/homeKpis";
 
 const quietLink = { color: "inherit", textDecoration: "none" } as const;
 
@@ -381,6 +383,7 @@ export function AdminHomeScreen({
   onAddExpected,
   onExpectedStatus,
   startPanel,
+  kpis,
 }: {
   eyebrow: string;
   title: string;
@@ -413,10 +416,13 @@ export function AdminHomeScreen({
   onExpectedStatus?: (id: string, status: "received" | "cancelled") => Promise<void>;
   /** Harness only: open this money row on first paint. */
   startPanel?: "cash" | "deposits" | "finals" | "liabilities";
+  /** Design 02 KPI strip. Tiles with no data source are left out by deriveHomeKpis. */
+  kpis?: HomeKpi[];
 }) {
   return (
     <div data-testid="role-admin-home" className="home-fit">
       <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} />
+      {kpis && kpis.length > 0 && <HomeKpiStrip kpis={kpis} />}
       {invoice && invoice.count > 0 && <InvoiceBanner count={invoice.count} total={invoice.total} onReview={onReview} onOpen={onInvoice} />}
       {model ? (
         <YardMoneyStrip model={model} invoices={invoices} expectOpen={expectOpen} onAddExpected={onAddExpected} onExpectedStatus={onExpectedStatus} startPanel={startPanel} />

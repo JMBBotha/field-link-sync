@@ -264,5 +264,6 @@ export function useYardHome(companyId: string | null | undefined, source: AdminH
     });
   }, [ready, companyId, source, jobs.data, sales.data, books.data, books.isError, aging.data, expectQ.data, expectQ.error]);
   const error = !!jobs.error || !!sales.error;
-  return { companyName, model, loading: figuresLoading || (!!enabled && !ready && !error), error };
+  // Quotes and their jobs are already loaded for the model; Home's KPI strip reuses them (no extra query).
+  return { companyName, model, loading: figuresLoading || (!!enabled && !ready && !error), error, quotes: sales.data?.quotes ?? null, quoteJobs: sales.data?.quoteJobs ?? null };
 }
