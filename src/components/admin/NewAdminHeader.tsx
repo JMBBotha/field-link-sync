@@ -22,7 +22,7 @@ import { LocationShareButton } from "@/components/availability/LocationShareCard
  *  the phone "More" menu below keeps Ask Mandy and New lead for small screens. */
 export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLead, resolvedTheme, toggleTheme, v7 = false, isHome = false }: {
   pageTitle: string; onMenu: () => void; onSearch: () => void; onCreateLead: () => void; resolvedTheme: string; toggleTheme: () => void;
-  /** v7 frosted shell (admin, owner, sales): from lg up a wide pill search, round icon buttons and a profile pill. Phones keep the compact bar. */
+  /** v7 frosted shell (admin, owner, sales): from lg up a compact pill search (normal size, Johan 17 Dec 23:41), round icon buttons and a profile pill. Phones keep the compact bar. */
   v7?: boolean; isHome?: boolean;
 }) {
   const identity = useSignedInIdentity();
@@ -41,16 +41,15 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
       <Button variant="ghost" size="icon" onClick={onMenu} className={`lg:hidden shrink-0 h-9 w-9 ${ghost}`} aria-label="Menu"><Menu className="h-5 w-5" /></Button>
       {/* From lg up the logo lives in the sidebar band; the header only shows it when the sidebar is collapsed to the rail. */}
       <CompanyLogo data-testid="header-logo" className={cn(V8_HEADER_LOGO_CLASS, !navCollapsed && "lg:hidden")} />
-      <h1 className={cn("hidden min-[400px]:block min-w-0 truncate text-base sm:text-lg font-bold text-white", v7 && isHome && "lg:!hidden", v7 && "lg:max-w-[14rem] lg:shrink-0")} title={typeof pageTitle === "string" ? pageTitle : undefined}>{pageTitle}</h1>
+      <h1 className={cn("hidden min-[400px]:block min-w-0 truncate text-base sm:text-lg font-bold text-white")} title={typeof pageTitle === "string" ? pageTitle : undefined}>{pageTitle}</h1>
 
 
-      {v7 && (
-        <button type="button" onClick={onSearch} data-testid="fd-header-search" className="fd-search hidden lg:inline-flex" aria-label={`Search (${headerSearchShortcut()})`}>
-          <Search className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate">Search clients, quotes, jobs…</span><kbd>{headerSearchShortcut()}</kbd>
-        </button>
-      )}
-
-      <div className={cn("ml-auto flex items-center gap-0.5 sm:gap-1.5 shrink-0", v7 && "lg:ml-0 lg:gap-2")}>
+      <div className={cn("ml-auto flex items-center gap-0.5 sm:gap-1.5 shrink-0", v7 && "lg:gap-2")}>
+        {v7 && (
+          <button type="button" onClick={onSearch} data-testid="fd-header-search" className="fd-search hidden lg:inline-flex" aria-label={`Search (${headerSearchShortcut()})`}>
+            <Search className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate">Search…</span><kbd>{headerSearchShortcut()}</kbd>
+          </button>
+        )}
         <HeaderSearchButton onSearch={onSearch} className={lg} />
         {v7 && <button type="button" onClick={() => openMandyVoice()} className="fd-ipill ai hidden lg:inline-flex" title="Ask Mandy" aria-label="Ask Mandy" data-testid="fd-ask-mandy"><Sparkles className="h-5 w-5" aria-hidden="true" /></button>}
         <Button variant="ghost" size="sm" onClick={() => openMandyVoice()} className={`hidden sm:inline-flex gap-1.5 ${ghost} ${lg}`} title="Talk to the operations assistant">

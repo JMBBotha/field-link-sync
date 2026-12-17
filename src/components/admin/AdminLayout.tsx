@@ -50,7 +50,7 @@ const AdminLayout = () => {
   // v8 Simple is the only admin layout (Johan 14 Dec 2026: "the old view is not coming back"). The old Classic layout and its switch are gone.
   const SidebarC = V8Sidebar;
   const BottomNavC = V8BottomNav;
-  // v7 frosted shell (Johan approved the v7 dashboard 17 Dec 2026 23:01): charcoal side menu and top bar for admin, owner and sales. Techs never get it.
+  // v7 frosted look (Johan approved the v7 dashboard 17 Dec 2026 23:01; 23:41: "keep the teal grey colours we have now"): from lg up, admin, owner and sales get the rounded top-bar pieces (compact search, round Ask Mandy, bell, profile pill). Colours stay the live #315 teal-navy, yellow and grey. Techs never get it.
   const v8Role = useV8Role();
   const v7Shell = v8Role !== "tech";
   useEffect(() => {
@@ -58,7 +58,6 @@ const AdminLayout = () => {
     root.classList.toggle("v7-shell", v7Shell);
     return () => root.classList.remove("v7-shell");
   }, [v7Shell]);
-  const v7Home = v7Shell && location.pathname === "/admin";
   // Keeps Mandy aware of the page / record the operator currently has open.
   useAssistantContextTracker();
 
@@ -266,8 +265,7 @@ const AdminLayout = () => {
         </main>
 
         {/* Bottom nav owns the mobile footer area — avoid a double stack */}
-        {/* The v7 Home canvas runs to the bottom edge: no footer or van there. */}
-        <div className={v7Home ? "hidden" : "hidden lg:block"}>
+        <div className="hidden lg:block">
           <Footer />
           <VanDriveBy />
         </div>
