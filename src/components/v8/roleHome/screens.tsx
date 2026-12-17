@@ -385,6 +385,7 @@ export function AdminHomeScreen({
   onExpectedStatus,
   startPanel,
   kpis,
+  hideGreeting = false,
 }: {
   eyebrow: string;
   title: string;
@@ -419,10 +420,12 @@ export function AdminHomeScreen({
   startPanel?: "cash" | "deposits" | "finals" | "liabilities";
   /** Design 02 KPI strip. Tiles with no data source are left out by deriveHomeKpis. */
   kpis?: HomeKpi[];
+  /** v7 frosted Home shows its own greeting above, so the day title card is left out. */
+  hideGreeting?: boolean;
 }) {
   return (
     <div data-testid="role-admin-home" className="home-fit">
-      <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} summary={kpis ? homeDaySummary(kpis) : undefined} />
+      {!hideGreeting && <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} summary={kpis ? homeDaySummary(kpis) : undefined} />}
       {kpis && kpis.length > 0 && <HomeKpiStrip kpis={kpis} />}
       {invoice && invoice.count > 0 && <InvoiceBanner count={invoice.count} total={invoice.total} onReview={onReview} onOpen={onInvoice} />}
       {model ? (

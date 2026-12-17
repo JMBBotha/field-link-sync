@@ -90,7 +90,7 @@ function stockScreen(href: string): string {
   return href.includes("/admin/cash-health") ? href : ADMIN_HOME_ROUTES.stock;
 }
 
-export function AdminLiveHome() {
+export function AdminLiveHome({ hideGreeting = false }: { hideGreeting?: boolean } = {}) {
   const navigate = useNavigate();
   const identity = useSignedInIdentity();
   const { companyId, companyLoading, figures, crew, needs } = useAdminRoleData();
@@ -127,6 +127,7 @@ export function AdminLiveHome() {
   return (
     <>
       <AdminHomeScreen
+        hideGreeting={hideGreeting}
         kpis={kpis}
         eyebrow=""
         title={homeDayTitle(now)}

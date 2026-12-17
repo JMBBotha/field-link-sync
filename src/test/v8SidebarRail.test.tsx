@@ -63,6 +63,8 @@ vi.mock("@/hooks/useInvoiceDue", () => ({
   useInvoiceDue: () => ({ summary: { overdue: { count: state.overdue, amount: 12345 } }, rows: [], loading: false }),
 }));
 vi.mock("@/lib/mandy/registry", () => ({ openMandyVoice: () => state.mandy() }));
+// v7 goal mini card reads company data; its figures are covered in lib/frostedDashboard.test.ts.
+vi.mock("@/components/dashboard/frosted/GoalMiniCard", () => ({ default: () => null }));
 
 import V8Sidebar from "@/components/v8/V8Sidebar";
 import { NAV_COLLAPSED_KEY } from "@/components/v8/useNavCollapsed";

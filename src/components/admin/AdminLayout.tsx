@@ -14,7 +14,8 @@ import VanDriveBy from "@/components/fun/VanDriveBy";
 
 import { useQuery } from "@tanstack/react-query";
 import NewAdminHeader from "@/components/admin/NewAdminHeader";
-import V8Sidebar from "@/components/v8/V8Sidebar";
+import V8Sidebar, { useV8Role } from "@/components/v8/V8Sidebar";
+import "@/components/dashboard/frosted/frosted.css";
 import V8BottomNav from "@/components/v8/V8BottomNav";
 import GlobalSearchDialog from "@/components/GlobalSearchDialog";
 import NLCommandBar from "@/components/admin/NLCommandBar";
@@ -49,6 +50,15 @@ const AdminLayout = () => {
   // v8 Simple is the only admin layout (Johan 14 Dec 2026: "the old view is not coming back"). The old Classic layout and its switch are gone.
   const SidebarC = V8Sidebar;
   const BottomNavC = V8BottomNav;
+  // v7 frosted shell (Johan approved the v7 dashboard 17 Dec 2026 23:01): charcoal side menu and top bar for admin, owner and sales. Techs never get it.
+  const v8Role = useV8Role();
+  const v7Shell = v8Role !== "tech";
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("v7-shell", v7Shell);
+    return () => root.classList.remove("v7-shell");
+  }, [v7Shell]);
+  const v7Home = v7Shell && location.pathname === "/admin";
   // Keeps Mandy aware of the page / record the operator currently has open.
   useAssistantContextTracker();
 
@@ -256,7 +266,8 @@ const AdminLayout = () => {
         </main>
 
         {/* Bottom nav owns the mobile footer area — avoid a double stack */}
-        <div className="hidden lg:block">
+        {/* The v7 Home canvas runs to the bottom edge: no footer or van there. */}
+        <div className={v7Home ? "hidden" : "hidden lg:block"}>
           <Footer />
           <VanDriveBy />
         </div>
@@ -270,7 +281,7 @@ const AdminLayout = () => {
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
           {sidebarEl}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-            <NewAdminHeader pageTitle={pageTitle} onMenu={() => setMobileMenuOpen(true)} onSearch={() => setSearchOpen(true)} onCreateLead={() => setShowCreateLead(true)} resolvedTheme={resolvedTheme} toggleTheme={toggleTheme} />
+            <NewAdminHeader v7={v7Shell} isHome={location.pathname === "/admin"} pageTitle={pageTitle} onMenu={() => setMobileMenuOpen(true)} onSearch={() => setSearchOpen(true)} onCreateLead={() => setShowCreateLead(true)} resolvedTheme={resolvedTheme} toggleTheme={toggleTheme} />
             {column}
           </div>
         </div>

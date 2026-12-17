@@ -30,6 +30,7 @@ import { useCashHealthEnabled } from "@/hooks/useCashHealth";
 import "./v8.css";
 import { V8PinnedGroup } from "./V8PinnedGroup";
 import { useIsSalaried } from "@/hooks/usePayType";
+import GoalMiniCard from "@/components/dashboard/frosted/GoalMiniCard";
 
 export const V8_ICONS: Record<string, React.ElementType> = {
   home: Home, pipeline: KanbanSquare, calendar: CalendarDays, users: Users, wallet: Wallet, briefcase: Briefcase, pin: MapPin,
@@ -245,6 +246,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
 
       {exp ? (
       <div className="v8-foot space-y-1 px-3 pb-3 pt-2" data-testid="v8-foot">
+        {(mgmt || role === "sales") && <GoalMiniCard />}
         {leadsRow}
         {meLinks}
         <div className="flex items-center gap-1.5">
