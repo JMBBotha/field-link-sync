@@ -147,7 +147,7 @@ describe("home money list", () => {
     expect(by("cash").explain).toBe("Money in the bank (Current) as at 3 Nov, typed in by a person.");
   });
 
-  it("shows one cash row, a visible info line, and the house panel from a figure", () => {
+  it("shows one cash row, a visible info line, and the house panel from a figure", async () => {
     const now = new Date("2026-11-07T08:00:00+02:00");
     const model = buildYardHome({
       companyId: CT,
@@ -166,9 +166,14 @@ describe("home money list", () => {
     expect(screen.queryByTestId("hero-cash")).toBeNull();
     expect(screen.getAllByText("Cash on hand")).toHaveLength(1);
     const info = screen.getByTestId("money-info-cash");
-    expect(info).toHaveTextContent("Latest balance on Cash-flow health");
-    expect(info).not.toHaveAttribute("title");
-    expect(screen.getByTestId("money-date-cash")).toHaveTextContent("as at 3 Nov");
+    expect(info.tagName).toBe("BUTTON");
+    expect(screen.queryByTestId("money-info-cash-pop")).toBeNull();
+    expect(screen.queryByText(/Latest balance on Cash-flow health/)).toBeNull();
+    fireEvent.click(info);
+    expect(await screen.findByTestId("money-info-cash-pop")).toHaveTextContent("Latest balance on Cash-flow health");
+    fireEvent.keyDown(document.activeElement || document.body, { key: "Escape" });
+    fireEvent.click(screen.getByTestId("cf-view-kind"));
+    expect(screen.getByTestId("money-date-cash")).toHaveTextContent("3 Nov");
     expect(screen.getByTestId("expected-add")).toHaveTextContent("Add expected money");
     fireEvent.click(screen.getByTestId("money-deposits"));
     const panel = screen.getByTestId("yard-money-panel");

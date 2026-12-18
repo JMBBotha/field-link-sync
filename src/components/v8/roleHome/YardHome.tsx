@@ -8,6 +8,7 @@ import { narrowHousePicture } from "@/lib/expectedMoneyHouses";
 import { filterLiabilityPicture } from "@/lib/liabilityLines";
 import { ADMIN_HOME_ROUTES } from "@/lib/roleHome";
 import { Glass } from "./chrome";
+import { CashflowCards, HomeCountRows } from "./CashflowCards";
 import { ExpectedMoneyBand, type ExpectedDraft, type InvoiceChoice } from "./ExpectedMoneyBand";
 import { ExpectedHousePanel } from "./ExpectedHousePanel";
 import { LiabilityPanel } from "./LiabilityPanel";
@@ -145,27 +146,9 @@ export function YardMoneyStrip({
   const figure = figures.find((row) => row.key === openKey) || null;
   const toggle = (key: string) => setOpenKey((cur) => (cur === key ? null : key));
   return (
-      <Glass testId="yard-metrics">
-        <ul className="money-figures" data-testid="money-figures">
-          {figures.map((row) => row.heading ? (
-            <li key={row.key} className="money-figure-heading">{row.label}</li>
-          ) : (
-            <li key={row.key}>
-              <button type="button" className={row.tone === "bar" ? "money-figure money-figure-bar" : "money-figure"} data-testid={row.testId} aria-expanded={openKey === row.key} onClick={() => toggle(row.key)}>
-                <span className="money-figure-label">{row.label}</span>
-                <span className="money-figure-amt">
-                  {row.amountLines ? row.amountLines.map((line) => <span key={line}>{line}</span>) : row.amountLabel}
-                </span>
-                <span className="money-figure-explain" data-testid={row.dateTestId}>{row.explain}</span>
-                {row.stale ? <span className="yard-stale" data-testid={`money-stale-${row.key}`}>{row.stale}</span> : null}
-                <span className="money-figure-info" data-testid={`money-info-${row.key}`}>
-                  <span className="money-figure-i" aria-hidden="true">i</span>
-                  <span>{row.info}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+    <>
+      <div data-testid="yard-metrics">
+        <CashflowCards model={model} figures={figures} openKey={openKey} onToggle={toggle} />
         {openKey === "liabilities-all" && model.liabilities.liabilities && (
           <Detail title="Liabilities" testId="yard-money-panel" onClose={() => setOpenKey(null)} href={model.liabilities.href} action="Open the list">
             <LiabilityPanel picture={model.liabilities.liabilities} />
@@ -180,7 +163,11 @@ export function YardMoneyStrip({
           onStatus={onExpectedStatus}
           showTiles={false}
         />
+      </div>
+      <Glass testId="yard-counts">
+        <HomeCountRows figures={figures} openKey={openKey} onToggle={toggle} />
       </Glass>
+    </>
   );
 }
 
