@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  bulkMarkSentDisabledHint,
   bulkMarkSentResultCopy,
   classifySkip,
   listDocToTarget,
@@ -67,5 +68,12 @@ describe("bulk mark sent selection", () => {
     expect(result.failed.map((f) => f.label)).toEqual(["Q-9"]);
     expect(result.already).toBe(3);
     expect(result.skipped).toBe(3);
+  });
+
+  it("explains why the bulk Mark sent button is disabled when nothing selected is a draft", () => {
+    expect(bulkMarkSentDisabledHint(1, 2, 0)).toBeUndefined();
+    expect(bulkMarkSentDisabledHint(0, 3, 0)).toBe("None of the selected quotes are drafts. They are already sent, accepted, or paid.");
+    expect(bulkMarkSentDisabledHint(0, 0, 2)).toMatch(/None of the selected quotes are drafts/);
+    expect(bulkMarkSentDisabledHint(0, 1, 1)).toMatch(/None of the selected quotes are drafts/);
   });
 });

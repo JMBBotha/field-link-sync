@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { MarkSentManuallyButton, SentManuallyBadge } from "@/components/documents/MarkSentManually";
 import { BulkMarkSentDialog } from "@/components/documents/BulkMarkSentDialog";
-import { bulkMarkSentResultCopy, invalidateAfterMarkSent, listDocToTarget, runBulkMarkSent, splitMarkSent } from "@/lib/bulkMarkSent";
+import { bulkMarkSentDisabledHint, bulkMarkSentResultCopy, invalidateAfterMarkSent, listDocToTarget, runBulkMarkSent, splitMarkSent } from "@/lib/bulkMarkSent";
 import { useSearchParams } from "react-router-dom";
 import { parseQuoteParams, filterQuoteDocs, clearParams } from "@/lib/drilldown";
 import FilterChips from "@/components/shared/FilterChips";
@@ -537,9 +537,19 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
             extra={(
               <>
                 {canMarkSent && (
-                  <Button type="button" size="sm" data-testid="quotes-mark-sent" className="min-h-11 bg-[#C2410C] text-white hover:bg-[#9a3412]" onClick={() => { setMarkChannel("email"); setMarkOpen(true); }}>
-                    Mark sent
-                  </Button>
+                  <span className="inline-flex" title={bulkMarkSentDisabledHint(markSplit.mark.length, markSplit.already, markSplit.other)} data-testid="quotes-mark-sent-wrap">
+                    <Button
+                      type="button"
+                      size="sm"
+                      data-testid="quotes-mark-sent"
+                      disabled={markSplit.mark.length === 0 || markBusy}
+                      title={bulkMarkSentDisabledHint(markSplit.mark.length, markSplit.already, markSplit.other)}
+                      className="min-h-11 bg-[#C2410C] text-white hover:bg-[#9a3412]"
+                      onClick={() => { if (markSplit.mark.length === 0) return; setMarkChannel("email"); setMarkOpen(true); }}
+                    >
+                      Mark sent
+                    </Button>
+                  </span>
                 )}
                 <Button type="button" size="sm" variant="outline" data-testid="quotes-clear-selection" className="min-h-11 border-white/70 bg-white text-[#14324d] hover:bg-white/90" onClick={() => setSelected([])}>
                   Clear

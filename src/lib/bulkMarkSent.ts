@@ -54,6 +54,15 @@ export function skipSentence(already: number, other: number): string {
   return `${already} already sent, accepted, or paid and ${other} not a draft were skipped.`;
 }
 
+/** Tooltip on the bulk "Mark sent" button when none of the selected quotes can be marked. */
+export function bulkMarkSentDisabledHint(markCount: number, already: number, other: number): string | undefined {
+  if (markCount > 0) return undefined;
+  if (already + other === 0) return "Select a draft quote to mark it as sent.";
+  if (other === 0) return "None of the selected quotes are drafts. They are already sent, accepted, or paid.";
+  if (already === 0) return "None of the selected quotes are drafts, so none can be marked as sent.";
+  return "None of the selected quotes are drafts. They are already sent, accepted, or paid, or cannot be marked.";
+}
+
 export function markSentDialogCopy(markCount: number, already: number, other: number): { title: string; body: string } {
   const noun = markCount === 1 ? "quote" : "quotes";
   const skip = skipSentence(already, other);
