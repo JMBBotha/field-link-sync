@@ -130,4 +130,27 @@ describe("home cash-flow cards", () => {
     fireEvent.click(screen.getByTestId("cf-liab-toggle"));
     expect(screen.getByTestId("money-liabilities")).toBeInTheDocument();
   });
+  it("switches the donut to deposits and finals when Deposits vs finals is selected", () => {
+    show();
+    const donut = screen.getByTestId("cf-donut");
+    expect(donut).toHaveAttribute("data-view", "due");
+    expect(donut.querySelectorAll(".cf-donut-seg.cf-seg-over").length).toBe(1);
+    fireEvent.click(screen.getByTestId("cf-view-kind"));
+    expect(donut).toHaveAttribute("data-view", "kind");
+    expect(donut.querySelectorAll(".cf-donut-seg.cf-seg-over").length).toBe(0);
+    expect(donut.querySelectorAll(".cf-donut-seg.cf-seg-soon").length).toBe(0);
+    expect(donut.querySelectorAll(".cf-donut-seg.cf-seg-later").length).toBe(1);
+    expect(donut).toHaveTextContent("Deposits + finals");
+    // All three invoices are finals, so deposits are R 0 and the ring is all finals.
+    expect(screen.getByTestId("cf-coming-total")).toHaveTextContent(fmtHomeRand(300000 + 271927 + 11283));
+    fireEvent.click(screen.getByTestId("cf-view-due"));
+    expect(donut).toHaveAttribute("data-view", "due");
+    expect(donut).toHaveTextContent("In 30 days");
+  });
+
+  it("gives the (i) popover its own solid surface class", async () => {
+    show();
+    fireEvent.click(screen.getByTestId("money-info-cash"));
+    expect(await screen.findByTestId("money-info-cash-pop")).toHaveClass("cf-pop");
+  });
 });

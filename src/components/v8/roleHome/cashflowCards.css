@@ -167,3 +167,29 @@
   .cf-legend-btn { font-size: 14px; gap: 8px; }
   .cf-legend .cf-info { width: 44px; }
 }
+
+/* (i) popover: solid surface, crisp edge, lifted shadow, and no fade-in so it is never see-through. */
+.cf-pop,
+.cf-pop[data-state="open"],
+.cf-pop[data-state="closed"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  animation: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid #c9d5e0 !important;
+  color: #0F1A24 !important;
+  box-shadow: 0 12px 28px -8px rgba(15, 25, 40, .35), 0 2px 6px rgba(15, 25, 40, .12) !important;
+}
+.cf-pop p { color: #1d3a54; }
+.dark .cf-pop,
+.dark .cf-pop[data-state="open"],
+.dark .cf-pop[data-state="closed"] {
+  background-color: #1E242B !important;
+  border-color: rgba(255, 255, 255, .18) !important;
+  color: #F2F6FA !important;
+  text-shadow: none;
+  box-shadow: 0 14px 30px -8px rgba(0, 0, 0, .7), 0 2px 6px rgba(0, 0, 0, .4) !important;
+}
+.dark .cf-pop p { color: #D5DEE7; }

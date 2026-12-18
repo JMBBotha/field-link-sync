@@ -44,6 +44,16 @@ function countShort(rows: ExpectedRow[]): string {
   return parts.join(" · ");
 }
 
+/** The deposits and finals tiles carry their total as a formatted label. Read the number back for the donut split only; the displayed labels are unchanged. */
+function randValue(label: string | null | undefined): number {
+  if (!label) return 0;
+  const neg = label.trim().startsWith("-");
+  const digits = label.replace(/[^0-9.,]/g, "").replace(/,/g, ".");
+  const n = Number(digits);
+  if (!Number.isFinite(n)) return 0;
+  return neg ? -n : n;
+}
+
 function cashSub(model: YardHomeModel): string {
   const tile = model.cash;
   if (!tile.amountLabel) {
@@ -59,13 +69,13 @@ function cashSub(model: YardHomeModel): string {
   return [names.join(" + "), day].filter(Boolean).join(" · ");
 }
 
-function Donut({ parts, total, label }: { parts: { key: string; value: number; cls: string }[]; total: number; label: string }) {
+function Donut({ parts, total, label, totalLabel, view }: { parts: { key: string; value: number; cls: string }[]; total: number; label: string; totalLabel?: string; view: "due" | "kind" }) {
   const r = 52;
   const c = 2 * Math.PI * r;
   const sum = parts.reduce((t, p) => t + Math.max(0, p.value), 0);
   let offset = 0;
   return (
-    <div className="cf-donut" data-testid="cf-donut">
+    <div className="cf-donut" data-testid="cf-donut" data-view={view}>
       <svg viewBox="0 0 128 128" aria-hidden="true">
         <circle cx="64" cy="64" r={r} className="cf-donut-track" />
         {sum > 0 && parts.map((p) => {
@@ -87,7 +97,7 @@ function Donut({ parts, total, label }: { parts: { key: string; value: number; c
       </svg>
       <div className="cf-donut-centre">
         <span className="cf-donut-k">{label}</span>
-        <b className="cf-donut-amt" data-testid="cf-coming-total">{fmtHomeRand(total)}</b>
+        <b className="cf-donut-amt" data-testid="cf-coming-total">{totalLabel ?? fmtHomeRand(total)}</b>
       </div>
     </div>
   );
@@ -152,6 +162,9 @@ export function CashflowCards({
   const due30Rows = rows.filter((row) => row.in30 && !row.in7);
   const coming = round2((overdue.amount || 0) + (due7.amount || 0) + (due30.amount || 0));
   const comingUpcoming = round2((due7.amount || 0) + (due30.amount || 0));
+  const depositValue = Math.max(0, randValue(deposits.amountLabel));
+  const finalValue = Math.max(0, randValue(finals.amountLabel));
+  const kindTotal = round2(depositValue + finalValue);
 
   const liabReady = !!liabOver && !!liabUp;
   const liabTotal = liabReady
@@ -288,7 +301,9 @@ export function CashflowCards({
           </div>
         </div>
         <div className="cf-coming">
+          {view === "due" ? (
           <Donut
+            view="due"
             label="In 30 days"
             total={coming}
             parts={[
@@ -297,6 +312,18 @@ export function CashflowCards({
               { key: "30", value: due30.amount || 0, cls: "cf-seg-later" },
             ]}
           />
+          ) : (
+          <Donut
+            view="kind"
+            label="Deposits + finals"
+            total={kindTotal}
+            totalLabel={fmtHomeRand(kindTotal)}
+            parts={[
+              { key: "d", value: depositValue, cls: "cf-seg-soon" },
+              { key: "f", value: finalValue, cls: "cf-seg-later" },
+            ]}
+          />
+          )}
           {view === "due" ? (
             <ul className="cf-legend" data-testid="cf-legend-due">
               {legend(overdue, countShort(overdueRows), "cf-seg-over")}
