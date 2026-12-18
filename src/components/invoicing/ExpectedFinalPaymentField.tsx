@@ -65,11 +65,14 @@ export function ExpectedFinalPaymentField({
   };
 
   return (
-    <div className="print:hidden mx-auto mb-2 max-w-3xl rounded-xl border border-[#E3E8EF] bg-white/95 px-3 py-2 text-sm text-[#0F1B2A] dark:border-[#1F3550] dark:bg-[#0F1B2A]/95 dark:text-[#EAF2FA]" data-testid="expected-final-payment">
-      <div className="font-semibold">Expected final payment</div>
-      <p className="text-[13px] text-[#4e6d86] dark:text-[#d5e4f2]" data-testid="expected-final-payment-shown">Showing {shown}. This does not change the invoice total.</p>
+    // Same width as the invoice sheet below (InvoiceDocument: max-w-[820px], centred), Johan 18 Dec 17:49.
+    <div className="print:hidden mx-auto mb-2 flex w-full max-w-[820px] flex-col gap-2 rounded-xl border border-[#E3E8EF] bg-white/95 px-3 py-2 text-sm text-[#0F1B2A] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4 sm:py-3 dark:border-[#1F3550] dark:bg-[#0F1B2A]/95 dark:text-[#EAF2FA]" data-testid="expected-final-payment">
+      <div className="min-w-0">
+        <div className="font-semibold">Expected final payment</div>
+        <p className="text-[13px] text-[#4e6d86] dark:text-[#d5e4f2]" data-testid="expected-final-payment-shown">Showing {shown}. This does not change the invoice total.</p>
+      </div>
       {!locked && (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
           <Input
             type="date"
             aria-label="Expected final payment"

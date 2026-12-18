@@ -21,7 +21,7 @@ export function InvoiceDueDateEdit({ invoice, onDone, trailing }: { invoice: any
     setOpen(false); onDone?.();
   };
   return (
-    <div className="mx-auto mb-2 flex max-w-3xl flex-wrap items-center gap-2 px-1 text-sm" data-testid="due-date-edit">
+    <div className="mx-auto mb-2 flex w-full max-w-[820px] flex-wrap items-center gap-2 text-sm" data-testid="due-date-edit">
       <span className="text-muted-foreground">Due {fmt(invoice.due_date)}</span>
       {open ? (<>
         <Input type="date" value={val} onChange={(e) => setVal(e.target.value)} className="h-8 w-40" />
