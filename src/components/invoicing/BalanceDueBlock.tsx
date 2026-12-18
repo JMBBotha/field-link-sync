@@ -9,6 +9,7 @@ import { PaymentReminderDialog } from "@/components/invoicing/PaymentReminderDia
 import SendReminderDialog from "@/components/invoicing/SendReminderDialog";
 import { useInvoiceHouseLabel } from "@/hooks/useInvoiceHouse";
 import { shortDueLabel } from "@/lib/invoiceDue";
+import { useInvoiceReminderState } from "@/hooks/useInvoiceReminderState";
 
 const TONE = { blue: "text-[#157098]", green: "text-emerald-600", amber: "text-[#B5730A]", red: "text-[#C9373C]" } as const;
 
@@ -36,12 +37,13 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
   const { data: b } = useBalanceInfo(invoiceId);
   const house = useInvoiceHouseLabel(invoiceId);
   const { data: extras } = useBalanceExtras(invoiceId);
+  const reminderState = useInvoiceReminderState(invoiceId, b?.balance ?? null);
   const [edit, setEdit] = useState<"install" | "due" | null>(null);
   const [val, setVal] = useState(""); const [busy, setBusy] = useState(false); const [preview, setPreview] = useState(false); const [remind, setRemind] = useState(false);
   if (!b) return null;
   const st = (b.status || "").toLowerCase();
   if (st === "draft" && !b.is_balance) return null;
-  const refresh = () => { qc.invalidateQueries({ queryKey: ["invoice-balance"] }); qc.invalidateQueries({ queryKey: ["invoice-balance-extras"] }); qc.invalidateQueries({ queryKey: ["invoice-due"] }); qc.invalidateQueries({ queryKey: ["payment-followups"] }); };
+  const refresh = () => { qc.invalidateQueries({ queryKey: ["invoice-balance"] }); qc.invalidateQueries({ queryKey: ["invoice-balance-extras"] }); qc.invalidateQueries({ queryKey: ["invoice-due"] }); qc.invalidateQueries({ queryKey: ["payment-followups"] }); qc.invalidateQueries({ queryKey: ["invoice-reminder-state"] }); };
   const final = finalPaymentLine(b);
   const expected = expectedFinal(b, extras);
   const stage = installStage(b, extras?.project_house?.steps);
@@ -52,7 +54,9 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
   const canRemindBase = b.balance > 0.005 && !!(b.due || b.job_done);
   const closed = ["void", "cancelled", "paid"].includes(st) || b.balance <= 0.005;
   // Not chased before the job is done: balance is due on completion (Johan 2 Nov 17:49).
-  const canRemind = !closed && canRemindBase;
+  // Only nudge a reminder once the expected payment date (or due date) has passed and nothing was sent today (Johan 18 Dec).
+  const canRemind = !closed && canRemindBase && reminderState.data?.due === true;
+  const calmReminder = !closed && canRemindBase && reminderState.data && !reminderState.data.due ? reminderState.data.calmLabel : null;
   const overdue = !closed && !!b.due && b.due < new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
   const save = async (override?: string) => {
     const v = override ?? val;
@@ -93,6 +97,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
           {onRecordPayment && !closed && b.balance > 0.005 && (
             <button type="button" data-testid="balance-add-payment" onClick={onRecordPayment}
               className="mt-1.5 min-h-11 w-full rounded-xl bg-[#F7941D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#e08310]">+ Add payment</button>)}
+          {calmReminder && <p data-testid="balance-reminder-calm" className="mt-1.5 text-xs text-muted-foreground">{calmReminder}</p>}
           {canRemind && (
             <button type="button" data-testid="balance-send-reminder" onClick={() => setRemind(true)}
               className="mt-1.5 min-h-11 w-full rounded-xl border border-[#29A9E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#157098] hover:bg-[#E8F6FE]">Send reminder</button>)}
@@ -122,7 +127,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
           </div>
           <p className="text-xs text-muted-foreground">Change is logged.</p>
         </div>)}
-      {b.reminder_due && !closed && (
+      {b.reminder_due && !closed && canRemind && (
         <div data-testid="reminder-alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#F5C2C3] bg-[#FDECEC] px-3 py-2 text-sm text-[#8A1F23] dark:border-red-400/40 dark:bg-red-500/15 dark:text-red-100">
           <AlertTriangle className="h-4 w-4" />Still unpaid {b.days ?? 2} days after completion.
           <span className="w-full text-xs sm:ml-auto sm:w-auto">Send a friendly reminder now.</span>
