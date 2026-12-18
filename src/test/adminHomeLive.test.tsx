@@ -219,12 +219,14 @@ describe("admin home controls", () => {
       </MemoryRouter>,
     );
     expect(screen.queryByTestId("money-in-account")).toBeNull();
+    fireEvent.click(screen.getByTestId("cf-view-kind"));
     expect(screen.getByTestId("money-date-deposits")).toHaveTextContent("Next 12 Nov – 15 Nov");
     expect(screen.getByTestId("money-date-finals")).toHaveTextContent("Due 18 Nov");
     expect(screen.getByTestId("money-date-finals")).toHaveTextContent("1 due on completion");
-    expect(screen.getByTestId("money-date-cash")).toHaveTextContent("as at 3 Nov");
+    expect(screen.getByTestId("money-date-cash")).toHaveTextContent("3 Nov");
     expect(screen.getByTestId("money-cash")).toHaveTextContent("R 12 500");
     expect(screen.getByTestId("money-cash")).not.toHaveTextContent("R 0");
+    fireEvent.click(screen.getByTestId("cf-liab-toggle"));
     expect(screen.getByTestId("money-date-liabilities")).toHaveTextContent("Nothing still to buy");
     expect(screen.getByTestId("money-liabilities")).toHaveTextContent("R 0");
     fireEvent.click(screen.getByTestId("money-open-leads"));
