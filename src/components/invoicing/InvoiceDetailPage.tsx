@@ -406,7 +406,7 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
         ) : null;
         if (!dueRow && !editButton) return null;
         return (
-          <div className="print:hidden" data-testid="invoice-top-actions">
+          <div className="print:hidden mx-auto flex w-full max-w-[820px] justify-end" data-testid="invoice-top-actions">
             {dueRow ? <InvoiceDueDateEdit invoice={invoice} onDone={() => { refreshInvoice(); onUpdate?.(); }} trailing={editButton} /> : editButton}
           </div>
         );
