@@ -348,14 +348,17 @@ export function HomeCountRows({
   openKey,
   onToggle,
   hideLeads = false,
+  hideJobs = false,
 }: {
   figures: HomeMoneyFigure[];
   openKey: string | null;
   onToggle: (key: string) => void;
   /** Admin Home lists the open leads by client further down, so its compact Open leads row (a second "Open leads") is left out. */
   hideLeads?: boolean;
+  /** Frosted Admin Home leaves the Jobs row out as well. */
+  hideJobs?: boolean;
 }) {
-  const rows = figures.filter((row) => (row.key === "leads" && !hideLeads) || row.key === "jobs");
+  const rows = figures.filter((row) => (row.key === "leads" && !hideLeads) || (row.key === "jobs" && !hideJobs));
   if (!rows.length) return null;
   return (
     <ul className="cf-counts" data-testid="cf-counts">
