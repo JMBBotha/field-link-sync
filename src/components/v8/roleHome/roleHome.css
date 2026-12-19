@@ -515,3 +515,12 @@
 :root:not(.dark) .rh-summary { color: #4B5563; }
 :root:not(.dark) .yard-co span { color: #4B5563; }
 :root:not(.dark) .rh-eyebrow { color: #4B5563; }
+
+/* Frosted Home: Expected money card beside Stock orders this week (Johan 19 Dec 2026). */
+.expected-money-card-body .money-figure-actions { margin-top: 10px; }
+.expected-money-card-body .money-add { width: 100%; min-width: 0; border-radius: 12px; }
+.expected-money-card-body .money-list { margin-top: 10px; }
+.expected-money-card-body .money-form { grid-template-columns: 1fr; }
+@media (min-width: 801px) {
+  .expected-money-card-body .money-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

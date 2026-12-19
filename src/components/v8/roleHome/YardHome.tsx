@@ -126,6 +126,7 @@ export function YardMoneyStrip({
   startCombined,
   hideLeadsCount = false,
   hideJobsCount = false,
+  hideExpectedAdd = false,
 }: {
   model: YardHomeModel;
   invoices?: InvoiceChoice[];
@@ -140,6 +141,8 @@ export function YardMoneyStrip({
   hideLeadsCount?: boolean;
   /** Frosted Admin Home: leave out the compact Jobs row too; "Jobs today" is in the KPI strip and Work in motion is below. */
   hideJobsCount?: boolean;
+  /** Frosted Admin Home: "Add expected money" moved into its own Expected money card in the grid below (Johan 19 Dec 2026). */
+  hideExpectedAdd?: boolean;
 }) {
   const figures = homeMoneyFigures(model);
   const [openKey, setOpenKey] = useState<string | null>(startPanel === "liabilities" ? "liabilities-all" : (startPanel ?? null));
@@ -161,14 +164,15 @@ export function YardMoneyStrip({
           </Detail>
         )}
         {figure && <MoneyPanel figure={figure} model={model} combined={combined} onCombined={setCombined} onClose={() => setOpenKey(null)} />}
-        <ExpectedMoneyBand
+        {!hideExpectedAdd && <ExpectedMoneyBand
           picture={model.expected}
           invoices={invoices}
           startOpen={expectOpen}
           onAdd={onAddExpected}
           onStatus={onExpectedStatus}
           showTiles={false}
-        />
+        />}
+
       </div>
       {!(hideLeadsCount && hideJobsCount) && (
         <Glass testId="yard-counts">
