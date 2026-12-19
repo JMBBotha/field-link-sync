@@ -10,7 +10,9 @@ import { HomeRowPeek } from "./HomeRowPeek";
 import type { HomeRowDetail } from "@/lib/homeRowPlace";
 import { OpenLeadsCard, type OpenLeadActions } from "./OpenLeadsCard";
 import { YardHome, YardMoneyStrip, YardWork } from "./YardHome";
-import type { ExpectedDraft, InvoiceChoice } from "./ExpectedMoneyBand";
+import { ExpectedMoneyBand, type ExpectedDraft, type InvoiceChoice } from "./ExpectedMoneyBand";
+import type { ExpectedPicture } from "@/lib/expectedMoney";
+import { fmtHomeRand } from "@/lib/adminHomeCount";
 import type { UnitShortageRow } from "@/lib/jobPurchaseOrder";
 import { StockOrdersCard } from "@/components/purchasing/StockOrdersCard";
 import { HomeKpiStrip } from "./HomeKpiStrip";
@@ -372,6 +374,43 @@ function scrollToWork(event: { preventDefault: () => void }) {
   if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start" });
 }
 
+/** Frosted Admin Home: Expected money as a card in the grid, beside Stock orders this week. Same add form and Received / Cancel controls as before. */
+function ExpectedMoneyCard({
+  picture, invoices, startOpen, onAdd, onStatus,
+}: {
+  picture: ExpectedPicture;
+  invoices?: InvoiceChoice[];
+  startOpen?: boolean;
+  onAdd?: (draft: ExpectedDraft) => Promise<void>;
+  onStatus?: (id: string, status: "received" | "cancelled") => Promise<void>;
+}) {
+  const rows = picture.rows;
+  const total = rows.reduce((sum, row) => sum + row.amount, 0);
+  return (
+    <Glass testId="expected-money-card">
+      <div className="rh-head">
+        <h2>Expected money</h2>
+        <span className="rh-count" data-testid="expected-money-count">{rows.length}</span>
+      </div>
+      {rows.length > 0 ? (
+        <p className="pool-on-hand" data-testid="expected-money-summary">Expected in <b>{fmtHomeRand(total)}</b></p>
+      ) : null}
+      <div className="rh-muted">Deposits, finals and other money you expect to come in</div>
+      {rows.length === 0 && <p className="rh-muted" data-testid="expected-money-empty">Nothing expected yet.</p>}
+      <div className="expected-money-card-body">
+        <ExpectedMoneyBand
+          picture={picture}
+          invoices={invoices}
+          startOpen={startOpen}
+          onAdd={onAdd}
+          onStatus={onStatus}
+          showTiles={false}
+        />
+      </div>
+    </Glass>
+  );
+}
+
 export function AdminHomeScreen({
   eyebrow, title, companyName, invoice, crew, levels, orders, unitRows, stockCount, onCreatePo, onReviewPo, busyJobId,
   slices, model, modelLoading, onSlice, onSliceInfo, onReview, onInvoice, leadActions,
@@ -434,7 +473,7 @@ export function AdminHomeScreen({
       {/* Frosted Home: the orange ready-to-invoice banner repeated the "Ready to invoice" KPI tile, which opens the same draft list (Johan 19 Dec 2026). */}
       {!hideJobsBeingDone && invoice && invoice.count > 0 && <InvoiceBanner count={invoice.count} total={invoice.total} onReview={onReview} onOpen={onInvoice} />}
       {model ? (
-        <YardMoneyStrip model={model} invoices={invoices} expectOpen={expectOpen} onAddExpected={onAddExpected} onExpectedStatus={onExpectedStatus} startPanel={startPanel} hideLeadsCount hideJobsCount={hideJobsBeingDone} />
+        <YardMoneyStrip model={model} invoices={invoices} expectOpen={expectOpen} onAddExpected={onAddExpected} onExpectedStatus={onExpectedStatus} startPanel={startPanel} hideLeadsCount hideJobsCount={hideJobsBeingDone} hideExpectedAdd={hideJobsBeingDone} />
       ) : (
         <p className="rh-muted" data-testid="home-money-loading">{modelLoading ? "Loading…" : "These figures could not be loaded."}</p>
       )}
@@ -483,6 +522,16 @@ export function AdminHomeScreen({
           busyJobId={busyJobId}
         />
         {/* "Cash flow projection" repeated the deposits, finals and waiting money already shown in the two cash-flow cards above (Johan 19 Dec 2026: no duplication on Home). */}
+        {/* Frosted Home: "Add expected money" sat alone above the grid; it now lives in its own card beside Stock orders this week (Johan 19 Dec 2026). */}
+        {hideJobsBeingDone && model && (
+          <ExpectedMoneyCard
+            picture={model.expected}
+            invoices={invoices}
+            startOpen={expectOpen}
+            onAdd={onAddExpected}
+            onStatus={onExpectedStatus}
+          />
+        )}
       </div>
       {model && <YardWork model={model} yardPageHref={ADMIN_HOME_ROUTES.yard} hideSalesLeads={hideJobsBeingDone} />}
       {model && <FollowOnLists model={model} leadActions={leadActions} hideJobsBeingDone={hideJobsBeingDone} />}
