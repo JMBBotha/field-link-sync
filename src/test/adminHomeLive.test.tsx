@@ -125,7 +125,12 @@ describe("admin home controls", () => {
     expect(homePage).not.toContain("Switch to classic view");
     expect(homePage).not.toContain("Switch to new view");
     expect(homePage).not.toContain("useLayoutVersion");
+    // "Earlier home detail" stays only on the technician map home; the frosted admin/sales Home no longer has it (Johan 19 Dec 2026).
     expect(homePage).toContain("home-earlier-detail");
+    const frostedStart = homePage.indexOf("if (usesFrostedHome(v8Role))");
+    const frosted = homePage.slice(frostedStart, homePage.indexOf("\n  return (", frostedStart + 10));
+    expect(frosted).toContain("fd-ops");
+    expect(frosted).not.toContain("home-earlier-detail");
   });
 
   it("shows no invoice banner when nothing is ready to send", () => {
