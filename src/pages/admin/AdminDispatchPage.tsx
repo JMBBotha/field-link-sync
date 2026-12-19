@@ -34,6 +34,7 @@ import {
 import { format, addDays, addMonths, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, isToday, isSameDay, parseISO } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import mapboxgl from "mapbox-gl";
+import { SOUTH_AFRICA_MAP_LIMITS } from "@/lib/southAfricaMapBounds";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { getMapboxToken, getMapboxTokenSync } from "@/lib/mapboxToken";
 import { fetchQuoteInvoice } from "@/lib/depositInvoice";
@@ -949,6 +950,7 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
         style: "mapbox://styles/mapbox/dark-v11",
         center: [18.4241, -33.9249], // Cape Town
         zoom: 11,
+        ...SOUTH_AFRICA_MAP_LIMITS,
       });
       mapRef.current = map;
       map.on("load", () => updateMapMarkers());

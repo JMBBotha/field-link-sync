@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import mapboxgl from 'mapbox-gl';
+import { SOUTH_AFRICA_MAP_LIMITS, clampCenterToSouthAfrica } from '@/lib/southAfricaMapBounds';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { getMapboxToken, getMapboxTokenSync } from "@/lib/mapboxToken";
 import CompanyLogo from "@/components/shared/CompanyLogo";
@@ -743,10 +744,12 @@ const FieldAgent = () => {
       mapInstanceRef.current = new mapboxgl.Map({
         container: mapRef.current,
         style: "mapbox://styles/mapbox/streets-v12",
-        center: currentLocation
-          ? [currentLocation.lng, currentLocation.lat]
-          : [22.2922, -34.0522],
+        center: clampCenterToSouthAfrica(
+          currentLocation ? [currentLocation.lng, currentLocation.lat] : [22.2922, -34.0522],
+          [22.2922, -34.0522],
+        ),
         zoom: 13,
+        ...SOUTH_AFRICA_MAP_LIMITS,
       });
 
       mapInstanceRef.current.addControl(new mapboxgl.NavigationControl(), "bottom-left");

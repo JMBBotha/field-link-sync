@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import mapboxgl from "mapbox-gl";
+import { SOUTH_AFRICA_MAP_LIMITS, clampCenterToSouthAfrica } from "@/lib/southAfricaMapBounds";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { AlertCircle, Check, Crosshair, Loader2, Maximize2, Search, X, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -76,8 +77,9 @@ const LocationPicker = ({ latitude, longitude, onLocationChange, addressHint }: 
       const map = new mapboxgl.Map({
         container: containerRef.current,
         style: "mapbox://styles/mapbox/streets-v12",
-        center: initial,
+        center: clampCenterToSouthAfrica(initial, DEFAULT_CENTER),
         zoom: latitude != null && longitude != null ? 15 : 11,
+        ...SOUTH_AFRICA_MAP_LIMITS,
       });
       map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
       map.on("load", () => setMapLoaded(true));

@@ -3,6 +3,7 @@ import { callSummaryHtml } from "@/lib/callSummary";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import mapboxgl from 'mapbox-gl';
+import { SOUTH_AFRICA_MAP_LIMITS, clampCenterToSouthAfrica } from '@/lib/southAfricaMapBounds';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -710,8 +711,9 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
       mapInstanceRef.current = new mapboxgl.Map({
         container: mapRef.current,
         style: "mapbox://styles/mapbox/streets-v12",
-        center: [center.lng, center.lat],
+        center: clampCenterToSouthAfrica([center.lng, center.lat], [22.2922, -34.0522]),
         zoom: 12,
+        ...SOUTH_AFRICA_MAP_LIMITS,
         // Hide the Mapbox attribution / info control (bottom-right ⓘ)
         attributionControl: false,
       });
