@@ -101,8 +101,11 @@ describe("frosted Admin Home without duplicate sections (Johan 19 Dec 2026)", ()
     expect(screen.getByTestId("cashflow-cards")).toBeInTheDocument();
     expect(screen.getByTestId("cf-cash-card")).toBeInTheDocument();
     expect(screen.getByTestId("cf-coming-card")).toBeInTheDocument();
-    expect(screen.getByTestId("money-jobs")).toHaveTextContent("today");
-    expect(screen.getByTestId("money-open-leads")).toBeInTheDocument();
+    // The compact Jobs row is gone as well: "Jobs today" is in the KPI strip and Work in motion is below.
+    expect(screen.queryByTestId("money-jobs")).toBeNull();
+    expect(screen.queryByTestId("yard-counts")).toBeNull();
+    // The compact Open leads row is gone too: it repeated the Open leads list below (Johan 19 Dec 2026).
+    expect(screen.queryByTestId("money-open-leads")).toBeNull();
     // Open leads list under the yard picture stays.
     expect(screen.getByTestId("open-leads-section")).toBeInTheDocument();
   });
@@ -110,5 +113,42 @@ describe("frosted Admin Home without duplicate sections (Johan 19 Dec 2026)", ()
   it("still shows 'Jobs being done' on the technician map home", () => {
     render(<MemoryRouter><Home frosted={false} /></MemoryRouter>);
     expect(screen.getByTestId("jobs-being-done-section")).toHaveTextContent("Harbour");
+    // Technician map home keeps the compact Jobs row and the Sales leads strip.
+    expect(screen.getByTestId("money-jobs")).toBeInTheDocument();
+    expect(screen.getByTestId("yard-sales")).toBeInTheDocument();
+  });
+
+  it("hides the orange ready-to-invoice banner and the Sales leads strip on the frosted Home only", () => {
+    const draft: HomeInvoice[] = [{ id: "d1", company_id: MASSAIR_CT_ID, status: "draft", grand_total: 18400, invoice_number: "INV-D-1", customer_name: "Sample client" }];
+    const kpis = [
+      { key: "jobs", label: "Jobs today", value: "1", sub: "1 installation", href: "/admin/jobs" },
+      { key: "invoice", label: "Ready to invoice", value: "R 18 400", sub: "1 invoice to send", href: "/admin/invoices?state=draft", solid: true },
+    ] as Parameters<typeof AdminHomeScreen>[0]["kpis"];
+    const view = (frosted: boolean) => (
+      <MemoryRouter>
+        <AdminHomeScreen
+          hideGreeting={frosted}
+          hideJobsBeingDone={frosted}
+          eyebrow="" title="Good morning, Johan"
+          invoice={{ count: 1, total: "R 18 400" }}
+          crew={[]} levels={[]} orders={[]} slices={[]}
+          model={buildYardHome({ companyId: MASSAIR_CT_ID, now: NOW, invoices: draft })}
+          kpis={kpis}
+          onSlice={() => {}} onReview={() => {}} onInvoice={() => {}}
+        />
+      </MemoryRouter>
+    );
+    const frosted = render(view(true));
+    expect(screen.queryByTestId("jobs-ready-to-invoice")).toBeNull();
+    // The Ready to invoice tile stays and opens the same draft invoices list the banner's Review and send opened.
+    expect(screen.getByTestId("home-kpi-invoice")).toHaveAttribute("href", ADMIN_HOME_ROUTES.reviewSend);
+    expect(ADMIN_HOME_ROUTES.reviewSend).toBe("/admin/invoices?state=draft");
+    expect(screen.queryByTestId("yard-sales")).toBeNull();
+    expect(screen.queryByText("Sales leads")).toBeNull();
+    expect(screen.getByTestId("work-in-motion")).toBeInTheDocument();
+    frosted.unmount();
+    render(view(false));
+    expect(screen.getByTestId("jobs-ready-to-invoice")).toBeInTheDocument();
+    expect(screen.getByTestId("yard-sales")).toBeInTheDocument();
   });
 });

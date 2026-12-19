@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { MoreHorizontal } from "lucide-react";
+import { ChevronDown, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,6 +12,9 @@ import { bulkSendLine, leadToMarkTarget, markSentSplit, sendableLines, type Bulk
 import { splitMarkSent } from "@/lib/bulkMarkSent";
 import { reasonOk } from "@/lib/quoteDeleteArchive";
 import { OPEN_LEAD_STALE_DAYS, type OpenLeadRow } from "@/lib/yardView";
+import { groupOpenLeadsByClient } from "@/lib/openLeadGroups";
+import { SENT_CHANNELS } from "@/components/documents/MarkSentManually";
+import "./openLeadsGrouped.css";
 import { Glass } from "./chrome";
 import { HomeRowPeek } from "./HomeRowPeek";
 
@@ -37,6 +40,12 @@ export type OpenLeadActions = {
   forcePeekId?: string | null;
 };
 
+/** Quick choices Johan asked for (19 Dec 2026): WhatsApp or PDF downloaded, plus Email which is already standard. */
+const MARK_CHANNELS = ["whatsapp", "pdf_downloaded", "email"].map((k) => ({
+  k,
+  label: k === "pdf_downloaded" ? "PDF (downloaded)" : (SENT_CHANNELS.find((c) => c.k === k)?.label || k),
+}));
+
 const SEND_STATUS = new Set(["draft", "sent", "viewed", "expired"]);
 
 function canSend(row: OpenLeadRow): boolean {
@@ -58,6 +67,10 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
   const [review, setReview] = useState<BulkSendLine[] | null>(actions?.previewReview || null);
   const [results, setResults] = useState<{ customer: string; ok: boolean; detail: string }[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [openClients, setOpenClients] = useState<string[]>([]);
+  /** "Mark as sent" channel choice: one draft row id, or "group:<client key>" for all drafts of a client. */
+  const [markChoice, setMarkChoice] = useState<string | null>(null);
+  const [marking, setMarking] = useState(false);
   useEffect(() => { if (actions?.initialSelected) setPicked(actions.initialSelected); }, [actions?.initialSelected?.join("|")]);
   const allow = (row: OpenLeadRow) => (actions?.canArchive ? actions.canArchive(row) : true);
   const stale = rows.filter((row) => row.stale && allow(row));
@@ -100,6 +113,32 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
     setConfirm(false);
     actions?.onArchiveStale?.(stale);
   };
+  const groups = groupOpenLeadsByClient(rows);
+  // Harness screenshots and a forced menu/peek open that row's client.
+  const forcedId = actions?.forceMenuId || actions?.forcePeekId || null;
+  const forcedKey = forcedId ? groups.find((g) => g.rows.some((row) => row.id === forcedId))?.key : undefined;
+  const isOpen = (key: string) => openClients.includes(key) || forcedKey === key;
+  const toggleClient = (key: string) => setOpenClients((cur) => (cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key]));
+  const markVia = async (drafts: OpenLeadRow[], ch: string) => {
+    if (!drafts.length) return;
+    setMarking(true);
+    try {
+      if (actions?.onBulkMarkSent) await actions.onBulkMarkSent(drafts, ch, { already: 0, other: 0 });
+      else if (drafts.length === 1) actions?.onMarkSent?.(drafts[0]);
+    } finally {
+      setMarking(false);
+      setMarkChoice(null);
+    }
+  };
+  const channelChoice = (id: string, drafts: OpenLeadRow[]) => (
+    <div className="ol-mark-choice" role="group" aria-label="How was it sent?" data-testid="open-lead-mark-choice" data-for={id}>
+      <span className="ol-mark-q">How was it sent?</span>
+      {MARK_CHANNELS.map((c) => (
+        <button key={c.k} type="button" className="ol-mark-ch" data-testid={`open-lead-mark-${c.k}`} disabled={marking} onClick={() => void markVia(drafts, c.k)}>{c.label}</button>
+      ))}
+      <button type="button" className="ol-mark-cancel" data-testid="open-lead-mark-cancel" onClick={() => setMarkChoice(null)}>Cancel</button>
+    </div>
+  );
   return (
     <Glass testId="open-leads-section">
       <div className="rh-head" style={{ flexWrap: "wrap" }}>
@@ -133,49 +172,86 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
         </div>
       )}
       {rows.length === 0 && <p className="rh-muted" data-testid="open-leads-empty">There are no open leads.</p>}
-      {rows.map((row) => {
-        const send = canSend(row);
-        const mark = canMarkSent(row);
-        const archive = allow(row);
+      {groups.map((group) => {
+        const open = isOpen(group.key);
+        const panelId = `open-lead-client-${group.key.replace(/[^a-z0-9]+/g, "-")}`;
         return (
-          <div key={row.id} className="rh-row open-lead-line">
-            <label className="open-lead-tick" onClick={stop} onKeyDown={stop}>
-              <Checkbox data-no-min data-testid="open-lead-tick" checked={picked.includes(row.id)} onCheckedChange={() => toggle(row.id)} aria-label={`Select ${row.customer}`} />
-            </label>
-            <Link to={row.href} className="open-lead-main" data-testid="open-lead-row">
-              <HomeRowPeek detail={row.detail} forceOpen={actions?.forcePeekId === row.id}>
-                <b>{row.customer}</b>
-                {row.place && <div className="rh-sub" data-testid="open-lead-place">{row.place}</div>}
-              </HomeRowPeek>
-              <div className="rh-muted">{row.stage}{row.typeLabel ? ` · ${row.typeLabel}` : ""}</div>
-              {(row.quoteRef || row.amountLabel) && <div className="rh-muted">{[row.quoteRef, row.amountLabel].filter(Boolean).join(" · ")}</div>}
-              {row.stale && <div className="rh-old" data-testid="open-lead-old">Old — archive?</div>}
-            </Link>
-            <div className="open-lead-tools" onClick={stop} onKeyDown={stop}>
-              {send && (
-                <button type="button" className="open-lead-quick" data-testid="open-lead-send" onClick={() => actions?.onSend?.(row)}>Send</button>
-              )}
-              {mark && (
-                <button type="button" className="open-lead-quick" data-testid="open-lead-mark-sent" onClick={() => actions?.onMarkSent?.(row)}>Mark sent</button>
-              )}
-              {archive && (
-                <button type="button" className="open-lead-quick danger" data-testid="open-lead-archive" onClick={() => actions?.onArchive?.(row)}>Archive</button>
-              )}
-              <DropdownMenu modal={false} open={actions?.forceMenuId === row.id ? true : undefined}>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Actions for ${row.customer}`} data-testid="open-lead-menu">
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" data-testid="open-lead-menu-list">
-                  {send && <DropdownMenuItem data-testid="open-lead-menu-send" onSelect={() => actions?.onSend?.(row)}>Send</DropdownMenuItem>}
-                  {mark && <DropdownMenuItem data-testid="open-lead-menu-mark-sent" onSelect={() => actions?.onMarkSent?.(row)}>Mark as sent</DropdownMenuItem>}
-                  {archive && <DropdownMenuItem data-testid="open-lead-menu-archive" onSelect={() => actions?.onArchive?.(row)}>Archive</DropdownMenuItem>}
-                  {(send || mark || archive) && <DropdownMenuSeparator />}
-                  <DropdownMenuItem data-testid="open-lead-menu-open" onSelect={() => navigate(row.href)}>Open</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+          <div key={group.key} className={open ? "ol-client is-open" : "ol-client"} data-testid="open-lead-client" data-client={group.customer} data-open={open ? "1" : "0"}>
+            <button
+              type="button"
+              className="ol-client-btn"
+              data-testid="open-lead-client-toggle"
+              aria-expanded={open}
+              aria-controls={panelId}
+              onClick={() => toggleClient(group.key)}
+            >
+              <span className="ol-client-name">{group.customer}</span>
+              <span className="ol-client-count" data-testid="open-lead-client-count" aria-label={`${group.count} open lead${group.count === 1 ? "" : "s"}`}>{group.count}</span>
+              <span className="ol-client-meta" data-testid="open-lead-client-meta">
+                {[group.totalLabel, group.summary].filter(Boolean).join(" · ")}
+                {group.stale > 0 && <span className="ol-client-old"> · {group.stale} old</span>}
+              </span>
+              <ChevronDown className="ol-client-chev" aria-hidden="true" />
+            </button>
+            {open && (
+              <div id={panelId} className="ol-client-rows" data-testid="open-lead-client-rows">
+                {group.drafts.length > 1 && actions?.onBulkMarkSent && (
+                  <div className="ol-group-mark">
+                    {markChoice === `group:${group.key}` ? channelChoice(`group:${group.key}`, group.drafts) : (
+                      <button type="button" className="ol-mark-btn" data-testid="open-lead-group-mark" onClick={() => setMarkChoice(`group:${group.key}`)}>
+                        Mark all {group.drafts.length} drafts sent
+                      </button>
+                    )}
+                  </div>
+                )}
+                {group.rows.map((row) => {
+                  const send = canSend(row);
+                  const mark = canMarkSent(row);
+                  const archive = allow(row);
+                  const title = row.kind === "lead" ? (row.place || "New lead") : (row.quoteRef || row.place || row.stage);
+                  return (
+                    <div key={row.id} className="ol-item" data-testid="open-lead-item">
+                      <div className="rh-row open-lead-line ol-line">
+                        <label className="open-lead-tick" onClick={stop} onKeyDown={stop}>
+                          <Checkbox data-no-min data-testid="open-lead-tick" checked={picked.includes(row.id)} onCheckedChange={() => toggle(row.id)} aria-label={`Select ${row.customer}${row.quoteRef ? ` ${row.quoteRef}` : ""}`} />
+                        </label>
+                        <Link to={row.href} className="open-lead-main" data-testid="open-lead-row">
+                          <HomeRowPeek detail={row.detail} forceOpen={actions?.forcePeekId === row.id}>
+                            <b className="ol-item-title">{title}</b>
+                            {row.place && row.kind !== "lead" && title !== row.place && <div className="rh-sub" data-testid="open-lead-place">{row.place}</div>}
+                          </HomeRowPeek>
+                          <div className="rh-muted">{row.stage}{row.typeLabel ? ` · ${row.typeLabel}` : ""}{row.amountLabel ? ` · ${row.amountLabel}` : ""}</div>
+                          {row.stale && <div className="rh-old" data-testid="open-lead-old">Old — archive?</div>}
+                        </Link>
+                        <div className="open-lead-tools ol-tools" onClick={stop} onKeyDown={stop}>
+                          {mark && markChoice !== row.id && (
+                            <button type="button" className="ol-mark-btn" data-testid="open-lead-mark-sent" onClick={() => setMarkChoice(row.id)}>Mark as sent</button>
+                          )}
+                          {!mark && row.kind === "quote" && (
+                            <span className="ol-status" data-testid="open-lead-sent-badge">{row.stage === "Accepted" ? "Accepted" : "Sent"}</span>
+                          )}
+                          <DropdownMenu modal={false} open={actions?.forceMenuId === row.id ? true : undefined}>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Actions for ${row.customer}${row.quoteRef ? ` ${row.quoteRef}` : ""}`} data-testid="open-lead-menu">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" data-testid="open-lead-menu-list">
+                              {send && <DropdownMenuItem data-testid="open-lead-menu-send" onSelect={() => actions?.onSend?.(row)}>Send</DropdownMenuItem>}
+                              {mark && <DropdownMenuItem data-testid="open-lead-menu-mark-sent" onSelect={() => setMarkChoice(row.id)}>Mark as sent</DropdownMenuItem>}
+                              {archive && <DropdownMenuItem data-testid="open-lead-menu-archive" onSelect={() => actions?.onArchive?.(row)}>Archive</DropdownMenuItem>}
+                              {(send || mark || archive) && <DropdownMenuSeparator />}
+                              <DropdownMenuItem data-testid="open-lead-menu-open" onSelect={() => navigate(row.href)}>Open</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </div>
+                      {mark && markChoice === row.id && channelChoice(row.id, [row])}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         );
       })}

@@ -102,14 +102,16 @@ describe("admin home controls", () => {
     expect(screen.getByText("Nothing booked today.")).toBeInTheDocument();
     expect(screen.getByTestId("today-jobs-heading")).toHaveTextContent("Jobs being done today");
     expect(screen.getByTestId("stock-levels-heading")).toHaveTextContent("Material & stock levels");
-    expect(screen.getByTestId("cash-flow-heading")).toBeInTheDocument();
+    expect(screen.queryByTestId("cash-flow-heading")).toBeNull();
     expect(screen.queryByTestId("money-in-account")).toBeNull();
     expect(screen.getByTestId("money-cash")).toBeInTheDocument();
-    expect(screen.getByTestId("money-open-leads")).toHaveTextContent("Not booked yet");
+    // The compact Open leads row repeated the Open leads list below, so Home keeps only the Jobs row (Johan 19 Dec 2026).
+    expect(screen.queryByTestId("money-open-leads")).toBeNull();
     expect(screen.getByTestId("money-jobs")).toBeInTheDocument();
-    const pie = screen.getByTestId("cash-flow-projection");
+    // "Cash flow projection" repeated the two cash-flow cards, so it is left off Home (Johan 19 Dec 2026).
+    expect(screen.queryByTestId("cash-flow-projection")).toBeNull();
     const work = screen.getByTestId("work-in-motion");
-    expect(pie.compareDocumentPosition(work) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId("material-stock-levels").compareDocumentPosition(work) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByTestId("yard-scene")).toBeInTheDocument();
     expect(screen.queryByTestId("yard-van-waiting")).toBeNull();
     expect(screen.getByTestId("yard-bay-on_site")).toHaveAttribute("data-count", "0");
@@ -159,11 +161,9 @@ describe("admin home controls", () => {
     expect(counted.className).toContain("font-bold");
     expect(counted.className).toContain("not-italic");
     expect(counted.className.split(/\s+/)).not.toContain("italic");
+    // The "Cash flow projection" card (with its "How … was counted" marks) repeated the two cash-flow cards, so it is gone.
     for (const name of ["How Deposits due was counted", "How Finals due was counted", "How Waiting to send was counted"]) {
-      const mark = screen.getByRole("button", { name });
-      expect(mark).toHaveAttribute("data-no-min");
-      expect(mark).toHaveStyle({ width: "18px", height: "18px" });
-      expect(mark.className.split(/\s+/)).not.toContain("italic");
+      expect(screen.queryByRole("button", { name })).toBeNull();
     }
     fireEvent.click(counted);
     expect(onInvoice).toHaveBeenCalledTimes(1);
@@ -184,7 +184,7 @@ describe("admin home controls", () => {
     expect(screen.getByTestId("stock-orders-heading")).toHaveAttribute("href", "/admin/cash-health?tab=stock");
     expect(screen.getByTestId("stock-level")).toHaveAttribute("href", "/admin/cash-health?tab=stock");
     expect(screen.getByTestId("stock-order")).toHaveAttribute("href", "/admin/cash-health?tab=stock");
-    expect(screen.getByTestId("cash-flow-heading")).toHaveAttribute("href", "/admin/cash-health");
+    expect(screen.queryByTestId("cash-flow-heading")).toBeNull();
     for (const book of screen.getAllByTestId("book-today-job")) {
       expect(book).toHaveAttribute("href", "/admin/jobs?new=1");
     }
@@ -193,8 +193,10 @@ describe("admin home controls", () => {
     fireEvent.click(screen.getByTestId("open-yard-view"));
     expect(screen.getByTestId("loc")).not.toHaveTextContent("/admin/yard");
     expect(screen.getByTestId("yard-page-link")).toHaveAttribute("href", "/admin/yard");
-    fireEvent.click(screen.getByTestId("cash-slice-deposit"));
-    expect(screen.getByTestId("loc")).toHaveTextContent("/admin/invoices?money=deposits_due");
+    expect(screen.queryByTestId("cash-slice-deposit")).toBeNull();
+    fireEvent.click(screen.getByTestId("cf-view-kind"));
+    fireEvent.click(screen.getByTestId("money-deposits"));
+    expect(screen.getByTestId("yard-money-panel").querySelector("a[href='/admin/invoices?money=deposits_due']")).toBeTruthy();
     const app = readFileSync("src/App.tsx", "utf8");
     const page = readFileSync("src/pages/admin/AdminYardPage.tsx", "utf8");
     expect(app).toContain('path="yard"');
@@ -234,8 +236,8 @@ describe("admin home controls", () => {
     fireEvent.click(screen.getByTestId("cf-liab-toggle"));
     expect(screen.getByTestId("money-date-liabilities")).toHaveTextContent("Nothing still to buy");
     expect(screen.getByTestId("money-liabilities")).toHaveTextContent("R 0");
-    fireEvent.click(screen.getByTestId("money-open-leads"));
-    expect(screen.getByTestId("yard-money-panel").querySelector("a[href='/admin/jobs?tab=pipeline']")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("money-jobs"));
+    expect(screen.getByTestId("yard-money-panel")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("yard-money-panel-close"));
 
     for (const [id, href] of [
@@ -266,9 +268,10 @@ describe("admin home controls", () => {
         }]} />
       </MemoryRouter>,
     );
-    const pie = screen.getByTestId("cash-flow-projection");
+    // "Cash flow projection" repeated the two cash-flow cards, so it is left off Home (Johan 19 Dec 2026).
+    expect(screen.queryByTestId("cash-flow-projection")).toBeNull();
     const work = screen.getByTestId("work-in-motion");
-    expect(pie.compareDocumentPosition(work) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId("material-stock-levels").compareDocumentPosition(work) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const empty = screen.getByTestId("yard-bay-on_site");
     expect(empty).toHaveAttribute("data-count", "0");
     expect(empty.querySelector("img")).toBeNull();
@@ -303,16 +306,18 @@ describe("admin home controls", () => {
     const section = screen.getByTestId("open-leads-section");
     expect(screen.getByTestId("work-in-motion").compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByTestId("open-leads-count")).toHaveTextContent("2");
+    for (const btn of screen.getAllByTestId("open-lead-client-toggle")) fireEvent.click(btn);
     const rows = screen.getAllByTestId("open-lead-row");
-    expect(rows[0]).toHaveTextContent("Demo Client 1");
-    expect(rows[0]).toHaveTextContent("New lead");
-    expect(rows[0]).toHaveTextContent("Installation");
-    expect(rows[0]).toHaveAttribute("href", "/admin/dispatch?lead=n1");
-    expect(rows[1]).toHaveTextContent("Demo Client 3");
-    expect(rows[1]).toHaveTextContent("Quoting");
-    expect(rows[1]).toHaveTextContent("D-1");
-    expect(rows[1]).toHaveTextContent("R 1 000");
-    expect(rows[1]).toHaveAttribute("href", "/admin/estimates/qd");
+    const toggles = screen.getAllByTestId("open-lead-client-toggle").map((t) => t.textContent || "");
+    expect(toggles.some((t) => t.includes("Demo Client 1"))).toBe(true);
+    expect(toggles.some((t) => t.includes("Demo Client 3"))).toBe(true);
+    const lead = rows.find((r) => r.getAttribute("href") === "/admin/dispatch?lead=n1")!;
+    expect(lead).toHaveTextContent("New lead");
+    expect(lead).toHaveTextContent("Installation");
+    const quote = rows.find((r) => r.getAttribute("href") === "/admin/estimates/qd")!;
+    expect(quote).toHaveTextContent("Quoting");
+    expect(quote).toHaveTextContent("D-1");
+    expect(quote).toHaveTextContent("R 1 000");
   });
 });
 

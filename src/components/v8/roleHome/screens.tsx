@@ -5,7 +5,7 @@ import { checkSummary } from "@/lib/materialCheck";
 import type { CashSlice } from "@/lib/roleHome";
 import { ADMIN_HOME_ROUTES } from "@/lib/roleHome";
 import type { YardHomeModel } from "@/lib/yardView";
-import { CashPie, Chip, Glass, IntroCard, InvoiceBanner, RowLink } from "./chrome";
+import { Chip, Glass, IntroCard, InvoiceBanner, RowLink } from "./chrome";
 import { HomeRowPeek } from "./HomeRowPeek";
 import type { HomeRowDetail } from "@/lib/homeRowPlace";
 import { OpenLeadsCard, type OpenLeadActions } from "./OpenLeadsCard";
@@ -431,9 +431,10 @@ export function AdminHomeScreen({
     <div data-testid="role-admin-home" className="home-fit">
       {!hideGreeting && <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} summary={kpis ? homeDaySummary(kpis) : undefined} />}
       {kpis && kpis.length > 0 && <HomeKpiStrip kpis={kpis} />}
-      {invoice && invoice.count > 0 && <InvoiceBanner count={invoice.count} total={invoice.total} onReview={onReview} onOpen={onInvoice} />}
+      {/* Frosted Home: the orange ready-to-invoice banner repeated the "Ready to invoice" KPI tile, which opens the same draft list (Johan 19 Dec 2026). */}
+      {!hideJobsBeingDone && invoice && invoice.count > 0 && <InvoiceBanner count={invoice.count} total={invoice.total} onReview={onReview} onOpen={onInvoice} />}
       {model ? (
-        <YardMoneyStrip model={model} invoices={invoices} expectOpen={expectOpen} onAddExpected={onAddExpected} onExpectedStatus={onExpectedStatus} startPanel={startPanel} />
+        <YardMoneyStrip model={model} invoices={invoices} expectOpen={expectOpen} onAddExpected={onAddExpected} onExpectedStatus={onExpectedStatus} startPanel={startPanel} hideLeadsCount hideJobsCount={hideJobsBeingDone} />
       ) : (
         <p className="rh-muted" data-testid="home-money-loading">{modelLoading ? "Loading…" : "These figures could not be loaded."}</p>
       )}
@@ -481,9 +482,9 @@ export function AdminHomeScreen({
           onReview={onReviewPo}
           busyJobId={busyJobId}
         />
-        <CashPie slices={slices} onOpen={onSlice} onInfo={onSliceInfo} />
+        {/* "Cash flow projection" repeated the deposits, finals and waiting money already shown in the two cash-flow cards above (Johan 19 Dec 2026: no duplication on Home). */}
       </div>
-      {model && <YardWork model={model} yardPageHref={ADMIN_HOME_ROUTES.yard} />}
+      {model && <YardWork model={model} yardPageHref={ADMIN_HOME_ROUTES.yard} hideSalesLeads={hideJobsBeingDone} />}
       {model && <FollowOnLists model={model} leadActions={leadActions} hideJobsBeingDone={hideJobsBeingDone} />}
     </div>
   );

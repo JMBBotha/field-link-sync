@@ -124,6 +124,8 @@ export function YardMoneyStrip({
   onExpectedStatus,
   startPanel,
   startCombined,
+  hideLeadsCount = false,
+  hideJobsCount = false,
 }: {
   model: YardHomeModel;
   invoices?: InvoiceChoice[];
@@ -134,6 +136,10 @@ export function YardMoneyStrip({
   startPanel?: YardMoneyTile["key"];
   /** Harness only: open Expected money instead of the one tile. */
   startCombined?: boolean;
+  /** Admin Home: leave out the compact Open leads row, which repeated the Open leads list below. */
+  hideLeadsCount?: boolean;
+  /** Frosted Admin Home: leave out the compact Jobs row too; "Jobs today" is in the KPI strip and Work in motion is below. */
+  hideJobsCount?: boolean;
 }) {
   const figures = homeMoneyFigures(model);
   const [openKey, setOpenKey] = useState<string | null>(startPanel === "liabilities" ? "liabilities-all" : (startPanel ?? null));
@@ -164,9 +170,11 @@ export function YardMoneyStrip({
           showTiles={false}
         />
       </div>
-      <Glass testId="yard-counts">
-        <HomeCountRows figures={figures} openKey={openKey} onToggle={toggle} />
-      </Glass>
+      {!(hideLeadsCount && hideJobsCount) && (
+        <Glass testId="yard-counts">
+          <HomeCountRows figures={figures} openKey={openKey} onToggle={toggle} hideLeads={hideLeadsCount} hideJobs={hideJobsCount} />
+        </Glass>
+      )}
     </>
   );
 }
@@ -270,7 +278,7 @@ function MoneyPanel({
   );
 }
 
-export function YardWork({ model, yardPageHref }: { model: YardHomeModel; yardPageHref?: string }) {
+export function YardWork({ model, yardPageHref, hideSalesLeads = false }: { model: YardHomeModel; yardPageHref?: string; hideSalesLeads?: boolean }) {
   const [stageKey, setStageKey] = useState<YardStage | null>(null);
   const stage = stageKey ? model.stages.find((row) => row.key === stageKey) || null : null;
   return (
@@ -314,15 +322,20 @@ export function YardWork({ model, yardPageHref }: { model: YardHomeModel; yardPa
               </ul>
             </Detail>
           )}
-          <div className="yard-sales-label">Sales leads</div>
-          <div className="yard-sales" data-testid="yard-sales">
-            {model.sales.map((box) => (
-              <Link key={box.key} to={box.href} className="yard-sale" data-testid={`sales-${box.key}`}>
-                <SaleIcon kind={box.key} />
-                <span><b>{box.count}</b><span>{box.label}</span></span>
-              </Link>
-            ))}
-          </div>
+          {/* Frosted Home: the Sales leads strip repeated Open leads right below, with its per-client stage summaries. */}
+          {!hideSalesLeads && (
+            <>
+              <div className="yard-sales-label">Sales leads</div>
+              <div className="yard-sales" data-testid="yard-sales">
+                {model.sales.map((box) => (
+                  <Link key={box.key} to={box.href} className="yard-sale" data-testid={`sales-${box.key}`}>
+                    <SaleIcon kind={box.key} />
+                    <span><b>{box.count}</b><span>{box.label}</span></span>
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
       </Glass>
     </div>
   );
