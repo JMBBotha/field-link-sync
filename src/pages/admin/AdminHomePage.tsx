@@ -79,7 +79,6 @@ const AdminHomePage = () => {
           <div className="fd-canvas" data-testid="home-dashboard">
             <FrostedDashboard showMapLink={!isSalesRep} />
             <div className="fd-ops" data-testid="fd-ops">
-              <div className="fd-ops-title">Today’s money and jobs</div>
               {v8Role === "sales" ? <SalesLiveHome /> : <AdminLiveHome hideGreeting hideJobsBeingDone />}
             </div>
           </div>

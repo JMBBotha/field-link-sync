@@ -124,6 +124,7 @@ export function YardMoneyStrip({
   onExpectedStatus,
   startPanel,
   startCombined,
+  hideLeadsCount = false,
 }: {
   model: YardHomeModel;
   invoices?: InvoiceChoice[];
@@ -134,6 +135,8 @@ export function YardMoneyStrip({
   startPanel?: YardMoneyTile["key"];
   /** Harness only: open Expected money instead of the one tile. */
   startCombined?: boolean;
+  /** Admin Home: leave out the compact Open leads row, which repeated the Open leads list below. */
+  hideLeadsCount?: boolean;
 }) {
   const figures = homeMoneyFigures(model);
   const [openKey, setOpenKey] = useState<string | null>(startPanel === "liabilities" ? "liabilities-all" : (startPanel ?? null));
@@ -165,7 +168,7 @@ export function YardMoneyStrip({
         />
       </div>
       <Glass testId="yard-counts">
-        <HomeCountRows figures={figures} openKey={openKey} onToggle={toggle} />
+        <HomeCountRows figures={figures} openKey={openKey} onToggle={toggle} hideLeads={hideLeadsCount} />
       </Glass>
     </>
   );

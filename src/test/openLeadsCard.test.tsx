@@ -32,6 +32,12 @@ const row = (over: Partial<OpenLeadRow> & { id: string }): OpenLeadRow => ({
   ...over,
 });
 
+function expandClients() {
+  for (const btn of screen.getAllByTestId("open-lead-client-toggle")) {
+    if (btn.getAttribute("aria-expanded") !== "true") fireEvent.click(btn);
+  }
+}
+
 function renderCard(actions?: Parameters<typeof OpenLeadsCard>[0]["actions"], rows = [row({ id: "quote:old" })]) {
   return render(
     <MemoryRouter>
@@ -66,6 +72,7 @@ describe("Open leads card", () => {
       row({ id: "a", customer: "Old client" }),
       row({ id: "b", customer: "Sent client", docStatus: "sent", stage: "Waiting on customer" }),
     ]);
+    expandClients();
     fireEvent.click(screen.getAllByTestId("open-lead-tick")[0]);
     fireEvent.click(screen.getAllByTestId("open-lead-tick")[1]);
     expect(screen.getByTestId("open-leads-selected-count")).toHaveTextContent("2 selected");
@@ -115,6 +122,7 @@ describe("Open leads card", () => {
         linesLabel: "Lines",
       },
     })]);
+    expandClients();
     const place = screen.getByTestId("open-lead-place");
     expect(place).toHaveTextContent("Paarl Estate · House 18");
     expect(place).toHaveClass("rh-sub");
@@ -128,7 +136,10 @@ describe("Open leads card", () => {
     expect(peek).toHaveTextContent("1 Aug");
     expect(peek).toHaveTextContent("12 000 BTU midwall");
     expect(screen.getByTestId("open-lead-row")).toHaveAttribute("href", "/admin/estimates/old");
-    expect(screen.getByTestId("open-lead-send")).toBeInTheDocument();
+    // Send, Archive and Open now live in the row's ⋯ menu, so each lead stays one compact line.
+    fireEvent.keyDown(screen.getByTestId("open-lead-menu"), { key: "Enter" });
+    expect(screen.getByTestId("open-lead-menu-send")).toBeInTheDocument();
+    expect(screen.getByTestId("open-lead-menu-open")).toBeInTheDocument();
     window.matchMedia = previous;
   });
 

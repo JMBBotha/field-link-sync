@@ -102,7 +102,8 @@ describe("frosted Admin Home without duplicate sections (Johan 19 Dec 2026)", ()
     expect(screen.getByTestId("cf-cash-card")).toBeInTheDocument();
     expect(screen.getByTestId("cf-coming-card")).toBeInTheDocument();
     expect(screen.getByTestId("money-jobs")).toHaveTextContent("today");
-    expect(screen.getByTestId("money-open-leads")).toBeInTheDocument();
+    // The compact Open leads row is gone too: it repeated the Open leads list below (Johan 19 Dec 2026).
+    expect(screen.queryByTestId("money-open-leads")).toBeNull();
     // Open leads list under the yard picture stays.
     expect(screen.getByTestId("open-leads-section")).toBeInTheDocument();
   });
