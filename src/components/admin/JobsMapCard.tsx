@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
+import { SOUTH_AFRICA_MAP_LIMITS } from "@/lib/southAfricaMapBounds";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserCompanyId } from "@/hooks/useUserCompanyId";
@@ -112,6 +113,7 @@ const JobsMapCard = ({ fullPage = false }: { fullPage?: boolean }) => {
         style: "mapbox://styles/mapbox/streets-v12",
         center: [22.2922, -34.0522],
         zoom: 5,
+        ...SOUTH_AFRICA_MAP_LIMITS,
       });
       map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
       mapRef.current = map;

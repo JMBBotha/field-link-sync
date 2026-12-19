@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import mapboxgl from "mapbox-gl";
+import { SOUTH_AFRICA_MAP_LIMITS } from "@/lib/southAfricaMapBounds";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,7 @@ const AnalyticsHeatMap = () => {
       style: "mapbox://styles/mapbox/light-v11",
       center: [28.0473, -26.2041], // Johannesburg default
       zoom: 8,
+      ...SOUTH_AFRICA_MAP_LIMITS,
     });
 
     mapRef.current = map;

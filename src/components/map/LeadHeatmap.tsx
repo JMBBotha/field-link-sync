@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import mapboxgl from "mapbox-gl";
+import { SOUTH_AFRICA_MAP_LIMITS } from "@/lib/southAfricaMapBounds";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -84,6 +85,7 @@ const LeadHeatmap = () => {
         style: "mapbox://styles/mapbox/dark-v11",
         center: [24.0, -30.0],
         zoom: 5,
+        ...SOUTH_AFRICA_MAP_LIMITS,
       });
 
       map.addControl(new mapboxgl.NavigationControl(), "bottom-right");
