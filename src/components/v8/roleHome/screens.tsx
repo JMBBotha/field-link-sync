@@ -337,12 +337,13 @@ function CompanyGreeting({ eyebrow, title, companyName, summary }: { eyebrow: st
   );
 }
 
-function FollowOnLists({ model, leadActions }: { model: YardHomeModel; leadActions?: OpenLeadActions }) {
+function FollowOnLists({ model, leadActions, hideJobsBeingDone = false }: { model: YardHomeModel; leadActions?: OpenLeadActions; hideJobsBeingDone?: boolean }) {
   const jobs = model.stages.flatMap((stage) => stage.jobs);
   return (
     <>
       <OpenLeadsCard rows={model.openLeadRows} actions={leadActions} warnDays={model.warnAfterDays} />
-      <Glass testId="jobs-being-done-section">
+      {/* v7 frosted Home (Johan 19 Dec 2026): "Jobs being done" repeated the compact Jobs row above, so it is left out there. */}
+      {!hideJobsBeingDone && <Glass testId="jobs-being-done-section">
         <div className="rh-head">
           <h2>Jobs being done</h2>
           <span className="rh-count" data-testid="jobs-being-done-count">{jobs.length}</span>
@@ -359,7 +360,7 @@ function FollowOnLists({ model, leadActions }: { model: YardHomeModel; leadActio
             <div className="rh-muted">{job.status}</div>
           </RowLink>
         ))}
-      </Glass>
+      </Glass>}
     </>
   );
 }
@@ -386,6 +387,7 @@ export function AdminHomeScreen({
   startPanel,
   kpis,
   hideGreeting = false,
+  hideJobsBeingDone = false,
 }: {
   eyebrow: string;
   title: string;
@@ -422,6 +424,8 @@ export function AdminHomeScreen({
   kpis?: HomeKpi[];
   /** v7 frosted Home shows its own greeting above, so the day title card is left out. */
   hideGreeting?: boolean;
+  /** v7 frosted Home already shows the compact Jobs row, so the "Jobs being done" list is left out. */
+  hideJobsBeingDone?: boolean;
 }) {
   return (
     <div data-testid="role-admin-home" className="home-fit">
@@ -480,7 +484,7 @@ export function AdminHomeScreen({
         <CashPie slices={slices} onOpen={onSlice} onInfo={onSliceInfo} />
       </div>
       {model && <YardWork model={model} yardPageHref={ADMIN_HOME_ROUTES.yard} />}
-      {model && <FollowOnLists model={model} leadActions={leadActions} />}
+      {model && <FollowOnLists model={model} leadActions={leadActions} hideJobsBeingDone={hideJobsBeingDone} />}
     </div>
   );
 }

@@ -80,21 +80,7 @@ const AdminHomePage = () => {
             <FrostedDashboard showMapLink={!isSalesRep} />
             <div className="fd-ops" data-testid="fd-ops">
               <div className="fd-ops-title">Today’s money and jobs</div>
-              {v8Role === "sales" ? <SalesLiveHome /> : <AdminLiveHome hideGreeting />}
-              <details className="rounded-2xl border bg-card/95 p-2" data-testid="home-earlier-detail">
-                <summary className="cursor-pointer px-2 py-1 text-sm font-semibold min-h-[44px] flex items-center">Earlier home detail</summary>
-                <div className="space-y-3 pt-2">
-                  <HomeFocus requests={<RequestsTodayStrip blue />} />
-                  <V8RoleHome role={v8Role} hideRequests hideGreeting hideInvoiceBanner={v8Role !== "sales"} />
-                  <details className="v7-solid rounded-2xl border bg-card p-2" data-testid="home-all-next-steps"><summary className="cursor-pointer px-2 py-1 text-sm font-semibold">All next steps (filter, snooze)</summary>
-                    <NextStepsPanel className="mt-2 border-0 p-1" /></details>
-                  {!isSalesRep && <FieldPresenceBoard />}
-                  {isSalesRep && <SalesMyJobs />}
-                  <OfferCards />
-                  <details className="v7-solid rounded-2xl border bg-card p-2" data-testid="v8-home-details"><summary className="cursor-pointer px-2 py-1 text-sm font-semibold">More details (gauges, funnel, comparisons)</summary>
-                    <div className="space-y-3 pt-2"><HomeC onNavigate={(tab) => navigate(tabToRoute[tab] || "/admin")} onCreateLead={() => setShowCreateLead(true)} /></div></details>
-                </div>
-              </details>
+              {v8Role === "sales" ? <SalesLiveHome /> : <AdminLiveHome hideGreeting hideJobsBeingDone />}
             </div>
           </div>
         </div>
