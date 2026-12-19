@@ -1179,6 +1179,40 @@ button[role="switch"] > span {
   .estimate-lines tr.estimate-install-summary { display: block; }
   .estimate-lines tr.estimate-install-summary > td { display: block; }
 }
+/* Quote Builder line rows in a narrow builder pane (Johan 19 Dec 2026): with the split Preview open on
+   desktop/tablet the builder pane can be ~450-700px wide. The single-row table then squeezed Description to
+   ~1 character (letters stacked vertically) and the cost wrapped mid-number. When the builder pane itself is
+   narrow, use the clean stacked layout: description on its own full-width line, then Rate / Qty / Line total /
+   buttons on one tidy strip. Wide panes keep the single-row table. Screen only; print/PDF unchanged. */
+@media screen {
+  [data-quote-editor] { container: qb-editor / inline-size; }
+}
+/* Not on portrait phones: they already stack with their own rule above, which stays unchanged. */
+@media screen and (min-width: 640px), screen and (orientation: landscape) {
+  @container qb-editor (max-width: 720px) {
+    .estimate-lines, .estimate-lines tbody { display: block; }
+    .estimate-lines thead { display: none; }
+    /* Flex strip: Rate / Qty / Line total / buttons keep their natural width and wrap onto the next line
+       instead of overlapping when the pane is very narrow (e.g. 1024px with the sidebar open). */
+    .estimate-lines tr.estimate-line {
+      display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 0.75rem; row-gap: 0.25rem; padding-bottom: 0.25rem;
+    }
+    .estimate-lines tr.estimate-line > td { display: block; flex: 0 0 auto; }
+    .estimate-lines tr.estimate-line > td:first-child { flex: 0 0 100%; padding-right: 0; }
+    .estimate-lines tr.estimate-line > td:nth-child(2) { min-width: 6.5rem; }
+    .estimate-lines tr.estimate-line > td:nth-child(4) { text-align: left; }
+    .estimate-lines tr.estimate-line > td:last-child { margin-left: auto; }
+    .estimate-lines tr.estimate-line > td:first-child .option1-line-copy { min-width: 8rem; }
+    /* w-full input would otherwise stretch to the whole row in a flex item. */
+    .estimate-lines tr.estimate-line .line-price { width: 6.5rem; min-width: 6.5rem; }
+    .estimate-lines tr.estimate-line .line-total,
+    .estimate-lines tr.estimate-line > td:nth-child(2) > div,
+    .estimate-lines tr.estimate-line [data-testid="qty-unit"] { white-space: nowrap; }
+    .estimate-lines tr.estimate-install-summary { display: block; }
+    .estimate-lines tr.estimate-install-summary > td { display: block; }
+  }
+}
+
 /* Collapsed room sections must beat the portrait block rule above (Collapse all / Hide items on phones); still print. */
 @media screen { .option1-area[data-area-collapsed="true"] .estimate-lines { display: none !important; } }
 /* Collapsed install rows must beat the portrait grid rule above; they still print. */
@@ -1580,4 +1614,11 @@ html body input[data-search]:focus-visible {
 .dark .app-surface :is(div, label, form):has(> input[type="search"]) > svg,
 .dark .app-surface :is(div, label, form):has(> input[data-search]) > svg {
   color: #cbd5e1 !important;
+}
+
+/* Portrait phones: the Rate box is ~80px; Chrome's number spinners ate ~12px and clipped "40086,09". Hide the spinners there. */
+@media screen and (max-width: 639px) and (orientation: portrait) {
+  .estimate-lines .line-price::-webkit-inner-spin-button,
+  .estimate-lines .line-price::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .estimate-lines .line-price { -moz-appearance: textfield; appearance: textfield; }
 }
