@@ -43,7 +43,7 @@ serve(async (req: Request) => {
       .eq("id", poId)
       .maybeSingle();
     if (error || !po) return json({ error: error?.message || "Purchase order not found" }, 400);
-    if (po.source !== "job_shortage") return json({ error: "This purchase order is not a job shortage draft" }, 400);
+    if (po.source !== "job_shortage" && po.source !== "quote_accept") return json({ error: "This purchase order is not a job or quote draft" }, 400);
     if (po.status === "sent" || po.status === "ordered" || po.status === "received") {
       return json({ success: true, already: true, po_number: po.po_number });
     }

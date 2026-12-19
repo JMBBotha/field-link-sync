@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLaneStaff } from "@/hooks/useLaneStaff";
 import { ensureDepositInvoiceForQuote, fetchQuoteInvoice, depositPercentOf } from "@/lib/depositInvoice";
 import DepositPaymentChip, { isDepositCleared } from "@/components/shared/DepositPaymentChip";
+import QuotePurchaseOrders from "@/components/purchasing/QuotePurchaseOrders";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -367,6 +368,9 @@ const AcceptedWorkSection = ({ quoteId }: Props) => {
           </Button>
         )}
       </div>
+
+      {/* Johan 14 Dec 07:47: the accepted quote's purchase order (made automatically on accept). Office roles only. */}
+      <QuotePurchaseOrders quoteId={quoteId} accepted className="mt-3 rounded-md border border-border bg-muted/40 px-3 py-2.5" />
 
       {/* Accounting step 1 — progress stages (e.g. the 60% of 20/60/20) */}
       {plan && plan.stages.length >= 3 && plan.stages.slice(1, -1).map((st, i) => {
