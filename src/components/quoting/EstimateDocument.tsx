@@ -907,7 +907,7 @@ const EstimateDocument = ({
                               <div data-testid="r0-hint" data-pdf-hide data-html2canvas-ignore className="mt-0.5 text-xs font-semibold text-red-600 print:hidden">{r0HintText(r0Line.reason)}</div>
                             )}
                             {line.staffNote && (
-                              <div data-html2canvas-ignore className="text-xs text-ink-muted print:hidden">{line.staffNote}</div>
+                              <div data-html2canvas-ignore className="line-cost whitespace-nowrap text-xs text-ink-muted print:hidden">{line.staffNote}</div>
                             )}
                             {line.special && (
                               <div><SpecialChip cost={line.special.cost} endDate={line.special.endDate} pdfPath={line.special.pdfPath} applied={line.special.applied} stock={line.special.stock} /></div>
