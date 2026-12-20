@@ -1,6 +1,7 @@
--- A combined client receipt can pay more than one invoice, including an invoice that was a draft
--- when the money arrived and was marked sent later. Drafts still cannot take a WALDA or bank payment.
--- One bank line can be allocated in parts. Nothing in this file inserts the missing Cape Estates payments.
+-- A combined client receipt can pay more than one invoice.
+-- When a clear payment is received against a draft, the invoice is marked sent with no client email and the payment is booked at once.
+-- FNB alert emails live in Gmail (inContact@fnb.co.za). Field Lynk does not read that mailbox. This file can store an alert once it is written in.
+-- Nothing in this file inserts the missing Cape Estates payments or schedules a production job.
 -- Rollback: supabase/rollback/20261220213000_bank_split_sent_invoice_payment_rollback.sql
 
 ALTER TABLE public.bank_lines ADD COLUMN IF NOT EXISTS allocated_amount numeric NOT NULL DEFAULT 0;
@@ -15,6 +16,64 @@ RETURNS numeric LANGUAGE sql IMMUTABLE AS $$
   SELECT round(coalesce(p_line.amount, 0) - coalesce(p_line.allocated_amount, 0), 2)
 $$;
 
+
+CREATE OR REPLACE FUNCTION public.mark_draft_invoice_sent_no_email(p_invoice uuid)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $function$
+DECLARE v_prev text;
+BEGIN
+  v_prev := current_setting('app.invoice_skip_email', true);
+  PERFORM set_config('app.invoice_skip_email', 'on', true);
+  UPDATE public.invoices
+     SET status = 'sent',
+         sent_method = 'external',
+         sent_channel = 'other',
+         sent_note = 'marked sent because a payment was received',
+         sent_at = coalesce(sent_at, now()),
+         updated_at = now()
+   WHERE id = p_invoice AND coalesce(status, 'draft') = 'draft';
+  PERFORM set_config('app.invoice_skip_email', coalesce(v_prev, ''), true);
+END $function$;
+
+CREATE TABLE IF NOT EXISTS public.fnb_alert_movements (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  company_id uuid NOT NULL,
+  alert_key text NOT NULL,
+  txn_date date NOT NULL,
+  amount numeric NOT NULL,
+  account_ref text,
+  reference text,
+  subject text,
+  bank_line_id uuid REFERENCES public.bank_lines(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (company_id, alert_key)
+);
+
+-- Stores one FNB alert that was already seen. Field Lynk does not read the Gmail mailbox itself.
+CREATE OR REPLACE FUNCTION public.record_fnb_alert_movement(
+  p_company uuid, p_alert_key text, p_txn_date date, p_amount numeric,
+  p_account_ref text DEFAULT NULL, p_reference text DEFAULT NULL, p_subject text DEFAULT NULL
+) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $function$
+DECLARE v_id uuid; v_line uuid;
+BEGIN
+  INSERT INTO public.fnb_alert_movements (company_id, alert_key, txn_date, amount, account_ref, reference, subject)
+  VALUES (p_company, p_alert_key, p_txn_date, round(p_amount, 2), p_account_ref, p_reference, p_subject)
+  ON CONFLICT (company_id, alert_key) DO UPDATE SET subject = excluded.subject
+  RETURNING id, bank_line_id INTO v_id, v_line;
+  IF v_line IS NULL THEN
+    INSERT INTO public.bank_lines (
+      company_id, account_label, txn_date, amount, description, reference, status,
+      line_hash, import_batch, imported_by
+    ) VALUES (
+      p_company, coalesce(p_account_ref, 'FNB'), p_txn_date, round(p_amount, 2), p_subject, p_reference, 'new',
+      md5(p_company::text || ':' || p_alert_key), gen_random_uuid(),
+      coalesce(auth.uid(), '00000000-0000-0000-0000-000000000000'::uuid)
+    )
+    RETURNING id INTO v_line;
+    UPDATE public.fnb_alert_movements SET bank_line_id = v_line WHERE id = v_id;
+  END IF;
+  RETURN v_id;
+END $function$;
+
 CREATE OR REPLACE FUNCTION public.walda_record_payment(p_invoice_id uuid, p_amount numeric, p_method text DEFAULT 'eft', p_reference text DEFAULT NULL,
   p_payment_date date DEFAULT CURRENT_DATE, p_bank_line_id uuid DEFAULT NULL)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $$
@@ -22,8 +81,12 @@ DECLARE co uuid := public._walda_co(); v public.invoices%ROWTYPE; l public.bank_
 BEGIN
   SELECT * INTO v FROM invoices WHERE id=p_invoice_id FOR UPDATE;
   IF v.id IS NULL OR v.company_id IS DISTINCT FROM co THEN RAISE EXCEPTION 'not allowed' USING ERRCODE='42501'; END IF;
-  -- Drafts stay closed. After mark-as-sent the same invoice can take the payment that arrived earlier.
-  IF coalesce(v.status,'draft') IN ('draft','void','cancelled') THEN RAISE EXCEPTION 'Invoice % is %', v.invoice_number, coalesce(v.status,'draft'); END IF;
+  IF coalesce(v.status,'draft') IN ('void','cancelled') THEN RAISE EXCEPTION 'Invoice % is %', v.invoice_number, coalesce(v.status,'draft'); END IF;
+  -- A clear payment on a draft marks that invoice sent, with no client email, then books the payment.
+  IF coalesce(v.status,'draft') = 'draft' THEN
+    PERFORM public.mark_draft_invoice_sent_no_email(v.id);
+    SELECT * INTO v FROM invoices WHERE id = p_invoice_id;
+  END IF;
   IF p_bank_line_id IS NOT NULL THEN
     SELECT * INTO l FROM bank_lines WHERE id=p_bank_line_id AND company_id=co FOR UPDATE;
     IF l.id IS NULL THEN RAISE EXCEPTION 'Bank line not found'; END IF;
@@ -72,7 +135,7 @@ BEGIN
              ROUND(COALESCE(i.grand_total, 0) - COALESCE((SELECT SUM(p.amount) FROM public.payments p WHERE p.invoice_id = i.id AND p.status IN ('paid','succeeded','completed')), 0)
                    - public.invoice_amount_credited(i.id), 2) outstanding
         FROM public.invoices i
-       WHERE i.company_id = l.company_id AND COALESCE(i.status, 'draft') NOT IN ('draft', 'void', 'cancelled')
+       WHERE i.company_id = l.company_id AND COALESCE(i.status, 'draft') NOT IN ('void', 'cancelled')
     ), cand AS (
       SELECT 'invoice' kind, inv.id target, inv.invoice_number label, inv.customer_name who, inv.outstanding amount, inv.issue_date dt,
              (CASE WHEN ABS(inv.outstanding - v_left) < 0.01 THEN 50 WHEN ABS(COALESCE(inv.grand_total, 0) - v_left) < 0.01 THEN 25 ELSE 0 END
@@ -115,7 +178,10 @@ DECLARE l public.bank_lines%ROWTYPE; v_id uuid; v_out numeric; v_inv record; v_l
 BEGIN
   SELECT * INTO l FROM public.bank_lines WHERE id = p_line FOR UPDATE;
   IF l.id IS NULL THEN RAISE EXCEPTION 'Line not found'; END IF;
-  PERFORM public._acct_office_check(l.company_id);
+  -- A scheduled tick has no signed-in user. Office staff still have to pass the office check.
+  IF auth.uid() IS NOT NULL THEN
+    PERFORM public._acct_office_check(l.company_id);
+  END IF;
   IF l.status <> 'new' THEN RAISE EXCEPTION 'This bank line is already %', l.status USING ERRCODE = '23505'; END IF;
   v_left := public._bank_line_remaining(l);
 
@@ -123,8 +189,11 @@ BEGIN
     IF l.amount <= 0 THEN RAISE EXCEPTION 'Only money in can pay an invoice'; END IF;
     SELECT * INTO v_inv FROM public.invoices WHERE id = p_target AND company_id = l.company_id FOR UPDATE;
     IF v_inv.id IS NULL THEN RAISE EXCEPTION 'Invoice not found'; END IF;
-    -- A draft cannot take the bank payment. Mark it sent first; the same line can then be allocated.
-    IF COALESCE(v_inv.status, 'draft') IN ('draft', 'void', 'cancelled') THEN RAISE EXCEPTION 'Invoice is %', v_inv.status; END IF;
+    IF COALESCE(v_inv.status, 'draft') IN ('void', 'cancelled') THEN RAISE EXCEPTION 'Invoice is %', v_inv.status; END IF;
+    IF COALESCE(v_inv.status, 'draft') = 'draft' THEN
+      PERFORM public.mark_draft_invoice_sent_no_email(v_inv.id);
+      SELECT * INTO v_inv FROM public.invoices WHERE id = p_target;
+    END IF;
     v_out := ROUND(COALESCE(v_inv.grand_total, 0) - COALESCE((SELECT SUM(amount) FROM public.payments WHERE invoice_id = v_inv.id AND status IN ('paid','succeeded','completed')), 0) - public.invoice_amount_credited(v_inv.id), 2);
     v_amt := COALESCE(p_amount, LEAST(v_left, v_out));
     IF v_amt IS NULL OR v_amt <= 0 THEN RAISE EXCEPTION 'Payment amount must be greater than zero'; END IF;
@@ -204,7 +273,7 @@ BEGIN
     SELECT count(*) INTO v_matches
       FROM public.invoices i
      WHERE i.company_id = l.company_id
-       AND COALESCE(i.status, 'draft') NOT IN ('draft', 'void', 'cancelled', 'paid')
+       AND COALESCE(i.status, 'draft') NOT IN ('void', 'cancelled', 'paid')
        AND ABS(ROUND(COALESCE(i.grand_total, 0)
              - COALESCE((SELECT SUM(p.amount) FROM public.payments p WHERE p.invoice_id = i.id AND p.status IN ('paid','succeeded','completed')), 0)
              - public.invoice_amount_credited(i.id), 2) - v_left) < 0.01;
@@ -215,7 +284,7 @@ BEGIN
     SELECT i.id INTO v_inv
       FROM public.invoices i
      WHERE i.company_id = l.company_id
-       AND COALESCE(i.status, 'draft') NOT IN ('draft', 'void', 'cancelled', 'paid')
+       AND COALESCE(i.status, 'draft') NOT IN ('void', 'cancelled', 'paid')
        AND ABS(ROUND(COALESCE(i.grand_total, 0)
              - COALESCE((SELECT SUM(p.amount) FROM public.payments p WHERE p.invoice_id = i.id AND p.status IN ('paid','succeeded','completed')), 0)
              - public.invoice_amount_credited(i.id), 2) - v_left) < 0.01
@@ -370,7 +439,7 @@ BEGIN
     SELECT count(*) INTO v_matches
       FROM public.invoices i
      WHERE i.company_id = l.company_id
-       AND COALESCE(i.status, 'draft') NOT IN ('draft', 'void', 'cancelled', 'paid')
+       AND COALESCE(i.status, 'draft') NOT IN ('void', 'cancelled', 'paid')
        AND ABS(ROUND(COALESCE(i.grand_total, 0)
              - COALESCE((SELECT SUM(p.amount) FROM public.payments p WHERE p.invoice_id = i.id AND p.status IN ('paid','succeeded','completed')), 0)
              - public.invoice_amount_credited(i.id), 2) - v_left) < 0.01;
@@ -381,7 +450,7 @@ BEGIN
     SELECT i.id INTO v_inv
       FROM public.invoices i
      WHERE i.company_id = l.company_id
-       AND COALESCE(i.status, 'draft') NOT IN ('draft', 'void', 'cancelled', 'paid')
+       AND COALESCE(i.status, 'draft') NOT IN ('void', 'cancelled', 'paid')
        AND ABS(ROUND(COALESCE(i.grand_total, 0)
              - COALESCE((SELECT SUM(p.amount) FROM public.payments p WHERE p.invoice_id = i.id AND p.status IN ('paid','succeeded','completed')), 0)
              - public.invoice_amount_credited(i.id), 2) - v_left) < 0.01
@@ -399,5 +468,175 @@ GRANT EXECUTE ON FUNCTION public.queue_waiting_bank_payment(uuid, numeric, date,
 GRANT EXECUTE ON FUNCTION public.allocate_waiting_bank_payments(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.unallocated_bank_movements(uuid) TO authenticated;
 
+
+-- Office payment recording: a clear payment on a draft marks the invoice sent with no client email, then books the payment.
+CREATE OR REPLACE FUNCTION public.record_invoice_payment(
+  p_invoice_id uuid,
+  p_amount numeric,
+  p_method text,
+  p_reference text DEFAULT NULL,
+  p_payment_date date DEFAULT CURRENT_DATE,
+  p_allow_overpay boolean DEFAULT false,
+  p_idempotency_key text DEFAULT NULL
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_company_id uuid;
+  v_total numeric;
+  v_status text;
+  v_paid numeric;
+  v_cred numeric := 0;
+  v_outstanding numeric;
+  v_payment_id uuid;
+  v_key text := nullif(btrim(coalesce(p_idempotency_key, '')), '');
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+  IF p_amount IS NULL OR p_amount <= 0 THEN
+    RAISE EXCEPTION 'Payment amount must be greater than zero';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended('record_invoice_payment:' || p_invoice_id::text, 0));
+
+  SELECT company_id, grand_total, status INTO v_company_id, v_total, v_status
+    FROM public.invoices WHERE id = p_invoice_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Invoice not found';
+  END IF;
+
+  IF v_company_id IS NOT NULL
+     AND v_company_id IS DISTINCT FROM public.get_user_company_id(auth.uid())
+     AND NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'Not authorised for this invoice';
+  END IF;
+
+  IF coalesce(v_status, 'draft') IN ('void', 'cancelled') THEN
+    RAISE EXCEPTION 'Invoice is %', v_status;
+  END IF;
+  IF coalesce(v_status, 'draft') = 'draft' THEN
+    PERFORM public.mark_draft_invoice_sent_no_email(p_invoice_id);
+  END IF;
+
+  IF v_key IS NOT NULL THEN
+    SELECT id INTO v_payment_id
+      FROM public.payments
+     WHERE invoice_id = p_invoice_id AND dedupe_key = v_key
+     LIMIT 1;
+    IF v_payment_id IS NOT NULL THEN
+      RETURN v_payment_id;
+    END IF;
+  END IF;
+
+  IF nullif(btrim(coalesce(p_reference, '')), '') IS NOT NULL
+     AND EXISTS (
+       SELECT 1 FROM public.payments
+        WHERE invoice_id = p_invoice_id
+          AND gateway = 'manual'
+          AND status IN ('paid', 'succeeded', 'completed')
+          AND lower(btrim(reference)) = lower(btrim(p_reference))
+     ) THEN
+    RAISE EXCEPTION 'A payment with this reference is already on this invoice. It was not recorded again.'
+      USING ERRCODE = 'P0001';
+  END IF;
+
+  v_paid := public.invoice_amount_paid(p_invoice_id);
+  IF to_regclass('public.credit_notes') IS NOT NULL THEN
+    SELECT coalesce(sum(total), 0) INTO v_cred
+      FROM public.credit_notes
+     WHERE invoice_id = p_invoice_id AND coalesce(status, '') <> 'void';
+  END IF;
+  v_outstanding := round(coalesce(v_total, 0) - coalesce(v_paid, 0) - coalesce(v_cred, 0), 2);
+  IF v_outstanding < 0 THEN
+    v_outstanding := 0;
+  END IF;
+  IF round(p_amount, 2) > v_outstanding + 0.01 AND NOT coalesce(p_allow_overpay, false) THEN
+    RAISE EXCEPTION 'This payment is more than the amount still outstanding. It was not recorded.'
+      USING ERRCODE = 'P0001';
+  END IF;
+
+  BEGIN
+    INSERT INTO public.payments (
+      invoice_id, amount, method, reference, payment_date,
+      gateway, status, company_id, created_by, dedupe_key
+    ) VALUES (
+      p_invoice_id, p_amount, p_method, p_reference,
+      COALESCE(p_payment_date, CURRENT_DATE)::timestamptz,
+      'manual', 'paid', v_company_id, auth.uid(), v_key
+    )
+    RETURNING id INTO v_payment_id;
+  EXCEPTION WHEN unique_violation THEN
+    IF v_key IS NOT NULL THEN
+      SELECT id INTO v_payment_id
+        FROM public.payments
+       WHERE invoice_id = p_invoice_id AND dedupe_key = v_key
+       LIMIT 1;
+      IF v_payment_id IS NOT NULL THEN
+        RETURN v_payment_id;
+      END IF;
+    END IF;
+    RAISE EXCEPTION 'A payment with this reference is already on this invoice. It was not recorded again.'
+      USING ERRCODE = 'P0001';
+  END;
+
+  RETURN v_payment_id;
+END;
+$$;
+
+
+-- Data step for Johan to approve after this migration is live. This file does not call it.
+-- Books the 2 Dec Cape Estates slices onto Massair CT invoices 0010029, 0010030 and 0010031 only.
+-- 90% of each total: R10,728.59 + R59,755.15 + R50,801.94 = R121,285.68. Massair Ind CC invoices are left alone.
+CREATE OR REPLACE FUNCTION public.book_cape_estates_dec2_ct_slices()
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $function$
+DECLARE
+  v_ct uuid;
+  v_inv public.invoices%ROWTYPE;
+  v_id uuid;
+  v_paid numeric;
+  r record;
+  v_out jsonb := '[]'::jsonb;
+BEGIN
+  SELECT id INTO v_ct FROM public.companies WHERE name = 'Massair CT (Pty) Ltd' LIMIT 1;
+  IF v_ct IS NULL THEN RAISE EXCEPTION 'Massair CT company not found'; END IF;
+  FOR r IN
+    SELECT * FROM (VALUES
+      ('0010029', 10728.59::numeric),
+      ('0010030', 59755.15::numeric),
+      ('0010031', 50801.94::numeric)
+    ) AS t(invoice_number, amount)
+  LOOP
+    SELECT * INTO v_inv FROM public.invoices
+     WHERE company_id = v_ct AND invoice_number = r.invoice_number
+     FOR UPDATE;
+    IF v_inv.id IS NULL THEN RAISE EXCEPTION 'Massair CT invoice % not found', r.invoice_number; END IF;
+    IF coalesce(v_inv.status, 'draft') IN ('void', 'cancelled') THEN
+      RAISE EXCEPTION 'Invoice % is %', v_inv.invoice_number, v_inv.status;
+    END IF;
+    SELECT coalesce(sum(amount), 0) INTO v_paid
+      FROM public.payments
+     WHERE invoice_id = v_inv.id AND status IN ('paid', 'succeeded', 'completed');
+    IF v_paid > 0.005 THEN
+      v_out := v_out || jsonb_build_object('invoice_number', r.invoice_number, 'skipped', 'already has payments', 'paid', v_paid);
+      CONTINUE;
+    END IF;
+    INSERT INTO public.payments (invoice_id, amount, method, reference, payment_date, gateway, status, company_id)
+    VALUES (v_inv.id, r.amount, 'eft', 'Cape Estates 2 Dec – Claim 2 final less 10% retention', DATE '2026-12-02', 'manual', 'paid', v_ct)
+    RETURNING id INTO v_id;
+    v_out := v_out || jsonb_build_object('invoice_number', r.invoice_number, 'payment_id', v_id, 'amount', r.amount);
+  END LOOP;
+  RETURN v_out;
+END $function$;
+
+GRANT EXECUTE ON FUNCTION public.mark_draft_invoice_sent_no_email(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.record_fnb_alert_movement(uuid, text, date, numeric, text, text, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.book_cape_estates_dec2_ct_slices() TO authenticated;
+
 -- Proposed schedule, not applied to production by this draft: every 15 minutes, every day, including nights and weekends.
+-- The tick can run without a signed-in user. It allocates bank_lines, including lines created from stored FNB alerts.
+-- It cannot read Gmail. Until alerts are written into Field Lynk, bank_lines stays the only live source and it is empty.
 -- SELECT cron.schedule('bank-allocate-tick', '*/15 * * * *', 'SELECT public.bank_allocate_tick()');

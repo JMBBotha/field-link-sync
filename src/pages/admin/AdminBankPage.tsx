@@ -217,7 +217,7 @@ export default function AdminBankPage() {
                 </li>
               );
             })}
-            {shown.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">{filter === "new" ? "No unallocated payments or spends. A line stays here until it is allocated. A payment waiting on a draft is booked when that invoice is marked sent." : "None."}</li>}
+            {shown.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">{filter === "new" ? "No unallocated payments or spends. A line stays here until it is allocated. A clear payment on a draft marks that invoice sent, with no client email, and books the payment at once." : "None."}</li>}
           </ul>
         )}
       </CardContent></Card>

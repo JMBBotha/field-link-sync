@@ -10,3 +10,9 @@ DROP FUNCTION IF EXISTS public.unallocated_bank_movements(uuid);
 DROP FUNCTION IF EXISTS public.bank_allocate_tick(uuid);
 DROP FUNCTION IF EXISTS public.confirm_bank_line(uuid, text, uuid, text, boolean, text, numeric);
 DROP TABLE IF EXISTS public.bank_waiting_payments;
+
+DROP FUNCTION IF EXISTS public.book_cape_estates_dec2_ct_slices();
+DROP FUNCTION IF EXISTS public.record_fnb_alert_movement(uuid, text, date, numeric, text, text, text);
+DROP FUNCTION IF EXISTS public.mark_draft_invoice_sent_no_email(uuid);
+DROP TABLE IF EXISTS public.fnb_alert_movements;
+-- record_invoice_payment is left in place; restore the previous body from 20261111210000 if this rollback is applied.
