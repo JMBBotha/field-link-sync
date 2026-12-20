@@ -186,7 +186,8 @@ const leadsYard = buildYardHome({
   invoices: harnessInvoices,
   quotes: [
     { id: "old", company_id: DEMO, status: "draft", total: 76427, created_at: "2026-08-01T08:00:00+02:00", updated_at: "2026-08-20T08:00:00+02:00", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", quote_number: "0000086", project_name: "Paarl Estate", house_no: "18", site_address: "18 Estate Road, Paarl", client_summary: "Lounge and bedrooms", line_names: ["12 000 BTU midwall", "18 000 BTU cassette", "Piping kit"] },
-    { id: "old32", company_id: DEMO, status: "sent", total: 81200, created_at: "2026-10-20T08:00:00+02:00", updated_at: "2026-11-02T08:00:00+02:00", sent_at: "2026-11-02T08:00:00+02:00", viewed_at: "2026-11-03T08:00:00+02:00", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", quote_number: "0000091", project_name: "Paarl Estate", house_no: "32", site_address: "32 Estate Road, Paarl", line_names: ["24 000 BTU cassette"] },
+    { id: "old32", company_id: DEMO, status: "sent", total: 81200, created_at: "2026-10-20T08:00:00+02:00", updated_at: "2026-11-02T08:00:00+02:00", sent_at: "2026-11-02T08:00:00+02:00", viewed_at: "2026-11-03T08:00:00+02:00", sent_channel: "email", sent_method: "email", open_lead_followup_at: "2026-11-06T08:00:00+02:00", customer_name: "CAPE ESTATES PAARL (Pty) Ltd", quote_number: "0000091", project_name: "Paarl Estate", house_no: "32", site_address: "32 Estate Road, Paarl", line_names: ["24 000 BTU cassette"] },
+    { id: "wa", company_id: DEMO, status: "sent", total: 42800, created_at: "2026-11-04T08:00:00+02:00", updated_at: "2026-11-04T08:00:00+02:00", sent_at: "2026-11-04T08:00:00+02:00", sent_channel: "whatsapp", sent_method: "manual", open_lead_archive_at: "2027-01-25T08:00:00+02:00", customer_name: "Malona", quote_number: "Q-2026-0048", site_address: "8 Beach Road, Strand" },
     { id: "newq", company_id: DEMO, status: "draft", total: 991005, created_at: "2026-11-01T08:00:00+02:00", updated_at: "2026-11-02T08:00:00+02:00", customer_name: "Built Construction Solutions (Pty) Ltd", quote_number: "Q-2026-0043", client_summary: "New office split for the first-floor boardroom and the server room", site_address: "14 Main Road, Stellenbosch" },
   ],
   leads: [
@@ -309,8 +310,9 @@ export default function RoleHomeHarness() {
             forceMenuId: sp.get("menu") === "1" ? "quote:old" : null,
             forcePeekId: sp.get("peek") === "1" ? "quote:old" : null,
             canArchive: () => true,
-            initialSelected: sp.get("select") === "1" || sp.get("review") === "1" || sp.get("mark") === "1" ? ["quote:old", "quote:newq", ...(sp.get("mark") === "1" ? ["quote:old32"] : [])] : undefined,
-            previewMark: sp.get("mark") === "1",
+            initialSelected: sp.get("select") === "1" || sp.get("review") === "1" || sp.get("mark") === "1" || sp.get("sent") === "1" ? (sp.get("sent") === "1" ? ["quote:old32", "quote:wa"] : ["quote:old", "quote:newq", ...(sp.get("mark") === "1" ? ["quote:old32"] : [])]) : undefined,
+            previewMark: sp.get("mark") === "1" || sp.get("sent") === "1",
+            previewNext: sp.get("next") === "1",
             previewReview: sp.get("review") === "1" ? [
               { id: "quote:old", customer: "CAPE ESTATES PAARL (Pty) Ltd", quoteRef: "0000086", amountLabel: "R76 427", email: null, phone: "021 000 0000", quoteId: "old", customerId: "c1", block: "No email — sending uses email" },
               { id: "quote:newq", customer: "Built Construction Solutions (Pty) Ltd", quoteRef: "Q-2026-0043", amountLabel: "R991 005", email: "built@example.com", phone: "082 000 0000", quoteId: "newq", customerId: "c2", block: null },

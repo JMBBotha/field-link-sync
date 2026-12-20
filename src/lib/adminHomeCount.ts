@@ -158,6 +158,10 @@ export interface HomeQuote {
   customer_name?: string | null;
   customer_id?: string | null;
   archived_at?: string | null;
+  sent_channel?: string | null;
+  sent_method?: string | null;
+  open_lead_followup_at?: string | null;
+  open_lead_archive_at?: string | null;
   call_out_excl_vat?: number | null;
   payment_plan?: unknown;
   /** Display only. Open-lead and job subtitles. Never used in a total. */

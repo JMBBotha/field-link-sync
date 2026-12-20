@@ -298,6 +298,24 @@ describe("sales strip", () => {
     expect(OPEN_LEAD_STALE_DAYS).toBe(30);
   });
 
+  it("keeps a sent quote on Open leads, and drops it once a scheduled archive date has arrived", () => {
+    const sales = countSales({
+      companyId: CT,
+      now: NOW,
+      quotes: [
+        quote({ id: "q-sent", status: "sent", sent_at: "2026-11-02", sent_channel: "email", customer_name: "Still waiting" }),
+        quote({ id: "q-later", status: "sent", sent_at: "2026-11-02", open_lead_archive_at: "2026-11-20T08:00:00+02:00", customer_name: "Archive later" }),
+        quote({ id: "q-due", status: "sent", sent_at: "2026-10-01", open_lead_archive_at: "2026-11-06T08:00:00+02:00", customer_name: "Archive due" }),
+      ],
+    });
+    const ids = sales.openLeadRows.map((row) => row.id);
+    expect(ids).toContain("quote:q-sent");
+    expect(ids).toContain("quote:q-later");
+    expect(ids).not.toContain("quote:q-due");
+    expect(sales.openLeadRows.find((row) => row.id === "quote:q-sent")?.sentChannel).toBe("email");
+    expect(sales.openLeadRows.find((row) => row.id === "quote:q-later")?.archiveAt).toBe("2026-11-20T08:00:00+02:00");
+  });
+
   it("drops a quote when its lead is closed or dismissed, and brings it back when the lead is restored", () => {
     const quotes = [
       quote({ id: "q-closed", status: "sent", lead_id: "gone", sent_at: "2026-11-02", customer_name: "Closed lead" }),

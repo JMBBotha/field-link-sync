@@ -21,6 +21,7 @@ import { assertQuoteUnitImages } from "@/lib/findProductImage";
 import { publicQuoteUrl } from "@/lib/publicAppUrl";
 import { clearLocalSendLock, readSendReply, setLocalSendLock, type SendReply } from "@/lib/quoteEmailSend";
 import type { OpenLeadRow } from "@/lib/yardView";
+import type { OpenLeadPlanChoice } from "./OpenLeadNextStep";
 import type { OpenLeadActions } from "./OpenLeadsCard";
 
 const rpc = (fn: string, args: Record<string, unknown>) => (supabase.rpc as any)(fn, args);
@@ -138,6 +139,26 @@ export function useOpenLeadActions(): { actions: OpenLeadActions; dialogs: React
         title: copy.title,
         description: failed.length ? `${copy.description} ${failed.join(", ")}` : copy.description,
         variant: copy.ok ? "default" : "destructive",
+      });
+    },
+    onPlan: async (list, choice: OpenLeadPlanChoice) => {
+      if (choice.kind === "archiveNow") return;
+      const failed: string[] = [];
+      for (const row of list) {
+        const kind = row.kind === "quote" && row.quoteId ? "quote" : row.kind === "lead" && row.leadId ? "lead" : null;
+        const id = kind === "quote" ? row.quoteId : row.leadId;
+        if (!kind || !id) { failed.push(row.customer); continue; }
+        const args = choice.kind === "followup"
+          ? { p_kind: kind, p_id: id, p_followup_at: choice.at, p_archive_at: null, p_clear_followup: false, p_clear_archive: false }
+          : { p_kind: kind, p_id: id, p_followup_at: null, p_archive_at: choice.at, p_clear_followup: false, p_clear_archive: false };
+        const { error } = await rpc("set_open_lead_plan", args);
+        if (error) failed.push(`${row.quoteRef || row.customer}: ${/set_open_lead_plan|schema cache|could not find/i.test(error.message || "") ? "Follow-up dates need the Open leads next-steps migration. It is written and has not been applied." : error.message}`);
+      }
+      refresh();
+      toast({
+        title: failed.length ? "Could not save every next step" : choice.kind === "followup" ? "Follow-up saved" : "Archive scheduled",
+        description: failed.length ? failed.join(", ") : choice.kind === "followup" ? "It stays on Open leads and comes back as Follow-up due on that day." : "It stays on Open leads until that day, then moves to Archived. Nothing is deleted.",
+        variant: failed.length ? "destructive" : "default",
       });
     },
     onBulkArchive: async (list, why) => {

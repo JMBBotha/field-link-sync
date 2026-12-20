@@ -64,6 +64,12 @@ export function bulkMarkSentDisabledHint(markCount: number, already: number, oth
 }
 
 export function markSentDialogCopy(markCount: number, already: number, other: number): { title: string; body: string } {
+  if (markCount <= 0) {
+    return {
+      title: "Nothing to mark as sent",
+      body: bulkMarkSentDisabledHint(0, already, other) || "None of the selected quotes can be marked as sent.",
+    };
+  }
   const noun = markCount === 1 ? "quote" : "quotes";
   const skip = skipSentence(already, other);
   return {

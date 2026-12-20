@@ -12314,6 +12314,8 @@ export type Database = {
           materials_markup_percent: number | null
           materials_waste_percent: number | null
           notes: string | null
+          open_lead_archive_at: string | null
+          open_lead_followup_at: string | null
           option_chosen_id: string | null
           option_group_id: string | null
           option_label: string | null
@@ -12392,6 +12394,8 @@ export type Database = {
           materials_markup_percent?: number | null
           materials_waste_percent?: number | null
           notes?: string | null
+          open_lead_archive_at?: string | null
+          open_lead_followup_at?: string | null
           option_chosen_id?: string | null
           option_group_id?: string | null
           option_label?: string | null
@@ -12469,6 +12473,8 @@ export type Database = {
           materials_markup_percent?: number | null
           materials_waste_percent?: number | null
           notes?: string | null
+          open_lead_archive_at?: string | null
+          open_lead_followup_at?: string | null
           option_chosen_id?: string | null
           option_group_id?: string | null
           option_label?: string | null
@@ -18452,6 +18458,8 @@ export type Database = {
           materials_markup_percent: number | null
           materials_waste_percent: number | null
           notes: string | null
+          open_lead_archive_at: string | null
+          open_lead_followup_at: string | null
           option_chosen_id: string | null
           option_group_id: string | null
           option_label: string | null
@@ -21307,6 +21315,7 @@ export type Database = {
       }
       quote_aging_sweep: { Args: { p_force?: boolean }; Returns: number }
       quote_aging_undo: { Args: { p_quote: string }; Returns: undefined }
+      open_lead_due_archive_sweep: { Args: Record<PropertyKey, never>; Returns: number }
       quote_archive: {
         Args: { p_quote: string; p_reason: string }
         Returns: Json
@@ -22025,6 +22034,10 @@ export type Database = {
       }
       set_quote_group_salesperson: {
         Args: { p_quote: string; p_user: string }
+        Returns: Json
+      }
+      set_open_lead_plan: {
+        Args: { p_kind: string; p_id: string; p_followup_at?: string | null; p_archive_at?: string | null; p_clear_followup?: boolean; p_clear_archive?: boolean }
         Returns: Json
       }
       set_quote_labour_mode: {

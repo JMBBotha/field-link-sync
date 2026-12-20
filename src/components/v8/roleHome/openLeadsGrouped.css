@@ -22,9 +22,17 @@
 }
 .ol-client-rows { padding: 0 0 6px 0; }
 .ol-item { border-top: 1px dashed rgba(140, 160, 180, .28); }
-.ol-line { padding-left: 4px; }
+.ol-line { padding-left: 4px; flex-wrap: wrap; }
+.ol-line .open-lead-main { flex: 1 1 11rem; min-width: 11rem; }
 .ol-item-title { font-weight: 650; }
-.ol-tools { gap: 6px; }
+.ol-tools { gap: 6px; margin-left: auto; }
+.ol-row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 2px 8px 36px; }
+.ol-next-row {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px;
+  border-radius: 8px; border: 1px solid rgba(41, 169, 225, .55); background: rgba(255, 255, 255, .78);
+  color: #0b5e8a; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.ol-mark { white-space: normal; }
 .ol-mark-btn {
   display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 8px;
   border: 1px solid rgba(41, 169, 225, .55); background: rgba(255, 255, 255, .78); color: #0b5e8a; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
@@ -33,6 +41,17 @@
   display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 999px;
   background: rgba(34, 160, 107, .14); color: #1b7a50; font-size: 11px; font-weight: 700; white-space: nowrap;
 }
+.ol-marks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ol-mark {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 0 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; line-height: 1.2;
+}
+.ol-mark-tick { color: #1b7a50; font-weight: 800; }
+.ol-mark-sent { background: rgba(34, 160, 107, .14); color: #1b7a50; }
+.ol-mark-need { background: rgba(194, 65, 12, .12); color: #9a3412; }
+.ol-mark-due { background: rgba(194, 65, 12, .16); color: #9a3412; }
+.ol-mark-wait { background: rgba(41, 169, 225, .14); color: #0b5e8a; }
+.ol-mark-plain { background: rgba(78, 109, 134, .12); color: #1d3a54; }
 .ol-group-mark { display: flex; justify-content: flex-end; padding: 6px 2px 4px; }
 .ol-mark-choice {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 2px 8px; padding: 8px;
@@ -53,3 +72,8 @@
 .dark .ol-mark-choice { background: #102033; }
 .dark .ol-mark-q { color: #f2f7fc; }
 .dark .ol-status { background: rgba(34, 160, 107, .25); color: #8fe0b8; }
+.dark .ol-mark-sent, .dark .ol-mark-tick { color: #8fe0b8; }
+.dark .ol-mark-need, .dark .ol-mark-due { color: #fdba8c; }
+.dark .ol-mark-wait { color: #9fd8f5; }
+.dark .ol-mark-plain { color: #eaf2fa; }
+.dark .ol-next-row { background: #102033; color: #9fd8f5; }
