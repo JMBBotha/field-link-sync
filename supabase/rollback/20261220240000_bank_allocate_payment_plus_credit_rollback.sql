@@ -4,6 +4,7 @@
 
 DROP FUNCTION IF EXISTS public.bank_payment_credit_matches(uuid);
 DROP FUNCTION IF EXISTS public._bank_overpayment_credit_lines(uuid);
+DROP FUNCTION IF EXISTS public._bank_credit_incl(numeric, numeric, numeric, text);
 DROP FUNCTION IF EXISTS public._bank_credit_incl(numeric, numeric, numeric);
 DROP FUNCTION IF EXISTS public._bank_payment_credit_note(numeric, text, numeric, text);
 

@@ -9,14 +9,28 @@
 ALTER TABLE public.bank_lines ADD COLUMN IF NOT EXISTS matched_credit_invoice_id uuid REFERENCES public.invoices(id);
 ALTER TABLE public.bank_lines ADD COLUMN IF NOT EXISTS matched_credit_amount numeric;
 
-CREATE OR REPLACE FUNCTION public._bank_credit_incl(p_amount numeric, p_vat_rate numeric, p_vat_amount numeric)
-RETURNS numeric LANGUAGE sql IMMUTABLE AS $$
-  SELECT CASE
-    WHEN p_amount IS NULL OR p_amount >= 0 THEN NULL
-    WHEN p_vat_amount IS NOT NULL THEN round(abs(p_amount) + abs(p_vat_amount), 2)
-    ELSE abs(p_amount) * (1 + coalesce(p_vat_rate, 15) / 100.0)
-  END
-$$;
+DROP FUNCTION IF EXISTS public._bank_credit_incl(numeric, numeric, numeric);
+
+-- Prefer the inclusive amount written on the credit line ("R 72.18 incl VAT").
+-- Otherwise use the stored VAT amount, then excl amount plus VAT.
+-- 62.77 * 1.15 rounds to 72.19, which is not the R72.18 credit on invoice 0010036.
+CREATE OR REPLACE FUNCTION public._bank_credit_incl(
+  p_amount numeric, p_vat_rate numeric, p_vat_amount numeric, p_text text DEFAULT NULL
+) RETURNS numeric LANGUAGE plpgsql IMMUTABLE AS $function$
+DECLARE v_stated text;
+BEGIN
+  IF p_amount IS NULL OR p_amount >= 0 THEN
+    RETURN NULL;
+  END IF;
+  v_stated := substring(coalesce(p_text, '') from '(?i)R[[:space:]]*([0-9]+(?:[.,][0-9]{1,2})?)[[:space:]]*incl\.?[[:space:]]*VAT');
+  IF v_stated IS NOT NULL THEN
+    RETURN round(replace(v_stated, ',', '.')::numeric, 2);
+  END IF;
+  IF p_vat_amount IS NOT NULL THEN
+    RETURN round(abs(p_amount) + abs(p_vat_amount), 2);
+  END IF;
+  RETURN round(abs(p_amount) + round(abs(p_amount) * coalesce(p_vat_rate, 15) / 100.0, 2), 2);
+END $function$;
 
 -- Credit lines live on invoice_items when that invoice has rows, otherwise on invoices.line_items.
 CREATE OR REPLACE FUNCTION public._bank_overpayment_credit_lines(p_company uuid)
@@ -29,7 +43,7 @@ RETURNS TABLE (
   credit_text text
 ) LANGUAGE sql STABLE SET search_path TO 'public' AS $$
   SELECT i.id, i.invoice_number, i.customer_id, i.customer_name,
-         public._bank_credit_incl(ii.amount, ii.vat_rate, ii.vat_amount),
+         public._bank_credit_incl(ii.amount, ii.vat_rate, ii.vat_amount, concat_ws(' ', ii.line_name, ii.description)),
          concat_ws(' ', ii.line_name, ii.description)
     FROM public.invoices i
     JOIN public.invoice_items ii ON ii.invoice_id = i.id
@@ -42,7 +56,8 @@ RETURNS TABLE (
          public._bank_credit_incl(
            (elem->>'amount')::numeric,
            coalesce((elem->>'vat_rate')::numeric, i.tax_rate, 15),
-           (elem->>'vat_amount')::numeric
+           (elem->>'vat_amount')::numeric,
+           concat_ws(' ', elem->>'line_name', elem->>'name', elem->>'description')
          ),
          concat_ws(' ', elem->>'line_name', elem->>'name', elem->>'description')
     FROM public.invoices i
@@ -75,7 +90,7 @@ BEGIN
   END IF;
   RETURN QUERY
   SELECT p.id, p.amount, src.id, src.invoice_number, cred.invoice_id, cred.invoice_number,
-         round(l.amount - p.amount, 2), src.customer_name
+         round(cred.credit_incl, 2), src.customer_name
     FROM public.payments p
     JOIN public.invoices src ON src.id = p.invoice_id
     JOIN public._bank_overpayment_credit_lines(l.company_id) cred
@@ -515,7 +530,7 @@ BEGIN
   RETURN r;
 END $function$;
 
-REVOKE ALL ON FUNCTION public._bank_credit_incl(numeric, numeric, numeric) FROM public, anon;
+REVOKE ALL ON FUNCTION public._bank_credit_incl(numeric, numeric, numeric, text) FROM public, anon;
 REVOKE ALL ON FUNCTION public._bank_overpayment_credit_lines(uuid) FROM public, anon;
 REVOKE ALL ON FUNCTION public.bank_payment_credit_matches(uuid) FROM public, anon;
 REVOKE ALL ON FUNCTION public._bank_payment_credit_note(numeric, text, numeric, text) FROM public, anon;

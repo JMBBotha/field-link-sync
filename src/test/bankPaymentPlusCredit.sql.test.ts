@@ -22,16 +22,42 @@ const TWIN_PAY = "12121212-1212-4121-8121-121212121212";
 const TWIN_LINE = "13131313-1313-4131-8131-131313131313";
 
 const CREDIT_LINE = {
-  name: "Credit: overpayment on invoice 0010032",
-  rate: -62.77,
   amount: -62.77,
-  quantity: 1,
-  vat_rate: 15,
+  description: "Credit of R 72.18 incl VAT held on account from the overpayment on invoice 0010032, applied to this installation (R 62.77 excl VAT).",
   line_name: "Credit: overpayment on invoice 0010032",
   line_type: "item",
+  name: "Credit: overpayment on invoice 0010032",
+  quantity: 1,
+  rate: -62.77,
   unit_price: -62.77,
-  description: "Credit of R 72.18 incl VAT held on account from the overpayment on invoice 0010032, applied to this installation (R 62.77 excl VAT).",
+  vat_rate: 15,
 };
+const INV_36_LINES = [
+  {
+    name: "Midea Unicool E1A 12,000 BTU inverter midwall",
+    rate: 6830.41,
+    amount: 6830.41,
+    quantity: 1,
+    vat_rate: 15,
+    line_name: "Midea Unicool E1A 12,000 BTU inverter midwall",
+    line_type: "item",
+    product_id: "0b21f7f6-5241-41df-849a-1b102eaf843d",
+    unit_price: 6830.41,
+    description: "INVERTER 12000 BTU HEATPUMP MIDWALL - R32 - UNICOOL E1A",
+  },
+  {
+    name: "Back-to-back installation, 12,000 BTU (labour and materials)",
+    rate: 3043.48,
+    amount: 3043.48,
+    quantity: 1,
+    vat_rate: 15,
+    line_name: "Back-to-back installation, 12,000 BTU (labour and materials)",
+    line_type: "installation",
+    unit_price: 3043.48,
+    description: "Standard back-to-back installation per unit, labour and standard installation materials.",
+  },
+  CREDIT_LINE,
+];
 
 describe("bank allocation links a receipt that is a recorded payment plus an applied overpayment credit", () => {
   let db: PGlite;
@@ -91,9 +117,9 @@ describe("bank allocation links a receipt that is a recorded payment plus an app
       INSERT INTO public.invoices (id, company_id, invoice_number, customer_id, customer_name, status, grand_total, tax_rate, line_items, issue_date, due_date)
       VALUES
         ('${INV_32}', '${CT}', '0010032', '${CUST}', 'Walter Warner', 'paid', 28427.82, 15, '[]'::jsonb, DATE '2026-12-10', DATE '2026-12-10'),
-        ('${INV_36}', '${CT}', '0010036', '${CUST}', 'Walter Warner', 'paid', 11282.79, 15, '${JSON.stringify([CREDIT_LINE]).replace(/'/g, "''")}'::jsonb, DATE '2026-12-18', DATE '2026-12-18'),
+        ('${INV_36}', '${CT}', '0010036', '${CUST}', 'Walter Warner', 'paid', 11282.79, 15, '${JSON.stringify(INV_36_LINES).replace(/'/g, "''")}'::jsonb, DATE '2026-12-18', DATE '2026-12-18'),
         ('${IND_INV}', '${IND}', '0010032', '${IND_CUST}', 'Walter Warner', 'paid', 28427.82, 15, '[]'::jsonb, DATE '2026-12-10', DATE '2026-12-10'),
-        ('${IND_NEXT}', '${IND}', '0010036', '${IND_CUST}', 'Walter Warner', 'paid', 11282.79, 15, '${JSON.stringify([CREDIT_LINE]).replace(/'/g, "''")}'::jsonb, DATE '2026-12-18', DATE '2026-12-18');
+        ('${IND_NEXT}', '${IND}', '0010036', '${IND_CUST}', 'Walter Warner', 'paid', 11282.79, 15, '${JSON.stringify(INV_36_LINES).replace(/'/g, "''")}'::jsonb, DATE '2026-12-18', DATE '2026-12-18');
       INSERT INTO public.payments (id, invoice_id, amount, method, reference, payment_date, gateway, status, company_id)
       VALUES
         ('${PAY_DEP}', '${INV_32}', 20000.00, 'eft', 'Walter Warner deposit', DATE '2026-12-10', 'manual', 'paid', '${CT}'),
@@ -108,6 +134,23 @@ describe("bank allocation links a receipt that is a recorded payment plus an app
     await db.exec(readFileSync("supabase/migrations/20261220220000_fnb_alert_ingest.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261220233000_bank_allocate_existing_payment.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261220240000_bank_allocate_payment_plus_credit.sql", "utf8"));
+  });
+
+  it("reads the production credit as R72.18 incl VAT, not the rounded excl-plus-VAT figure", async () => {
+    const items = await db.query<{ n: string }>(`SELECT count(*)::text AS n FROM public.invoice_items WHERE invoice_id = '${INV_36}'`);
+    expect(items.rows[0].n).toBe("0");
+    const stored = await db.query<{ line_items: any }>(`SELECT line_items FROM public.invoices WHERE id = '${INV_36}'`);
+    const credit = (stored.rows[0].line_items as any[]).find((row) => Number(row.amount) < 0);
+    expect(credit.amount).toBe(-62.77);
+    expect(credit.vat_rate).toBe(15);
+    expect(credit.vat_amount ?? null).toBeNull();
+    expect(credit.line_name).toBe("Credit: overpayment on invoice 0010032");
+    expect(credit.description).toBe("Credit of R 72.18 incl VAT held on account from the overpayment on invoice 0010032, applied to this installation (R 62.77 excl VAT).");
+    const incl = await db.query<{ incl: string; rounded: string }>(`
+      SELECT public._bank_credit_incl(-62.77, 15, NULL, '${CREDIT_LINE.line_name} ${CREDIT_LINE.description}')::text AS incl,
+             round(62.77 * 1.15, 2)::text AS rounded`);
+    expect(incl.rows[0].rounded).toBe("72.19");
+    expect(incl.rows[0].incl).toBe("72.18");
   });
 
   it("links the Walter Warner R8500 receipt to the R8427.82 payment and the R72.18 credit, without inserting a payment", async () => {
@@ -131,9 +174,9 @@ describe("bank allocation links a receipt that is a recorded payment plus an app
     expect(line.rows[0].created_record).toBe(false);
     expect(Number(line.rows[0].allocated_amount)).toBeCloseTo(8500, 2);
     expect(line.rows[0].matched_credit_invoice_id).toBe(INV_36);
-    expect(Number(line.rows[0].matched_credit_amount)).toBeCloseTo(72.18, 2);
-    expect(line.rows[0].note).toMatch(/payment of R8427\.82 on invoice 0010032/);
-    expect(line.rows[0].note).toMatch(/credit of R72\.18 on invoice 0010036/);
+    expect(Number(line.rows[0].matched_credit_amount)).toBe(72.18);
+    expect(line.rows[0].note).toBe("Linked to payment of R8427.82 on invoice 0010032, plus credit of R72.18 on invoice 0010036.");
+    expect(line.rows[0].note).not.toMatch(/72\.19/);
 
     const linked = await db.query<{ bank_line_id: string }>(`SELECT bank_line_id FROM public.payments WHERE id = '${PAY_FINAL}'`);
     expect(linked.rows[0].bank_line_id).toBe(LINE);
