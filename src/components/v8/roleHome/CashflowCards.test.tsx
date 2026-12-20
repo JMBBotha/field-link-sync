@@ -109,6 +109,15 @@ describe("home cash-flow cards", () => {
     expect(screen.getByTestId("yard-money-panel")).toHaveTextContent("Overdue now");
   });
 
+  it("opens the coming-in list from the 30-day bar and the liabilities list from the liabilities bar", () => {
+    show();
+    fireEvent.click(screen.getByTestId("cf-bar-coming"));
+    expect(screen.getByTestId("yard-money-panel")).toHaveTextContent("Coming in (30 days)");
+    fireEvent.click(screen.getByTestId("yard-money-panel-close"));
+    fireEvent.click(screen.getByTestId("cf-bar-liab"));
+    expect(screen.getByTestId("yard-money-panel")).toHaveTextContent("Liabilities");
+  });
+
   it("keeps the liabilities breakdown collapsed until tapped", () => {
     show();
     expect(screen.queryByTestId("cf-liab-detail")).toBeNull();

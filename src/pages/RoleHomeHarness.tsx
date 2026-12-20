@@ -10,6 +10,8 @@ import RoleMapFrame from "@/components/v8/roleHome/RoleMapFrame";
 import { OpenLeadsCard } from "@/components/v8/roleHome/OpenLeadsCard";
 import { AdminHomeScreen, SalesHomeScreen, SalesJobScreen, TechHomeScreen, TechJobScreen, YardViewScreen } from "@/components/v8/roleHome/screens";
 import { deriveHomeKpis, jobsTodayFromStages } from "@/lib/homeKpis";
+import FrostedDashboard from "@/components/dashboard/frosted/FrostedDashboard";
+import { todayInJohannesburg } from "@/lib/todaysJobs";
 import { ExpectedFinalPaymentField } from "@/components/invoicing/ExpectedFinalPaymentField";
 import { MaterialsDesk } from "@/components/stock/MaterialsDesk";
 import NewAdminHeader from "@/components/admin/NewAdminHeader";
@@ -396,6 +398,21 @@ export default function RoleHomeHarness() {
     const emptyJobs = sp.get("empty") === "1";
     const jobsToday = jobsTodayFromStages(home.stages, home.jobs.today);
     body = (
+      <>
+      {frosted && <FrostedDashboard preview={{
+        payments: [{ amount: 12500, payment_date: todayInJohannesburg(), status: "paid" }],
+        quotes: [
+          { id: "qs", status: "sent", total: 2000, sent_at: `${todayInJohannesburg()}T08:00:00+02:00` },
+          { id: "qa", status: "accepted", total: 9350, sent_at: `${todayInJohannesburg()}T08:00:00+02:00`, accepted_at: `${todayInJohannesburg()}T10:00:00+02:00` },
+        ],
+        activeJobs: 2,
+        goal: 450000,
+        owedTotal: 30000,
+        owedLines: [
+          { id: "d1", label: "DEMO-D1 · Demo client A", amountLabel: "R 8 000", href: "/admin/invoices?state=unpaid" },
+          { id: "f", label: "DEMO-F · Demo client C", amountLabel: "R 22 000", href: "/admin/invoices?state=unpaid" },
+        ],
+      }} />}
       <AdminHomeScreen
         hideGreeting={frosted}
         hideJobsBeingDone={frosted}
@@ -434,6 +451,7 @@ export default function RoleHomeHarness() {
         onReview={() => navigate(ADMIN_HOME_ROUTES.reviewSend)}
         onInvoice={() => navigate(ADMIN_HOME_ROUTES.reviewSend)}
       />
+      </>
     );
   }
   return (

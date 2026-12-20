@@ -2,8 +2,10 @@ import { useId, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { fmtHomeRand } from "@/lib/adminHomeCount";
 import type { ExpectedRow } from "@/lib/expectedMoney";
+import { comingInBreakdown, expectedRowsBreakdown, figureBreakdown, liabilitiesBarBreakdown, simpleBreakdown } from "@/lib/homeCardBreakdown";
 import type { HomeMoneyFigure } from "@/lib/homeMoneyList";
 import type { YardHomeModel } from "@/lib/yardView";
+import { HomeCardPeek } from "./HomeCardPeek";
 import "./cashflowCards.css";
 
 /** Tap-to-open (i). Shows the row's existing explanation and info text, unchanged. */
@@ -52,6 +54,14 @@ function randValue(label: string | null | undefined): number {
   const n = Number(digits);
   if (!Number.isFinite(n)) return 0;
   return neg ? -n : n;
+}
+
+function simpleKindBreakdown(deposits: HomeMoneyFigure, finals: HomeMoneyFigure, kindTotal: number) {
+  return simpleBreakdown("Deposits vs finals", [
+    { label: deposits.label, value: deposits.amountLabel },
+    { label: finals.label, value: finals.amountLabel },
+    { label: "Total", value: fmtHomeRand(kindTotal) },
+  ]);
 }
 
 function cashSub(model: YardHomeModel): string {
@@ -103,18 +113,19 @@ function Donut({ parts, total, label, totalLabel, view }: { parts: { key: string
   );
 }
 
-function Bar({ label, total, totalLabel, segs, scale, testId }: {
+function Bar({ label, total, totalLabel, segs, scale, testId, onOpen }: {
   label: string;
   total: number;
   totalLabel: string;
   segs: { key: string; value: number; cls: string }[];
   scale: number;
   testId: string;
+  onOpen?: () => void;
 }) {
   const width = scale > 0 ? Math.max(0, Math.min(100, (total / scale) * 100)) : 0;
   const segSum = segs.reduce((t, s) => t + Math.max(0, s.value), 0);
-  return (
-    <div className="cf-bar-row" data-testid={testId}>
+  const body = (
+    <>
       <div className="cf-bar-head">
         <span>{label}</span>
         <b>{totalLabel}</b>
@@ -126,7 +137,15 @@ function Bar({ label, total, totalLabel, segs, scale, testId }: {
             : <span className="cf-seg-plain" style={{ flexGrow: 1 }} />}
         </div>
       </div>
-    </div>
+    </>
+  );
+  if (!onOpen) {
+    return <div className="cf-bar-row" data-testid={testId}>{body}</div>;
+  }
+  return (
+    <button type="button" className="cf-bar-row cf-bar-open" data-testid={testId} onClick={onOpen} aria-label={`${label} ${totalLabel}`}>
+      {body}
+    </button>
   );
 }
 
@@ -175,14 +194,17 @@ export function CashflowCards({
 
   const legend = (fig: HomeMoneyFigure, count: string, cls: string) => {
     const zero = !fig.amount;
+    const slice = fig.key === "overdue" ? overdueRows : fig.key === "due7" ? due7Rows : due30Rows;
     return (
       <li key={fig.key} className={zero ? "cf-legend-row cf-zero" : "cf-legend-row"}>
-        <button type="button" className="cf-legend-btn" data-testid={fig.testId} aria-expanded={openKey === fig.key} onClick={() => onToggle(fig.key)}>
-          <span className={`cf-dot ${cls}`} aria-hidden="true" />
-          <span className="cf-legend-label">{fig.label}</span>
-          <span className="cf-legend-count">{count}</span>
-          <b className="cf-legend-amt">{fig.amountLabel}</b>
-        </button>
+        <HomeCardPeek breakdown={expectedRowsBreakdown(fig.label, slice, fig.amountLabel)}>
+          <button type="button" className="cf-legend-btn" data-testid={fig.testId} aria-expanded={openKey === fig.key} onClick={() => onToggle(fig.key)}>
+            <span className={`cf-dot ${cls}`} aria-hidden="true" />
+            <span className="cf-legend-label">{fig.label}</span>
+            <span className="cf-legend-count">{count}</span>
+            <b className="cf-legend-amt">{fig.amountLabel}</b>
+          </button>
+        </HomeCardPeek>
         <InfoPop figure={fig} />
       </li>
     );
@@ -190,26 +212,30 @@ export function CashflowCards({
 
   const kindRow = (fig: HomeMoneyFigure, cls: string, n: number) => (
     <li key={fig.key} className="cf-legend-row">
-      <button type="button" className="cf-legend-btn" data-testid={fig.testId} aria-expanded={openKey === fig.key} onClick={() => onToggle(fig.key)}>
-        <span className={`cf-dot ${cls}`} aria-hidden="true" />
-        <span className="cf-legend-label">{fig.label}</span>
-        <span className="cf-legend-count">{n ? `${n} inv.` : ""}</span>
-        <b className="cf-legend-amt">{fig.amountLabel}</b>
-        <span className="cf-legend-sub cf-kind-sub" data-testid={fig.dateTestId}>{fig.explain}</span>
-      </button>
+      <HomeCardPeek breakdown={figureBreakdown(fig)}>
+        <button type="button" className="cf-legend-btn" data-testid={fig.testId} aria-expanded={openKey === fig.key} onClick={() => onToggle(fig.key)}>
+          <span className={`cf-dot ${cls}`} aria-hidden="true" />
+          <span className="cf-legend-label">{fig.label}</span>
+          <span className="cf-legend-count">{n ? `${n} inv.` : ""}</span>
+          <b className="cf-legend-amt">{fig.amountLabel}</b>
+          <span className="cf-legend-sub cf-kind-sub" data-testid={fig.dateTestId}>{fig.explain}</span>
+        </button>
+      </HomeCardPeek>
       <InfoPop figure={fig} />
     </li>
   );
 
   const liabRow = (fig: HomeMoneyFigure) => (
     <li key={fig.key} className={!fig.amount ? "cf-legend-row cf-zero" : "cf-legend-row"}>
-      <button type="button" className="cf-legend-btn cf-liab-btn" data-testid={fig.testId} aria-expanded={openKey === fig.key} onClick={() => onToggle(fig.key)}>
-        <span className="cf-liab-text">
-          <span className="cf-legend-label">{fig.label}</span>
-          <span className="cf-legend-sub" data-testid={fig.dateTestId}>{fig.explain}</span>
-        </span>
-        <b className="cf-legend-amt">{fig.amountLabel}</b>
-      </button>
+      <HomeCardPeek breakdown={figureBreakdown(fig)}>
+        <button type="button" className="cf-legend-btn cf-liab-btn" data-testid={fig.testId} aria-expanded={openKey === fig.key} onClick={() => onToggle(fig.key)}>
+          <span className="cf-liab-text">
+            <span className="cf-legend-label">{fig.label}</span>
+            <span className="cf-legend-sub" data-testid={fig.dateTestId}>{fig.explain}</span>
+          </span>
+          <b className="cf-legend-amt">{fig.amountLabel}</b>
+        </button>
+      </HomeCardPeek>
       <InfoPop figure={fig} />
     </li>
   );
@@ -224,10 +250,12 @@ export function CashflowCards({
               <span className="cf-k">Cash on hand</span>
               <InfoPop figure={cash} />
             </div>
-            <button type="button" className="cf-head-btn" data-testid={cash.testId} aria-expanded={openKey === cash.key} onClick={() => onToggle(cash.key)}>
-              <b className="cf-big">{cash.amountLabel}</b>
-              <span className="cf-sub" data-testid={cash.dateTestId}>{cashSub(model)}</span>
-            </button>
+            <HomeCardPeek breakdown={figureBreakdown(cash)}>
+              <button type="button" className="cf-head-btn" data-testid={cash.testId} aria-expanded={openKey === cash.key} onClick={() => onToggle(cash.key)}>
+                <b className="cf-big">{cash.amountLabel}</b>
+                <span className="cf-sub" data-testid={cash.dateTestId}>{cashSub(model)}</span>
+              </button>
+            </HomeCardPeek>
             {cash.stale ? <span className="yard-stale" data-testid="money-stale-cash">{cash.stale}</span> : null}
           </div>
           <div className="cf-head cf-head-proj">
@@ -235,10 +263,15 @@ export function CashflowCards({
               <span className="cf-k">30-day projected</span>
               <InfoPop figure={projected} />
             </div>
-            <button type="button" className="cf-head-btn" data-testid={projected.testId} aria-expanded={openKey === projected.key} onClick={() => onToggle(projected.key)}>
-              <b className="cf-big">{projected.amountLabel}</b>
-              <span className="cf-sub">{projected.amount == null ? "Enter the bank balance" : "Cash + due in 30 days"}</span>
-            </button>
+            <HomeCardPeek breakdown={figureBreakdown(projected, [
+              { label: "Cash on hand", value: model.expected.cashLabel },
+              { label: "Due in 30 days", value: model.expected.next30Label },
+            ])}>
+              <button type="button" className="cf-head-btn" data-testid={projected.testId} aria-expanded={openKey === projected.key} onClick={() => onToggle(projected.key)}>
+                <b className="cf-big">{projected.amountLabel}</b>
+                <span className="cf-sub">{projected.amount == null ? "Enter the bank balance" : "Cash + due in 30 days"}</span>
+              </button>
+            </HomeCardPeek>
           </div>
         </div>
 
@@ -250,28 +283,34 @@ export function CashflowCards({
               <span><i className="cf-dot cf-seg-soon" />Coming up</span>
             </span>
           </div>
-          <Bar
-            label="Coming in (30 days)"
-            total={coming}
-            totalLabel={fmtHomeRand(coming)}
-            scale={scale}
-            testId="cf-bar-coming"
-            segs={[
-              { key: "o", value: overdue.amount || 0, cls: "cf-seg-over" },
-              { key: "u", value: comingUpcoming, cls: "cf-seg-soon" },
-            ]}
-          />
-          <Bar
-            label="Liabilities"
-            total={liabTotal}
-            totalLabel={liabTotalLabel}
-            scale={scale}
-            testId="cf-bar-liab"
-            segs={liabReady ? [
-              { key: "o", value: liabOver!.amount || 0, cls: "cf-seg-over" },
-              { key: "u", value: liabUp!.amount || 0, cls: "cf-seg-soon" },
-            ] : []}
-          />
+          <HomeCardPeek breakdown={comingInBreakdown(model)}>
+            <Bar
+              label="Coming in (30 days)"
+              total={coming}
+              totalLabel={fmtHomeRand(coming)}
+              scale={scale}
+              testId="cf-bar-coming"
+              onOpen={() => onToggle("coming")}
+              segs={[
+                { key: "o", value: overdue.amount || 0, cls: "cf-seg-over" },
+                { key: "u", value: comingUpcoming, cls: "cf-seg-soon" },
+              ]}
+            />
+          </HomeCardPeek>
+          <HomeCardPeek breakdown={liabilitiesBarBreakdown(model)}>
+            <Bar
+              label="Liabilities"
+              total={liabTotal}
+              totalLabel={liabTotalLabel}
+              scale={scale}
+              testId="cf-bar-liab"
+              onOpen={() => onToggle("liabilities-all")}
+              segs={liabReady ? [
+                { key: "o", value: liabOver!.amount || 0, cls: "cf-seg-over" },
+                { key: "u", value: liabUp!.amount || 0, cls: "cf-seg-soon" },
+              ] : []}
+            />
+          </HomeCardPeek>
         </div>
 
         <button
@@ -302,27 +341,35 @@ export function CashflowCards({
         </div>
         <div className="cf-coming">
           {view === "due" ? (
-          <Donut
-            view="due"
-            label="In 30 days"
-            total={coming}
-            parts={[
-              { key: "o", value: overdue.amount || 0, cls: "cf-seg-over" },
-              { key: "7", value: due7.amount || 0, cls: "cf-seg-soon" },
-              { key: "30", value: due30.amount || 0, cls: "cf-seg-later" },
-            ]}
-          />
+          <HomeCardPeek breakdown={comingInBreakdown(model)}>
+            <button type="button" className="cf-donut-open" data-testid="cf-donut-open" onClick={() => onToggle("coming")} aria-label={`In 30 days ${fmtHomeRand(coming)}`}>
+              <Donut
+                view="due"
+                label="In 30 days"
+                total={coming}
+                parts={[
+                  { key: "o", value: overdue.amount || 0, cls: "cf-seg-over" },
+                  { key: "7", value: due7.amount || 0, cls: "cf-seg-soon" },
+                  { key: "30", value: due30.amount || 0, cls: "cf-seg-later" },
+                ]}
+              />
+            </button>
+          </HomeCardPeek>
           ) : (
-          <Donut
-            view="kind"
-            label="Deposits + finals"
-            total={kindTotal}
-            totalLabel={fmtHomeRand(kindTotal)}
-            parts={[
-              { key: "d", value: depositValue, cls: "cf-seg-soon" },
-              { key: "f", value: finalValue, cls: "cf-seg-later" },
-            ]}
-          />
+          <HomeCardPeek breakdown={simpleKindBreakdown(deposits, finals, kindTotal)}>
+            <button type="button" className="cf-donut-open" data-testid="cf-donut-open" onClick={() => onToggle(deposits.key)} aria-label={`Deposits and finals ${fmtHomeRand(kindTotal)}`}>
+              <Donut
+                view="kind"
+                label="Deposits + finals"
+                total={kindTotal}
+                totalLabel={fmtHomeRand(kindTotal)}
+                parts={[
+                  { key: "d", value: depositValue, cls: "cf-seg-soon" },
+                  { key: "f", value: finalValue, cls: "cf-seg-later" },
+                ]}
+              />
+            </button>
+          </HomeCardPeek>
           )}
           {view === "due" ? (
             <ul className="cf-legend" data-testid="cf-legend-due">
@@ -364,13 +411,15 @@ export function HomeCountRows({
     <ul className="cf-counts" data-testid="cf-counts">
       {rows.map((row) => (
         <li key={row.key} className="cf-count">
-          <button type="button" className="cf-count-btn" data-testid={row.testId} aria-expanded={openKey === row.key} onClick={() => onToggle(row.key)}>
-            <span className="cf-legend-label">{row.label}</span>
-            <span className="cf-count-amt">
-              {row.amountLines ? row.amountLines.join(" · ") : row.amountLabel}
-            </span>
-            {row.key === "leads" && <span className="cf-legend-sub">{row.explain}</span>}
-          </button>
+          <HomeCardPeek breakdown={figureBreakdown(row)}>
+            <button type="button" className="cf-count-btn" data-testid={row.testId} aria-expanded={openKey === row.key} onClick={() => onToggle(row.key)}>
+              <span className="cf-legend-label">{row.label}</span>
+              <span className="cf-count-amt">
+                {row.amountLines ? row.amountLines.join(" · ") : row.amountLabel}
+              </span>
+              {row.key === "leads" && <span className="cf-legend-sub">{row.explain}</span>}
+            </button>
+          </HomeCardPeek>
           <InfoPop figure={row} />
         </li>
       ))}
