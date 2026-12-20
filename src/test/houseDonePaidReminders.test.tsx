@@ -54,4 +54,13 @@ describe("Done & paid houses do not chase an invoice", () => {
     expect(screen.getByTestId("stage-chip")).toHaveTextContent("Job complete · final 50% unpaid · expected 15 Dec 2026");
     expect(screen.getByTestId("house-reminder")).toHaveTextContent("Final 50% still unpaid · job is complete on INV-1 · expected 15 Dec 2026");
   });
+
+  it("a house paid except retention does not say the final 50% is unpaid", () => {
+    const h = house(null, [true, true, true, true]);
+    const m = money(95, { expected_final_date: "2026-12-01" });
+    card(h, m);
+    expect(screen.getByTestId("stage-chip")).toHaveTextContent("Job complete · paid except retention");
+    expect(screen.getByTestId("house-reminder")).toHaveTextContent("Paid except retention");
+    expect(screen.queryByText(/final 50%/i)).toBeNull();
+  });
 });
