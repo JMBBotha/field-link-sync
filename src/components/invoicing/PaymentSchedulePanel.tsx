@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatRand } from "@/utils/formatRand";
+import { ExpectedDateTap } from "@/components/invoicing/ExpectedDateTap";
+import { remainingIsRetention, type ExpectedDatePart } from "@/lib/expectedDateEdit";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sb = supabase as any;
@@ -24,12 +26,15 @@ export const fmtDate = (d: string | null) => (d ? new Date(d + "T00:00:00").toLo
 export const addDaysIso = (d: string, n: number) => { const [y, m, dd] = d.split("-").map(Number); const x = new Date(y, m - 1, dd + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
 const PICKS = [30, 60, 90];
 
-function Row({ label, amount, date, auto, paid, outstanding, status }: { label: string; amount: number; date: string | null; auto: boolean; paid: number; outstanding: number; status: string }) {
+function Row({ invoiceId, part, canEdit, label, amount, date, auto, paid, outstanding, status }: { invoiceId: string; part: ExpectedDatePart; canEdit: boolean; label: string; amount: number; date: string | null; auto: boolean; paid: number; outstanding: number; status: string }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3" data-testid={`pay-row-${label.toLowerCase()}`}>
       <div className="min-w-0">
         <p className="text-sm font-semibold">{label} · {formatRand(amount)}</p>
-        <p className="text-xs text-muted-foreground">{date ? `Expected ${fmtDate(date)}${auto ? " (auto)" : ""}` : "Date not set · not in the dated forecast"}{paid > 0 && status !== "paid" ? ` · ${formatRand(paid)} paid, ${formatRand(outstanding)} to come` : ""}</p>
+        {canEdit
+          ? <ExpectedDateTap invoiceId={invoiceId} part={part} date={date} label="Expected" />
+          : <p className="text-xs text-muted-foreground">{date ? `Expected ${fmtDate(date)}${auto ? " (auto)" : ""}` : "Date not set · not in the dated forecast"}</p>}
+        {paid > 0 && status !== "paid" ? <p className="text-xs text-muted-foreground">{formatRand(paid)} paid, {formatRand(outstanding)} to come</p> : null}
       </div>
       <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", TONE[status] || "bg-[#E8F6FE] text-[#157098] dark:bg-sky-500/15 dark:text-sky-300")}>{STATUS_LABEL[status] || status}</span>
     </div>
@@ -41,6 +46,14 @@ export default function PaymentSchedulePanel({ invoiceId, refreshKey }: { invoic
   const { data: s, isLoading } = useQuery({
     queryKey: ["invoice-pay-schedule", invoiceId, refreshKey],
     queryFn: async () => { const { data, error } = await sb.rpc("invoice_payment_schedule", { p_invoice: invoiceId }); if (error) throw error; return ((data || [])[0] || null) as PaySchedule | null; },
+  });
+  const { data: retentionDate } = useQuery({
+    queryKey: ["invoice-retention-date", invoiceId, refreshKey],
+    queryFn: async () => {
+      const { data, error } = await sb.from("invoices").select("expected_retention_date").eq("id", invoiceId).maybeSingle();
+      if (error) return null;
+      return (data?.expected_retention_date as string | null) || null;
+    },
   });
   const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false);
   const [dep, setDep] = useState(""); const [days, setDays] = useState<number>(30); const [custom, setCustom] = useState(false); const [unset, setUnset] = useState(false); const [fin, setFin] = useState("");
@@ -68,8 +81,11 @@ export default function PaymentSchedulePanel({ invoiceId, refreshKey }: { invoic
           <p className="flex items-center gap-2 text-sm font-semibold"><CalendarClock className="h-4 w-4 text-[#157098]" /> Expected payments</p>
           {s.can_edit && <Button variant="ghost" size="sm" className="h-9" onClick={startEdit}><Pencil className="h-3.5 w-3.5 mr-1" /> Edit dates</Button>}
         </div>
-        {s.has_deposit && <Row label="Deposit" amount={s.deposit_amount} date={s.deposit_date} auto={s.deposit_date_auto} paid={s.deposit_paid} outstanding={s.deposit_outstanding} status={s.deposit_status} />}
-        <Row label={s.has_deposit ? "Final" : "Payment"} amount={s.final_amount} date={s.final_date} auto={s.final_date_auto} paid={s.final_paid} outstanding={s.final_outstanding} status={s.final_status} />
+        {s.has_deposit && <Row invoiceId={invoiceId} part="deposit" canEdit={s.can_edit} label="Deposit" amount={s.deposit_amount} date={s.deposit_date} auto={s.deposit_date_auto} paid={s.deposit_paid} outstanding={s.deposit_outstanding} status={s.deposit_status} />}
+        {(() => {
+          const retention = remainingIsRetention(s.deposit_paid + s.final_paid, s.deposit_amount + s.final_amount, s.final_outstanding);
+          return <Row invoiceId={invoiceId} part={retention ? "retention" : "final"} canEdit={s.can_edit} label={retention ? "Retention" : s.has_deposit ? "Final" : "Payment"} amount={retention ? s.final_outstanding : s.final_amount} date={retention ? (retentionDate || s.final_date) : s.final_date} auto={retention ? !retentionDate : s.final_date_auto} paid={retention ? 0 : s.final_paid} outstanding={s.final_outstanding} status={s.final_status} />;
+        })()}
         <p className="text-xs text-muted-foreground">Terms {s.terms_days} days after invoice{s.has_deposit ? (s.final_date ? `, final ${s.final_after_days} days after deposit` : ", final date not set yet") : ""}. Feeds cash flow. Dates only, amounts never change here.</p>
       </CardContent>
       <Dialog open={open} onOpenChange={setOpen}>

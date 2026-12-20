@@ -22,6 +22,7 @@ import {
   type ExpectProject,
 } from "@/lib/expectedPayDates";
 import { formatRand } from "@/utils/formatRand";
+import { remainingIsRetention } from "@/lib/expectedDateEdit";
 
 export type HouseMoneyTone = "received" | "due" | "late" | "none";
 export type HouseMoneySide = "deposits" | "finals" | "both";
@@ -45,6 +46,8 @@ export interface HouseMoneyEntry {
   href: string | null;
   amountLabel: string;
   expectedLabel: string;
+  expectedDate?: string | null;
+  datePart?: "deposit" | "final" | "retention";
   chip: string;
   tone: HouseMoneyTone;
   /** This entry is part of the deposit or final tile, so the row belongs on that panel. */
@@ -318,6 +321,14 @@ export function groupExpectedHouses(input: {
       date = stored.date;
       expectedLabel = stored.label;
     }
+    const retention = part === "final" && remainingIsRetention(fact.paid, fact.grand, fact.balance);
+    const retentionOverride = retention
+      ? expect?.invoiceOverrides.find((row) => row.invoiceId === fact.inv.id && row.part === "retention")?.expectedOn
+      : null;
+    if (retention && (fact.inv.expected_retention_date || retentionOverride)) {
+      date = jhbDate(fact.inv.expected_retention_date || retentionOverride);
+      expectedLabel = date ? `Expected ${fmtDay(date)}` : expectedLabel;
+    }
     const late = open && !!date && isLate(date, input.today, grace);
     const place = placeHomeInvoice(fact.inv, fact.paid, fact.balance);
     const base = place.open ? place.amount : fact.balance;
@@ -336,6 +347,8 @@ export function groupExpectedHouses(input: {
       href: `/admin/invoices/${fact.inv.id}`,
       amountLabel: formatRand(amount),
       expectedLabel,
+      expectedDate: date,
+      datePart: retention ? "retention" : part,
       chip,
       tone: received ? "received" : late ? "late" : "due",
       inFigure: (part === "deposit" ? depositIds : finalIds).has(fact.inv.id),

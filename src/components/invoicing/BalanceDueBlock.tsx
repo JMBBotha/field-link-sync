@@ -10,6 +10,8 @@ import SendReminderDialog from "@/components/invoicing/SendReminderDialog";
 import { useInvoiceHouseLabel } from "@/hooks/useInvoiceHouse";
 import { shortDueLabel } from "@/lib/invoiceDue";
 import { useInvoiceReminderState } from "@/hooks/useInvoiceReminderState";
+import { ExpectedDateTap } from "@/components/invoicing/ExpectedDateTap";
+import { remainingIsRetention, shownDepositDate, shownRetentionDate } from "@/lib/expectedDateEdit";
 
 const TONE = { blue: "text-[#157098]", green: "text-emerald-600", amber: "text-[#B5730A]", red: "text-[#C9373C]" } as const;
 
@@ -25,14 +27,18 @@ function useBalanceExtras(invoiceId?: string | null) {
   return useQuery({
     queryKey: ["invoice-balance-extras", invoiceId], enabled: !!invoiceId,
     queryFn: async () => {
-      const { data } = await (supabase as any).from("invoices").select("due_date, due_date_source, expected_deposit_date, expected_final_date, notes, project_house:project_houses(steps:project_house_steps(step_key, done))").eq("id", invoiceId).maybeSingle();
-      return (data ?? null) as { due_date: string | null; due_date_source: string | null; expected_deposit_date?: string | null; expected_final_date?: string | null; notes?: string | null; project_house?: { steps?: { step_key: string; done: boolean }[] } | null } | null;
+      const cols = "due_date, due_date_source, expected_deposit_date, expected_final_date, notes, project_house:project_houses(steps:project_house_steps(step_key, done))";
+      let { data, error } = await (supabase as any).from("invoices").select(`${cols}, expected_retention_date`).eq("id", invoiceId).maybeSingle();
+      if (error && /expected_retention_date/i.test(`${error.message || ""} ${error.details || ""}`)) {
+        ({ data } = await (supabase as any).from("invoices").select(cols).eq("id", invoiceId).maybeSingle());
+      }
+      return (data ?? null) as { due_date: string | null; due_date_source: string | null; expected_deposit_date?: string | null; expected_final_date?: string | null; expected_retention_date?: string | null; notes?: string | null; project_house?: { steps?: { step_key: string; done: boolean }[] } | null } | null;
     },
   });
 }
 
 /** Installation · Deposit · Balance · Final payment, on every client view (Johan 31 Oct 09:56). Edits are logged server-side. */
-export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment, ownerStrip }: { invoiceId: string; compact?: boolean; className?: string; onRecordPayment?: () => void; /** Bold orange owing strip on top (invoice detail, Johan 2 Nov 18:13). */ ownerStrip?: boolean }) {
+export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment, ownerStrip, previewDates }: { invoiceId: string; compact?: boolean; className?: string; onRecordPayment?: () => void; /** Bold orange owing strip on top (invoice detail, Johan 2 Nov 18:13). */ ownerStrip?: boolean; /** Harness only. Date taps stay on screen and do not write. */ previewDates?: boolean }) {
   const qc = useQueryClient();
   const { data: b } = useBalanceInfo(invoiceId);
   const house = useInvoiceHouseLabel(invoiceId);
@@ -46,11 +52,14 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
   const refresh = () => { qc.invalidateQueries({ queryKey: ["invoice-balance"] }); qc.invalidateQueries({ queryKey: ["invoice-balance-extras"] }); qc.invalidateQueries({ queryKey: ["invoice-due"] }); qc.invalidateQueries({ queryKey: ["payment-followups"] }); qc.invalidateQueries({ queryKey: ["invoice-reminder-state"] }); };
   const final = finalPaymentLine(b);
   const expected = expectedFinal(b, extras);
-  const stage = installStage(b, extras?.project_house?.steps, extras?.notes);
+  const retentionOpen = remainingIsRetention(b.paid_total, Number(b.total) || 0, b.balance) || retentionHeld(b, extras?.notes);
+  const retentionWhen = retentionOpen ? (shownRetentionDate(extras) || expected) : null;
+  const depositWhen = shownDepositDate(extras);
   const laterPaid = laterPaidAmount(b);
   const retention = retentionHeld(b, extras?.notes);
+  const stage = installStage(b, extras?.project_house?.steps, extras?.notes);
   const stageWhen = stage?.key === "installed"
-    ? (extras?.expected_final_date || expected || (!b.waiting && b.due) || null)
+    ? (retentionWhen || extras?.expected_final_date || expected || (!b.waiting && b.due) || null)
     : stage?.key === "due" ? (extras?.expected_deposit_date || null) : null;
   const stageText = stage ? (stageWhen ? `${stage.label} · expected ${fmtDay(stageWhen)}` : stage.label) : "";
   const canRemindBase = b.balance > 0.005 && !!(b.due || b.job_done);
@@ -79,7 +88,14 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
     <>
     {ownerStrip && !closed && (
       <div data-testid="invoice-owing-strip" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#F97316] bg-[#FFF7ED] p-3 dark:bg-[#F97316]/10">
-        <p className="min-w-0 text-lg font-bold leading-tight text-[#F97316] sm:text-xl">{rand(b.balance)} {retention ? "retention held" : "outstanding"}{overdue ? ` · ${rand(b.balance)} overdue` : b.due ? "" : expected ? ` · expected ${fmtDay(expected)}` : " · due on completion"}</p>
+        <p className="min-w-0 text-lg font-bold leading-tight text-[#F97316] sm:text-xl">{rand(b.balance)} {retention ? "retention held" : "outstanding"}{overdue ? ` · ${rand(b.balance)} overdue` : b.due ? "" : (retentionWhen || expected) ? "" : " · due on completion"}
+          {!overdue && !b.due && (retentionWhen || expected) && b.is_admin && (
+            <span className="mt-1 block text-base font-semibold">
+              <ExpectedDateTap invoiceId={b.invoice_id} part={retentionOpen ? "retention" : "final"} date={retentionWhen || expected} label={retentionOpen ? "Retention expected" : "Expected"} preview={previewDates} onSaved={refresh} />
+            </span>
+          )}
+          {!overdue && !b.due && (retentionWhen || expected) && !b.is_admin ? ` · expected ${fmtDay(retentionWhen || expected)}` : ""}
+        </p>
         <div className="flex gap-2">
           {onRecordPayment && <button type="button" data-testid="strip-add-payment" onClick={onRecordPayment} className="min-h-11 rounded-xl bg-[#F97316] px-4 text-sm font-semibold text-white hover:bg-[#EA580C]">+ Add payment</button>}
           {canRemind && <button type="button" data-testid="strip-send-reminder" onClick={() => setRemind(true)} className="min-h-11 rounded-xl border border-[#F97316] bg-white px-4 text-sm font-semibold text-[#C2410C] hover:bg-[#FFEDD5] dark:bg-transparent dark:hover:bg-orange-500/15">Send reminder</button>}
@@ -88,14 +104,15 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
     <div data-testid="balance-due-block" data-stage={stage?.key} className={cn("rounded-2xl border border-[#BFE3F8] bg-[#F3FAFE] p-3 dark:bg-sky-500/10", stage && cn("border-l-4", stage.edge), className)}>
       {!compact && <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#157098]"><CalendarClock className="h-4 w-4" />{house && <><span data-testid="balance-house" className="font-bold text-foreground">{house}</span> · </>}Payment &amp; installation · {b.invoice_number}</div>}
       {stage && <div className="mb-2"><span data-testid="install-stage-tag" className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", stage.chip)}>{stageText}</span></div>}
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <div className={cell}><div className={lab}>Installation</div>
           <div className="text-sm font-semibold">{b.job_done ? `Completed ${fmtDay(b.job_done)}` : b.install_at ? fmtDayTime(b.install_at) : "Not booked"}
             {b.can_edit_install && b.job_id && !b.job_done && editBtn("install", toLocalInput(b.install_at))}</div></div>
         <div className={cell}><div className={lab}>Deposit</div>
           <div className="text-sm font-semibold">{b.deposit_amount <= 0 ? "No deposit" : b.deposit_paid >= b.deposit_amount - 0.005 ? `${rand(b.deposit_paid)} paid ${fmtDay(b.deposit_paid_at)}` : b.deposit_paid > 0 ? `${rand(b.deposit_paid)} of ${rand(b.deposit_amount)} paid` : `${rand(b.deposit_amount)} · not paid`}</div>
+          {b.deposit_amount > 0 && b.is_admin && <ExpectedDateTap invoiceId={b.invoice_id} part="deposit" date={depositWhen} label="Deposit expected" preview={previewDates} onSaved={refresh} />}
             {laterPaid > 0.005 && <div className="mt-0.5 text-xs text-muted-foreground" data-testid="later-payments">Later payments {rand(laterPaid)}</div>}
-          </div>
+        </div>
         <div className={cell}><div className={lab}>Balance</div><div className="text-sm font-bold">{retention ? `${rand(b.balance)} retention held` : rand(b.balance)}</div>
           {/* Johan 2 Nov 18:13: actions live on the Balance tile. */}
           {onRecordPayment && !closed && b.balance > 0.005 && (
@@ -106,9 +123,18 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
             <button type="button" data-testid="balance-send-reminder" onClick={() => setRemind(true)}
               className="mt-1.5 min-h-11 w-full rounded-xl border border-[#29A9E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#157098] hover:bg-[#E8F6FE]">Send reminder</button>)}
         </div>
-        <div className={cell}><div className={lab}>Final payment</div>
-          {expected
-            ? <div data-testid="final-payment-line"><span className="text-sm font-bold text-[#157098]" data-testid="final-expected">Expected {fmtDay(expected)}</span>
+        <div className={cell}><div className={lab}>{retentionOpen ? "Retention" : "Final payment"}</div>
+          {retentionOpen
+            ? <div data-testid="final-payment-line">
+                {b.is_admin
+                  ? <ExpectedDateTap invoiceId={b.invoice_id} part="retention" date={retentionWhen} label="Retention expected" preview={previewDates} onSaved={refresh} />
+                  : <span className="text-sm font-bold text-[#157098]" data-testid="final-expected">Expected {fmtDay(retentionWhen)}</span>}
+                <div className="text-xs text-muted-foreground">{rand(b.balance)} still to come</div></div>
+            : expected
+            ? <div data-testid="final-payment-line">
+                {b.is_admin
+                  ? <ExpectedDateTap invoiceId={b.invoice_id} part="final" date={extras?.expected_final_date || expected} label="Final expected" preview={previewDates} onSaved={refresh} />
+                  : <span className="text-sm font-bold text-[#157098]" data-testid="final-expected">Expected {fmtDay(expected)}</span>}
                 {b.can_edit_due && !closed && editBtn("due", expected)}
                 <div className="text-xs text-muted-foreground">{shortDueLabel(final.label)}</div></div>
             : <div className={cn("text-sm font-semibold", TONE[final.tone])} data-testid="final-payment-line">{final.label}

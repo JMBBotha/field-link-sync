@@ -113,7 +113,7 @@ export async function fetchPayExpect(input: {
     monthOffset: num(item.month_offset),
   }));
   const invoiceOverrides: InvoiceExpectOverride[] = (invoiceRows.error ? [] : invoiceRows.data || []).flatMap((item) => {
-    const part = item.part === "deposit" || item.part === "final" ? item.part : null;
+    const part = item.part === "deposit" || item.part === "final" || item.part === "retention" ? item.part : null;
     const expectedOn = String(item.expected_on || "").slice(0, 10);
     if (!part || !/^\d{4}-\d{2}-\d{2}$/.test(expectedOn)) return [];
     return [{ invoiceId: String(item.invoice_id), part, expectedOn }];
@@ -166,6 +166,6 @@ export function savePayExpectProject(row: ProjectExpectOverride & { clear?: bool
   });
 }
 
-export function savePayExpectInvoice(invoiceId: string, part: "deposit" | "final", expectedOn: string | null): Promise<void> {
+export function savePayExpectInvoice(invoiceId: string, part: "deposit" | "final" | "retention", expectedOn: string | null): Promise<void> {
   return call("save_pay_expect_invoice", { p_invoice: invoiceId, p_part: part, p_expected_on: expectedOn });
 }
