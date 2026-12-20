@@ -16,6 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import NewAdminHeader from "@/components/admin/NewAdminHeader";
 import V8Sidebar, { useV8Role } from "@/components/v8/V8Sidebar";
 import "@/components/dashboard/frosted/frosted.css";
+import "@/components/dashboard/frosted/dixiDark.css";
 import V8BottomNav from "@/components/v8/V8BottomNav";
 import GlobalSearchDialog from "@/components/GlobalSearchDialog";
 import NLCommandBar from "@/components/admin/NLCommandBar";
