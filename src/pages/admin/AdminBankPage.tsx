@@ -16,8 +16,9 @@ import { parseFnbPdf, PdfPasswordError } from "@/lib/fnbPdf";
 
 type Parsed = Omit<ParseResult, "format"> & { format: ParseResult["format"] | "pdf"; name: string; balanceOk?: boolean; balanceProblems?: string[]; opening?: number | null; closing?: number | null };
 
-interface Line { id: string; txn_date: string; amount: number; description: string | null; reference: string | null; status: "new" | "matched" | "ignored"; matched_payment_id: string | null; matched_expense_id: string | null; created_record: boolean; account_label: string; note: string | null }
+interface Line { id: string; txn_date: string; amount: number; allocated_amount?: number | null; description: string | null; reference: string | null; status: "new" | "matched" | "ignored"; matched_payment_id: string | null; matched_expense_id: string | null; created_record: boolean; account_label: string; note: string | null; unmatched_reason?: string | null }
 interface Sugg { kind: "invoice" | "payment" | "expense"; target: string; label: string | null; who: string | null; amount: number; dt: string | null; score: number }
+const lineLeft = (l: Line) => Math.round(((Number(l.amount) || 0) - (Number(l.allocated_amount) || 0)) * 100) / 100;
 const KIND_LABEL: Record<Sugg["kind"], string> = { invoice: "Record payment on", payment: "Already recorded payment on", expense: "Existing expense" };
 
 /** FNB CSV / PDF statement import + matching (office only). Suggestions need a click to confirm; a line can only be used once. */
@@ -36,6 +37,7 @@ export default function AdminBankPage() {
   const [vat, setVat] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  const [alloc, setAlloc] = useState<Record<string, string>>({});
 
   const { data: lines = [], isLoading } = useQuery({
     queryKey: ["bank-lines"],
@@ -85,9 +87,9 @@ export default function AdminBankPage() {
     const { data, error } = await (supabase as any).rpc("bank_match_suggestions", { p_line: l.id });
     setSugg((s) => ({ ...s, [l.id]: error ? [] : ((data || []) as Sugg[]) }));
   };
-  const confirm = async (l: Line, kind: string, target?: string) => {
+  const confirm = async (l: Line, kind: string, target?: string, amount?: number) => {
     setBusy(l.id);
-    const { error } = await (supabase as any).rpc("confirm_bank_line", { p_line: l.id, p_kind: kind, p_target: target ?? null, p_category: cat[l.id] || "bank_charges", p_vat_claimable: vat[l.id] ?? false, p_note: null });
+    const { error } = await (supabase as any).rpc("confirm_bank_line", { p_line: l.id, p_kind: kind, p_target: target ?? null, p_category: cat[l.id] || "bank_charges", p_vat_claimable: vat[l.id] ?? false, p_note: null, p_amount: amount ?? null });
     setBusy(null);
     if (error) return toast({ title: "Not matched", description: error.message, variant: "destructive" });
     toast({ title: kind === "ignore" ? "Line ignored" : "Matched", description: kind === "invoice" ? "Payment recorded on the invoice. Nothing was sent to the client." : undefined });
@@ -158,7 +160,7 @@ export default function AdminBankPage() {
       <div className="flex flex-wrap items-center gap-2">
         {(["new", "matched", "ignored"] as const).map((f) => (
           <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)} data-testid={`bank-filter-${f}`}>
-            {f === "new" ? "To match" : f === "matched" ? "Matched" : "Ignored"} ({counts[f]})
+            {f === "new" ? "Unallocated" : f === "matched" ? "Matched" : "Ignored"} ({counts[f]})
           </Button>
         ))}
         <div className="relative min-w-[160px] flex-1"><Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-9 pl-8" /></div>
@@ -174,8 +176,9 @@ export default function AdminBankPage() {
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-medium">{l.description || "—"}</div>
                       <div className="truncate text-xs text-muted-foreground">{l.txn_date}{l.reference ? ` · ${l.reference}` : ""} · {l.account_label}</div>
+                      {l.status === "new" && l.unmatched_reason && <div className="text-xs text-amber-700 dark:text-amber-300" data-testid="bank-unmatched-reason">{l.unmatched_reason}</div>}
                     </div>
-                    <div className={`whitespace-nowrap font-semibold ${l.amount > 0 ? "text-emerald-600 dark:text-emerald-300" : ""}`}>{l.amount > 0 ? "+" : "−"}{formatRand(Math.abs(Number(l.amount)))}</div>
+                    <div className={`whitespace-nowrap font-semibold ${l.amount > 0 ? "text-emerald-600 dark:text-emerald-300" : ""}`}>{l.amount > 0 ? "+" : "−"}{formatRand(Math.abs(Number(l.amount)))}{l.amount > 0 && lineLeft(l) + 0.005 < Number(l.amount) ? ` · ${formatRand(lineLeft(l))} left` : ""}</div>
                   </div>
                   {l.status === "new" ? (
                     <div className="flex flex-wrap gap-2">
@@ -195,7 +198,8 @@ export default function AdminBankPage() {
                       {Array.isArray(s) && s.map((c) => (
                         <div key={c.kind + c.target} className="flex flex-wrap items-center gap-2" data-testid="bank-suggestion">
                           <div className="min-w-0 flex-1 text-xs"><span className="text-muted-foreground">{KIND_LABEL[c.kind]}</span> <span className="font-medium">{c.label}</span>{c.who ? ` · ${c.who}` : ""} · {formatRand(Number(c.amount))}{c.dt ? ` · ${c.dt}` : ""}</div>
-                          <Button size="sm" onClick={() => confirm(l, c.kind, c.target)} disabled={busy === l.id} data-testid="bank-confirm"><Check className="mr-1 h-4 w-4" />Confirm</Button>
+                          {c.kind === "invoice" && <Input aria-label={`Amount to book on ${c.label || "invoice"}`} className="h-8 w-28" value={alloc[c.target] ?? String(Math.min(lineLeft(l), Number(c.amount) || lineLeft(l)))} onChange={(e) => setAlloc((x) => ({ ...x, [c.target]: e.target.value }))} />}
+                          <Button size="sm" onClick={() => confirm(l, c.kind, c.target, c.kind === "invoice" ? Number(alloc[c.target] ?? Math.min(lineLeft(l), Number(c.amount) || lineLeft(l))) : undefined)} disabled={busy === l.id} data-testid="bank-confirm"><Check className="mr-1 h-4 w-4" />Confirm</Button>
                         </div>
                       ))}
                       {l.amount < 0 && (
@@ -214,7 +218,7 @@ export default function AdminBankPage() {
                 </li>
               );
             })}
-            {shown.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">{filter === "new" ? "Nothing to match. Upload an FNB CSV or PDF statement to start." : "None."}</li>}
+            {shown.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">{filter === "new" ? "No unallocated payments or spends. A line stays here until it is allocated. A clear payment on a draft marks that invoice sent, with no client email, and books the payment at once." : "None."}</li>}
           </ul>
         )}
       </CardContent></Card>
