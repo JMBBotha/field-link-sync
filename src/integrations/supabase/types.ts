@@ -5289,6 +5289,7 @@ export type Database = {
           expected_deposit_date: string | null
           expected_final_date: string | null
           expected_final_payment_date: string | null
+          expected_retention_date: string | null
           final_after_days: number | null
           final_sent_at: string | null
           final_sent_by: string | null
@@ -5355,6 +5356,7 @@ export type Database = {
           expected_deposit_date?: string | null
           expected_final_date?: string | null
           expected_final_payment_date?: string | null
+          expected_retention_date?: string | null
           final_after_days?: number | null
           final_sent_at?: string | null
           final_sent_by?: string | null
@@ -5420,6 +5422,7 @@ export type Database = {
           expected_deposit_date?: string | null
           expected_final_date?: string | null
           expected_final_payment_date?: string | null
+          expected_retention_date?: string | null
           final_after_days?: number | null
           final_sent_at?: string | null
           final_sent_by?: string | null
@@ -21997,6 +22000,10 @@ export type Database = {
       set_invoice_final_unscheduled: {
         Args: { p_invoice: string; p_on: boolean }
         Returns: undefined
+      }
+      set_invoice_expected_part_date: {
+        Args: { p_invoice: string; p_part: string; p_date: string }
+        Returns: Json
       }
       set_invoice_payment_dates: {
         Args: {

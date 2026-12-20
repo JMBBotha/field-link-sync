@@ -51,7 +51,7 @@ export interface ProjectExpectOverride {
 
 export interface InvoiceExpectOverride {
   invoiceId: string;
-  part: "deposit" | "final";
+  part: "deposit" | "final" | "retention";
   expectedOn: string;
 }
 
@@ -319,7 +319,8 @@ export function expectedSchedule(inv: ExpectInvoice, context?: Partial<ExpectCon
   const projectTiming = usesProjectTiming(count, over?.timing);
   const mode: DateMode = projectTiming ? (over?.dateMode || "days_after") : "days_after";
   const base = invoiceDay(inv);
-  const forced = (context?.invoiceOverrides || []).find((row) => row.invoiceId === inv.id && row.part === inv.part);
+  const forced = (context?.invoiceOverrides || []).find((row) => row.invoiceId === inv.id && row.part === inv.part)
+    || (inv.part === "final" ? (context?.invoiceOverrides || []).find((row) => row.invoiceId === inv.id && row.part === "retention") : undefined);
   let date: string | null = null;
   let windowEnd: string | null = null;
   let estimate = false;

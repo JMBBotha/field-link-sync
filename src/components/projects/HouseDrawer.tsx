@@ -17,6 +17,7 @@ import PanelErrorBoundary from "@/components/shared/PanelErrorBoundary";
 import { houseStatus, houseReminders, primaryInvoice, phaseLabel, stageLabel, STATUS_META, OVERRIDE_OK, FIRST_FIT_STEP, daysSince, type HouseMoney, type HousePhotos, type HouseDocs, type ProjectHouse, type ProjectPhase, type HouseStatus } from "@/lib/projectTracker";
 import LoggedWorkPanel from "@/components/jobs/LoggedWorkPanel";
 import FirstFitLive from "@/components/projects/FirstFitLive";
+import { HouseExpectedDates } from "@/components/projects/HouseExpectedDates";
 
 type Form = Pick<ProjectHouse, "house_no" | "phase_id" | "po_number" | "make" | "unit_sizes" | "units_ordered" | "units_received" | "ready_for_aircon" | "ready_for_aircon_at" | "status_override" | "notes">;
 /** Form values straight from the house row, so the drawer opens on the first tap (no wait for an effect). */
@@ -99,6 +100,7 @@ function HouseDrawerInner({ house, money, photos, docs, showDocs, phases, onClos
               <div className="flex justify-between"><span>Total</span><span>{formatRand(money.invoiced)}</span></div>
               <div className="flex justify-between"><span>Paid</span><span>{formatRand(money.paid)}</span></div>
               <div className="flex justify-between font-medium"><span>Balance</span><span>{formatRand(money.invoiced - money.paid)}</span></div>
+              <HouseExpectedDates money={money} onSaved={onSaved} />
               {money.invoiceCount > 1 && <div className="mt-1 text-xs text-muted-foreground" data-testid="drawer-also-linked">Also linked: {(money.invoices?.length ? money.invoices : money.invoiceNumbers.map((n) => ({ id: "", number: n }))).map((x, i) => <span key={x.id || i}>{i ? ", " : ""}{x.id ? <Link to={invoiceHref(x.id)} className="font-medium text-[#157098] hover:underline">{x.number || "draft"}</Link> : x.number}</span>)}</div>}
             </>); })()}
           </section>

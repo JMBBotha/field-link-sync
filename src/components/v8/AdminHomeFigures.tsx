@@ -255,15 +255,20 @@ export function useAdminHomeFigures(companyId: string | null | undefined) {
       const start = jobQueryStart(new Date());
       const invoiceBase = "id, company_id, status, grand_total, notes, sent_at, archived_at, customer_name, invoice_number, quote_id, customer_id, lead_id, project_house_id, created_at, due_date, due_date_manual, due_date_source, expected_deposit_date, expected_final_date, final_unscheduled, issue_date, deposit_amount, deposit_type";
       const withFinal = await (supabase.from("invoices") as any)
-        .select(`${invoiceBase}, expected_final_payment_date`)
+        .select(`${invoiceBase}, expected_final_payment_date, expected_retention_date`)
         .eq("company_id", companyId)
         .limit(2000);
       let invoices = withFinal.data;
       let error = withFinal.error;
-      if (error && /expected_final_payment_date/i.test(`${error.message || ""} ${error.details || ""}`)) {
-        const plain = await (supabase.from("invoices") as any).select(invoiceBase).eq("company_id", companyId).limit(2000);
+      if (error && /expected_final_payment_date|expected_retention_date/i.test(`${error.message || ""} ${error.details || ""}`)) {
+        const plain = await (supabase.from("invoices") as any).select(`${invoiceBase}, expected_final_payment_date`).eq("company_id", companyId).limit(2000);
         invoices = plain.data;
         error = plain.error;
+        if (error && /expected_final_payment_date/i.test(`${error.message || ""} ${error.details || ""}`)) {
+          const bare = await (supabase.from("invoices") as any).select(invoiceBase).eq("company_id", companyId).limit(2000);
+          invoices = bare.data;
+          error = bare.error;
+        }
       }
       if (error) throw error;
       const invRows = (invoices || []) as HomeInvoice[];

@@ -97,6 +97,7 @@ export interface HomeInvoice {
   due_date_source?: string | null;
   expected_deposit_date?: string | null;
   expected_final_date?: string | null;
+  expected_retention_date?: string | null;
   /** Hand-set final payment date. Null means the invoice issue date. */
   expected_final_payment_date?: string | null;
   final_unscheduled?: boolean | null;

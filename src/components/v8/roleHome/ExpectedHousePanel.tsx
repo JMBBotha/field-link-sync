@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { visibleHouseGroups, type HouseMoneyEntry, type HouseMoneyPicture, type HouseMoneyRow, type HouseMoneySide } from "@/lib/expectedMoneyHouses";
+import { ExpectedDateTap } from "@/components/invoicing/ExpectedDateTap";
 
 function Slot({ part, entries, omitEmpty }: { part: "deposit" | "final"; entries: HouseMoneyEntry[]; omitEmpty?: boolean }) {
   if (omitEmpty && entries.length === 0) return null;
@@ -15,7 +16,9 @@ function Slot({ part, entries, omitEmpty }: { part: "deposit" | "final"; entries
             ? <Link to={entry.href} data-testid={entry.invoiceId ? `yard-money-line-${entry.invoiceId}` : undefined}>{entry.invoiceNumber}</Link>
             : entry.invoiceNumber ? <span>{entry.invoiceNumber}</span> : null}
           {entry.amountLabel ? <b>{entry.amountLabel}</b> : null}
-          {entry.expectedLabel ? <span className="yard-line-meta">{entry.expectedLabel}</span> : null}
+          {entry.invoiceId && entry.datePart
+            ? <ExpectedDateTap invoiceId={entry.invoiceId} part={entry.datePart} date={entry.expectedDate} label={entry.datePart === "retention" ? "Retention expected" : entry.datePart === "deposit" ? "Deposit expected" : "Final expected"} />
+            : entry.expectedLabel ? <span className="yard-line-meta">{entry.expectedLabel}</span> : null}
           {entry.finalPayLabel ? <span className="yard-line-meta" data-testid={entry.invoiceId ? `final-pay-${entry.invoiceId}` : undefined}>{entry.finalPayLabel}</span> : null}
           <span className={`money-chip tone-${entry.tone}`} data-tone={entry.tone}>{entry.chip}</span>
         </div>
