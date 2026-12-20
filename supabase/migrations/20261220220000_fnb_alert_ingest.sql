@@ -331,6 +331,7 @@ GRANT EXECUTE ON FUNCTION public.confirm_bank_line(uuid, text, uuid, text, boole
 GRANT EXECUTE ON FUNCTION public.bank_allocate_tick(uuid) TO authenticated, service_role;
 
 -- Proposed outside check, not applied until Johan says go:
--- every 15 minutes, every day, including nights and weekends:
+-- twice a day, 7 days a week, including weekends, at 08:00 and 18:00 Africa/Johannesburg
+-- (06:00 and 16:00 UTC):
 -- read Gmail alerts from inContact@fnb.co.za, then POST each one to ingest-fnb-alert with x-cron-key.
 -- That call stores the alert and allocates a clear match at once. The tick is only a retry.

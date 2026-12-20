@@ -636,7 +636,8 @@ GRANT EXECUTE ON FUNCTION public.mark_draft_invoice_sent_no_email(uuid) TO authe
 GRANT EXECUTE ON FUNCTION public.record_fnb_alert_movement(uuid, text, date, numeric, text, text, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.book_cape_estates_dec2_ct_slices() TO authenticated;
 
--- Proposed schedule, not applied to production by this draft: every 15 minutes, every day, including nights and weekends.
+-- Proposed schedule, not applied to production by this draft: twice a day, 7 days a week, including weekends.
+-- Times: 08:00 and 18:00 Africa/Johannesburg (06:00 and 16:00 UTC).
 -- The tick can run without a signed-in user. It allocates bank_lines, including lines created from stored FNB alerts.
 -- It cannot read Gmail. Until alerts are written into Field Lynk, bank_lines stays the only live source and it is empty.
--- SELECT cron.schedule('bank-allocate-tick', '*/15 * * * *', 'SELECT public.bank_allocate_tick()');
+-- SELECT cron.schedule('bank-allocate-tick', '0 6,16 * * *', 'SELECT public.bank_allocate_tick()');

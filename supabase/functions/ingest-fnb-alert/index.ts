@@ -1,5 +1,6 @@
 // ingest-fnb-alert — stores one FNB alert email and allocates a clear match at once.
-// Field Lynk cannot read Gmail. An outside scheduled check, day and night including weekends,
+// Field Lynk cannot read Gmail. An outside scheduled check, twice a day, 7 days a week,
+// including weekends, at 08:00 and 18:00 Africa/Johannesburg,
 // would read alerts from inContact@fnb.co.za and POST them here with x-cron-key.
 // Production scheduling stays unapplied until Johan says go.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
