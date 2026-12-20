@@ -35,9 +35,13 @@ describe("bank allocation links an existing payment and does not create duplicat
       CREATE TABLE public.company_profiles (company_id uuid PRIMARY KEY, account_number text);
       CREATE TABLE public.cf_bank_accounts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), company_id uuid, account_ref text);
       CREATE TABLE public.invoices (
-        id uuid PRIMARY KEY, company_id uuid, invoice_number text, customer_name text, status text,
-        grand_total numeric, issue_date date, due_date date,
+        id uuid PRIMARY KEY, company_id uuid, invoice_number text, customer_id uuid, customer_name text, status text,
+        grand_total numeric, tax_rate numeric DEFAULT 15, line_items jsonb DEFAULT '[]'::jsonb, issue_date date, due_date date,
         sent_method text, sent_channel text, sent_note text, sent_at timestamptz, updated_at timestamptz
+      );
+      CREATE TABLE public.invoice_items (
+        id uuid PRIMARY KEY DEFAULT gen_random_uuid(), invoice_id uuid, description text, line_name text,
+        amount numeric, vat_rate numeric DEFAULT 15, vat_amount numeric
       );
       CREATE TABLE public.payments (
         id uuid PRIMARY KEY DEFAULT gen_random_uuid(), invoice_id uuid, amount numeric, method text, reference text,
@@ -83,6 +87,7 @@ describe("bank allocation links an existing payment and does not create duplicat
     await db.exec(readFileSync("supabase/migrations/20261220213000_bank_split_sent_invoice_payment.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261220220000_fnb_alert_ingest.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261220233000_bank_allocate_existing_payment.sql", "utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261220240000_bank_allocate_payment_plus_credit.sql", "utf8"));
   });
 
   it("parses an ATM withdrawn alert as money out", async () => {
