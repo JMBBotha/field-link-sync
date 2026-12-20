@@ -180,6 +180,6 @@ export function followUpDraft(row: OpenLeadRow): { subject: string; body: string
   const about = place ? `quote ${quote} for ${place}` : `quote ${quote}`;
   return {
     subject: `Following up on quote ${quote}`,
-    body: `${followUpGreeting(row)}\n\nI hope you are well. I am following up on ${about}. Please let me know if you have any questions, or if you would like to go ahead.`,
+    body: `${followUpGreeting(row)}\n\nI hope you are well. I am following up on ${about}. Please let me know if you have any questions, or if you would like to get the project scheduled.`,
   };
 }

@@ -118,7 +118,7 @@ describe("open lead next steps", () => {
       docStatus: "sent",
     });
     expect(followUpGreeting(company)).toBe("Good day,");
-    expect(followUpDraft(company).body).toBe("Good day,\n\nI hope you are well. I am following up on quote 0000091 for Paarl Estate · House 32. Please let me know if you have any questions, or if you would like to go ahead.");
+    expect(followUpDraft(company).body).toBe("Good day,\n\nI hope you are well. I am following up on quote 0000091 for Paarl Estate · House 32. Please let me know if you have any questions, or if you would like to get the project scheduled.");
     expect(followUpDraft({ ...company, contactFirstName: "Thandi" }).body.startsWith("Hi Thandi,")).toBe(true);
     expect(followUpDraft(company).body).not.toMatch(/days ago|Dear CAPE/);
   });

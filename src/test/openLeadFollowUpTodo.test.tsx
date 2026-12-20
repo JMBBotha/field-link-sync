@@ -46,7 +46,7 @@ describe("Open leads follow-up to-do", () => {
     expect(screen.getByTestId("open-lead-followup-ago")).toHaveTextContent("Sent 10 days ago");
     fireEvent.click(screen.getByTestId("open-lead-followup-item"));
     expect(await screen.findByTestId("open-lead-followup-subject")).toHaveValue("Following up on quote Q-2026-0048");
-    expect(screen.getByTestId("open-lead-followup-body")).toHaveValue("Hi Malona,\n\nI hope you are well. I am following up on quote Q-2026-0048. Please let me know if you have any questions, or if you would like to go ahead.");
+    expect(screen.getByTestId("open-lead-followup-body")).toHaveValue("Hi Malona,\n\nI hope you are well. I am following up on quote Q-2026-0048. Please let me know if you have any questions, or if you would like to get the project scheduled.");
     expect(screen.getByTestId("open-lead-followup-draft")).not.toHaveTextContent("Kind regards");
     expect(screen.getByTestId("open-lead-followup-draft")).not.toHaveTextContent("days ago");
     const signature = screen.getByTestId("open-lead-followup-signature");
@@ -71,7 +71,7 @@ describe("Open leads follow-up to-do", () => {
       />,
     );
     fireEvent.click(screen.getByTestId("open-lead-followup-item"));
-    expect(await screen.findByTestId("open-lead-followup-body")).toHaveValue("Hi Thandi,\n\nI hope you are well. I am following up on quote 0000091 for Paarl Estate · House 32. Please let me know if you have any questions, or if you would like to go ahead.");
+    expect(await screen.findByTestId("open-lead-followup-body")).toHaveValue("Hi Thandi,\n\nI hope you are well. I am following up on quote 0000091 for Paarl Estate · House 32. Please let me know if you have any questions, or if you would like to get the project scheduled.");
     expect(screen.getByTestId("open-lead-followup-signature").innerHTML).toContain("Johan Botha");
     expect(screen.getByTestId("open-lead-followup-signature").innerHTML).toContain("logo-block-shadow.png");
     expect(screen.getByTestId("open-lead-followup-signature").innerHTML).toContain("units-pair5.png");
