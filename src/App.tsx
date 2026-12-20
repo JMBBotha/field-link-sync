@@ -84,6 +84,7 @@ const PublicStatement = lazyRetry(() => import("./pages/PublicStatement"));
 const AdminExpensesPage = lazyRetry(() => import("./pages/admin/AdminExpensesPage"));
 const AdminBankPage = lazyRetry(() => import("./pages/admin/AdminBankPage"));
 const AdminSupplierBillsPage = lazyRetry(() => import("./pages/admin/AdminSupplierBillsPage"));
+const AdminPurchaseOrdersPage = lazyRetry(() => import("./pages/admin/AdminPurchaseOrdersPage"));
 const AdminPaymentFollowupsPage = lazyRetry(() => import("./pages/admin/AdminPaymentFollowupsPage"));
 const AdminCompanyPlansPage = lazyRetry(() => import("./pages/admin/AdminCompanyPlansPage"));
 const AdminProjectsPage = lazyRetry(() => import("./pages/admin/AdminProjectsPage"));
@@ -356,6 +357,8 @@ const App = () => (
                     <Route path="billing" element={<Navigate to="/admin/invoices" replace />} />
                     <Route path="specials" element={<RequireRole allowedRoles={["admin", "dispatcher"]} denySalesRep><AdminSpecialsPage /></RequireRole>} />
                     <Route path="suppliers" element={<RequireRole allowedRoles={["admin", "dispatcher"]} denySalesRep><AdminSuppliersPage /></RequireRole>} />
+                    <Route path="purchase-orders" element={<RequireRole allowedRoles={["admin", "dispatcher"]} denySalesRep><AdminPurchaseOrdersPage /></RequireRole>} />
+                    <Route path="purchase-orders/:id" element={<RequireRole allowedRoles={["admin", "dispatcher"]} denySalesRep><AdminPurchaseOrdersPage /></RequireRole>} />
                     <Route path="supplier-docs" element={<RequireRole allowedRoles={["admin", "dispatcher"]} denySalesRep><AdminSupplierDocsPage /></RequireRole>} />
                     <Route path="stock-count" element={<RequireRole allowedRoles={["admin"]} denySalesRep><AdminStockCountPage /></RequireRole>} />
                     <Route path="walda-approvals" element={<RequireRole allowedRoles={["admin"]} denySalesRep><AdminWaldaProposalsPage /></RequireRole>} />
