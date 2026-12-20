@@ -48,7 +48,7 @@ describe("yard view vans and dated money", () => {
     const empty = screen.getByTestId("yard-bay-on_site");
     expect(empty).toHaveAttribute("data-count", "0");
     expect(empty.querySelector("img")).toBeNull();
-    expect(empty.tagName).toBe("DIV");
+    expect(empty.tagName).toBe("BUTTON");
     expect(screen.queryByTestId("yard-van-on_site")).toBeNull();
 
     const van = screen.getByTestId("yard-van-waiting") as HTMLImageElement;

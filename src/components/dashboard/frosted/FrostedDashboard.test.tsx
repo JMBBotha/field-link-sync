@@ -33,6 +33,9 @@ describe("FrostedDashboard", () => {
     expect(screen.getByTestId("fd-live").textContent).toContain("3 active jobs");
     expect(screen.getByTestId("fd-greeting").textContent).toContain("Johan");
     expect(screen.getByTestId("fd-kpi-revenue").textContent).toContain("R 90 000");
+    expect(screen.getByTestId("fd-mini-revenue")).toHaveAttribute("href", `/admin/invoices?state=paid&period=${ym}`);
+    expect(screen.getByTestId("fd-mini-outstanding")).toHaveAttribute("href", "/admin/invoices?state=unpaid");
+    expect(screen.getByTestId("fd-mini-accepted")).toHaveAttribute("href", "/admin/quotes?status=accepted&type=estimate");
     expect(screen.getByTestId("fd-goal-pct").textContent).toBe("20%");
     expect(screen.getByTestId("fd-new-quote")).toBeTruthy();
     expect(screen.getByTestId("fd-customize")).toBeTruthy();

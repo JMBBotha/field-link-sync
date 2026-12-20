@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import brandedVan from "@/assets/branded-van.png";
 import type { YardHomeModel, YardMoneyTile, YardStage, YardStageView } from "@/lib/yardView";
 import { homeMoneyFigures, type HomeMoneyFigure, type HomeMoneyLine } from "@/lib/homeMoneyList";
+import { stageBreakdown } from "@/lib/homeCardBreakdown";
 import { HomeRowPeek } from "./HomeRowPeek";
+import { HomeCardPeek } from "./HomeCardPeek";
 import { narrowHousePicture } from "@/lib/expectedMoneyHouses";
 import { filterLiabilityPicture } from "@/lib/liabilityLines";
 import { ADMIN_HOME_ROUTES } from "@/lib/roleHome";
@@ -88,6 +90,26 @@ function StageArt({ stage }: { stage: YardStage }) {
   return null;
 }
 
+function comingFigure(model: YardHomeModel, figures: HomeMoneyFigure[]): HomeMoneyFigure {
+  const projected = figures.find((row) => row.key === "projected")!;
+  const panel = projected.panel.kind === "projected"
+    ? { kind: "window" as const, depositIds: projected.panel.depositIds, finalIds: projected.panel.finalIds, extras: projected.panel.extras }
+    : { kind: "window" as const, depositIds: [] as string[], finalIds: [] as string[], extras: [] };
+  return {
+    key: "coming",
+    label: "Coming in (30 days)",
+    amount: model.expected.next30,
+    amountLabel: model.expected.next30Label,
+    explain: "Overdue now, due next 7 days, and the rest of the 30 days.",
+    info: "The same money as the three coming-in rows. Projected still adds cash on hand.",
+    href: "/admin/cash-health",
+    action: "Open the list",
+    testId: "cf-bar-coming",
+    panel,
+    lines: [],
+  };
+}
+
 function Bay({ stage, onOpen }: { stage: YardStageView; onOpen: () => void }) {
   const van = stage.count > 0 ? (
     <img src={brandedVan} alt="" data-testid={`yard-van-${stage.key}`} style={VAN_STYLE} />
@@ -102,17 +124,12 @@ function Bay({ stage, onOpen }: { stage: YardStageView; onOpen: () => void }) {
       <span className="yard-cap"><b>{stage.count}</b> {stage.caption}</span>
     </>
   );
-  if (stage.count === 0) {
-    return (
-      <div className="yard-bay" data-testid={`yard-bay-${stage.key}`} data-count="0" style={{ overflow: "visible" }}>
-        {body}
-      </div>
-    );
-  }
   return (
-    <button type="button" className="yard-bay" data-testid={`yard-bay-${stage.key}`} data-count={stage.count} style={{ overflow: "visible" }} onClick={onOpen} aria-label={`${stage.count} ${stage.caption}`}>
-      {body}
-    </button>
+    <HomeCardPeek breakdown={stageBreakdown(`${stage.count} ${stage.caption}`, stage.jobs)}>
+      <button type="button" className="yard-bay" data-testid={`yard-bay-${stage.key}`} data-count={stage.count} style={{ overflow: "visible" }} onClick={onOpen} aria-label={`${stage.count} ${stage.caption}`}>
+        {body}
+      </button>
+    </HomeCardPeek>
   );
 }
 
@@ -147,20 +164,20 @@ export function YardMoneyStrip({
   const figures = homeMoneyFigures(model);
   const [openKey, setOpenKey] = useState<string | null>(startPanel === "liabilities" ? "liabilities-all" : (startPanel ?? null));
   useEffect(() => {
-    if (!startPanel) return;
+    if (!openKey) return;
     const panel = document.querySelector("[data-testid='yard-money-panel']");
     if (panel && typeof panel.scrollIntoView === "function") panel.scrollIntoView({ block: "start" });
-  }, [startPanel]);
+  }, [openKey]);
   const [combined, setCombined] = useState(!!startCombined);
-  const figure = figures.find((row) => row.key === openKey) || null;
+  const figure = figures.find((row) => row.key === openKey) || (openKey === "coming" ? comingFigure(model, figures) : null);
   const toggle = (key: string) => setOpenKey((cur) => (cur === key ? null : key));
   return (
     <>
       <div data-testid="yard-metrics">
         <CashflowCards model={model} figures={figures} openKey={openKey} onToggle={toggle} />
-        {openKey === "liabilities-all" && model.liabilities.liabilities && (
+        {openKey === "liabilities-all" && (
           <Detail title="Liabilities" testId="yard-money-panel" onClose={() => setOpenKey(null)} href={model.liabilities.href} action="Open the list">
-            <LiabilityPanel picture={model.liabilities.liabilities} />
+            {model.liabilities.liabilities ? <LiabilityPanel picture={model.liabilities.liabilities} /> : <p className="rh-muted">{model.liabilities.dateLine}</p>}
           </Detail>
         )}
         {figure && <MoneyPanel figure={figure} model={model} combined={combined} onCombined={setCombined} onClose={() => setOpenKey(null)} />}
@@ -285,6 +302,11 @@ function MoneyPanel({
 export function YardWork({ model, yardPageHref, hideSalesLeads = false }: { model: YardHomeModel; yardPageHref?: string; hideSalesLeads?: boolean }) {
   const [stageKey, setStageKey] = useState<YardStage | null>(null);
   const stage = stageKey ? model.stages.find((row) => row.key === stageKey) || null : null;
+  useEffect(() => {
+    if (!stageKey) return;
+    const panel = document.querySelector("[data-testid='yard-stage-panel']");
+    if (panel && typeof panel.scrollIntoView === "function") panel.scrollIntoView({ block: "start" });
+  }, [stageKey]);
   return (
     <div id="work-in-motion" data-testid="work-in-motion">
       <Glass testId="yard-work">
@@ -308,7 +330,7 @@ export function YardWork({ model, yardPageHref, hideSalesLeads = false }: { mode
               ))}
             </div>
           </div>
-          {stage && stage.count > 0 && (
+          {stage && (
             <Detail title={`${stage.count} ${stage.caption}`} testId="yard-stage-panel" onClose={() => setStageKey(null)} href="/admin/schedule" action="Open the schedule">
               <ul className="yard-lines">
                 {stage.jobs.map((job) => (
@@ -323,6 +345,7 @@ export function YardWork({ model, yardPageHref, hideSalesLeads = false }: { mode
                     </Link>
                   </li>
                 ))}
+                {stage.jobs.length === 0 && <li className="rh-muted">Nothing in this bay.</li>}
               </ul>
             </Detail>
           )}
@@ -332,10 +355,12 @@ export function YardWork({ model, yardPageHref, hideSalesLeads = false }: { mode
               <div className="yard-sales-label">Sales leads</div>
               <div className="yard-sales" data-testid="yard-sales">
                 {model.sales.map((box) => (
-                  <Link key={box.key} to={box.href} className="yard-sale" data-testid={`sales-${box.key}`}>
-                    <SaleIcon kind={box.key} />
-                    <span><b>{box.count}</b><span>{box.label}</span></span>
-                  </Link>
+                  <HomeCardPeek key={box.key} breakdown={{ title: box.label, lines: [{ label: "Count", value: String(box.count) }, { label: "Opens the matching list" }] }}>
+                    <Link to={box.href} className="yard-sale" data-testid={`sales-${box.key}`}>
+                      <SaleIcon kind={box.key} />
+                      <span><b>{box.count}</b><span>{box.label}</span></span>
+                    </Link>
+                  </HomeCardPeek>
                 ))}
               </div>
             </>

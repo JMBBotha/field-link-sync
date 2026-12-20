@@ -10,6 +10,7 @@ import RoleMapFrame from "@/components/v8/roleHome/RoleMapFrame";
 import { OpenLeadsCard } from "@/components/v8/roleHome/OpenLeadsCard";
 import { AdminHomeScreen, SalesHomeScreen, SalesJobScreen, TechHomeScreen, TechJobScreen, YardViewScreen } from "@/components/v8/roleHome/screens";
 import { deriveHomeKpis, jobsTodayFromStages } from "@/lib/homeKpis";
+import FrostedDashboard from "@/components/dashboard/frosted/FrostedDashboard";
 import { ExpectedFinalPaymentField } from "@/components/invoicing/ExpectedFinalPaymentField";
 import { MaterialsDesk } from "@/components/stock/MaterialsDesk";
 import NewAdminHeader from "@/components/admin/NewAdminHeader";
@@ -396,6 +397,8 @@ export default function RoleHomeHarness() {
     const emptyJobs = sp.get("empty") === "1";
     const jobsToday = jobsTodayFromStages(home.stages, home.jobs.today);
     body = (
+      <>
+      {frosted && <FrostedDashboard />}
       <AdminHomeScreen
         hideGreeting={frosted}
         hideJobsBeingDone={frosted}
@@ -434,6 +437,7 @@ export default function RoleHomeHarness() {
         onReview={() => navigate(ADMIN_HOME_ROUTES.reviewSend)}
         onInvoice={() => navigate(ADMIN_HOME_ROUTES.reviewSend)}
       />
+      </>
     );
   }
   return (
