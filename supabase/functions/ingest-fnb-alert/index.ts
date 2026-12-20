@@ -1,4 +1,5 @@
 // ingest-fnb-alert — stores one FNB alert email and allocates a clear match at once.
+// An alert the parser cannot read is kept on the review list. The same Gmail message id is stored once.
 // Field Lynk cannot read Gmail. An outside scheduled check, twice a day, 7 days a week,
 // including weekends, at 08:00 and 18:00 Africa/Johannesburg,
 // would read alerts from inContact@fnb.co.za and POST them here with x-cron-key.

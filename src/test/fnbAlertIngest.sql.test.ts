@@ -82,6 +82,7 @@ describe("FNB alert ingest stores the alert and allocates a clear match at once"
     `);
     await db.exec(readFileSync("supabase/migrations/20261220213000_bank_split_sent_invoice_payment.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261220220000_fnb_alert_ingest.sql", "utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261220233000_bank_allocate_existing_payment.sql", "utf8"));
   });
 
   it("parses a credit and a debit from the FNB alert subject", async () => {
@@ -171,7 +172,7 @@ describe("FNB alert ingest stores the alert and allocates a clear match at once"
     expect(left.rows[0].unmatched_reason).toMatch(/No expense|supplier bill/i);
   });
 
-  it("refuses an alert whose account does not belong to one company", async () => {
+  it("keeps an alert whose account does not belong to one company on the review list", async () => {
     const got = await db.query<{ ingest_fnb_alert_email: any }>(`
       SELECT public.ingest_fnb_alert_email(
         'gmail-unknown-account',
@@ -179,7 +180,12 @@ describe("FNB alert ingest stores the alert and allocates a clear match at once"
         '',
         TIMESTAMPTZ '2026-12-02 00:00:00+02'
       )`);
-    expect(got.rows[0].ingest_fnb_alert_email.ok).toBe(false);
+    expect(got.rows[0].ingest_fnb_alert_email.ok).toBe(true);
+    expect(got.rows[0].ingest_fnb_alert_email.kept_for_review).toBe(true);
     expect(got.rows[0].ingest_fnb_alert_email.reason).toMatch(/Massair CT and Massair Ind CC stay separate/);
+    const review = await db.query<{ n: string }>(`SELECT count(*)::text AS n FROM public.fnb_alert_review WHERE alert_key = 'gmail-unknown-account'`);
+    expect(review.rows[0].n).toBe("1");
+    const lines = await db.query<{ n: string }>(`SELECT count(*)::text AS n FROM public.bank_lines WHERE description LIKE '%a/c..000000%'`);
+    expect(lines.rows[0].n).toBe("0");
   });
 });

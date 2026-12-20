@@ -18,8 +18,10 @@ type Parsed = Omit<ParseResult, "format"> & { format: ParseResult["format"] | "p
 
 interface Line { id: string; txn_date: string; amount: number; allocated_amount?: number | null; description: string | null; reference: string | null; status: "new" | "matched" | "ignored"; matched_payment_id: string | null; matched_expense_id: string | null; created_record: boolean; account_label: string; note: string | null; unmatched_reason?: string | null }
 interface Sugg { kind: "invoice" | "payment" | "expense"; target: string; label: string | null; who: string | null; amount: number; dt: string | null; score: number }
+interface ReviewAlert { id: string; alert_key: string; subject: string | null; reason: string; account_ref: string | null; received_at: string | null }
 const lineLeft = (l: Line) => Math.round(((Number(l.amount) || 0) - (Number(l.allocated_amount) || 0)) * 100) / 100;
 const KIND_LABEL: Record<Sugg["kind"], string> = { invoice: "Record payment on", payment: "Already recorded payment on", expense: "Existing expense" };
+const CHOOSE_CATEGORY = "__choose";
 
 /** FNB CSV / PDF statement import + matching (office only). Suggestions need a click to confirm; a line can only be used once. */
 export default function AdminBankPage() {
@@ -30,7 +32,7 @@ export default function AdminBankPage() {
   const [pw, setPw] = useState("");
   const [reading, setReading] = useState(false);
   const [importing, setImporting] = useState(false);
-  const [filter, setFilter] = useState<"new" | "matched" | "ignored">("new");
+  const [filter, setFilter] = useState<"new" | "matched" | "ignored" | "review">("new");
   const [open, setOpen] = useState<string | null>(null);
   const [sugg, setSugg] = useState<Record<string, Sugg[] | "loading">>({});
   const [cat, setCat] = useState<Record<string, string>>({});
@@ -38,6 +40,7 @@ export default function AdminBankPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [alloc, setAlloc] = useState<Record<string, string>>({});
+  const [retrying, setRetrying] = useState(false);
 
   const { data: lines = [], isLoading } = useQuery({
     queryKey: ["bank-lines"],
@@ -47,7 +50,20 @@ export default function AdminBankPage() {
       return (data || []) as Line[];
     },
   });
-  const counts = useMemo(() => ({ new: lines.filter((l) => l.status === "new").length, matched: lines.filter((l) => l.status === "matched").length, ignored: lines.filter((l) => l.status === "ignored").length }), [lines]);
+  const { data: review = [] } = useQuery({
+    queryKey: ["fnb-alert-review"],
+    queryFn: async () => {
+      const { data, error } = await (supabase.from("fnb_alert_review" as any) as any).select("id, alert_key, subject, reason, account_ref, received_at").is("resolved_at", null).order("created_at", { ascending: false }).limit(200);
+      if (error) return [] as ReviewAlert[];
+      return (data || []) as ReviewAlert[];
+    },
+  });
+  const counts = useMemo(() => ({
+    new: lines.filter((l) => l.status === "new").length,
+    matched: lines.filter((l) => l.status === "matched").length,
+    ignored: lines.filter((l) => l.status === "ignored").length,
+    review: review.length,
+  }), [lines, review.length]);
   const shown = lines.filter((l) => l.status === filter && (!q.trim() || `${l.description} ${l.reference} ${l.amount}`.toLowerCase().includes(q.trim().toLowerCase())));
 
   const onFile = async (f: File | undefined) => {
@@ -81,18 +97,34 @@ export default function AdminBankPage() {
     qc.invalidateQueries({ queryKey: ["bank-lines"] });
   };
   const loadSugg = async (l: Line) => {
-    setOpen(open === l.id ? null : l.id);
+    const opening = open !== l.id;
+    setOpen(opening ? l.id : null);
+    if (!opening) return;
     if (sugg[l.id] && sugg[l.id] !== "loading") return;
     setSugg((s) => ({ ...s, [l.id]: "loading" }));
     const { data, error } = await (supabase as any).rpc("bank_match_suggestions", { p_line: l.id });
     setSugg((s) => ({ ...s, [l.id]: error ? [] : ((data || []) as Sugg[]) }));
   };
-  const confirm = async (l: Line, kind: string, target?: string, amount?: number) => {
+  const confirm = async (l: Line, kind: string, target?: string, amount?: number, category?: string) => {
+    const chosen = category ?? cat[l.id];
+    if (kind === "new_expense" && (!chosen || chosen === CHOOSE_CATEGORY)) {
+      return toast({ title: "Choose a category", description: "Pick an expense category, or Loan account / owner's drawings.", variant: "destructive" });
+    }
     setBusy(l.id);
-    const { error } = await (supabase as any).rpc("confirm_bank_line", { p_line: l.id, p_kind: kind, p_target: target ?? null, p_category: cat[l.id] || "bank_charges", p_vat_claimable: vat[l.id] ?? false, p_note: null, p_amount: amount ?? null });
+    const drawings = chosen === "owner_drawings";
+    const { error } = await (supabase as any).rpc("confirm_bank_line", {
+      p_line: l.id, p_kind: kind, p_target: target ?? null,
+      p_category: chosen || "other",
+      p_vat_claimable: drawings ? false : (vat[l.id] ?? false),
+      p_note: drawings ? "Loan account / owner's drawings" : null,
+      p_amount: amount ?? null,
+    });
     setBusy(null);
     if (error) return toast({ title: "Not matched", description: error.message, variant: "destructive" });
-    toast({ title: kind === "ignore" ? "Line ignored" : "Matched", description: kind === "invoice" ? "Payment recorded on the invoice. Nothing was sent to the client." : undefined });
+    toast({
+      title: kind === "ignore" ? "Line ignored" : kind === "payment" ? "Linked to the payment already recorded" : "Matched",
+      description: kind === "invoice" ? "Payment recorded on the invoice. Nothing was sent to the client." : kind === "payment" ? "No second payment was created." : undefined,
+    });
     setOpen(null);
     setSugg((s) => { const n = { ...s }; delete n[l.id]; return n; });
     qc.invalidateQueries({ queryKey: ["bank-lines"] });
@@ -102,7 +134,15 @@ export default function AdminBankPage() {
     const { error } = await (supabase as any).rpc("unmatch_bank_line", { p_line: l.id });
     setBusy(null);
     if (error) return toast({ title: "Could not undo", description: error.message, variant: "destructive" });
-    toast({ title: "Match undone", description: l.created_record ? "The payment/expense it created was cancelled (kept for audit)." : undefined });
+    toast({ title: "Match undone", description: l.created_record ? "The payment/expense it created was cancelled (kept for audit)." : "The existing payment or expense was left in place." });
+    qc.invalidateQueries({ queryKey: ["bank-lines"] });
+  };
+  const retryClear = async () => {
+    setRetrying(true);
+    const { data, error } = await (supabase as any).rpc("bank_allocate_tick", {});
+    setRetrying(false);
+    if (error) return toast({ title: "Could not retry matches", description: error.message, variant: "destructive" });
+    toast({ title: `Allocated ${data?.allocated ?? 0} clear line${data?.allocated === 1 ? "" : "s"}`, description: "A receipt that matches one payment already recorded is linked. No second payment is created." });
     qc.invalidateQueries({ queryKey: ["bank-lines"] });
   };
 
@@ -158,18 +198,39 @@ export default function AdminBankPage() {
         </CardContent></Card>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {(["new", "matched", "ignored"] as const).map((f) => (
+        {(["new", "matched", "ignored", "review"] as const).map((f) => (
           <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)} data-testid={`bank-filter-${f}`}>
-            {f === "new" ? "Unallocated" : f === "matched" ? "Matched" : "Ignored"} ({counts[f]})
+            {f === "new" ? "Unallocated" : f === "matched" ? "Matched" : f === "ignored" ? "Ignored" : "Could not read"} ({counts[f]})
           </Button>
         ))}
         <div className="relative min-w-[160px] flex-1"><Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-9 pl-8" /></div>
       </div>
+      {filter === "new" && counts.new > 0 && (
+        <Button size="sm" variant="outline" className="w-full sm:w-auto" onClick={retryClear} disabled={retrying} data-testid="bank-retry-clear">
+          {retrying && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
+          Try clear matches
+        </Button>
+      )}
+      {filter === "review" ? (
+        <Card data-testid="bank-review-list"><CardContent className="p-0">
+          <ul className="divide-y">
+            {review.filter((r) => !q.trim() || `${r.subject} ${r.reason} ${r.account_ref}`.toLowerCase().includes(q.trim().toLowerCase())).map((r) => (
+              <li key={r.id} className="space-y-1 p-3 text-sm" data-testid="bank-review-alert">
+                <div className="font-medium">{r.subject || "FNB alert"}</div>
+                <div className="text-xs text-muted-foreground">{r.received_at ? r.received_at.slice(0, 10) : ""}{r.account_ref ? ` · a/c..${r.account_ref}` : ""}</div>
+                <div className="text-xs text-amber-700 dark:text-amber-300">{r.reason}</div>
+              </li>
+            ))}
+            {review.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">No FNB alerts waiting to be read. An alert the parser cannot read stays here instead of being dropped.</li>}
+          </ul>
+        </CardContent></Card>
+      ) : (
       <Card><CardContent className="p-0">
         {isLoading ? <div className="p-6 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></div> : (
           <ul className="divide-y">
             {shown.map((l) => {
               const s = sugg[l.id];
+              const chosen = cat[l.id] || CHOOSE_CATEGORY;
               return (
                 <li key={l.id} className="space-y-2 p-3 text-sm" data-testid="bank-line">
                   <div className="flex items-start gap-3">
@@ -182,8 +243,8 @@ export default function AdminBankPage() {
                   </div>
                   {l.status === "new" ? (
                     <div className="flex flex-wrap gap-2">
-                      <Button size="sm" variant="outline" onClick={() => loadSugg(l)} data-testid="bank-suggest">Match…</Button>
-                      <Button size="sm" variant="ghost" onClick={() => confirm(l, "ignore")} disabled={busy === l.id}><EyeOff className="mr-1 h-4 w-4" />Ignore</Button>
+                      <Button size="sm" className="min-h-11 flex-1 sm:flex-none" onClick={() => loadSugg(l)} data-testid="bank-suggest">{open === l.id ? "Close" : "Allocate"}</Button>
+                      <Button size="sm" variant="ghost" className="min-h-11" onClick={() => confirm(l, "ignore")} disabled={busy === l.id}><EyeOff className="mr-1 h-4 w-4" />Ignore</Button>
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-2">
@@ -192,25 +253,34 @@ export default function AdminBankPage() {
                     </div>
                   )}
                   {open === l.id && l.status === "new" && (
-                    <div className="space-y-2 rounded-md border bg-muted/30 p-2" data-testid="bank-suggestions">
+                    <div className="space-y-3 rounded-md border bg-muted/30 p-3" data-testid="bank-suggestions">
                       {s === "loading" && <Loader2 className="h-4 w-4 animate-spin" />}
-                      {Array.isArray(s) && s.length === 0 && <p className="text-xs text-muted-foreground">No matching {l.amount > 0 ? "invoice or payment" : "expense"} (same amount, ref or date ±5 days).</p>}
+                      {Array.isArray(s) && s.length === 0 && <p className="text-xs text-muted-foreground">No matching {l.amount > 0 ? "invoice or payment already recorded" : "expense"} (same amount, ref or date ±5 days).</p>}
                       {Array.isArray(s) && s.map((c) => (
-                        <div key={c.kind + c.target} className="flex flex-wrap items-center gap-2" data-testid="bank-suggestion">
+                        <div key={c.kind + c.target} className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center" data-testid="bank-suggestion">
                           <div className="min-w-0 flex-1 text-xs"><span className="text-muted-foreground">{KIND_LABEL[c.kind]}</span> <span className="font-medium">{c.label}</span>{c.who ? ` · ${c.who}` : ""} · {formatRand(Number(c.amount))}{c.dt ? ` · ${c.dt}` : ""}</div>
-                          {c.kind === "invoice" && <Input aria-label={`Amount to book on ${c.label || "invoice"}`} className="h-8 w-28" value={alloc[c.target] ?? String(Math.min(lineLeft(l), Number(c.amount) || lineLeft(l)))} onChange={(e) => setAlloc((x) => ({ ...x, [c.target]: e.target.value }))} />}
-                          <Button size="sm" onClick={() => confirm(l, c.kind, c.target, c.kind === "invoice" ? Number(alloc[c.target] ?? Math.min(lineLeft(l), Number(c.amount) || lineLeft(l))) : undefined)} disabled={busy === l.id} data-testid="bank-confirm"><Check className="mr-1 h-4 w-4" />Confirm</Button>
+                          {c.kind === "invoice" && <Input aria-label={`Amount to book on ${c.label || "invoice"}`} className="h-11 w-full sm:h-8 sm:w-28" value={alloc[c.target] ?? String(Math.min(lineLeft(l), Number(c.amount) || lineLeft(l)))} onChange={(e) => setAlloc((x) => ({ ...x, [c.target]: e.target.value }))} />}
+                          <Button size="sm" className="min-h-11 w-full sm:w-auto" onClick={() => confirm(l, c.kind, c.target, c.kind === "invoice" ? Number(alloc[c.target] ?? Math.min(lineLeft(l), Number(c.amount) || lineLeft(l))) : undefined)} disabled={busy === l.id} data-testid="bank-confirm"><Check className="mr-1 h-4 w-4" />{c.kind === "payment" ? "Link payment" : "Confirm"}</Button>
                         </div>
                       ))}
                       {l.amount < 0 && (
-                        <div className="flex flex-wrap items-center gap-2 border-t pt-2">
-                          <span className="text-xs">New expense:</span>
-                          <Select value={cat[l.id] || "bank_charges"} onValueChange={(v) => setCat((x) => ({ ...x, [l.id]: v }))}>
-                            <SelectTrigger className="h-8 w-[170px]"><SelectValue /></SelectTrigger>
-                            <SelectContent>{EXPENSE_CATEGORIES.map(([k, lab]) => <SelectItem key={k} value={k}>{lab}</SelectItem>)}</SelectContent>
+                        <div className="space-y-2 border-t pt-3" data-testid="bank-spend-allocate">
+                          <div className="text-xs font-medium">Record this spend</div>
+                          <Select value={chosen} onValueChange={(v) => setCat((x) => ({ ...x, [l.id]: v }))}>
+                            <SelectTrigger className="h-11 w-full" data-testid="bank-spend-category"><SelectValue placeholder="Choose a category" /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value={CHOOSE_CATEGORY}>Choose a category</SelectItem>
+                              {EXPENSE_CATEGORIES.map(([k, lab]) => <SelectItem key={k} value={k}>{lab}</SelectItem>)}
+                            </SelectContent>
                           </Select>
-                          <label className="flex items-center gap-1 text-xs"><Switch checked={vat[l.id] ?? false} onCheckedChange={(v) => setVat((x) => ({ ...x, [l.id]: v }))} />VAT</label>
-                          <Button size="sm" variant="outline" onClick={() => confirm(l, "new_expense")} disabled={busy === l.id} data-testid="bank-new-expense">Create</Button>
+                          <label className="flex min-h-11 items-center gap-2 text-xs">
+                            <Switch checked={chosen === "owner_drawings" ? false : (vat[l.id] ?? false)} disabled={chosen === "owner_drawings"} onCheckedChange={(v) => setVat((x) => ({ ...x, [l.id]: v }))} />
+                            VAT claimable
+                          </label>
+                          <div className="flex flex-col gap-2 sm:flex-row">
+                            <Button size="sm" className="min-h-11 w-full sm:w-auto" variant="outline" onClick={() => confirm(l, "new_expense")} disabled={busy === l.id} data-testid="bank-new-expense">Record expense</Button>
+                            <Button size="sm" className="min-h-11 w-full sm:w-auto" variant="outline" onClick={() => confirm(l, "new_expense", undefined, undefined, "owner_drawings")} disabled={busy === l.id} data-testid="bank-drawings">Loan account / owner's drawings</Button>
+                          </div>
                         </div>
                       )}
                     </div>
@@ -218,10 +288,11 @@ export default function AdminBankPage() {
                 </li>
               );
             })}
-            {shown.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">{filter === "new" ? "No unallocated payments or spends. A line stays here until it is allocated. A clear payment on a draft marks that invoice sent, with no client email, and books the payment at once." : "None."}</li>}
+            {shown.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">{filter === "new" ? "No unallocated payments or spends. A line stays here until it is allocated. A receipt that matches one payment already recorded is linked, and no second payment is created." : "None."}</li>}
           </ul>
         )}
       </CardContent></Card>
+      )}
     </div>
   );
 }
