@@ -74,6 +74,16 @@ export function archiveDateReached(iso: string | null | undefined, now: Date): b
   return Number.isFinite(t) && t <= now.getTime();
 }
 
+/** Johannesburg calendar days, so "Sent 10 days ago" does not depend on the phone clock zone. */
+export function sentAgoLabel(sentAt: string | null | undefined, now: Date): string {
+  const sentDay = jhbDay(sentAt);
+  if (!sentDay) return "Sent";
+  const days = Math.round((Date.parse(`${todayInJohannesburg(now)}T00:00:00Z`) - Date.parse(`${sentDay}T00:00:00Z`)) / DAY_MS);
+  if (days <= 0) return "Sent today";
+  if (days === 1) return "Sent yesterday";
+  return `Sent ${days} days ago`;
+}
+
 export function sentChannelLabel(channel: string | null | undefined, method: string | null | undefined): string {
   const ch = String(channel || "").toLowerCase();
   if (ch === "email") return "Mailed";
@@ -88,6 +98,10 @@ export function sentChannelLabel(channel: string | null | undefined, method: str
 export type OpenLeadMark = {
   tone: "need" | "sent" | "due" | "wait" | "plain";
   label: string;
+  /** Main time wording, e.g. "Sent 10 days ago". */
+  ago?: string;
+  /** Exact day/month/year, shown small under the relative sent label. */
+  detail?: string;
 };
 
 /** What already happened, and what still needs doing, for one Open leads row. */
@@ -99,12 +113,20 @@ export function openLeadMarks(row: OpenLeadRow, now = new Date()): OpenLeadMark[
   } else if (status === "draft" || !status) {
     marks.push({ tone: "need", label: "Needs to be sent" });
   } else if (status === "accepted") {
-    marks.push({ tone: "sent", label: row.sentAt ? `Accepted · sent ${fmtOpenLeadDay(row.sentAt)}` : "Accepted" });
+    marks.push({
+      tone: "sent",
+      label: "Accepted",
+      ago: row.sentAt ? sentAgoLabel(row.sentAt, now) : undefined,
+      detail: row.sentAt ? fmtOpenLeadDay(row.sentAt) : undefined,
+    });
   } else if (status === "sent" || status === "viewed" || status === "expired") {
-    const sent = sentChannelLabel(row.sentChannel, row.sentMethod);
-    const when = row.sentAt ? ` · ${fmtOpenLeadDay(row.sentAt)}` : "";
     const viewed = status === "viewed" || row.viewedAt ? " · viewed" : "";
-    marks.push({ tone: "sent", label: `${sent}${when}${viewed}` });
+    marks.push({
+      tone: "sent",
+      label: `${sentChannelLabel(row.sentChannel, row.sentMethod)}${viewed}`,
+      ago: row.sentAt ? sentAgoLabel(row.sentAt, now) : undefined,
+      detail: row.sentAt ? fmtOpenLeadDay(row.sentAt) : undefined,
+    });
   } else {
     marks.push({ tone: "plain", label: row.stage });
   }

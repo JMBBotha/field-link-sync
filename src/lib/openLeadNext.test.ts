@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { archiveDateReached, dateInputToIso, dmyToIso, fmtOpenLeadDay, followupDue, openLeadMarks, plusDaysIso, sentChannelLabel } from "@/lib/openLeadNext";
+import { archiveDateReached, dateInputToIso, dmyToIso, fmtOpenLeadDay, followupDue, openLeadMarks, plusDaysIso, sentAgoLabel, sentChannelLabel } from "@/lib/openLeadNext";
 import type { OpenLeadRow } from "@/lib/yardView";
 
 const NOW = new Date("2026-12-20T10:00:00+02:00");
@@ -35,7 +35,13 @@ describe("open lead next steps", () => {
       sentAt: "2026-12-12T08:00:00+02:00",
       sentChannel: "email",
       sentMethod: "manual",
-    }), NOW).map((m) => m.label)).toEqual(["Mailed · 12 Dec 2026"]);
+    }), NOW).map((m) => [m.label, m.ago])).toEqual([["Mailed", "Sent 8 days ago"]]);
+    expect(openLeadMarks(row({
+      id: "s",
+      docStatus: "sent",
+      sentAt: "2026-12-12T08:00:00+02:00",
+      sentChannel: "email",
+    }), NOW)[0].detail).toBe("12 Dec 2026");
     expect(openLeadMarks(row({
       id: "w",
       docStatus: "viewed",
@@ -43,7 +49,7 @@ describe("open lead next steps", () => {
       sentAt: "2026-12-10T08:00:00+02:00",
       viewedAt: "2026-12-11T08:00:00+02:00",
       sentChannel: "whatsapp",
-    }), NOW).map((m) => m.label)).toEqual(["Sent by WhatsApp · 10 Dec 2026 · viewed"]);
+    }), NOW).map((m) => [m.label, m.ago])).toEqual([["Sent by WhatsApp · viewed", "Sent 10 days ago"]]);
   });
 
   it("shows a future follow-up, a due follow-up, and a scheduled archive", () => {
@@ -56,7 +62,7 @@ describe("open lead next steps", () => {
       followupAt: "2026-12-27T08:00:00+02:00",
       archiveAt: "2027-01-10T08:00:00+02:00",
     });
-    expect(openLeadMarks(mailed, NOW).map((m) => m.label)).toEqual(["Mailed · 12 Dec 2026", "Follow up 27 Dec 2026", "Archives 10 Jan 2027"]);
+    expect(openLeadMarks(mailed, NOW).map((m) => m.ago || m.label)).toEqual(["Sent 8 days ago", "Follow up 27 Dec 2026", "Archives 10 Jan 2027"]);
     expect(followupDue({ followupAt: "2026-12-20T08:00:00+02:00" }, NOW)).toBe(true);
     expect(openLeadMarks({ ...mailed, followupAt: "2026-12-20T08:00:00+02:00" }, NOW).some((m) => m.label === "Follow-up due")).toBe(true);
     expect(archiveDateReached("2026-12-20T08:00:00+02:00", NOW)).toBe(true);
@@ -75,5 +81,12 @@ describe("open lead next steps", () => {
     expect(dmyToIso("25/1/2027")).toBe(new Date("2027-01-25T08:00:00+02:00").toISOString());
     expect(dmyToIso("01/25/2027")).toBeNull();
     expect(dmyToIso("31/02/2027")).toBeNull();
+  });
+
+  it("says how long ago a quote was sent, in Johannesburg days", () => {
+    expect(sentAgoLabel("2026-12-20T08:00:00+02:00", NOW)).toBe("Sent today");
+    expect(sentAgoLabel("2026-12-19T18:00:00+02:00", NOW)).toBe("Sent yesterday");
+    expect(sentAgoLabel("2026-12-10T08:00:00+02:00", NOW)).toBe("Sent 10 days ago");
+    expect(sentAgoLabel("2026-11-20T08:00:00+02:00", NOW)).toBe("Sent 30 days ago");
   });
 });

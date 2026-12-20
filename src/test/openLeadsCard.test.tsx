@@ -124,7 +124,9 @@ describe("Open leads card", () => {
     ]);
     expandClients();
     expect(screen.getByText("Needs to be sent")).toBeInTheDocument();
-    expect(screen.getByText(/Mailed · 12 Dec 2026/)).toBeInTheDocument();
+    expect(screen.getByText("Mailed")).toBeInTheDocument();
+    expect(screen.getByTestId("open-lead-sent-ago")).toHaveTextContent(/Sent /);
+    expect(screen.getByTestId("open-lead-sent-date")).toHaveTextContent("12 Dec 2026");
     expect(screen.getByText("Follow-up due")).toBeInTheDocument();
     expect(screen.getAllByTestId("open-lead-next").length).toBeGreaterThan(0);
     expect(screen.getByTestId("open-lead-next-step")).toHaveTextContent("Follow up in 1 week");

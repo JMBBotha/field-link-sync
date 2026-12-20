@@ -257,9 +257,13 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
                           <div className="rh-muted">{row.stage}{row.typeLabel ? ` · ${row.typeLabel}` : ""}{row.amountLabel ? ` · ${row.amountLabel}` : ""}</div>
                           <div className="ol-marks" data-testid="open-lead-marks">
                             {openLeadMarks(row).map((mark) => (
-                              <span key={mark.label} className={`ol-mark ol-mark-${mark.tone}`} data-testid="open-lead-status">
-                                {mark.tone === "sent" && <span className="ol-mark-tick" aria-hidden="true">✓</span>}
-                                {mark.label}
+                              <span key={`${mark.label}-${mark.ago || ""}`} className={`ol-mark ol-mark-${mark.tone}`} data-testid="open-lead-status">
+                                <span className="ol-mark-main">
+                                  {mark.tone === "sent" && <span className="ol-mark-tick" aria-hidden="true">✓</span>}
+                                  {mark.label}
+                                </span>
+                                {mark.ago && <span className="ol-mark-ago" data-testid="open-lead-sent-ago">{mark.ago}</span>}
+                                {mark.detail && <span className="ol-mark-detail" data-testid="open-lead-sent-date">{mark.detail}</span>}
                               </span>
                             ))}
                           </div>
