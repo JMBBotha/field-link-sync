@@ -118,8 +118,9 @@ describe("admin home controls", () => {
     expect(screen.getByTestId("yard-bay-on_site").querySelector("img")).toBeNull();
     const leads = screen.getByTestId("open-leads-section");
     const doing = screen.getByTestId("jobs-being-done-section");
-    expect(work.compareDocumentPosition(leads) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(leads.compareDocumentPosition(doing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId("today-jobs-card").compareDocumentPosition(leads) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(leads.compareDocumentPosition(work) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(work.compareDocumentPosition(doing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByTestId("open-leads-empty")).toHaveTextContent("There are no open leads.");
     expect(screen.getByTestId("jobs-being-done-empty")).toHaveTextContent("There are no jobs being done today.");
     const homePage = readFileSync("src/pages/admin/AdminHomePage.tsx", "utf8");
@@ -304,7 +305,8 @@ describe("admin home controls", () => {
       </MemoryRouter>,
     );
     const section = screen.getByTestId("open-leads-section");
-    expect(screen.getByTestId("work-in-motion").compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId("today-jobs-card").compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(section.compareDocumentPosition(screen.getByTestId("work-in-motion")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByTestId("open-leads-count")).toHaveTextContent("2");
     for (const btn of screen.getAllByTestId("open-lead-client-toggle")) fireEvent.click(btn);
     const rows = screen.getAllByTestId("open-lead-row");

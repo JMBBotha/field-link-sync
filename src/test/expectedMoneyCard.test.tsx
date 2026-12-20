@@ -58,7 +58,7 @@ describe("Expected money card on the frosted Admin Home (Johan 19 Dec 2026)", ()
     expect(within(card).getByText("Expected money")).toBeInTheDocument();
     expect(within(card).getByTestId("expected-add")).toHaveTextContent("Add expected money");
     expect(screen.getAllByTestId("expected-add")).toHaveLength(1);
-    // Grid order: Jobs being done today, Material & stock levels, Stock orders this week, Expected money.
+    // Grid order: Jobs being done today, Open leads, Material & stock levels, Stock orders this week, Expected money.
     const grid = card.parentElement!;
     expect(grid.className).toContain("rh-grid");
     const kids = [...grid.children];

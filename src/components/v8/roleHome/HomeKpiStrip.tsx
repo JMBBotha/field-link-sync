@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { HomeKpi } from "@/lib/homeKpis";
 
-/** Design 02 (16 Dec 2026): four headline figures above the work. 2 x 2 on phone, 4 across from tablet up. */
+/** Design 02 (16 Dec 2026): headline figures above the work. Jobs today sits on the jobs card. 2 x 2 on phone, remaining tiles across from tablet up. */
 export function HomeKpiStrip({ kpis }: { kpis: HomeKpi[] }) {
   if (kpis.length === 0) return null;
   return (

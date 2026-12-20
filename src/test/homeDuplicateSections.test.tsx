@@ -101,13 +101,14 @@ describe("frosted Admin Home without duplicate sections (Johan 19 Dec 2026)", ()
     expect(screen.getByTestId("cashflow-cards")).toBeInTheDocument();
     expect(screen.getByTestId("cf-cash-card")).toBeInTheDocument();
     expect(screen.getByTestId("cf-coming-card")).toBeInTheDocument();
-    // The compact Jobs row is gone as well: "Jobs today" is in the KPI strip and Work in motion is below.
+    // The compact Jobs row is gone as well: today's jobs sit on the Jobs being done today card and Work in motion is below.
     expect(screen.queryByTestId("money-jobs")).toBeNull();
     expect(screen.queryByTestId("yard-counts")).toBeNull();
-    // The compact Open leads row is gone too: it repeated the Open leads list below (Johan 19 Dec 2026).
+    // The compact Open leads row is gone too: it repeated the Open leads list (Johan 19 Dec 2026).
     expect(screen.queryByTestId("money-open-leads")).toBeNull();
-    // Open leads list under the yard picture stays.
+    // Open leads list stays, now under the jobs card.
     expect(screen.getByTestId("open-leads-section")).toBeInTheDocument();
+    expect(screen.getByTestId("today-jobs-card")).toBeInTheDocument();
   });
 
   it("still shows 'Jobs being done' on the technician map home", () => {
@@ -141,6 +142,8 @@ describe("frosted Admin Home without duplicate sections (Johan 19 Dec 2026)", ()
     const frosted = render(view(true));
     expect(screen.queryByTestId("jobs-ready-to-invoice")).toBeNull();
     // The Ready to invoice tile stays and opens the same draft invoices list the banner's Review and send opened.
+    expect(screen.queryByTestId("home-kpi-jobs")).toBeNull();
+    expect(screen.getByTestId("jobs-today-figure")).toHaveTextContent("1");
     expect(screen.getByTestId("home-kpi-invoice")).toHaveAttribute("href", ADMIN_HOME_ROUTES.reviewSend);
     expect(ADMIN_HOME_ROUTES.reviewSend).toBe("/admin/invoices?state=draft");
     expect(screen.queryByTestId("yard-sales")).toBeNull();
