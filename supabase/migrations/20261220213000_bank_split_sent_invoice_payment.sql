@@ -233,5 +233,171 @@ GRANT EXECUTE ON FUNCTION public.bank_match_suggestions(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.unmatch_bank_line(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.bank_allocate_tick(uuid) TO authenticated, service_role;
 
+-- A payment that arrives while the invoice is still a draft waits here. It is not a payment row yet.
+CREATE TABLE IF NOT EXISTS public.bank_waiting_payments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  company_id uuid NOT NULL,
+  invoice_id uuid NOT NULL REFERENCES public.invoices(id),
+  amount numeric NOT NULL,
+  payment_date date,
+  reference text,
+  bank_line_id uuid REFERENCES public.bank_lines(id),
+  status text NOT NULL DEFAULT 'waiting',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  allocated_payment_id uuid
+);
+
+CREATE OR REPLACE FUNCTION public.queue_waiting_bank_payment(
+  p_invoice_id uuid, p_amount numeric, p_payment_date date DEFAULT NULL, p_reference text DEFAULT NULL, p_bank_line_id uuid DEFAULT NULL
+) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $function$
+DECLARE v public.invoices%ROWTYPE; v_id uuid;
+BEGIN
+  SELECT * INTO v FROM public.invoices WHERE id = p_invoice_id FOR UPDATE;
+  IF v.id IS NULL THEN RAISE EXCEPTION 'Invoice not found'; END IF;
+  IF COALESCE(v.status, 'draft') <> 'draft' THEN
+    RAISE EXCEPTION 'Only a draft waits. This invoice is %', v.status;
+  END IF;
+  IF p_amount IS NULL OR p_amount <= 0 THEN RAISE EXCEPTION 'Payment amount must be greater than zero'; END IF;
+  INSERT INTO public.bank_waiting_payments (company_id, invoice_id, amount, payment_date, reference, bank_line_id)
+  VALUES (v.company_id, v.id, round(p_amount, 2), p_payment_date, p_reference, p_bank_line_id)
+  RETURNING id INTO v_id;
+  RETURN v_id;
+END $function$;
+
+CREATE OR REPLACE FUNCTION public.allocate_waiting_bank_payments(p_invoice_id uuid)
+RETURNS int LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $function$
+DECLARE w public.bank_waiting_payments%ROWTYPE; v public.invoices%ROWTYPE; v_pay uuid; n int := 0;
+BEGIN
+  SELECT * INTO v FROM public.invoices WHERE id = p_invoice_id;
+  IF v.id IS NULL OR COALESCE(v.status, 'draft') IN ('draft', 'void', 'cancelled') THEN RETURN 0; END IF;
+  FOR w IN
+    SELECT * FROM public.bank_waiting_payments
+     WHERE invoice_id = p_invoice_id AND status = 'waiting'
+     ORDER BY created_at
+     FOR UPDATE
+  LOOP
+    INSERT INTO public.payments (invoice_id, amount, method, reference, payment_date, gateway, status, company_id, bank_line_id)
+    VALUES (w.invoice_id, w.amount, 'eft', w.reference, COALESCE(w.payment_date, CURRENT_DATE), 'manual', 'paid', w.company_id, w.bank_line_id)
+    RETURNING id INTO v_pay;
+    UPDATE public.bank_waiting_payments SET status = 'allocated', allocated_payment_id = v_pay WHERE id = w.id;
+    IF w.bank_line_id IS NOT NULL THEN
+      UPDATE public.bank_lines SET
+        allocated_amount = round(COALESCE(allocated_amount, 0) + w.amount, 2),
+        matched_payment_id = v_pay,
+        created_record = true,
+        status = CASE WHEN round(COALESCE(allocated_amount, 0) + w.amount, 2) >= amount - 0.01 THEN 'matched' ELSE 'new' END
+      WHERE id = w.bank_line_id;
+    END IF;
+    n := n + 1;
+  END LOOP;
+  RETURN n;
+END $function$;
+
+CREATE OR REPLACE FUNCTION public.invoices_allocate_waiting_on_sent()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $function$
+BEGIN
+  IF COALESCE(OLD.status, 'draft') = 'draft' AND NEW.status = 'sent' THEN
+    PERFORM public.allocate_waiting_bank_payments(NEW.id);
+  END IF;
+  RETURN NEW;
+END $function$;
+
+DROP TRIGGER IF EXISTS invoices_allocate_waiting_on_sent ON public.invoices;
+CREATE TRIGGER invoices_allocate_waiting_on_sent
+  AFTER UPDATE OF status ON public.invoices
+  FOR EACH ROW
+  EXECUTE FUNCTION public.invoices_allocate_waiting_on_sent();
+
+-- Unallocated money in and money out stay on the bank list until a person or the tick allocates them.
+CREATE OR REPLACE FUNCTION public.unallocated_bank_movements(p_company uuid)
+RETURNS TABLE (
+  id uuid, txn_date date, amount numeric, allocated_amount numeric, remaining numeric,
+  description text, reference text, status text, kind text
+) LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $function$
+  SELECT b.id, b.txn_date, b.amount, COALESCE(b.allocated_amount, 0),
+         public._bank_line_remaining(b), b.description, b.reference, b.status,
+         CASE WHEN b.amount > 0 THEN 'payment' ELSE 'spend' END
+    FROM public.bank_lines b
+   WHERE b.company_id = p_company
+     AND b.status = 'new'
+     AND public._bank_line_remaining(b) > 0.005
+  UNION ALL
+  SELECT w.id, w.payment_date, w.amount, 0, w.amount, w.reference, w.reference, w.status, 'waiting_payment'
+    FROM public.bank_waiting_payments w
+   WHERE w.company_id = p_company AND w.status = 'waiting';
+$function$;
+
+CREATE OR REPLACE FUNCTION public.bank_allocate_tick(p_company uuid DEFAULT NULL)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $function$
+DECLARE l public.bank_lines%ROWTYPE; w record; v_left numeric; v_inv uuid; v_matches int; n int := 0; skipped int := 0; waiting int := 0;
+BEGIN
+  FOR w IN
+    SELECT DISTINCT invoice_id FROM public.bank_waiting_payments wp
+     JOIN public.invoices i ON i.id = wp.invoice_id
+     WHERE wp.status = 'waiting'
+       AND COALESCE(i.status, 'draft') NOT IN ('draft', 'void', 'cancelled')
+       AND (p_company IS NULL OR wp.company_id = p_company)
+  LOOP
+    waiting := waiting + public.allocate_waiting_bank_payments(w.invoice_id);
+  END LOOP;
+
+  FOR l IN
+    SELECT * FROM public.bank_lines
+     WHERE status = 'new'
+       AND (p_company IS NULL OR company_id = p_company)
+     ORDER BY txn_date
+  LOOP
+    v_left := public._bank_line_remaining(l);
+    IF v_left <= 0.005 THEN CONTINUE; END IF;
+    IF l.amount < 0 THEN
+      -- Spends stay visible. Match only an existing expense of the same amount, and only when that match is unique.
+      SELECT count(*) INTO v_matches
+        FROM public.expenses e
+       WHERE e.company_id = l.company_id AND e.status = 'active'
+         AND ABS(e.amount_incl + l.amount) < 0.01
+         AND NOT EXISTS (SELECT 1 FROM public.bank_lines b WHERE b.matched_expense_id = e.id);
+      IF v_matches <> 1 THEN skipped := skipped + 1; CONTINUE; END IF;
+      SELECT e.id INTO v_inv
+        FROM public.expenses e
+       WHERE e.company_id = l.company_id AND e.status = 'active'
+         AND ABS(e.amount_incl + l.amount) < 0.01
+         AND NOT EXISTS (SELECT 1 FROM public.bank_lines b WHERE b.matched_expense_id = e.id)
+       LIMIT 1;
+      PERFORM public.confirm_bank_line(l.id, 'expense', v_inv, NULL, true, 'bank_allocate_tick', NULL);
+      n := n + 1;
+      CONTINUE;
+    END IF;
+    SELECT count(*) INTO v_matches
+      FROM public.invoices i
+     WHERE i.company_id = l.company_id
+       AND COALESCE(i.status, 'draft') NOT IN ('draft', 'void', 'cancelled', 'paid')
+       AND ABS(ROUND(COALESCE(i.grand_total, 0)
+             - COALESCE((SELECT SUM(p.amount) FROM public.payments p WHERE p.invoice_id = i.id AND p.status IN ('paid','succeeded','completed')), 0)
+             - public.invoice_amount_credited(i.id), 2) - v_left) < 0.01;
+    IF v_matches <> 1 THEN
+      skipped := skipped + 1;
+      CONTINUE;
+    END IF;
+    SELECT i.id INTO v_inv
+      FROM public.invoices i
+     WHERE i.company_id = l.company_id
+       AND COALESCE(i.status, 'draft') NOT IN ('draft', 'void', 'cancelled', 'paid')
+       AND ABS(ROUND(COALESCE(i.grand_total, 0)
+             - COALESCE((SELECT SUM(p.amount) FROM public.payments p WHERE p.invoice_id = i.id AND p.status IN ('paid','succeeded','completed')), 0)
+             - public.invoice_amount_credited(i.id), 2) - v_left) < 0.01
+     LIMIT 1;
+    PERFORM public.confirm_bank_line(l.id, 'invoice', v_inv, NULL, true, 'bank_allocate_tick', v_left);
+    n := n + 1;
+  END LOOP;
+  RETURN jsonb_build_object('allocated', n, 'waiting_allocated', waiting, 'left_unmatched', skipped);
+END $function$;
+
+REVOKE ALL ON FUNCTION public.queue_waiting_bank_payment(uuid, numeric, date, text, uuid) FROM public, anon;
+REVOKE ALL ON FUNCTION public.allocate_waiting_bank_payments(uuid) FROM public, anon;
+REVOKE ALL ON FUNCTION public.unallocated_bank_movements(uuid) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.queue_waiting_bank_payment(uuid, numeric, date, text, uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.allocate_waiting_bank_payments(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.unallocated_bank_movements(uuid) TO authenticated;
+
 -- Proposed schedule, not applied to production by this draft: every 15 minutes, every day, including nights and weekends.
 -- SELECT cron.schedule('bank-allocate-tick', '*/15 * * * *', 'SELECT public.bank_allocate_tick()');

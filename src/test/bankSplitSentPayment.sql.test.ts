@@ -47,31 +47,28 @@ describe("bank payment on an invoice marked sent after the money arrived", () =>
     await db.exec(readFileSync("supabase/migrations/20261220213000_bank_split_sent_invoice_payment.sql", "utf8"));
   });
 
-  it("refuses the payment while the invoice is still a draft", async () => {
+  it("refuses to book the payment while the invoice is still a draft, and keeps it waiting", async () => {
     await expect(db.query(`SELECT public.walda_record_payment('${INV}', 10728.59, 'eft', 'Cape 2 Dec', DATE '2026-12-02', '${LINE}')`))
       .rejects.toThrow(/draft/i);
-  });
-
-  it("the daily tick leaves a combined receipt unmatched instead of booking the full claim", async () => {
-    await db.exec(`UPDATE public.invoices SET status = 'sent' WHERE id = '${INV}'`);
-    const tick = await db.query<{ bank_allocate_tick: { allocated: number } }>(`SELECT public.bank_allocate_tick('${CT}')`);
-    expect(Number((tick.rows[0].bank_allocate_tick as any).allocated)).toBe(0);
+    await db.query(`SELECT public.queue_waiting_bank_payment('${INV}', 10728.59, DATE '2026-12-02', 'Cape 2 Dec', '${LINE}')`);
+    const waiting = await db.query<{ n: string }>(`SELECT count(*)::text AS n FROM public.bank_waiting_payments WHERE invoice_id = '${INV}' AND status = 'waiting'`);
+    expect(waiting.rows[0].n).toBe("1");
     const paid = await db.query<{ n: string }>(`SELECT count(*)::text AS n FROM public.payments WHERE invoice_id = '${INV}'`);
     expect(paid.rows[0].n).toBe("0");
   });
 
-  it("after mark-as-sent, books the retention slice and leaves the rest of the bank line open", async () => {
+  it("books the waiting payment when the draft is marked sent", async () => {
     await db.exec(`UPDATE public.invoices SET status = 'sent' WHERE id = '${INV}'`);
-    const booked = await db.query<{ walda_record_payment: { amount: number } }>(
-      `SELECT public.walda_record_payment('${INV}', 10728.59, 'eft', 'Cape 2 Dec', DATE '2026-12-02', '${LINE}')`,
-    );
-    expect(Number((booked.rows[0].walda_record_payment as any).amount)).toBeCloseTo(10728.59, 2);
-    const line = await db.query<{ status: string; allocated_amount: string }>(`SELECT status, allocated_amount FROM public.bank_lines WHERE id = '${LINE}'`);
-    expect(line.rows[0].status).toBe("new");
-    expect(Number(line.rows[0].allocated_amount)).toBeCloseTo(10728.59, 2);
     const paid = await db.query<{ amount: string }>(`SELECT amount FROM public.payments WHERE invoice_id = '${INV}' AND status = 'paid'`);
     expect(Number(paid.rows[0].amount)).toBeCloseTo(10728.59, 2);
-    const left = await db.query<{ n: string }>(`SELECT (11920.66 - 10728.59)::text AS n`);
-    expect(Number(left.rows[0].n)).toBeCloseTo(1192.07, 2);
+    const waiting = await db.query<{ status: string }>(`SELECT status FROM public.bank_waiting_payments WHERE invoice_id = '${INV}'`);
+    expect(waiting.rows[0].status).toBe("allocated");
+  });
+
+  it("the daily tick leaves a combined receipt unmatched instead of booking the full claim", async () => {
+    const tick = await db.query<{ bank_allocate_tick: { allocated: number } }>(`SELECT public.bank_allocate_tick('${CT}')`);
+    expect(Number((tick.rows[0].bank_allocate_tick as any).allocated)).toBe(0);
+    const line = await db.query<{ status: string }>(`SELECT status FROM public.bank_lines WHERE id = '${LINE}'`);
+    expect(line.rows[0].status).toBe("new");
   });
 });

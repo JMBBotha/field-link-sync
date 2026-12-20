@@ -160,7 +160,7 @@ export default function AdminBankPage() {
       <div className="flex flex-wrap items-center gap-2">
         {(["new", "matched", "ignored"] as const).map((f) => (
           <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)} data-testid={`bank-filter-${f}`}>
-            {f === "new" ? "To match" : f === "matched" ? "Matched" : "Ignored"} ({counts[f]})
+            {f === "new" ? "Unallocated" : f === "matched" ? "Matched" : "Ignored"} ({counts[f]})
           </Button>
         ))}
         <div className="relative min-w-[160px] flex-1"><Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-9 pl-8" /></div>
@@ -217,7 +217,7 @@ export default function AdminBankPage() {
                 </li>
               );
             })}
-            {shown.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">{filter === "new" ? "Nothing to match. Upload an FNB CSV or PDF statement to start." : "None."}</li>}
+            {shown.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">{filter === "new" ? "No unallocated payments or spends. A line stays here until it is allocated. A payment waiting on a draft is booked when that invoice is marked sent." : "None."}</li>}
           </ul>
         )}
       </CardContent></Card>
