@@ -16,7 +16,12 @@ import { parseFnbPdf, PdfPasswordError } from "@/lib/fnbPdf";
 
 type Parsed = Omit<ParseResult, "format"> & { format: ParseResult["format"] | "pdf"; name: string; balanceOk?: boolean; balanceProblems?: string[]; opening?: number | null; closing?: number | null };
 
-interface Line { id: string; txn_date: string; amount: number; allocated_amount?: number | null; description: string | null; reference: string | null; status: "new" | "matched" | "ignored"; matched_payment_id: string | null; matched_expense_id: string | null; created_record: boolean; account_label: string; note: string | null; unmatched_reason?: string | null }
+interface Line { id: string; txn_date: string; amount: number; allocated_amount?: number | null; description: string | null; reference: string | null; status: "new" | "matched" | "ignored"; matched_payment_id: string | null; matched_expense_id: string | null; matched_credit_invoice_id?: string | null; matched_credit_amount?: number | null; created_record: boolean; account_label: string; note: string | null; unmatched_reason?: string | null }
+const allocationNote = (l: Line) => {
+  const note = (l.note || "").trim();
+  if (!note || note === "fnb_alert") return null;
+  return note;
+};
 interface Sugg { kind: "invoice" | "payment" | "expense"; target: string; label: string | null; who: string | null; amount: number; dt: string | null; score: number }
 interface ReviewAlert { id: string; alert_key: string; subject: string | null; reason: string; account_ref: string | null; received_at: string | null }
 const lineLeft = (l: Line) => Math.round(((Number(l.amount) || 0) - (Number(l.allocated_amount) || 0)) * 100) / 100;
@@ -238,6 +243,7 @@ export default function AdminBankPage() {
                       <div className="truncate font-medium">{l.description || "—"}</div>
                       <div className="truncate text-xs text-muted-foreground">{l.txn_date}{l.reference ? ` · ${l.reference}` : ""} · {l.account_label}</div>
                       {l.status === "new" && l.unmatched_reason && <div className="text-xs text-amber-700 dark:text-amber-300" data-testid="bank-unmatched-reason">{l.unmatched_reason}</div>}
+                      {l.status === "matched" && allocationNote(l) && <div className="text-xs text-muted-foreground" data-testid="bank-allocation-note">{allocationNote(l)}</div>}
                     </div>
                     <div className={`whitespace-nowrap font-semibold ${l.amount > 0 ? "text-emerald-600 dark:text-emerald-300" : ""}`}>{l.amount > 0 ? "+" : "−"}{formatRand(Math.abs(Number(l.amount)))}{l.amount > 0 && lineLeft(l) + 0.005 < Number(l.amount) ? ` · ${formatRand(lineLeft(l))} left` : ""}</div>
                   </div>
@@ -248,7 +254,7 @@ export default function AdminBankPage() {
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary">{l.status === "ignored" ? "Ignored" : l.matched_payment_id ? (l.created_record ? "Payment recorded" : "Linked to payment") : l.created_record ? "Expense created" : "Linked to expense"}</Badge>
+                      <Badge variant="secondary">{l.status === "ignored" ? "Ignored" : l.matched_payment_id ? (l.created_record ? "Payment recorded" : l.matched_credit_invoice_id ? "Linked to payment and credit" : "Linked to payment") : l.created_record ? "Expense created" : "Linked to expense"}</Badge>
                       <Button size="sm" variant="ghost" onClick={() => undo(l)} disabled={busy === l.id}><Undo2 className="mr-1 h-4 w-4" />Undo</Button>
                     </div>
                   )}
