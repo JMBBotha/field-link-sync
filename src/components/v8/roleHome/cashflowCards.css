@@ -47,6 +47,8 @@
 .cf-legend-inline { display: inline-flex; gap: 10px; font-size: 12px; font-weight: 600; color: #3d5a72; }
 .cf-legend-inline > span { display: inline-flex; align-items: center; gap: 5px; }
 .cf-bar-row { margin-top: 8px; }
+.cf-bar-open, .cf-donut-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.cf-donut-open { width: auto; }
 .cf-bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #1d3a54; }
 .cf-bar-head b { font-weight: 700; white-space: nowrap; color: #0F1A24; }
 .cf-bar-track { margin-top: 4px; height: 14px; border-radius: 999px; background: rgba(140, 160, 180, .22); overflow: hidden; }

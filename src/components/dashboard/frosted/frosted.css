@@ -209,6 +209,11 @@
 .fd-mini { display: grid; gap: 10px; margin-top: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fd-mini.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fd-mt { background: #EDF0F4; border: 1px solid rgba(255,255,255,.8); border-radius: 18px; padding: 10px 12px; box-shadow: inset 0 1px 0 #fff; min-width: 0; }
+a.fd-mt, a.fd-chart-open, a.fd-goal-open, a.fd-live-link { color: inherit; text-decoration: none; }
+a.fd-mt { display: block; }
+a.fd-chart-open, a.fd-goal-open { display: block; }
+.fd-row2 .home-card-peek-anchor, .fd-mini .home-card-peek-anchor { height: 100%; }
+.fd-row2 .fd-kpi { width: 100%; }
 .fd-mt span { display: block; font-size: 11.5px; color: #4F5D6B; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fd-mt b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.02em; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fd-mini.three .fd-mt span { white-space: normal; line-height: 1.25; min-height: 1.25em; }
