@@ -18,9 +18,28 @@ import {
 } from "@/lib/frostedDashboard";
 import { useFrostedData, useSaveRevenueGoal } from "./useFrostedData";
 import { cn } from "@/lib/utils";
-import { simpleBreakdown } from "@/lib/homeCardBreakdown";
+import { simpleBreakdown, type HomeCardBreakdown } from "@/lib/homeCardBreakdown";
 import { HomeCardPeek } from "@/components/v8/roleHome/HomeCardPeek";
+import { HomeSourceSheet } from "@/components/v8/roleHome/HomeSourceSheet";
+import type { DashPayment, DashQuote } from "@/lib/frostedDashboard";
 import "./frosted.css";
+
+export interface FrostedPreview {
+  payments: DashPayment[];
+  quotes: DashQuote[];
+  activeJobs: number | null;
+  goal: number | null;
+  owedTotal?: number | null;
+  owedLines?: { id: string; label: string; amountLabel: string; href: string }[];
+}
+
+interface FrostedOpen {
+  title: string;
+  breakdown: HomeCardBreakdown;
+  href: string;
+  action: string;
+  lines: { id: string; label: string; value: string; href: string }[];
+}
 
 type Mode = "revenue" | "quotes";
 type Range = 3 | 6 | 12;
@@ -157,14 +176,20 @@ function GoalEditor({ goal, canEdit, onSave, children, align = "end" }: { goal: 
  * Every figure is real: settled payments, quotes sent and accepted, unpaid invoices and the saved goal. A trend pill or
  * the target line only shows when there is something real to compare with.
  */
-export default function FrostedDashboard({ showMapLink }: { showMapLink?: boolean }) {
+export default function FrostedDashboard({ showMapLink, preview }: { showMapLink?: boolean; preview?: FrostedPreview }) {
   const navigate = useNavigate();
   const identity = useSignedInIdentity();
   const { isAdmin } = useRole();
-  const { companyId, money, goal: goalQ } = useFrostedData();
-  const saveGoal = useSaveRevenueGoal(companyId);
-  const figures = useAdminHomeFigures(companyId);
-  const counts = countsFor(companyId, figures.source);
+  const live = useFrostedData();
+  const companyId = preview ? "preview" : live.companyId;
+  const money = preview
+    ? { data: { payments: preview.payments, quotes: preview.quotes, activeJobs: preview.activeJobs }, isLoading: false, isError: false }
+    : live.money;
+  const goalQ = preview ? { data: { id: "preview", raw: {}, goal: preview.goal } } : live.goal;
+  const saveGoal = useSaveRevenueGoal(preview ? null : companyId);
+  const figures = useAdminHomeFigures(preview ? null : companyId);
+  const counts = countsFor(preview ? null : companyId, figures.source);
+  const [sheet, setSheet] = useState<FrostedOpen | null>(null);
   const newLeads = useNewUncontactedLeads();
   const { summary: due } = useInvoiceDue();
   const [mode, setMode] = useState<Mode>("revenue");
@@ -207,7 +232,8 @@ export default function FrostedDashboard({ showMapLink }: { showMapLink?: boolea
   }, [money.data, mode, range, today]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pace = goalPace(f?.revenueMonth ?? 0, goal, now);
-  const outstanding = counts ? counts.owed.total : null;
+  const outstanding = preview ? (preview.owedTotal ?? null) : (counts ? counts.owed.total : null);
+  const owedLines = preview?.owedLines || (counts?.owed.lines || []).map((line) => ({ id: line.id, label: line.label, amountLabel: formatRandWhole(line.amount), href: line.href }));
   const attention = (newLeads.isLoading ? 0 : newLeads.count) + (counts?.waiting.count || 0) + (due.overdue.count || 0);
   const dateLine = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Johannesburg" });
   const loading = money.isLoading;
@@ -223,6 +249,8 @@ export default function FrostedDashboard({ showMapLink }: { showMapLink?: boolea
   const quotesHref = "/admin/quotes?type=estimate";
   const unpaidHref = "/admin/invoices?state=unpaid";
   const jobsHref = "/admin/jobs";
+  const monthPayments = (money.data?.payments || []).filter((row) => (row.payment_date || "").slice(0, 7) === monthKey);
+  const openSheet = (next: FrostedOpen) => setSheet(next);
 
   return (
     <div className="fd-dash" data-testid="fd-dashboard">
@@ -277,23 +305,35 @@ export default function FrostedDashboard({ showMapLink }: { showMapLink?: boolea
               { label: `Last ${range} months`, value: randCompact(f.curSum) },
               ...f.keys.map((key, i) => ({ label: monthLabel(key), value: randCompact(f.cur[i] || 0) })),
             ])}>
-              <Link to={mode === "revenue" ? paidMonthHref : acceptedHref} className="fd-chart-open" data-testid="fd-chart-open">
+              <Link to={mode === "revenue" ? paidMonthHref : acceptedHref} className="fd-chart-open" data-testid="fd-chart-open" onClick={(event) => {
+                event.preventDefault();
+                openSheet({
+                  title: mode === "revenue" ? "Revenue" : "Accepted quotes",
+                  breakdown: simpleBreakdown(mode === "revenue" ? "Revenue" : "Accepted quotes", [
+                    { label: `Last ${range} months`, value: randCompact(f.curSum) },
+                    ...f.keys.map((key, i) => ({ label: monthLabel(key), value: randCompact(f.cur[i] || 0) })),
+                  ]),
+                  href: mode === "revenue" ? paidMonthHref : acceptedHref,
+                  action: "Open the list",
+                  lines: monthPayments.map((row, i) => ({ id: `pay-${i}`, label: row.payment_date || "Payment", value: formatRandWhole(Number(row.amount) || 0), href: paidMonthHref })),
+                });
+              }}>
                 <AreaChart keys={f.keys} values={f.cur} target={mode === "revenue" ? goal : null} height={220} />
               </Link>
             </HomeCardPeek>
           ) : <div className="fd-chart fd-chart-wait" style={{ height: 220 }}>{loading ? "Loading…" : "No figures"}</div>}
           <div className="fd-mini four">
             <HomeCardPeek breakdown={simpleBreakdown("Revenue", [{ label: `Last ${range} months`, value: fig(f?.rangeRevenue) }, { label: "Settled payments, incl. VAT" }])}>
-              <Link to={paidMonthHref} className="fd-mt" data-testid="fd-mini-revenue"><span>Revenue</span><b>{fig(f?.rangeRevenue)}</b></Link>
+              <Link to={paidMonthHref} className="fd-mt" data-testid="fd-mini-revenue" onClick={(event) => { event.preventDefault(); openSheet({ title: "Revenue", breakdown: simpleBreakdown("Revenue", [{ label: `Last ${range} months`, value: fig(f?.rangeRevenue) }, { label: "Settled payments, incl. VAT" }]), href: paidMonthHref, action: "Open paid invoices", lines: monthPayments.map((row, i) => ({ id: `rev-${i}`, label: row.payment_date || "Payment", value: formatRandWhole(Number(row.amount) || 0), href: paidMonthHref })) }); }}><span>Revenue</span><b>{fig(f?.rangeRevenue)}</b></Link>
             </HomeCardPeek>
             <HomeCardPeek breakdown={simpleBreakdown("Accepted Quotes", [{ label: `Last ${range} months`, value: f ? String(f.rangeAccepted) : dash }, { label: "Quotes accepted in this range" }])}>
-              <Link to={acceptedHref} className="fd-mt" data-testid="fd-mini-accepted"><span>Accepted Quotes</span><b>{f ? f.rangeAccepted : dash}</b></Link>
+              <Link to={acceptedHref} className="fd-mt" data-testid="fd-mini-accepted" onClick={(event) => { event.preventDefault(); openSheet({ title: "Accepted Quotes", breakdown: simpleBreakdown("Accepted Quotes", [{ label: `Last ${range} months`, value: f ? String(f.rangeAccepted) : dash }, { label: "Quotes accepted in this range" }]), href: acceptedHref, action: "Open accepted quotes", lines: [] }); }}><span>Accepted Quotes</span><b>{f ? f.rangeAccepted : dash}</b></Link>
             </HomeCardPeek>
             <HomeCardPeek breakdown={simpleBreakdown("Avg Quote", [{ label: `Last ${range} months`, value: fig(f?.rangeAvg) }, { label: "Average of quotes sent, incl. VAT" }])}>
-              <Link to={quotesHref} className="fd-mt" data-testid="fd-mini-avg"><span>Avg Quote</span><b>{fig(f?.rangeAvg)}</b></Link>
+              <Link to={quotesHref} className="fd-mt" data-testid="fd-mini-avg" onClick={(event) => { event.preventDefault(); openSheet({ title: "Avg Quote", breakdown: simpleBreakdown("Avg Quote", [{ label: `Last ${range} months`, value: fig(f?.rangeAvg) }, { label: "Average of quotes sent, incl. VAT" }]), href: quotesHref, action: "Open quotes", lines: [] }); }}><span>Avg Quote</span><b>{fig(f?.rangeAvg)}</b></Link>
             </HomeCardPeek>
             <HomeCardPeek breakdown={simpleBreakdown("Outstanding", [{ label: "Unpaid invoices", value: fig(outstanding) }, { label: "Balance still owing after payments and credit notes" }])}>
-              <Link to={unpaidHref} className="fd-mt" data-testid="fd-mini-outstanding"><span>Outstanding</span><b>{fig(outstanding)}</b></Link>
+              <Link to={unpaidHref} className="fd-mt" data-testid="fd-mini-outstanding" onClick={(event) => { event.preventDefault(); openSheet({ title: "Outstanding", breakdown: simpleBreakdown("Outstanding", [{ label: "Unpaid invoices", value: fig(outstanding) }, { label: "Balance still owing after payments and credit notes" }]), href: unpaidHref, action: "Open unpaid invoices", lines: owedLines.map((line) => ({ id: line.id, label: line.label, value: line.amountLabel, href: line.href })) }); }}><span>Outstanding</span><b>{fig(outstanding)}</b></Link>
             </HomeCardPeek>
           </div>
         </section>
@@ -347,7 +387,7 @@ export default function FrostedDashboard({ showMapLink }: { showMapLink?: boolea
 
       <div className="fd-row2">
         <HomeCardPeek breakdown={simpleBreakdown("Revenue this month", [{ label: "Money received", value: fig(f?.revenueMonth) }, { label: "Month to date, settled payments" }])}>
-          <button type="button" className="fd-card fd-kpi" onClick={() => navigate(paidMonthHref)} data-testid="fd-kpi-revenue">
+          <button type="button" className="fd-card fd-kpi" onClick={() => openSheet({ title: "Revenue this month", breakdown: simpleBreakdown("Revenue this month", [{ label: "Money received", value: fig(f?.revenueMonth) }, { label: "Month to date, settled payments" }]), href: paidMonthHref, action: "Open paid invoices", lines: monthPayments.map((row, i) => ({ id: `kpi-rev-${i}`, label: row.payment_date || "Payment", value: formatRandWhole(Number(row.amount) || 0), href: paidMonthHref })) })} data-testid="fd-kpi-revenue">
             <div className="fd-kpi-top"><span className="fd-ib t-blue"><Banknote className="h-[18px] w-[18px]" aria-hidden="true" /></span><Delta v={f?.revenueDelta ?? null} /></div>
             <div className="fd-kpi-fig">{fig(f?.revenueMonth)}</div>
             <div className="fd-kpi-lab">Revenue this month</div>
@@ -355,7 +395,7 @@ export default function FrostedDashboard({ showMapLink }: { showMapLink?: boolea
           </button>
         </HomeCardPeek>
         <HomeCardPeek breakdown={simpleBreakdown("Accepted quotes", [{ label: "This month", value: f ? String(f.accM.count) : dash }, { label: "Value", value: f ? formatRandWhole(f.accM.value) : dash }, { label: "Sent this month", value: f ? String(f.sentM.count) : dash }])}>
-          <button type="button" className="fd-card fd-kpi" onClick={() => navigate(acceptedHref)} data-testid="fd-kpi-accepted">
+          <button type="button" className="fd-card fd-kpi" onClick={() => openSheet({ title: "Accepted quotes", breakdown: simpleBreakdown("Accepted quotes", [{ label: "This month", value: f ? String(f.accM.count) : dash }, { label: "Value", value: f ? formatRandWhole(f.accM.value) : dash }, { label: "Sent this month", value: f ? String(f.sentM.count) : dash }]), href: acceptedHref, action: "Open accepted quotes", lines: [] })} data-testid="fd-kpi-accepted">
             <div className="fd-kpi-top"><span className="fd-ib t-orange"><ClipboardCheck className="h-[18px] w-[18px]" aria-hidden="true" /></span><Delta v={f?.accDelta ?? null} /></div>
             <div className="fd-kpi-fig">{f ? f.accM.count : dash}</div>
             <div className="fd-kpi-lab">Accepted quotes</div>
@@ -363,7 +403,7 @@ export default function FrostedDashboard({ showMapLink }: { showMapLink?: boolea
           </button>
         </HomeCardPeek>
         <HomeCardPeek breakdown={simpleBreakdown("Avg quote value", [{ label: "Average", value: fig(f?.sentM.avg) }, { label: "Quotes sent this month", value: f ? String(f.sentM.count) : dash }, { label: "Incl. VAT" }])}>
-          <button type="button" className="fd-card fd-kpi" onClick={() => navigate(quotesHref)} data-testid="fd-kpi-avg">
+          <button type="button" className="fd-card fd-kpi" onClick={() => openSheet({ title: "Avg quote value", breakdown: simpleBreakdown("Avg quote value", [{ label: "Average", value: fig(f?.sentM.avg) }, { label: "Quotes sent this month", value: f ? String(f.sentM.count) : dash }, { label: "Incl. VAT" }]), href: quotesHref, action: "Open quotes", lines: [] })} data-testid="fd-kpi-avg">
             <div className="fd-kpi-top"><span className="fd-ib t-green"><Tag className="h-[18px] w-[18px]" aria-hidden="true" /></span><Delta v={f?.avgDelta ?? null} /></div>
             <div className="fd-kpi-fig">{fig(f?.sentM.avg)}</div>
             <div className="fd-kpi-lab">Avg quote value</div>
@@ -371,7 +411,7 @@ export default function FrostedDashboard({ showMapLink }: { showMapLink?: boolea
           </button>
         </HomeCardPeek>
         <HomeCardPeek breakdown={simpleBreakdown("Quote conversion", [{ label: "Last 90 days", value: f?.conv != null ? `${f.conv}%` : dash }, { label: "Accepted ÷ quotes sent" }])}>
-          <button type="button" className="fd-card fd-kpi" onClick={() => navigate("/admin/quotes?type=estimate&period=90d")} data-testid="fd-kpi-conversion">
+          <button type="button" className="fd-card fd-kpi" onClick={() => openSheet({ title: "Quote conversion", breakdown: simpleBreakdown("Quote conversion", [{ label: "Last 90 days", value: f?.conv != null ? `${f.conv}%` : dash }, { label: "Accepted ÷ quotes sent" }]), href: "/admin/quotes?type=estimate&period=90d", action: "Open quotes", lines: [] })} data-testid="fd-kpi-conversion">
             <div className="fd-kpi-top"><span className="fd-ib t-yellow"><Percent className="h-[18px] w-[18px]" aria-hidden="true" /></span>{f?.convDelta != null && <span className={cn("fd-delta", f.convDelta >= 0 ? "up" : "dn")} title="Points up or down on the 90 days before">{f.convDelta >= 0 ? <ArrowUpRight className="h-3 w-3" aria-hidden="true" /> : <ArrowDownRight className="h-3 w-3" aria-hidden="true" />}{Math.abs(f.convDelta)} pts</span>}</div>
             <div className="fd-kpi-fig">{f?.conv != null ? `${f.conv}%` : dash}</div>
             <div className="fd-kpi-lab">Quote conversion</div>
@@ -379,6 +419,21 @@ export default function FrostedDashboard({ showMapLink }: { showMapLink?: boolea
           </button>
         </HomeCardPeek>
       </div>
+      {sheet && (
+        <HomeSourceSheet title={sheet.title} breakdown={sheet.breakdown} href={sheet.href} action={sheet.action} onClose={() => setSheet(null)}>
+          <ul className="yard-lines" data-testid="fd-source-lines">
+            {sheet.lines.map((line) => (
+              <li key={line.id}>
+                <Link to={line.href} data-testid={`fd-source-line-${line.id}`}>
+                  <span>{line.label}</span>
+                  <b>{line.value}</b>
+                </Link>
+              </li>
+            ))}
+            {sheet.lines.length === 0 && <li className="rh-muted">Nothing in this figure.</li>}
+          </ul>
+        </HomeSourceSheet>
+      )}
     </div>
   );
 }

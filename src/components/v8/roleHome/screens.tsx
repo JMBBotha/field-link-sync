@@ -19,6 +19,7 @@ import { HomeKpiStrip } from "./HomeKpiStrip";
 import { homeDaySummary, type HomeKpi } from "@/lib/homeKpis";
 import { expectedMoneyBreakdown, openLeadsBreakdown, simpleBreakdown, stockBreakdown } from "@/lib/homeCardBreakdown";
 import { HomeCardPeek } from "./HomeCardPeek";
+import { HomeSourceSheet } from "./HomeSourceSheet";
 
 const quietLink = { color: "inherit", textDecoration: "none" } as const;
 
@@ -503,6 +504,7 @@ export function AdminHomeScreen({
 }) {
   const jobsKpi = kpis?.find((k) => k.key === "jobs");
   const stripKpis = kpis?.filter((k) => k.key !== "jobs") ?? [];
+  const [jobsOpen, setJobsOpen] = useState(false);
   return (
     <div data-testid="role-admin-home" className="home-fit">
       {!hideGreeting && <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} summary={kpis ? homeDaySummary(kpis) : undefined} />}
@@ -526,7 +528,7 @@ export function AdminHomeScreen({
           </div>
           {jobsKpi && (
             <HomeCardPeek breakdown={simpleBreakdown("Jobs being done today", [{ label: "Today", value: jobsKpi.value }, { label: jobsKpi.sub }, ...crew.slice(0, 5).map((c) => ({ label: `${c.who} · ${c.type}`, value: c.client }))])}>
-              <Link to={jobsKpi.href} className="home-jobs-today-figure home-card-open" data-testid="jobs-today-figure" style={quietLink}>
+              <Link to={jobsKpi.href} className="home-jobs-today-figure home-card-open" data-testid="jobs-today-figure" style={quietLink} onClick={(event) => { event.preventDefault(); setJobsOpen(true); }}>
                 <b>{jobsKpi.value}</b>
                 <span className="rh-muted">{jobsKpi.sub}</span>
               </Link>
@@ -603,6 +605,22 @@ export function AdminHomeScreen({
       </div>
       {model && <YardWork model={model} yardPageHref={ADMIN_HOME_ROUTES.yard} hideSalesLeads={hideJobsBeingDone} />}
       {model && <FollowOnLists model={model} hideJobsBeingDone={hideJobsBeingDone} />}
+      {jobsOpen && jobsKpi && (
+        <HomeSourceSheet
+          title="Jobs being done today"
+          breakdown={simpleBreakdown("Jobs being done today", [{ label: "Today", value: jobsKpi.value }, { label: jobsKpi.sub }, ...crew.map((c) => ({ label: `${c.who} · ${c.type}`, value: c.client }))])}
+          href={jobsKpi.href}
+          action="Open today's jobs"
+          onClose={() => setJobsOpen(false)}
+        >
+          <ul className="yard-lines">
+            {crew.map((c) => (
+              <li key={c.id}><Link to={c.href}><span>{c.who} · {c.type}</span><b>{c.client}</b></Link></li>
+            ))}
+            {crew.length === 0 && <li className="rh-muted">Nothing booked today.</li>}
+          </ul>
+        </HomeSourceSheet>
+      )}
     </div>
   );
 }

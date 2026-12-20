@@ -8,10 +8,10 @@ function canHover(): boolean {
   return window.matchMedia("(hover: hover)").matches;
 }
 
-export function HomeCardPeekBody({ breakdown }: { breakdown: HomeCardBreakdown }) {
+export function HomeCardPeekBody({ breakdown, hideTitle = false }: { breakdown: HomeCardBreakdown; hideTitle?: boolean }) {
   return (
     <div className="home-card-peek" data-testid="home-card-peek">
-      <b className="home-card-peek-title">{breakdown.title}</b>
+      {!hideTitle && <b className="home-card-peek-title">{breakdown.title}</b>}
       <ul>
         {breakdown.lines.map((line, i) => (
           <li key={`${line.label}-${i}`} className={line.value ? undefined : "is-note"}>

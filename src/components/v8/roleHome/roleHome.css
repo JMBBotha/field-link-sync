@@ -123,9 +123,20 @@ a.home-jobs-today-figure.home-card-open { display: flex; width: auto; }
 .home-card-peek ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .home-card-peek li { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 12px; line-height: 1.35; color: #1d3a54; }
 .home-card-peek li span { min-width: 0; }
-.home-card-peek li b { font-weight: 700; text-align: right; flex-shrink: 0; max-width: 55%; }
+.home-card-peek li b { font-weight: 700; text-align: right; flex-shrink: 0; max-width: 62%; white-space: normal; }
 .home-card-peek li.is-note { display: block; color: #4e6d86; }
 .home-card-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; text-decoration: none; }
+.home-source-sheet { position: fixed; inset: 0; z-index: 90; }
+.home-source-sheet-dim { position: absolute; inset: 0; border: 0; background: rgba(15, 27, 42, .45); }
+.home-source-sheet-panel { position: absolute; inset: 8vh 0 0; overflow: auto; padding: 14px 16px 24px; border-radius: 18px 18px 0 0; background: #fff; color: #0F1B2A; box-shadow: 0 -8px 24px rgba(0,0,0,.18); }
+.home-source-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.home-source-sheet-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
+.home-source-sheet-head button { border: 1px solid #E3E8EF; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; }
+.home-source-sheet-go { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; border-radius: 10px; background: #C2410C; color: #fff; font-weight: 700; text-decoration: none; }
+.home-source-sheet .yard-panel { margin-top: 8px; padding-top: 0; border-top: 0; }
+.home-source-sheet .yard-panel-head { display: none; }
+.dark .home-source-sheet-panel { background: #122033; color: #f2f7fc; }
+.dark .home-source-sheet-head button { background: transparent; border-color: rgba(255,255,255,.2); color: #f2f7fc; }
 .dark .home-card-peek-title, .dark .home-card-peek li { color: #f2f7fc; }
 .open-lead-tools { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .open-lead-quick { display: none; }

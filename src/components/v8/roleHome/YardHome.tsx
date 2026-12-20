@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import brandedVan from "@/assets/branded-van.png";
 import type { YardHomeModel, YardMoneyTile, YardStage, YardStageView } from "@/lib/yardView";
 import { homeMoneyFigures, type HomeMoneyFigure, type HomeMoneyLine } from "@/lib/homeMoneyList";
-import { stageBreakdown } from "@/lib/homeCardBreakdown";
+import { comingInBreakdown, figureBreakdown, liabilitiesBarBreakdown, stageBreakdown } from "@/lib/homeCardBreakdown";
 import { HomeRowPeek } from "./HomeRowPeek";
 import { HomeCardPeek } from "./HomeCardPeek";
+import { HomeSourceSheet } from "./HomeSourceSheet";
 import { narrowHousePicture } from "@/lib/expectedMoneyHouses";
 import { filterLiabilityPicture } from "@/lib/liabilityLines";
 import { ADMIN_HOME_ROUTES } from "@/lib/roleHome";
@@ -163,24 +164,32 @@ export function YardMoneyStrip({
 }) {
   const figures = homeMoneyFigures(model);
   const [openKey, setOpenKey] = useState<string | null>(startPanel === "liabilities" ? "liabilities-all" : (startPanel ?? null));
-  useEffect(() => {
-    if (!openKey) return;
-    const panel = document.querySelector("[data-testid='yard-money-panel']");
-    if (panel && typeof panel.scrollIntoView === "function") panel.scrollIntoView({ block: "start" });
-  }, [openKey]);
   const [combined, setCombined] = useState(!!startCombined);
   const figure = figures.find((row) => row.key === openKey) || (openKey === "coming" ? comingFigure(model, figures) : null);
   const toggle = (key: string) => setOpenKey((cur) => (cur === key ? null : key));
+  const sheetTitle = openKey === "liabilities-all" ? "Liabilities" : figure?.label;
+  const sheetBreakdown = openKey === "coming"
+    ? comingInBreakdown(model)
+    : openKey === "liabilities-all"
+      ? liabilitiesBarBreakdown(model)
+      : figure ? { title: figure.label, lines: [
+        figure.amountLabel ? { label: "Total", value: figure.amountLines?.join(" · ") || figure.amountLabel } : null,
+        figure.explain ? { label: figure.explain } : null,
+      ].filter((line): line is { label: string; value?: string } => !!line) } : null;
   return (
     <>
       <div data-testid="yard-metrics">
         <CashflowCards model={model} figures={figures} openKey={openKey} onToggle={toggle} />
-        {openKey === "liabilities-all" && (
-          <Detail title="Liabilities" testId="yard-money-panel" onClose={() => setOpenKey(null)} href={model.liabilities.href} action="Open the list">
-            {model.liabilities.liabilities ? <LiabilityPanel picture={model.liabilities.liabilities} /> : <p className="rh-muted">{model.liabilities.dateLine}</p>}
-          </Detail>
+        {openKey && sheetTitle && (
+          <HomeSourceSheet title={sheetTitle} breakdown={sheetBreakdown} onClose={() => setOpenKey(null)}>
+            {openKey === "liabilities-all" && (
+              <Detail title="Liabilities" testId="yard-money-panel" onClose={() => setOpenKey(null)} href={model.liabilities.href} action="Open the list">
+                {model.liabilities.liabilities ? <LiabilityPanel picture={model.liabilities.liabilities} /> : <p className="rh-muted">{model.liabilities.dateLine}</p>}
+              </Detail>
+            )}
+            {figure && <MoneyPanel figure={figure} model={model} combined={combined} onCombined={setCombined} onClose={() => setOpenKey(null)} />}
+          </HomeSourceSheet>
         )}
-        {figure && <MoneyPanel figure={figure} model={model} combined={combined} onCombined={setCombined} onClose={() => setOpenKey(null)} />}
         {!hideExpectedAdd && <ExpectedMoneyBand
           picture={model.expected}
           invoices={invoices}
@@ -331,6 +340,7 @@ export function YardWork({ model, yardPageHref, hideSalesLeads = false }: { mode
             </div>
           </div>
           {stage && (
+            <HomeSourceSheet title={`${stage.count} ${stage.caption}`} breakdown={stageBreakdown(`${stage.count} ${stage.caption}`, stage.jobs)} href="/admin/schedule" action="Open the schedule" onClose={() => setStageKey(null)}>
             <Detail title={`${stage.count} ${stage.caption}`} testId="yard-stage-panel" onClose={() => setStageKey(null)} href="/admin/schedule" action="Open the schedule">
               <ul className="yard-lines">
                 {stage.jobs.map((job) => (
@@ -348,6 +358,7 @@ export function YardWork({ model, yardPageHref, hideSalesLeads = false }: { mode
                 {stage.jobs.length === 0 && <li className="rh-muted">Nothing in this bay.</li>}
               </ul>
             </Detail>
+            </HomeSourceSheet>
           )}
           {/* Frosted Home: the Sales leads strip repeated Open leads right below, with its per-client stage summaries. */}
           {!hideSalesLeads && (

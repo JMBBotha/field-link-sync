@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 const state = vi.hoisted(() => ({ goal: 450000 as number | null, payments: [] as unknown[], quotes: [] as unknown[] }));
@@ -35,6 +35,9 @@ describe("FrostedDashboard", () => {
     expect(screen.getByTestId("fd-kpi-revenue").textContent).toContain("R 90 000");
     expect(screen.getByTestId("fd-mini-revenue")).toHaveAttribute("href", `/admin/invoices?state=paid&period=${ym}`);
     expect(screen.getByTestId("fd-mini-outstanding")).toHaveAttribute("href", "/admin/invoices?state=unpaid");
+    fireEvent.click(screen.getByTestId("fd-mini-outstanding"));
+    expect(screen.getByTestId("home-source-sheet")).toHaveTextContent("Outstanding");
+    expect(screen.getByTestId("home-source-sheet-go")).toHaveAttribute("href", "/admin/invoices?state=unpaid");
     expect(screen.getByTestId("fd-mini-accepted")).toHaveAttribute("href", "/admin/quotes?status=accepted&type=estimate");
     expect(screen.getByTestId("fd-goal-pct").textContent).toBe("20%");
     expect(screen.getByTestId("fd-new-quote")).toBeTruthy();
