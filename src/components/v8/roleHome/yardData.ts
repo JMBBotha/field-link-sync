@@ -84,6 +84,13 @@ async function sweepDueOpenLeadArchives() {
   }
 }
 
+async function notifyDueOpenLeadFollowUps() {
+  const { error } = await db.rpc("open_lead_followup_notify");
+  if (error && !/open_lead_followup_notify|schema cache|could not find/i.test(String(error.message || ""))) {
+    console.warn("Open leads follow-up notice skipped", error.message);
+  }
+}
+
 type QuotePlaceRow = { id: string; project_house_id?: string | null; location_id?: string | null };
 
 /** Houses, sites, area names, and the first line names. A failed lookup leaves the quote list as it was. */
@@ -134,6 +141,7 @@ async function loadSales(companyId: string): Promise<{ leads: YardLead[]; quotes
   const jobCols = "id, quote_id, lead_id, invoice_id, status, company_id, created_at";
   const invCols = "id, quote_id, lead_id, status, archived_at";
   await sweepDueOpenLeadArchives();
+  await notifyDueOpenLeadFollowUps();
   const [quotesRes, leads, jobsByQuote, jobsByInvoice, invByQuote, invByLead] = await Promise.all([
     loadOpenQuotes(companyId),
     loadPendingLeads(companyId),

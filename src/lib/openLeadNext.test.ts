@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { archiveDateReached, dateInputToIso, dmyToIso, fmtOpenLeadDay, followupDue, openLeadMarks, plusDaysIso, sentAgoLabel, sentChannelLabel } from "@/lib/openLeadNext";
+import { archiveDateReached, dateInputToIso, dmyToIso, dueOpenLeadFollowUps, fmtOpenLeadDay, followUpDraft, followupDue, openLeadMarks, plusDaysIso, sentAgoLabel, sentChannelLabel } from "@/lib/openLeadNext";
 import type { OpenLeadRow } from "@/lib/yardView";
 
 const NOW = new Date("2026-12-20T10:00:00+02:00");
@@ -88,5 +88,20 @@ describe("open lead next steps", () => {
     expect(sentAgoLabel("2026-12-19T18:00:00+02:00", NOW)).toBe("Sent yesterday");
     expect(sentAgoLabel("2026-12-10T08:00:00+02:00", NOW)).toBe("Sent 10 days ago");
     expect(sentAgoLabel("2026-11-20T08:00:00+02:00", NOW)).toBe("Sent 30 days ago");
+  });
+
+  it("lists a due follow-up and drafts the email without sending it", () => {
+    const due = row({
+      id: "s",
+      customer: "Malona",
+      quoteRef: "Q-2026-0048",
+      docStatus: "sent",
+      sentAt: "2026-12-10T08:00:00+02:00",
+      followupAt: "2026-12-20T08:00:00+02:00",
+    });
+    const later = row({ id: "later", followupAt: "2026-12-27T08:00:00+02:00" });
+    expect(dueOpenLeadFollowUps([due, later], NOW).map((item) => item.id)).toEqual(["s"]);
+    expect(followUpDraft(due, NOW).body).toContain("Sent 10 days ago".replace("Sent", "sent"));
+    expect(followUpDraft(due, NOW).subject).toContain("Q-2026-0048");
   });
 });

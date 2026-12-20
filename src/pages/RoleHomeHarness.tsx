@@ -8,6 +8,7 @@ import { buildHomeRowDetail, homeRowSubtitle, type HomeRowSource } from "@/lib/h
 import { buildYardHome, type YardJob } from "@/lib/yardView";
 import RoleMapFrame from "@/components/v8/roleHome/RoleMapFrame";
 import { OpenLeadsCard } from "@/components/v8/roleHome/OpenLeadsCard";
+import { OpenLeadFollowUpTodo } from "@/components/v8/roleHome/OpenLeadFollowUpTodo";
 import { AdminHomeScreen, SalesHomeScreen, SalesJobScreen, TechHomeScreen, TechJobScreen, YardViewScreen } from "@/components/v8/roleHome/screens";
 import { ExpectedFinalPaymentField } from "@/components/invoicing/ExpectedFinalPaymentField";
 import { MaterialsDesk } from "@/components/stock/MaterialsDesk";
@@ -303,6 +304,11 @@ export default function RoleHomeHarness() {
     title = "Open leads";
     body = (
       <div style={{ padding: 16 }}>
+        <OpenLeadFollowUpTodo
+          rows={leadsYard.openLeadRows}
+          preview={sp.get("followup") === "1"}
+          onLoadEmail={async () => "client@example.com"}
+        />
         <OpenLeadsCard
           rows={leadsYard.openLeadRows}
           warnDays={30}

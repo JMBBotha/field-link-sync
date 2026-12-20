@@ -9,6 +9,7 @@ import { Chip, Glass, IntroCard, InvoiceBanner, RowLink } from "./chrome";
 import { HomeRowPeek } from "./HomeRowPeek";
 import type { HomeRowDetail } from "@/lib/homeRowPlace";
 import { OpenLeadsCard, type OpenLeadActions } from "./OpenLeadsCard";
+import { OpenLeadFollowUpTodo } from "./OpenLeadFollowUpTodo";
 import { YardHome, YardMoneyStrip, YardWork } from "./YardHome";
 import { ExpectedMoneyBand, type ExpectedDraft, type InvoiceChoice } from "./ExpectedMoneyBand";
 import type { ExpectedPicture } from "@/lib/expectedMoney";
@@ -343,6 +344,11 @@ function FollowOnLists({ model, leadActions, hideJobsBeingDone = false }: { mode
   const jobs = model.stages.flatMap((stage) => stage.jobs);
   return (
     <>
+      <OpenLeadFollowUpTodo
+        rows={model.openLeadRows}
+        onSend={leadActions?.onFollowUpSend}
+        onLoadEmail={leadActions?.onFollowUpEmail}
+      />
       <OpenLeadsCard rows={model.openLeadRows} actions={leadActions} warnDays={model.warnAfterDays} />
       {/* v7 frosted Home (Johan 19 Dec 2026): "Jobs being done" repeated the compact Jobs row above, so it is left out there. */}
       {!hideJobsBeingDone && <Glass testId="jobs-being-done-section">

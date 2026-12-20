@@ -145,3 +145,17 @@ export function openLeadMarks(row: OpenLeadRow, now = new Date()): OpenLeadMark[
 export function followupDue(row: Pick<OpenLeadRow, "followupAt">, now = new Date()): boolean {
   return !!row.followupAt && dayReached(row.followupAt, now);
 }
+
+/** Due follow-ups for the daily to-do. Not now leaves them here. */
+export function dueOpenLeadFollowUps(rows: OpenLeadRow[], now = new Date()): OpenLeadRow[] {
+  return rows.filter((row) => followupDue(row, now));
+}
+
+export function followUpDraft(row: OpenLeadRow, now = new Date()): { subject: string; body: string } {
+  const quote = row.quoteRef || "your quote";
+  const ago = row.sentAt ? sentAgoLabel(row.sentAt, now).replace(/^Sent /, "sent ") : "sent recently";
+  return {
+    subject: `Following up on quote ${quote}`,
+    body: `Dear ${row.customer},\n\nI am following up on quote ${quote}, ${ago}. Please let me know if you have any questions or would like to go ahead.\n\nKind regards`,
+  };
+}

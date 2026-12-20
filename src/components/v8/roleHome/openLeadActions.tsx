@@ -141,6 +141,23 @@ export function useOpenLeadActions(): { actions: OpenLeadActions; dialogs: React
         variant: copy.ok ? "default" : "destructive",
       });
     },
+    onFollowUpEmail: async (row) => {
+      if (!row.customerId) return null;
+      const { data } = await supabase.from("customers").select("email").eq("id", row.customerId).maybeSingle();
+      return (data as { email?: string | null } | null)?.email || null;
+    },
+    onFollowUpSend: async (row, draft) => {
+      if (!row.quoteId) return { ok: false, detail: "This lead has no quote to follow up by email" };
+      const { data, error } = await supabase.functions.invoke("send-open-lead-followup", {
+        body: { reviewed: true, quoteId: row.quoteId, to: draft.to, subject: draft.subject, body: draft.body },
+      });
+      if (error || !(data as { success?: boolean } | null)?.success) {
+        return { ok: false, detail: error?.message || (data as { error?: string } | null)?.error || "Could not send" };
+      }
+      await rpc("set_open_lead_plan", { p_kind: "quote", p_id: row.quoteId, p_clear_followup: true });
+      refresh();
+      return { ok: true, detail: `Sent to ${draft.to}` };
+    },
     onPlan: async (list, choice: OpenLeadPlanChoice) => {
       if (choice.kind === "archiveNow") return;
       const failed: string[] = [];

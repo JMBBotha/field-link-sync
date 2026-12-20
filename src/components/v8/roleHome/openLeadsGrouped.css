@@ -49,6 +49,12 @@
 .ol-mark-main { display: inline-flex; align-items: center; gap: 4px; }
 .ol-mark-ago { font-weight: 700; }
 .ol-mark-detail { font-weight: 600; opacity: .78; }
+.ol-followup-item {
+  display: grid; gap: 2px; width: 100%; margin: 6px 0; padding: 10px; text-align: left;
+  border: 1px solid rgba(194, 65, 12, .28); border-radius: 10px; background: rgba(255, 255, 255, .78);
+  color: inherit; cursor: pointer;
+}
+.ol-followup-item span { font-size: 12px; font-weight: 650; color: #4e6d86; }
 .ol-mark-tick { color: #1b7a50; font-weight: 800; }
 .ol-mark-sent { background: rgba(34, 160, 107, .14); color: #1b7a50; }
 .ol-mark-need { background: rgba(194, 65, 12, .12); color: #9a3412; }
