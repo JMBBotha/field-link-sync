@@ -11,6 +11,7 @@ import { OpenLeadsCard } from "@/components/v8/roleHome/OpenLeadsCard";
 import { OpenLeadFollowUpTodo } from "@/components/v8/roleHome/OpenLeadFollowUpTodo";
 import { renderPreviewSignatureHtml } from "@/lib/previewEmailSignature";
 import { AdminHomeScreen, SalesHomeScreen, SalesJobScreen, TechHomeScreen, TechJobScreen, YardViewScreen } from "@/components/v8/roleHome/screens";
+import { deriveHomeKpis, jobsTodayFromStages } from "@/lib/homeKpis";
 import { ExpectedFinalPaymentField } from "@/components/invoicing/ExpectedFinalPaymentField";
 import { MaterialsDesk } from "@/components/stock/MaterialsDesk";
 import NewAdminHeader from "@/components/admin/NewAdminHeader";
@@ -401,15 +402,26 @@ export default function RoleHomeHarness() {
     const cased = moneyCase ? inv045Case(moneyCase) : null;
     const home = cased ? cased.model : shot ? shotYard : yard;
     const panel = sp.get("panel");
+    const frosted = sp.get("frosted") === "1";
+    const emptyJobs = sp.get("empty") === "1";
+    const jobsToday = jobsTodayFromStages(home.stages, home.jobs.today);
     body = (
       <AdminHomeScreen
+        hideGreeting={frosted}
+        hideJobsBeingDone={frosted}
+        kpis={frosted ? deriveHomeKpis({
+          jobsToday: emptyJobs ? { total: 0, onSite: 0, booked: 0, done: 0 } : (jobsToday ? { ...jobsToday, href: home.jobs.todayHref } : null),
+          newLeads: { count: 0, oldestMs: null },
+          openQuotes: { count: 4, total: 219413 },
+          readyToInvoice: { count: 1, total: 18400 },
+        }) : undefined}
         eyebrow={moneyCase ? "WEDNESDAY, 18 NOV" : shot ? "TUESDAY, 17 NOV" : "SATURDAY, 07 NOV"}
         title="Good afternoon, Johan"
         companyName="Demo company (Pty) Ltd"
         invoice={home.invoice.count > 0 ? home.invoice : null}
         model={home}
         startPanel={panel === "deposits" || panel === "finals" || panel === "cash" || panel === "liabilities" ? panel : undefined}
-        crew={[
+        crew={emptyJobs ? [] : [
           crewCard("1", "Tech A", "Installation", "Paarl", "CAPE ESTATES PAARL (Pty) Ltd", "Paarl Estate", "18", "18 Estate Road, Paarl"),
           crewCard("2", "Tech B", "Service", "Paarl", "CAPE ESTATES PAARL (Pty) Ltd", "Paarl Estate", "32", "32 Estate Road, Paarl"),
         ]}

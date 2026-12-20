@@ -340,37 +340,28 @@ function CompanyGreeting({ eyebrow, title, companyName, summary }: { eyebrow: st
   );
 }
 
-function FollowOnLists({ model, leadActions, hideJobsBeingDone = false }: { model: YardHomeModel; leadActions?: OpenLeadActions; hideJobsBeingDone?: boolean }) {
+function FollowOnLists({ model, hideJobsBeingDone = false }: { model: YardHomeModel; hideJobsBeingDone?: boolean }) {
   const jobs = model.stages.flatMap((stage) => stage.jobs);
+  if (hideJobsBeingDone) return null;
   return (
-    <>
-      <OpenLeadFollowUpTodo
-        rows={model.openLeadRows}
-        onSend={leadActions?.onFollowUpSend}
-        onLoadEmail={leadActions?.onFollowUpEmail}
-        onLoadContact={leadActions?.onFollowUpContact}
-      />
-      <OpenLeadsCard rows={model.openLeadRows} actions={leadActions} warnDays={model.warnAfterDays} />
-      {/* v7 frosted Home (Johan 19 Dec 2026): "Jobs being done" repeated the compact Jobs row above, so it is left out there. */}
-      {!hideJobsBeingDone && <Glass testId="jobs-being-done-section">
-        <div className="rh-head">
-          <h2>Jobs being done</h2>
-          <span className="rh-count" data-testid="jobs-being-done-count">{jobs.length}</span>
-        </div>
-        {jobs.length === 0 && <p className="rh-muted" data-testid="jobs-being-done-empty">There are no jobs being done today.</p>}
-        {jobs.map((job) => (
-          <RowLink key={job.id} to={job.href} testId="jobs-being-done-row">
-            <HomeRowPeek detail={job.detail}>
-              <b>{job.customer} · {job.type}</b>
-              {job.place && job.place !== job.area && <div className="rh-sub" data-testid="job-place">{job.place}</div>}
-            </HomeRowPeek>
-            {job.area && <div className="rh-muted">{job.area}</div>}
-            <div className="rh-muted">{job.when} · {job.assignee}</div>
-            <div className="rh-muted">{job.status}</div>
-          </RowLink>
-        ))}
-      </Glass>}
-    </>
+    <Glass testId="jobs-being-done-section">
+      <div className="rh-head">
+        <h2>Jobs being done</h2>
+        <span className="rh-count" data-testid="jobs-being-done-count">{jobs.length}</span>
+      </div>
+      {jobs.length === 0 && <p className="rh-muted" data-testid="jobs-being-done-empty">There are no jobs being done today.</p>}
+      {jobs.map((job) => (
+        <RowLink key={job.id} to={job.href} testId="jobs-being-done-row">
+          <HomeRowPeek detail={job.detail}>
+            <b>{job.customer} · {job.type}</b>
+            {job.place && job.place !== job.area && <div className="rh-sub" data-testid="job-place">{job.place}</div>}
+          </HomeRowPeek>
+          {job.area && <div className="rh-muted">{job.area}</div>}
+          <div className="rh-muted">{job.when} · {job.assignee}</div>
+          <div className="rh-muted">{job.status}</div>
+        </RowLink>
+      ))}
+    </Glass>
   );
 }
 
@@ -379,6 +370,18 @@ function scrollToWork(event: { preventDefault: () => void }) {
   if (!el) return;
   event.preventDefault();
   if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start" });
+}
+
+function scrollToOpenLeads(event: { preventDefault: () => void }) {
+  const el = document.querySelector("[data-testid='open-leads-section']");
+  if (!el) return;
+  event.preventDefault();
+  if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start" });
+}
+
+function openLeadsSummary(count: number): string {
+  if (count === 0) return "There are no open leads.";
+  return count === 1 ? "1 lead still open" : `${count} leads still open`;
 }
 
 /** Frosted Admin Home: Expected money as a card in the grid, beside Stock orders this week. Same add form and Received / Cancel controls as before. */
@@ -473,10 +476,13 @@ export function AdminHomeScreen({
   /** v7 frosted Home already shows the compact Jobs row, so the "Jobs being done" list is left out. */
   hideJobsBeingDone?: boolean;
 }) {
+  const jobsKpi = kpis?.find((k) => k.key === "jobs");
+  const stripKpis = kpis?.filter((k) => k.key !== "jobs") ?? [];
   return (
     <div data-testid="role-admin-home" className="home-fit">
       {!hideGreeting && <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} summary={kpis ? homeDaySummary(kpis) : undefined} />}
-      {kpis && kpis.length > 0 && <HomeKpiStrip kpis={kpis} />}
+      {/* Jobs today lives on the Jobs being done today card, so the small tile is left out of the strip. */}
+      {stripKpis.length > 0 && <HomeKpiStrip kpis={stripKpis} />}
       {/* Frosted Home: the orange ready-to-invoice banner repeated the "Ready to invoice" KPI tile, which opens the same draft list (Johan 19 Dec 2026). */}
       {!hideJobsBeingDone && invoice && invoice.count > 0 && <InvoiceBanner count={invoice.count} total={invoice.total} onReview={onReview} onOpen={onInvoice} />}
       {model ? (
@@ -485,16 +491,22 @@ export function AdminHomeScreen({
         <p className="rh-muted" data-testid="home-money-loading">{modelLoading ? "Loading…" : "These figures could not be loaded."}</p>
       )}
       <div className="rh-grid">
-        <Glass>
+        <Glass className="rh-card rh-span" testId="today-jobs-card">
           <div className="rh-head">
             <Link to={jobsHref} data-testid="today-jobs-heading" style={quietLink}><h2>Jobs being done today</h2></Link>
             <span className="home-job-tools">
               <a href="#work-in-motion" data-testid="open-yard-view" className="home-yard-link" onClick={scrollToWork}>Yard view</a>
-              <span className="rh-count">{crew.length}</span>
+              <span className="rh-count">{jobsKpi?.value ?? crew.length}</span>
             </span>
           </div>
+          {jobsKpi && (
+            <div className="home-jobs-today-figure" data-testid="jobs-today-figure">
+              <b>{jobsKpi.value}</b>
+              <span className="rh-muted">{jobsKpi.sub}</span>
+            </div>
+          )}
           <Link to={mapHref} className="rh-muted" data-testid="who-is-where" style={quietLink}>{crew.length} on site · who is where</Link>
-          {crew.length === 0 && <div className="home-empty" data-testid="home-today-empty"><p className="rh-muted">Nothing booked today.</p><p className="rh-muted" style={{ fontSize: 13 }}>No jobs are scheduled for today. <Link to={jobsHref} style={{ color: "#157098", fontWeight: 600 }}>Open Jobs to book one</Link></p></div>}
+          {crew.length === 0 && <div className="home-empty" data-testid="home-today-empty">{!jobsKpi && <p className="rh-muted">Nothing booked today.</p>}<p className="rh-muted" style={{ fontSize: 13 }}>No jobs are scheduled for today. <Link to={jobsHref} style={{ color: "#157098", fontWeight: 600 }}>Open Jobs to book one</Link></p></div>}
           {crew.slice(0, 5).map((c) => (
             <RowLink key={c.id} to={c.href} testId="admin-today-job">
               <b>{c.who} · {c.type}</b>
@@ -505,8 +517,28 @@ export function AdminHomeScreen({
             </RowLink>
           ))}
           {crew.length > 5 && <Link to={jobsHref} className="rh-muted">View all {crew.length} jobs →</Link>}
+          {model && (
+            <a href="#open-leads" className="home-open-leads-summary" data-testid="home-open-leads-summary" onClick={scrollToOpenLeads}>
+              <span>
+                <b>Open leads</b>
+                <span className="rh-muted">{openLeadsSummary(model.openLeadRows.length)}</span>
+              </span>
+              <span className="rh-count">{model.openLeadRows.length}</span>
+            </a>
+          )}
           <Link to={bookHref} className="rh-btn" data-testid="book-today-job" style={{ marginTop: 8 }}>Book a job</Link>
         </Glass>
+        {model && (
+          <div className="rh-span" id="open-leads">
+            <OpenLeadFollowUpTodo
+              rows={model.openLeadRows}
+              onSend={leadActions?.onFollowUpSend}
+              onLoadEmail={leadActions?.onFollowUpEmail}
+              onLoadContact={leadActions?.onFollowUpContact}
+            />
+            <OpenLeadsCard rows={model.openLeadRows} actions={leadActions} warnDays={model.warnAfterDays} />
+          </div>
+        )}
         <Glass testId="material-stock-levels">
           <Link to={stockHref} data-testid="stock-levels-heading" style={quietLink}><h2>Material &amp; stock levels</h2></Link>
           {poolOnHand && <p className="pool-on-hand" data-testid="pool-on-hand">Materials pool <b>{poolOnHand}</b></p>}
@@ -541,7 +573,7 @@ export function AdminHomeScreen({
         )}
       </div>
       {model && <YardWork model={model} yardPageHref={ADMIN_HOME_ROUTES.yard} hideSalesLeads={hideJobsBeingDone} />}
-      {model && <FollowOnLists model={model} leadActions={leadActions} hideJobsBeingDone={hideJobsBeingDone} />}
+      {model && <FollowOnLists model={model} hideJobsBeingDone={hideJobsBeingDone} />}
     </div>
   );
 }

@@ -139,7 +139,7 @@ export function YardMoneyStrip({
   startCombined?: boolean;
   /** Admin Home: leave out the compact Open leads row, which repeated the Open leads list below. */
   hideLeadsCount?: boolean;
-  /** Frosted Admin Home: leave out the compact Jobs row too; "Jobs today" is in the KPI strip and Work in motion is below. */
+  /** Frosted Admin Home: leave out the compact Jobs row too; today's jobs sit on the Jobs being done today card and Work in motion is below. */
   hideJobsCount?: boolean;
   /** Frosted Admin Home: "Add expected money" moved into its own Expected money card in the grid below (Johan 19 Dec 2026). */
   hideExpectedAdd?: boolean;
