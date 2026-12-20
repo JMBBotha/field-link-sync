@@ -308,7 +308,7 @@ export default function RoleHomeHarness() {
         <OpenLeadFollowUpTodo
           rows={leadsYard.openLeadRows}
           preview={sp.get("followup") === "1"}
-          previewSignatureHtml={renderPreviewSignatureHtml({ name: "Johan Botha", title: "Director", phone: "082 000 0000", email: "johan@0800becool.co.za" })}
+          previewSignatureHtml={renderPreviewSignatureHtml({ name: "Johan Botha", email: "johan@0800becool.co.za" })}
           onLoadEmail={async () => "client@example.com"}
         />
         <OpenLeadsCard
