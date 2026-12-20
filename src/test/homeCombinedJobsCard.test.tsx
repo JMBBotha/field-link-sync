@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { readFileSync } from "fs";
 
 class ResizeObserverStub {
   observe() {}
@@ -68,6 +69,12 @@ describe("Admin Home jobs card without the Jobs today tile", () => {
     expect(screen.queryByText("Jobs today")).toBeNull();
     expect(screen.getByTestId("home-kpi-leads")).toBeInTheDocument();
     expect(screen.getByTestId("home-kpis")).toHaveAttribute("data-count", "3");
+    // Phone: two columns. Ready to invoice stays the same width as New leads and Quotes open.
+    const css = readFileSync("src/components/v8/roleHome/roleHome.css", "utf8");
+    expect(css).toContain('@media (max-width: 1023px) { .home-kpis, .home-kpis[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }');
+    expect(css).not.toContain('.home-kpis[data-count="3"] .home-kpi.is-solid { grid-column: 1 / -1; }');
+    expect(screen.getByTestId("home-kpi-invoice")).toHaveTextContent("Ready to invoice");
+    expect(screen.getByTestId("home-kpi-quotes")).toHaveTextContent("Quotes open");
 
     const jobs = screen.getByTestId("today-jobs-card");
     expect(jobs).toHaveTextContent("Jobs being done today");
