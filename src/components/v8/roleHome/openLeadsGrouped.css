@@ -55,6 +55,8 @@
   color: inherit; cursor: pointer;
 }
 .ol-followup-item span { font-size: 12px; font-weight: 650; color: #4e6d86; }
+.ol-followup-signature { max-width: 100%; overflow: hidden; }
+.ol-followup-signature > * { transform: scale(0.62); transform-origin: top left; width: 161%; }
 .ol-mark-tick { color: #1b7a50; font-weight: 800; }
 .ol-mark-sent { background: rgba(34, 160, 107, .14); color: #1b7a50; }
 .ol-mark-need { background: rgba(194, 65, 12, .12); color: #9a3412; }

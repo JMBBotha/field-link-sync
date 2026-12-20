@@ -41,7 +41,7 @@ describe("open lead next steps", () => {
       docStatus: "sent",
       sentAt: "2026-12-12T08:00:00+02:00",
       sentChannel: "email",
-    }), NOW)[0].detail).toBe("12 Dec 2026");
+    }), NOW)[0].ago).toBe("Sent 8 days ago");
     expect(openLeadMarks(row({
       id: "w",
       docStatus: "viewed",
@@ -101,7 +101,8 @@ describe("open lead next steps", () => {
     });
     const later = row({ id: "later", followupAt: "2026-12-27T08:00:00+02:00" });
     expect(dueOpenLeadFollowUps([due, later], NOW).map((item) => item.id)).toEqual(["s"]);
-    expect(followUpDraft(due, NOW).body).toContain("Sent 10 days ago".replace("Sent", "sent"));
+    expect(followUpDraft(due, NOW).body).toContain("sent 10 days ago");
+    expect(followUpDraft(due, NOW).body).not.toContain("Kind regards");
     expect(followUpDraft(due, NOW).subject).toContain("Q-2026-0048");
   });
 });

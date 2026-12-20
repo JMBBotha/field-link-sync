@@ -100,8 +100,6 @@ export type OpenLeadMark = {
   label: string;
   /** Main time wording, e.g. "Sent 10 days ago". */
   ago?: string;
-  /** Exact day/month/year, shown small under the relative sent label. */
-  detail?: string;
 };
 
 /** What already happened, and what still needs doing, for one Open leads row. */
@@ -117,7 +115,6 @@ export function openLeadMarks(row: OpenLeadRow, now = new Date()): OpenLeadMark[
       tone: "sent",
       label: "Accepted",
       ago: row.sentAt ? sentAgoLabel(row.sentAt, now) : undefined,
-      detail: row.sentAt ? fmtOpenLeadDay(row.sentAt) : undefined,
     });
   } else if (status === "sent" || status === "viewed" || status === "expired") {
     const viewed = status === "viewed" || row.viewedAt ? " · viewed" : "";
@@ -125,7 +122,6 @@ export function openLeadMarks(row: OpenLeadRow, now = new Date()): OpenLeadMark[
       tone: "sent",
       label: `${sentChannelLabel(row.sentChannel, row.sentMethod)}${viewed}`,
       ago: row.sentAt ? sentAgoLabel(row.sentAt, now) : undefined,
-      detail: row.sentAt ? fmtOpenLeadDay(row.sentAt) : undefined,
     });
   } else {
     marks.push({ tone: "plain", label: row.stage });
@@ -156,6 +152,6 @@ export function followUpDraft(row: OpenLeadRow, now = new Date()): { subject: st
   const ago = row.sentAt ? sentAgoLabel(row.sentAt, now).replace(/^Sent /, "sent ") : "sent recently";
   return {
     subject: `Following up on quote ${quote}`,
-    body: `Dear ${row.customer},\n\nI am following up on quote ${quote}, ${ago}. Please let me know if you have any questions or would like to go ahead.\n\nKind regards`,
+    body: `Dear ${row.customer},\n\nI am following up on quote ${quote}, ${ago}. Please let me know if you have any questions or would like to go ahead.`,
   };
 }

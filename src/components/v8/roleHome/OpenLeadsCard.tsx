@@ -265,7 +265,6 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
                                   {mark.label}
                                 </span>
                                 {mark.ago && <span className="ol-mark-ago" data-testid="open-lead-sent-ago">{mark.ago}</span>}
-                                {mark.detail && <span className="ol-mark-detail" data-testid="open-lead-sent-date">{mark.detail}</span>}
                               </span>
                             ))}
                           </div>

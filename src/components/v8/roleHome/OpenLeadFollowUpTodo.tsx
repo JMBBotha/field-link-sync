@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { renderSignatureHtml } from "@/lib/emailSignature";
 import { dueOpenLeadFollowUps, followUpDraft, sentAgoLabel } from "@/lib/openLeadNext";
 import type { OpenLeadRow } from "@/lib/yardView";
 import { Glass } from "./chrome";
+import "./openLeadsGrouped.css";
 
 export type FollowUpSend = (row: OpenLeadRow, draft: { subject: string; body: string; to: string }) => Promise<{ ok: boolean; detail: string }>;
 
@@ -65,7 +67,7 @@ export function OpenLeadFollowUpTodo({
         </button>
       ))}
       <Dialog open={!!open} onOpenChange={(next) => { if (!next && !busy) setOpen(null); }}>
-        <DialogContent className="sm:max-w-md" data-testid="open-lead-followup-draft">
+        <DialogContent className="sm:max-w-md overflow-x-hidden" data-testid="open-lead-followup-draft">
           <DialogHeader>
             <DialogTitle>Follow up with {open?.customer}</DialogTitle>
             <DialogDescription>
@@ -84,6 +86,7 @@ export function OpenLeadFollowUpTodo({
             Message
             <Textarea rows={7} value={body} onChange={(event) => setBody(event.target.value)} data-testid="open-lead-followup-body" />
           </label>
+          <div className="ol-followup-signature" data-testid="open-lead-followup-signature" dangerouslySetInnerHTML={{ __html: renderSignatureHtml(null) }} />
           {note && <p className="text-sm font-semibold" data-testid="open-lead-followup-note">{note}</p>}
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" className="min-h-11" disabled={busy} data-testid="open-lead-followup-not-now" onClick={() => setOpen(null)}>Not now</Button>

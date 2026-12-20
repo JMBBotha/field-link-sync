@@ -41,7 +41,9 @@ describe("Open leads follow-up to-do", () => {
     expect(screen.getByTestId("open-lead-followup-ago")).toHaveTextContent("Sent 10 days ago");
     fireEvent.click(screen.getByTestId("open-lead-followup-item"));
     expect(await screen.findByTestId("open-lead-followup-subject")).toHaveValue("Following up on quote Q-2026-0048");
-    expect(screen.getByTestId("open-lead-followup-body")).toHaveValue("Dear Malona,\n\nI am following up on quote Q-2026-0048, sent 10 days ago. Please let me know if you have any questions or would like to go ahead.\n\nKind regards");
+    expect(screen.getByTestId("open-lead-followup-body")).toHaveValue("Dear Malona,\n\nI am following up on quote Q-2026-0048, sent 10 days ago. Please let me know if you have any questions or would like to go ahead.");
+    expect(screen.getByTestId("open-lead-followup-draft")).not.toHaveTextContent("Kind regards");
+    expect(screen.getByTestId("open-lead-followup-signature")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("open-lead-followup-not-now"));
     expect(screen.queryByTestId("open-lead-followup-draft")).not.toBeInTheDocument();
     expect(screen.getByTestId("open-lead-followup-item")).toBeInTheDocument();
