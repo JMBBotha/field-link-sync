@@ -45,10 +45,10 @@ export function OpenLeadFollowUpTodo({
       table.style.transform = "none";
       const width = Math.max(table.scrollWidth, table.getBoundingClientRect().width);
       const height = table.scrollHeight;
-      const available = Math.max(0, box.clientWidth - 16);
+      const available = Math.max(0, box.clientWidth);
       const scale = width > 0 ? Math.min(1, available / width) : 1;
       table.style.transform = `scale(${scale})`;
-      box.style.height = `${Math.ceil(height * scale) + 20}px`;
+      box.style.height = `${Math.ceil(height * scale)}px`;
     };
     fit();
     requestAnimationFrame(fit);

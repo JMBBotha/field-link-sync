@@ -56,12 +56,12 @@
 }
 .ol-followup-item span { font-size: 12px; font-weight: 650; color: #4e6d86; }
 .ol-followup-signature {
-  max-width: 100%; overflow: hidden; background: #ffffff; color: #0b4fa8;
-  padding: 10px 8px; border: 1px solid #e3eaf2; border-radius: 8px;
+  max-width: 100%; overflow: hidden; background: transparent; color: #0b4fa8;
+  padding: 0; border: 0; border-radius: 0;
   box-sizing: border-box;
 }
 .ol-followup-signature table[data-email-signature] {
-  width: max-content; max-width: none; background: #ffffff; transform-origin: top left;
+  width: max-content; max-width: none; background: transparent !important; transform-origin: top left;
 }
 .ol-followup-signature td:first-child { min-width: 224px; }
 .ol-followup-signature td:first-child img { min-width: 224px; width: 224px; max-width: none; }
