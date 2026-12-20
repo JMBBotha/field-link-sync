@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { archiveDateReached, dateInputToIso, followupDue, openLeadMarks, plusDaysIso, sentChannelLabel } from "@/lib/openLeadNext";
+import { archiveDateReached, dateInputToIso, dmyToIso, fmtOpenLeadDay, followupDue, openLeadMarks, plusDaysIso, sentChannelLabel } from "@/lib/openLeadNext";
 import type { OpenLeadRow } from "@/lib/yardView";
 
 const NOW = new Date("2026-12-20T10:00:00+02:00");
@@ -35,7 +35,7 @@ describe("open lead next steps", () => {
       sentAt: "2026-12-12T08:00:00+02:00",
       sentChannel: "email",
       sentMethod: "manual",
-    }), NOW).map((m) => m.label)).toEqual(["Mailed · 12 Dec"]);
+    }), NOW).map((m) => m.label)).toEqual(["Mailed · 12 Dec 2026"]);
     expect(openLeadMarks(row({
       id: "w",
       docStatus: "viewed",
@@ -43,7 +43,7 @@ describe("open lead next steps", () => {
       sentAt: "2026-12-10T08:00:00+02:00",
       viewedAt: "2026-12-11T08:00:00+02:00",
       sentChannel: "whatsapp",
-    }), NOW).map((m) => m.label)).toEqual(["Sent by WhatsApp · 10 Dec · viewed"]);
+    }), NOW).map((m) => m.label)).toEqual(["Sent by WhatsApp · 10 Dec 2026 · viewed"]);
   });
 
   it("shows a future follow-up, a due follow-up, and a scheduled archive", () => {
@@ -56,7 +56,7 @@ describe("open lead next steps", () => {
       followupAt: "2026-12-27T08:00:00+02:00",
       archiveAt: "2027-01-10T08:00:00+02:00",
     });
-    expect(openLeadMarks(mailed, NOW).map((m) => m.label)).toEqual(["Mailed · 12 Dec", "Follow up 27 Dec", "Archives 10 Jan"]);
+    expect(openLeadMarks(mailed, NOW).map((m) => m.label)).toEqual(["Mailed · 12 Dec 2026", "Follow up 27 Dec 2026", "Archives 10 Jan 2027"]);
     expect(followupDue({ followupAt: "2026-12-20T08:00:00+02:00" }, NOW)).toBe(true);
     expect(openLeadMarks({ ...mailed, followupAt: "2026-12-20T08:00:00+02:00" }, NOW).some((m) => m.label === "Follow-up due")).toBe(true);
     expect(archiveDateReached("2026-12-20T08:00:00+02:00", NOW)).toBe(true);
@@ -67,5 +67,13 @@ describe("open lead next steps", () => {
     expect(plusDaysIso(NOW, 7)).toBe(new Date("2026-12-27T10:00:00+02:00").toISOString());
     expect(dateInputToIso("2027-01-10")).toBe(new Date("2027-01-10T08:00:00+02:00").toISOString());
     expect(dateInputToIso("soon")).toBeNull();
+  });
+
+  it("reads and shows dates as day/month/year, not the phone locale", () => {
+    expect(fmtOpenLeadDay("2027-01-25T08:00:00+02:00")).toBe("25 Jan 2027");
+    expect(dmyToIso("25/01/2027")).toBe(new Date("2027-01-25T08:00:00+02:00").toISOString());
+    expect(dmyToIso("25/1/2027")).toBe(new Date("2027-01-25T08:00:00+02:00").toISOString());
+    expect(dmyToIso("01/25/2027")).toBeNull();
+    expect(dmyToIso("31/02/2027")).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ARCHIVE_CHOICES, FOLLOWUP_CHOICES, dateInputToIso, plusDaysIso } from "@/lib/openLeadNext";
+import { ARCHIVE_CHOICES, FOLLOWUP_CHOICES, dmyToIso, fmtOpenLeadDay, plusDaysIso } from "@/lib/openLeadNext";
 import type { OpenLeadRow } from "@/lib/yardView";
 
 export type OpenLeadPlanChoice =
@@ -28,6 +28,7 @@ export function OpenLeadNextStep({
   onChoose: (choice: OpenLeadPlanChoice) => void;
 }) {
   const [custom, setCustom] = useState("");
+  const customAt = dmyToIso(custom);
   const title = rows.length === 1
     ? `What next for ${rows[0].customer}?`
     : `What next for these ${rows.length} leads?`;
@@ -51,28 +52,33 @@ export function OpenLeadNextStep({
               data-testid={`open-lead-followup-${choice.key}`}
               onClick={() => onChoose({ kind: "followup", at: plusDaysIso(now, choice.days) })}
             >
-              {choice.label}
+              {choice.label} · {fmtOpenLeadDay(plusDaysIso(now, choice.days))}
             </Button>
           ))}
           <label className="grid gap-1 text-sm font-medium">
             Custom follow-up date
+            <span className="text-xs font-semibold text-muted-foreground">Day / month / year</span>
             <input
-              type="date"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="25/01/2027"
+              aria-label="Custom follow-up date, day/month/year"
               className="min-h-11 rounded-md border px-3"
               value={custom}
               data-testid="open-lead-followup-custom"
               onChange={(event) => setCustom(event.target.value)}
             />
           </label>
+          {customAt && <p className="text-sm font-semibold" data-testid="open-lead-followup-custom-preview">Follow up {fmtOpenLeadDay(customAt)}</p>}
           <Button
             type="button"
             variant="outline"
             className="min-h-11"
-            disabled={busy || !dateInputToIso(custom)}
+            disabled={busy || !customAt}
             data-testid="open-lead-followup-custom-save"
             onClick={() => {
-              const at = dateInputToIso(custom);
-              if (at) onChoose({ kind: "followup", at });
+              if (customAt) onChoose({ kind: "followup", at: customAt });
             }}
           >
             Set this follow-up date
@@ -87,7 +93,7 @@ export function OpenLeadNextStep({
               data-testid={`open-lead-archive-${choice.key}`}
               onClick={() => onChoose({ kind: "archiveLater", at: plusDaysIso(now, choice.days) })}
             >
-              {choice.label}
+              {choice.label} · {fmtOpenLeadDay(plusDaysIso(now, choice.days))}
             </Button>
           ))}
           {canArchive && (

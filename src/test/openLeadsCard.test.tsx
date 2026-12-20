@@ -124,7 +124,7 @@ describe("Open leads card", () => {
     ]);
     expandClients();
     expect(screen.getByText("Needs to be sent")).toBeInTheDocument();
-    expect(screen.getByText(/Mailed · 12 Dec/)).toBeInTheDocument();
+    expect(screen.getByText(/Mailed · 12 Dec 2026/)).toBeInTheDocument();
     expect(screen.getByText("Follow-up due")).toBeInTheDocument();
     expect(screen.getAllByTestId("open-lead-next").length).toBeGreaterThan(0);
     expect(screen.getByTestId("open-lead-next-step")).toHaveTextContent("Follow up in 1 week");
@@ -134,6 +134,22 @@ describe("Open leads card", () => {
     expect(screen.getByTestId("open-lead-next-step")).toHaveTextContent("Archive in 6 weeks");
     fireEvent.click(screen.getByTestId("open-lead-followup-3w"));
     expect(onPlan).toHaveBeenCalledWith([expect.objectContaining({ id: "s1" })], expect.objectContaining({ kind: "followup" }));
+  });
+
+  it("asks for a custom follow-up date as day/month/year", () => {
+    const onPlan = vi.fn();
+    renderCard({ canArchive: () => true, onPlan, previewNext: true, initialSelected: ["s1"] }, [
+      row({ id: "s1", customer: "Mailed client", docStatus: "sent", stage: "Waiting on customer", sentChannel: "email" }),
+    ]);
+    const field = screen.getByTestId("open-lead-followup-custom");
+    expect(field).toHaveAttribute("placeholder", "25/01/2027");
+    expect(field).not.toHaveAttribute("type", "date");
+    fireEvent.change(field, { target: { value: "01/25/2027" } });
+    expect(screen.getByTestId("open-lead-followup-custom-save")).toBeDisabled();
+    fireEvent.change(field, { target: { value: "25/01/2027" } });
+    expect(screen.getByTestId("open-lead-followup-custom-preview")).toHaveTextContent("Follow up 25 Jan 2027");
+    fireEvent.click(screen.getByTestId("open-lead-followup-custom-save"));
+    expect(onPlan).toHaveBeenCalledWith([expect.objectContaining({ id: "s1" })], { kind: "followup", at: new Date("2027-01-25T08:00:00+02:00").toISOString() });
   });
 
   it("shows the house under the client and opens details on touch without dropping the link", () => {

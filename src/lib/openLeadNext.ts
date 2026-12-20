@@ -4,9 +4,18 @@
  * These helpers only label what already happened and when a chosen follow-up or archive is due.
  * Nothing here emails a client or deletes a row.
  */
-import { fmtDay } from "@/lib/balanceDue";
 import { todayInJohannesburg } from "@/lib/todaysJobs";
 import type { OpenLeadRow } from "@/lib/yardView";
+
+const TZ = "Africa/Johannesburg";
+
+/** Day month year, always, e.g. "25 Jan 2027". The phone locale is ignored. */
+export function fmtOpenLeadDay(value?: string | null): string {
+  if (!value) return "";
+  const dt = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00+02:00`) : new Date(value);
+  if (!Number.isFinite(dt.getTime())) return "";
+  return dt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
+}
 
 export const FOLLOWUP_CHOICES = [
   { key: "1w", label: "Follow up in 1 week", days: 7 },
@@ -29,7 +38,22 @@ export function plusDaysIso(now: Date, days: number): string {
 export function dateInputToIso(ymd: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
   const iso = new Date(`${ymd}T08:00:00+02:00`);
-  return Number.isFinite(iso.getTime()) ? iso.toISOString() : null;
+  if (!Number.isFinite(iso.getTime())) return null;
+  return todayInJohannesburg(iso) === ymd ? iso.toISOString() : null;
+}
+
+/** South African entry: day/month/year, e.g. 25/01/2027. Month/day/year is rejected. */
+export function dmyToIso(text: string): string | null {
+  const match = text.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!match) return null;
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const ymd = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const probe = new Date(`${ymd}T12:00:00+02:00`);
+  if (!Number.isFinite(probe.getTime()) || todayInJohannesburg(probe) !== ymd) return null;
+  return dateInputToIso(ymd);
 }
 
 export function jhbDay(iso: string | null | undefined): string | null {
@@ -75,10 +99,10 @@ export function openLeadMarks(row: OpenLeadRow, now = new Date()): OpenLeadMark[
   } else if (status === "draft" || !status) {
     marks.push({ tone: "need", label: "Needs to be sent" });
   } else if (status === "accepted") {
-    marks.push({ tone: "sent", label: row.sentAt ? `Accepted · sent ${fmtDay(row.sentAt)}` : "Accepted" });
+    marks.push({ tone: "sent", label: row.sentAt ? `Accepted · sent ${fmtOpenLeadDay(row.sentAt)}` : "Accepted" });
   } else if (status === "sent" || status === "viewed" || status === "expired") {
     const sent = sentChannelLabel(row.sentChannel, row.sentMethod);
-    const when = row.sentAt ? ` · ${fmtDay(row.sentAt)}` : "";
+    const when = row.sentAt ? ` · ${fmtOpenLeadDay(row.sentAt)}` : "";
     const viewed = status === "viewed" || row.viewedAt ? " · viewed" : "";
     marks.push({ tone: "sent", label: `${sent}${when}${viewed}` });
   } else {
@@ -88,10 +112,10 @@ export function openLeadMarks(row: OpenLeadRow, now = new Date()): OpenLeadMark[
   if (row.followupAt) {
     marks.push(dayReached(row.followupAt, now)
       ? { tone: "due", label: "Follow-up due" }
-      : { tone: "wait", label: `Follow up ${fmtDay(row.followupAt)}` });
+      : { tone: "wait", label: `Follow up ${fmtOpenLeadDay(row.followupAt)}` });
   }
   if (row.archiveAt && !archiveDateReached(row.archiveAt, now)) {
-    marks.push({ tone: "wait", label: `Archives ${fmtDay(row.archiveAt)}` });
+    marks.push({ tone: "wait", label: `Archives ${fmtOpenLeadDay(row.archiveAt)}` });
   }
   return marks;
 }
