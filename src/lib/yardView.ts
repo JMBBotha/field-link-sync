@@ -546,6 +546,8 @@ export interface OpenLeadRow {
   sentMethod?: string | null;
   followupAt?: string | null;
   archiveAt?: string | null;
+  /** Contact person first name from the client record, when one is stored. */
+  contactFirstName?: string | null;
 }
 
 const SERVICE = "service";

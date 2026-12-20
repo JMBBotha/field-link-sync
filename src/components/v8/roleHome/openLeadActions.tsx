@@ -146,6 +146,13 @@ export function useOpenLeadActions(): { actions: OpenLeadActions; dialogs: React
       const { data } = await supabase.from("customers").select("email").eq("id", row.customerId).maybeSingle();
       return (data as { email?: string | null } | null)?.email || null;
     },
+    onFollowUpContact: async (row) => {
+      if (row.contactFirstName) return row.contactFirstName;
+      if (!row.customerId) return null;
+      const { data } = await supabase.from("customers").select("first_name").eq("id", row.customerId).maybeSingle();
+      const first = String((data as { first_name?: string | null } | null)?.first_name || "").trim();
+      return first || null;
+    },
     onFollowUpSend: async (row, draft) => {
       if (!row.quoteId) return { ok: false, detail: "This lead has no quote to follow up by email" };
       const { data, error } = await supabase.functions.invoke("send-open-lead-followup", {

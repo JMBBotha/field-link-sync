@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { archiveDateReached, dateInputToIso, dmyToIso, dueOpenLeadFollowUps, fmtOpenLeadDay, followUpDraft, followupDue, openLeadMarks, plusDaysIso, sentAgoLabel, sentChannelLabel } from "@/lib/openLeadNext";
+import { archiveDateReached, dateInputToIso, dmyToIso, dueOpenLeadFollowUps, fmtOpenLeadDay, followUpDraft, followUpGreeting, followupDue, openLeadMarks, plusDaysIso, sentAgoLabel, sentChannelLabel } from "@/lib/openLeadNext";
 import type { OpenLeadRow } from "@/lib/yardView";
 
 const NOW = new Date("2026-12-20T10:00:00+02:00");
@@ -101,8 +101,25 @@ describe("open lead next steps", () => {
     });
     const later = row({ id: "later", followupAt: "2026-12-27T08:00:00+02:00" });
     expect(dueOpenLeadFollowUps([due, later], NOW).map((item) => item.id)).toEqual(["s"]);
-    expect(followUpDraft(due, NOW).body).toContain("sent 10 days ago");
-    expect(followUpDraft(due, NOW).body).not.toContain("Kind regards");
-    expect(followUpDraft(due, NOW).subject).toContain("Q-2026-0048");
+    expect(followUpDraft(due).body).toContain("Hi Malona,");
+    expect(followUpDraft(due).body).toContain("quote Q-2026-0048");
+    expect(followUpDraft(due).body).not.toContain("10 days ago");
+    expect(followUpDraft(due).body).not.toContain("Dear");
+    expect(followUpDraft(due).body).not.toContain("Kind regards");
+    expect(followUpDraft(due).subject).toContain("Q-2026-0048");
+  });
+
+  it("greets a contact person, and uses Good day for a company with no contact", () => {
+    const company = row({
+      id: "cape",
+      customer: "CAPE ESTATES PAARL (Pty) Ltd",
+      quoteRef: "0000091",
+      place: "Paarl Estate · House 32",
+      docStatus: "sent",
+    });
+    expect(followUpGreeting(company)).toBe("Good day,");
+    expect(followUpDraft(company).body).toBe("Good day,\n\nI hope you are well. I am following up on quote 0000091 for Paarl Estate · House 32. Please let me know if you have any questions, or if you would like to go ahead.");
+    expect(followUpDraft({ ...company, contactFirstName: "Thandi" }).body.startsWith("Hi Thandi,")).toBe(true);
+    expect(followUpDraft(company).body).not.toMatch(/days ago|Dear CAPE/);
   });
 });

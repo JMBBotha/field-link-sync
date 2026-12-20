@@ -5,6 +5,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUser, callerCanUseCompany } from "../_shared/auth.ts";
 import { renderSignatureHtml, renderSignatureText } from "../_shared/emailSignature.ts";
 import { loadSignaturePerson, loadSignatureCompany, replyToFor } from "../_shared/signaturePerson.ts";
+import { inlineEmailImages } from "../_shared/inlineEmailImages.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -36,6 +37,9 @@ serve(async (req) => {
     const company = await loadSignatureCompany(sb, quote.company_id);
     const signatureHtml = renderSignatureHtml(sender, undefined, company);
     const signatureText = renderSignatureText(sender, company);
+    const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">${esc(text).replace(/\n/g, "<br>")}</div><div style="margin-top:18px;border-top:1px solid #e3eaf2;padding-top:16px;">${signatureHtml}</div>`;
+    // Same as quote emails: embed the logo and unit pictures so mail apps that block remote images still show them.
+    const inl = await inlineEmailImages(html);
     const sent = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -45,7 +49,8 @@ serve(async (req) => {
         to: [to],
         subject,
         text: `${text}\n\n${signatureText}`,
-        html: `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">${esc(text).replace(/\n/g, "<br>")}</div><div style="margin-top:18px;border-top:1px solid #e3eaf2;padding-top:16px;">${signatureHtml}</div>`,
+        html: inl.html,
+        attachments: inl.attachments,
       }),
     });
     if (!sent.ok) return json(502, { error: "Email provider rejected the send" });

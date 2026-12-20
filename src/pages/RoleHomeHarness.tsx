@@ -9,6 +9,7 @@ import { buildYardHome, type YardJob } from "@/lib/yardView";
 import RoleMapFrame from "@/components/v8/roleHome/RoleMapFrame";
 import { OpenLeadsCard } from "@/components/v8/roleHome/OpenLeadsCard";
 import { OpenLeadFollowUpTodo } from "@/components/v8/roleHome/OpenLeadFollowUpTodo";
+import { renderPreviewSignatureHtml } from "@/lib/previewEmailSignature";
 import { AdminHomeScreen, SalesHomeScreen, SalesJobScreen, TechHomeScreen, TechJobScreen, YardViewScreen } from "@/components/v8/roleHome/screens";
 import { ExpectedFinalPaymentField } from "@/components/invoicing/ExpectedFinalPaymentField";
 import { MaterialsDesk } from "@/components/stock/MaterialsDesk";
@@ -307,6 +308,7 @@ export default function RoleHomeHarness() {
         <OpenLeadFollowUpTodo
           rows={leadsYard.openLeadRows}
           preview={sp.get("followup") === "1"}
+          previewSignatureHtml={renderPreviewSignatureHtml({ name: "Johan Botha", title: "Director", phone: "082 000 0000", email: "johan@0800becool.co.za" })}
           onLoadEmail={async () => "client@example.com"}
         />
         <OpenLeadsCard

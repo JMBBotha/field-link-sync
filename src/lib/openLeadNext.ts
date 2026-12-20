@@ -147,11 +147,39 @@ export function dueOpenLeadFollowUps(rows: OpenLeadRow[], now = new Date()): Ope
   return rows.filter((row) => followupDue(row, now));
 }
 
-export function followUpDraft(row: OpenLeadRow, now = new Date()): { subject: string; body: string } {
+const COMPANY_NAME = /\b(pty|ltd|cc|inc|trust|construction|estates?|holdings|group)\b|\(pty\)/i;
+
+/** First name of a person. Company names, including capitals, are left out. */
+export function followUpPersonFirstName(value?: string | null): string | null {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  if (!text || text === "Client" || COMPANY_NAME.test(text)) return null;
+  if (text === text.toUpperCase() && text.includes(" ") && /[A-Z]{3,}/.test(text)) return null;
+  const first = text.split(" ")[0];
+  if (!first || COMPANY_NAME.test(first)) return null;
+  return first;
+}
+
+export function followUpGreeting(row: Pick<OpenLeadRow, "contactFirstName" | "customer">): string {
+  const first = followUpPersonFirstName(row.contactFirstName) || followUpPersonFirstName(row.customer);
+  return first ? `Hi ${first},` : "Good day,";
+}
+
+/** Site or job already stored on the quote, for the follow-up sentence. */
+export function followUpPlace(row: Pick<OpenLeadRow, "place" | "detail">): string | null {
+  const place = String(row.place || "").trim();
+  if (place) return place;
+  const house = String(row.detail?.projectHouse || "").trim();
+  if (house) return house;
+  const site = String(row.detail?.siteAddress || "").trim();
+  return site || null;
+}
+
+export function followUpDraft(row: OpenLeadRow): { subject: string; body: string } {
   const quote = row.quoteRef || "your quote";
-  const ago = row.sentAt ? sentAgoLabel(row.sentAt, now).replace(/^Sent /, "sent ") : "sent recently";
+  const place = followUpPlace(row);
+  const about = place ? `quote ${quote} for ${place}` : `quote ${quote}`;
   return {
     subject: `Following up on quote ${quote}`,
-    body: `Dear ${row.customer},\n\nI am following up on quote ${quote}, ${ago}. Please let me know if you have any questions or would like to go ahead.`,
+    body: `${followUpGreeting(row)}\n\nI hope you are well. I am following up on ${about}. Please let me know if you have any questions, or if you would like to go ahead.`,
   };
 }

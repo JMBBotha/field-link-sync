@@ -31,6 +31,7 @@ export type OpenLeadActions = {
   onPlan?: (rows: OpenLeadRow[], choice: OpenLeadPlanChoice) => Promise<void> | void;
   onFollowUpSend?: (row: OpenLeadRow, draft: { subject: string; body: string; to: string }) => Promise<{ ok: boolean; detail: string }>;
   onFollowUpEmail?: (row: OpenLeadRow) => Promise<string | null>;
+  onFollowUpContact?: (row: OpenLeadRow) => Promise<string | null>;
   prepareBulkSend?: (rows: OpenLeadRow[]) => Promise<BulkSendLine[]>;
   confirmBulkSend?: (lines: BulkSendLine[]) => Promise<{ customer: string; ok: boolean; detail: string }[]>;
   /** Harness: keep this row's menu open for a screenshot. */

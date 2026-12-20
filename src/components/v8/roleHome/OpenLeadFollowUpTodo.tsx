@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { renderSignatureHtml } from "@/lib/emailSignature";
 import { dueOpenLeadFollowUps, followUpDraft, sentAgoLabel } from "@/lib/openLeadNext";
+import { loadSentSignatureHtml, renderPreviewSignatureHtml } from "@/lib/previewEmailSignature";
 import type { OpenLeadRow } from "@/lib/yardView";
 import { Glass } from "./chrome";
 import "./openLeadsGrouped.css";
@@ -16,14 +16,19 @@ export function OpenLeadFollowUpTodo({
   rows,
   now = new Date(),
   preview = false,
+  previewSignatureHtml,
   onSend,
   onLoadEmail,
+  onLoadContact,
 }: {
   rows: OpenLeadRow[];
   now?: Date;
   preview?: boolean;
+  /** Harness: the signature HTML to show. Live Home loads the sender and company. */
+  previewSignatureHtml?: string;
   onSend?: FollowUpSend;
   onLoadEmail?: (row: OpenLeadRow) => Promise<string | null>;
+  onLoadContact?: (row: OpenLeadRow) => Promise<string | null>;
 }) {
   const due = dueOpenLeadFollowUps(rows, now);
   const [open, setOpen] = useState<OpenLeadRow | null>(preview && due[0] ? due[0] : null);
@@ -32,23 +37,54 @@ export function OpenLeadFollowUpTodo({
   const [to, setTo] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [signatureHtml, setSignatureHtml] = useState(previewSignatureHtml || renderPreviewSignatureHtml(null));
+  const fitSignature = useCallback((box: HTMLDivElement | null) => {
+    const table = box?.querySelector("table");
+    if (!box || !table) return;
+    const fit = () => {
+      table.style.transform = "none";
+      const width = Math.max(table.scrollWidth, table.getBoundingClientRect().width);
+      const height = table.scrollHeight;
+      const available = Math.max(0, box.clientWidth - 16);
+      const scale = width > 0 ? Math.min(1, available / width) : 1;
+      table.style.transform = `scale(${scale})`;
+      box.style.height = `${Math.ceil(height * scale) + 20}px`;
+    };
+    fit();
+    requestAnimationFrame(fit);
+    [...table.querySelectorAll("img")].forEach((img) => {
+      if (!img.complete) img.addEventListener("load", fit, { once: true });
+    });
+  }, []);
 
   useEffect(() => {
-    if (!preview || !due[0]) return;
-    const draft = followUpDraft(due[0], now);
-    setOpen(due[0]);
-    setSubject(draft.subject);
-    setBody(draft.body);
-    setTo("client@example.com");
-  }, [preview]);
-  const start = async (row: OpenLeadRow) => {
-    const draft = followUpDraft(row, now);
+    if (previewSignatureHtml) {
+      setSignatureHtml(previewSignatureHtml);
+      return;
+    }
+    let cancelled = false;
+    void loadSentSignatureHtml().then((html) => { if (!cancelled) setSignatureHtml(html); });
+    return () => { cancelled = true; };
+  }, [previewSignatureHtml]);
+
+  const fillDraft = async (row: OpenLeadRow, emailHint?: string) => {
+    const contact = onLoadContact ? await onLoadContact(row) : row.contactFirstName || null;
+    const draft = followUpDraft(contact ? { ...row, contactFirstName: contact } : row);
     setSubject(draft.subject);
     setBody(draft.body);
     setNote(null);
-    setOpen(row);
-    const email = onLoadEmail ? await onLoadEmail(row) : null;
+    setOpen(contact ? { ...row, contactFirstName: contact } : row);
+    const email = emailHint ?? (onLoadEmail ? await onLoadEmail(row) : null);
     setTo(email || "");
+  };
+
+  useEffect(() => {
+    if (!preview || !due[0]) return;
+    void fillDraft(due[0], "client@example.com");
+  }, [preview]);
+
+  const start = async (row: OpenLeadRow) => {
+    await fillDraft(row);
   };
 
   if (due.length === 0) return null;
@@ -86,7 +122,7 @@ export function OpenLeadFollowUpTodo({
             Message
             <Textarea rows={7} value={body} onChange={(event) => setBody(event.target.value)} data-testid="open-lead-followup-body" />
           </label>
-          <div className="ol-followup-signature" data-testid="open-lead-followup-signature" dangerouslySetInnerHTML={{ __html: renderSignatureHtml(null) }} />
+          <div key={signatureHtml} ref={fitSignature} className="ol-followup-signature" data-testid="open-lead-followup-signature" dangerouslySetInnerHTML={{ __html: signatureHtml }} />
           {note && <p className="text-sm font-semibold" data-testid="open-lead-followup-note">{note}</p>}
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" className="min-h-11" disabled={busy} data-testid="open-lead-followup-not-now" onClick={() => setOpen(null)}>Not now</Button>

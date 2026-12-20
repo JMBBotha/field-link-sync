@@ -348,6 +348,7 @@ function FollowOnLists({ model, leadActions, hideJobsBeingDone = false }: { mode
         rows={model.openLeadRows}
         onSend={leadActions?.onFollowUpSend}
         onLoadEmail={leadActions?.onFollowUpEmail}
+        onLoadContact={leadActions?.onFollowUpContact}
       />
       <OpenLeadsCard rows={model.openLeadRows} actions={leadActions} warnDays={model.warnAfterDays} />
       {/* v7 frosted Home (Johan 19 Dec 2026): "Jobs being done" repeated the compact Jobs row above, so it is left out there. */}
