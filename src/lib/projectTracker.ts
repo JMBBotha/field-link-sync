@@ -78,13 +78,27 @@ export function houseStatus(h: Pick<ProjectHouse, "steps" | "status_override">, 
   return "not_started";
 }
 
+/** Paid more than the first half, with only a small holdback still open. */
+export function retentionStillOpen(money?: HouseMoney): boolean {
+  if (!money || money.invoiced <= 0) return false;
+  const left = money.invoiced - money.paid;
+  return money.paid > money.invoiced * 0.5 + 0.005 && left > 0.005 && left <= money.invoiced * 0.15 + 0.05;
+}
+
+function completedMoneyLabel(money?: HouseMoney): string {
+  if (retentionStillOpen(money)) return "Job complete · paid except retention";
+  if (money && money.invoiced > 0 && money.paid > 0.005 && money.paid + 0.005 < money.invoiced * 0.5) return "Job complete · balance unpaid";
+  if (money && money.paid > money.invoiced * 0.5 + 0.005) return "Job complete · balance unpaid";
+  return "Job complete · final 50% unpaid";
+}
+
 /** Card wording. The legend keeps the short bucket name; the card says what is owed and why, plus a stored expected date. */
 export function stageLabel(status: HouseStatus, money?: HouseMoney): string {
   if (status === "due") {
     const base = depositSettled(money) ? "Deposit paid · balance due when the job is finished" : "Deposit 50% unpaid · invoice sent";
     return withExpected(base, expectedPaymentDate(money, depositSettled(money) ? "final" : "deposit"));
   }
-  if (status === "units_in") return withExpected("Job complete · final 50% unpaid", expectedPaymentDate(money, "final"));
+  if (status === "units_in") return withExpected(completedMoneyLabel(money), expectedPaymentDate(money, "final"));
   return STATUS_META[status].label;
 }
 
@@ -96,7 +110,12 @@ export function showNoInvoice(status: HouseStatus, money?: HouseMoney): boolean 
 export function finalBalanceText(money?: HouseMoney): string {
   const inv = primaryInvoice(money);
   const ref = inv?.number ? ` on ${inv.number}` : "";
-  return withExpected(`Final 50% still unpaid · job is complete${ref}`, expectedPaymentDate(money, "final"));
+  const head = retentionStillOpen(money)
+    ? `Paid except retention · job is complete${ref}`
+    : money && money.paid > money.invoiced * 0.5 + 0.005
+      ? `Balance still unpaid · job is complete${ref}`
+      : `Final 50% still unpaid · job is complete${ref}`;
+  return withExpected(head, expectedPaymentDate(money, "final"));
 }
 
 export interface HouseReminder { kind: "send_estimate" | "check_units" | "final_due"; text: string }

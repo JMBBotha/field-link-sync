@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { AlertTriangle, CalendarClock, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
-import { type BalanceInfo, finalPaymentLine, expectedFinal, installStage, fmtDay, fmtDayTime, rand, toLocalInput, fromLocalInput } from "@/lib/balanceDue";
+import { type BalanceInfo, finalPaymentLine, expectedFinal, installStage, laterPaidAmount, retentionHeld, fmtDay, fmtDayTime, rand, toLocalInput, fromLocalInput } from "@/lib/balanceDue";
 import { PaymentReminderDialog } from "@/components/invoicing/PaymentReminderDialog";
 import SendReminderDialog from "@/components/invoicing/SendReminderDialog";
 import { useInvoiceHouseLabel } from "@/hooks/useInvoiceHouse";
@@ -25,8 +25,8 @@ function useBalanceExtras(invoiceId?: string | null) {
   return useQuery({
     queryKey: ["invoice-balance-extras", invoiceId], enabled: !!invoiceId,
     queryFn: async () => {
-      const { data } = await (supabase as any).from("invoices").select("due_date, due_date_source, expected_deposit_date, expected_final_date, project_house:project_houses(steps:project_house_steps(step_key, done))").eq("id", invoiceId).maybeSingle();
-      return (data ?? null) as { due_date: string | null; due_date_source: string | null; expected_deposit_date?: string | null; expected_final_date?: string | null; project_house?: { steps?: { step_key: string; done: boolean }[] } | null } | null;
+      const { data } = await (supabase as any).from("invoices").select("due_date, due_date_source, expected_deposit_date, expected_final_date, notes, project_house:project_houses(steps:project_house_steps(step_key, done))").eq("id", invoiceId).maybeSingle();
+      return (data ?? null) as { due_date: string | null; due_date_source: string | null; expected_deposit_date?: string | null; expected_final_date?: string | null; notes?: string | null; project_house?: { steps?: { step_key: string; done: boolean }[] } | null } | null;
     },
   });
 }
@@ -46,7 +46,9 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
   const refresh = () => { qc.invalidateQueries({ queryKey: ["invoice-balance"] }); qc.invalidateQueries({ queryKey: ["invoice-balance-extras"] }); qc.invalidateQueries({ queryKey: ["invoice-due"] }); qc.invalidateQueries({ queryKey: ["payment-followups"] }); qc.invalidateQueries({ queryKey: ["invoice-reminder-state"] }); };
   const final = finalPaymentLine(b);
   const expected = expectedFinal(b, extras);
-  const stage = installStage(b, extras?.project_house?.steps);
+  const stage = installStage(b, extras?.project_house?.steps, extras?.notes);
+  const laterPaid = laterPaidAmount(b);
+  const retention = retentionHeld(b, extras?.notes);
   const stageWhen = stage?.key === "installed"
     ? (extras?.expected_final_date || expected || (!b.waiting && b.due) || null)
     : stage?.key === "due" ? (extras?.expected_deposit_date || null) : null;
@@ -77,7 +79,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
     <>
     {ownerStrip && !closed && (
       <div data-testid="invoice-owing-strip" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#F97316] bg-[#FFF7ED] p-3 dark:bg-[#F97316]/10">
-        <p className="min-w-0 text-lg font-bold leading-tight text-[#F97316] sm:text-xl">{rand(b.balance)} outstanding{overdue ? ` · ${rand(b.balance)} overdue` : b.due ? "" : expected ? ` · expected ${fmtDay(expected)}` : " · due on completion"}</p>
+        <p className="min-w-0 text-lg font-bold leading-tight text-[#F97316] sm:text-xl">{rand(b.balance)} {retention ? "retention held" : "outstanding"}{overdue ? ` · ${rand(b.balance)} overdue` : b.due ? "" : expected ? ` · expected ${fmtDay(expected)}` : " · due on completion"}</p>
         <div className="flex gap-2">
           {onRecordPayment && <button type="button" data-testid="strip-add-payment" onClick={onRecordPayment} className="min-h-11 rounded-xl bg-[#F97316] px-4 text-sm font-semibold text-white hover:bg-[#EA580C]">+ Add payment</button>}
           {canRemind && <button type="button" data-testid="strip-send-reminder" onClick={() => setRemind(true)} className="min-h-11 rounded-xl border border-[#F97316] bg-white px-4 text-sm font-semibold text-[#C2410C] hover:bg-[#FFEDD5] dark:bg-transparent dark:hover:bg-orange-500/15">Send reminder</button>}
@@ -91,8 +93,10 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
           <div className="text-sm font-semibold">{b.job_done ? `Completed ${fmtDay(b.job_done)}` : b.install_at ? fmtDayTime(b.install_at) : "Not booked"}
             {b.can_edit_install && b.job_id && !b.job_done && editBtn("install", toLocalInput(b.install_at))}</div></div>
         <div className={cell}><div className={lab}>Deposit</div>
-          <div className="text-sm font-semibold">{b.deposit_amount <= 0 ? "No deposit" : b.deposit_paid >= b.deposit_amount - 0.005 ? `${rand(b.deposit_paid)} paid ${fmtDay(b.deposit_paid_at)}` : b.deposit_paid > 0 ? `${rand(b.deposit_paid)} of ${rand(b.deposit_amount)} paid` : `${rand(b.deposit_amount)} · not paid`}</div></div>
-        <div className={cell}><div className={lab}>Balance</div><div className="text-sm font-bold">{rand(b.balance)}</div>
+          <div className="text-sm font-semibold">{b.deposit_amount <= 0 ? "No deposit" : b.deposit_paid >= b.deposit_amount - 0.005 ? `${rand(b.deposit_paid)} paid ${fmtDay(b.deposit_paid_at)}` : b.deposit_paid > 0 ? `${rand(b.deposit_paid)} of ${rand(b.deposit_amount)} paid` : `${rand(b.deposit_amount)} · not paid`}</div>
+            {laterPaid > 0.005 && <div className="mt-0.5 text-xs text-muted-foreground" data-testid="later-payments">Later payments {rand(laterPaid)}</div>}
+          </div>
+        <div className={cell}><div className={lab}>Balance</div><div className="text-sm font-bold">{retention ? `${rand(b.balance)} retention held` : rand(b.balance)}</div>
           {/* Johan 2 Nov 18:13: actions live on the Balance tile. */}
           {onRecordPayment && !closed && b.balance > 0.005 && (
             <button type="button" data-testid="balance-add-payment" onClick={onRecordPayment}

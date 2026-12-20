@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { expectedFinal, installStage } from "@/lib/balanceDue";
 import { dueChip, shortDueLabel } from "@/lib/invoiceDue";
 
-const b = { waiting: true, balance: 38213.39, status: "partially_paid", deposit_amount: 38213.4, deposit_paid: 38213.4, job_done: null };
+const b = { waiting: true, balance: 38213.39, status: "partially_paid", deposit_amount: 38213.4, deposit_paid: 38213.4, paid_total: 38213.4, total: 76426.79, job_done: null };
 describe("expected final payment (House 88 / 0010006)", () => {
   it("shows the pencil date only when it was set manually", () => {
     expect(expectedFinal(b, { due_date: "2026-12-01", due_date_source: "manual" })).toBe("2026-12-01");
@@ -29,5 +29,14 @@ describe("install stage colours (PR #168 tile colours)", () => {
     expect(installStage({ ...b, deposit_paid: 0 }, steps("first_fit", "piping", "units"))?.key).toBe("due");
     expect(installStage(b, steps("first_fit"))?.key).toBe("first_fit");
     expect(installStage(b, [])).toBeNull();
+  });
+  it("House 88 after the 2 Dec claim says paid except retention, not final 50% unpaid", () => {
+    const house88 = { ...b, balance: 3821.33, paid_total: 72605.46, total: 76426.79 };
+    expect(installStage(house88, steps("first_fit", "piping", "units", "commissioning"))?.label).toBe("Job complete · paid except retention");
+    expect(installStage(house88, steps("first_fit", "piping", "units", "commissioning"))?.label).not.toMatch(/final 50%/);
+  });
+  it("an unpaid CT final with no booked payment is not called retention", () => {
+    const unpaid = { ...b, balance: 11920.66, paid_total: 0, deposit_amount: 0, deposit_paid: 0, total: 11920.66 };
+    expect(installStage({ ...unpaid, job_done: "2026-12-01" }, [])?.label).toBe("Job complete · balance unpaid");
   });
 });
