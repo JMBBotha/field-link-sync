@@ -36,6 +36,7 @@ import DocumentChoiceDialog from "@/components/documents/DocumentChoiceDialog";
 import PreviewClickSurface from "@/components/documents/PreviewClickSurface";
 import { InvoiceDueDateEdit } from "./InvoiceDueDateEdit";
 import { ExpectedFinalPaymentField } from "./ExpectedFinalPaymentField";
+import { invoicePageDateControls } from "@/lib/expectedDateEdit";
 import { documentProfile, fetchCompanyProfiles, profileTermsInfo, type CompanyProfile } from "@/lib/companyProfiles";
 
 
@@ -205,6 +206,14 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
       })
     : [];
   const editDraft = () => { if (invoice) setEditingId(invoice.id); };
+  const dateControls = invoice ? invoicePageDateControls({
+    status: invoice.status,
+    paid: amountPaid,
+    total: Number(invoice.grand_total) || 0,
+    balance: outstanding,
+    depositAmount: (invoice as { deposit_amount?: number | null }).deposit_amount,
+    notes: invoice.notes,
+  }) : { retentionOnly: false, showDueChange: false, showExpectedFinal: false };
 
   // Only non-payment transitions (draft → sent). Paid/partially_paid are
   // derived by the DB from recorded payments — never written here.
@@ -398,7 +407,7 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
         setTimeout(() => form?.querySelector<HTMLInputElement>('input[type="number"]')?.focus(), 350);
       }} />
       {(() => {
-        const dueRow = !(Number((invoice as any).deposit_amount) > 0) && !["paid", "void", "cancelled"].includes(String(invoice.status || ""));
+        const dueRow = dateControls.showDueChange;
         const editButton = canEditDraft ? (
           <Button type="button" data-testid="invoice-edit-top" className="h-11 w-full rounded-lg bg-[#C2410C] font-semibold text-white hover:bg-[#9A3412] sm:w-auto" onClick={editDraft}>
             <Pencil className="mr-2 h-4 w-4" /> Edit invoice
@@ -411,7 +420,7 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
           </div>
         );
       })()}
-      <ExpectedFinalPaymentField invoice={invoice} onDone={() => { refreshInvoice(); onUpdate?.(); }} />
+      {dateControls.showExpectedFinal ? <ExpectedFinalPaymentField invoice={invoice} onDone={() => { refreshInvoice(); onUpdate?.(); }} /> : null}
       {deliveredHints.length > 0 && (
         <div className="print:hidden rounded-md border p-2 space-y-1" data-testid="delivered-panel">
           <div className="text-xs font-medium text-muted-foreground">Delivered units for this job{invoice.status !== "draft" ? " – invoice locked, suggestion only" : ""}</div>

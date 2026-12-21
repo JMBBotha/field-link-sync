@@ -2,6 +2,7 @@
  *  Retention has its own date. Saving it never writes the deposit date.
  *  Amounts and payment statuses are not part of this save. */
 import { supabase } from "@/integrations/supabase/client";
+import { retentionHeld } from "@/lib/balanceDue";
 
 export type ExpectedDatePart = "deposit" | "final" | "retention";
 
@@ -13,6 +14,50 @@ export function remainingIsRetention(paid: number, total: number, balance?: numb
   const received = money(paid);
   const left = balance == null ? money(invoiced - received) : money(balance);
   return invoiced > 0 && received > invoiced * 0.5 + 0.005 && left > 0.005 && left <= invoiced * 0.15 + 0.05;
+}
+
+/** Deposit paid or none, and the only money still open is retention. */
+export function invoiceRetentionOnly(opts: {
+  status?: string | null;
+  paid: number;
+  total: number;
+  balance: number;
+  depositAmount?: number | null;
+  notes?: string | null;
+}): boolean {
+  const st = String(opts.status || "").toLowerCase();
+  if (["paid", "void", "cancelled", "canceled"].includes(st)) return false;
+  if (money(opts.balance) <= 0.005) return false;
+  const deposit = money(opts.depositAmount);
+  return remainingIsRetention(opts.paid, opts.total, opts.balance)
+    || retentionHeld({
+      balance: opts.balance,
+      paid_total: opts.paid,
+      total: opts.total,
+      deposit_amount: deposit,
+      deposit_paid: Math.min(money(opts.paid), deposit),
+    }, opts.notes);
+}
+
+/** Date editors above the invoice sheet. Retention-only keeps Retention expected.
+ *  A no-deposit invoice already has Due / Change, so Expected final payment stays off that screen. */
+export function invoicePageDateControls(opts: {
+  status?: string | null;
+  paid: number;
+  total: number;
+  balance: number;
+  depositAmount?: number | null;
+  notes?: string | null;
+}): { retentionOnly: boolean; showDueChange: boolean; showExpectedFinal: boolean } {
+  const st = String(opts.status || "").toLowerCase();
+  const closed = ["paid", "void", "cancelled"].includes(st);
+  const retentionOnly = invoiceRetentionOnly(opts);
+  const showDueChange = !(money(opts.depositAmount) > 0) && !closed && !retentionOnly;
+  return {
+    retentionOnly,
+    showDueChange,
+    showExpectedFinal: !retentionOnly && !showDueChange,
+  };
 }
 
 export function shownRetentionDate(inv: {
