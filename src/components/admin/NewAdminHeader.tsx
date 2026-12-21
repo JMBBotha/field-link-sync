@@ -50,7 +50,8 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate">Search…</span><kbd>{headerSearchShortcut()}</kbd>
           </button>
         )}
-        <HeaderSearchButton onSearch={onSearch} className={lg} />
+        {/* Phones open Search from the hamburger drawer; tablet and desktop keep this header button. */}
+        <HeaderSearchButton onSearch={onSearch} className={cn("max-md:hidden", lg)} />
         {v7 && <button type="button" onClick={() => openMandyVoice()} className="fd-ipill ai hidden lg:inline-flex" title="Ask Mandy" aria-label="Ask Mandy" data-testid="fd-ask-mandy"><Sparkles className="h-5 w-5" aria-hidden="true" /></button>}
         <Button variant="ghost" size="sm" onClick={() => openMandyVoice()} className={`hidden sm:inline-flex gap-1.5 ${ghost} ${lg}`} title="Talk to the operations assistant">
           <Sparkle className="h-4 w-4" /><span className="text-xs">Ask Mandy</span>

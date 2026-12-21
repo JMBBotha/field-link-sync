@@ -198,6 +198,27 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     expect(within(drawer).queryByRole("button", { name: /Ask Mandy/ })).toBeNull();
     expect(within(drawer).queryByText(/Layout:/)).toBeNull();
     expect(within(drawer).getByRole("button", { name: /Sign out/ })).toBeInTheDocument();
+    expect(within(drawer).queryByTestId("v8-drawer-search")).toBeNull();
+  });
+
+  it("phone drawer keeps Search when the header button is gone; desktop sidebar still has no search bar", () => {
+    width(390);
+    const opened = vi.fn();
+    const closed = vi.fn();
+    render(
+      <MemoryRouter initialEntries={["/admin"]}>
+        <V8Sidebar onCreateLead={() => {}} onSignOut={() => {}} onSearch={opened} mobileOpen onMobileClose={closed} />
+      </MemoryRouter>,
+    );
+    const drawer = document.querySelector(".v8-drawer") as HTMLElement;
+    fireEvent.click(within(drawer).getByTestId("v8-drawer-search"));
+    expect(opened).toHaveBeenCalledTimes(1);
+    expect(closed).toHaveBeenCalledTimes(1);
+    cleanup();
+    width(1440);
+    show({ onSearch: opened });
+    expect(screen.queryByTestId("v8-drawer-search")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Search" })).toBeNull();
   });
 
   it("tech: rail keeps Job offers and shows no Create lead or Ask Mandy", () => {

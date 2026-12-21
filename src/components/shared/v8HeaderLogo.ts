@@ -10,7 +10,7 @@
  * sidebar's logo band, so the two read as one L-shape) and the logo is shown here
  * only while the sidebar is collapsed to the 88px rail (NewAdminHeader).
  */
-export const V8_HEADER_ROW_CLASS = "flex h-[4.5rem] items-center gap-2 px-2 sm:px-4 lg:h-16";
+export const V8_HEADER_ROW_CLASS = "flex h-[4.5rem] items-center gap-2 px-2 max-md:gap-1 max-md:px-1.5 sm:px-4 lg:h-16";
 
 export const V8_HEADER_LOGO_CLASS =
-  "h-16 w-auto max-w-[10rem] min-w-0 shrink object-contain object-left sm:max-w-[16rem] lg:h-12 lg:max-w-[20rem] lg:shrink-0";
+  "h-16 w-auto max-w-[10rem] min-w-0 shrink object-contain object-left max-md:h-[4.25rem] max-md:max-w-[13.75rem] sm:max-w-[16rem] lg:h-12 lg:max-w-[20rem] lg:shrink-0";

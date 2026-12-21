@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import {
   Home, KanbanSquare, CalendarDays, Users, Wallet, Briefcase, MoreHorizontal, Bell, Plus, LogOut, X, ChevronDown,
   MapPin, PenLine, HelpCircle, Settings, BookOpen, FileText, Inbox, Phone, BarChart3, ShoppingBag, Package, Building2, Tag, Upload,
-  PanelLeftClose, PanelLeftOpen,
+  PanelLeftClose, PanelLeftOpen, Search,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useNavCollapsed } from "./useNavCollapsed";
@@ -62,8 +62,9 @@ interface Props {
 }
 
 /** Field Lynk v8 Simple sidebar ("New" layout). Classic stays one click away via the layout toggle. */
-// onSearch is kept in the props so callers stay unchanged; the sidebar search bar was removed (Johan 14 Dec 06:56). Header Search and Ctrl/Cmd+K stay.
-export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobileClose }: Props) {
+// Desktop/tablet sidebar search stays off (Johan 14 Dec 06:56). Header Search and Ctrl/Cmd+K stay from md up.
+// Phones hide the header Search button (Johan 21 Dec 2026); the drawer keeps a Search row so the phone still has a way in.
+export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpen, onMobileClose }: Props) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const role = useV8Role();
@@ -175,6 +176,11 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
       )}
 
       <nav id={exp ? "v8-sidebar-nav" : undefined} ref={exp ? navRef : undefined} onScroll={exp ? checkNav : undefined} data-more={exp && navMore ? "true" : undefined} className={cn("flex-1 overflow-y-auto px-2", exp ? "v8-navlist mt-2" : "mt-[13px]")} aria-label="Main">
+        {!exp && onSearch && (
+          <button type="button" data-testid="v8-drawer-search" className="v8-nav" onClick={() => { onSearch(); onMobileClose?.(); }}>
+            <Search className="h-4 w-4" /><span className="v8-nav-label">Search</span>
+          </button>
+        )}
         {primary.map((l) => {
           const Icon = V8_ICONS[l.icon] ?? Home;
           const active = v8IsActive(l, pathname, search);
