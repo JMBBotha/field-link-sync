@@ -44,23 +44,26 @@ export function ExpectedDateTap({
   className?: string;
   onSaved?: (date: string) => void;
 }) {
+  const initial = date ? String(date).slice(0, 10) : "";
   const [open, setOpen] = useState(false);
-  const [val, setVal] = useState(date ? String(date).slice(0, 10) : "");
-  const [shown, setShown] = useState(date ? String(date).slice(0, 10) : "");
+  const [val, setVal] = useState(initial);
+  const [shown, setShown] = useState(initial);
+  const [picked, setPicked] = useState(() => partsOf(initial));
   const [busy, setBusy] = useState(false);
   const pretty = shown ? fmtSaDate(shown) : "Set date";
-  const picked = partsOf(val);
   useEffect(() => {
     const next = date ? String(date).slice(0, 10) : "";
     setShown(next);
     setVal(next);
+    setPicked(partsOf(next));
   }, [date]);
 
   const setPart = (next: { day?: string; month?: string; year?: string }) => {
     const day = next.day ?? picked.day;
     const month = next.month ?? picked.month;
     const year = next.year ?? picked.year;
-    setVal(isoOf(day, month, year) || val);
+    setPicked({ day, month, year });
+    setVal(isoOf(day, month, year));
   };
 
   const save = async () => {
@@ -102,6 +105,7 @@ export function ExpectedDateTap({
         onClick={(event) => {
           event.stopPropagation();
           setVal(shown || "");
+          setPicked(partsOf(shown || ""));
           setOpen(true);
         }}
         className="inline-flex min-h-11 max-w-full items-center rounded-lg px-1 text-left text-sm font-semibold leading-tight text-[#157098] underline decoration-dotted underline-offset-2 hover:bg-[#E8F6FE] dark:text-sky-300 dark:hover:bg-sky-500/15"

@@ -18,4 +18,18 @@ describe("ExpectedDateTap", () => {
     fireEvent.click(screen.getByTestId("expected-date-save-retention"));
     expect(screen.getByTestId("expected-date-tap-retention")).toHaveTextContent("Retention expected 20 Jan 2027");
   });
+
+  it("keeps a chosen year when no date is set yet, then saves day, month and year", () => {
+    render(<ExpectedDateTap preview invoiceId="inv-1" part="retention" date={null} label="Retention expected" />);
+    fireEvent.click(screen.getByTestId("expected-date-tap-retention"));
+    const year = screen.getByLabelText("Retention expected year") as HTMLSelectElement;
+    expect([...year.options].map((option) => option.value)).toEqual(["", "2024", "2025", "2026", "2027", "2028", "2029", "2030", "2031", "2032", "2033", "2034", "2035"]);
+    fireEvent.change(year, { target: { value: "2027" } });
+    expect(year.value).toBe("2027");
+    fireEvent.change(screen.getByLabelText("Retention expected day"), { target: { value: "16" } });
+    fireEvent.change(screen.getByLabelText("Retention expected month"), { target: { value: "12" } });
+    expect(screen.getByTestId("expected-date-picked-retention")).toHaveTextContent("16 Dec 2027");
+    fireEvent.click(screen.getByTestId("expected-date-save-retention"));
+    expect(screen.getByTestId("expected-date-tap-retention")).toHaveTextContent("Retention expected 16 Dec 2027");
+  });
 });
