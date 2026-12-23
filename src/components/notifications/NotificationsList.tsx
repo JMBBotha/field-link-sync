@@ -77,8 +77,9 @@ const CHANGE_REQUEST_TYPES = new Set([
 
 
 type FilterKey = "open" | "handled";
+type CategoryKey = "all" | "leads" | "calls" | "quotes" | "invoices" | "jobs";
 
-const categoryOf = (type: string): FilterKey => {
+const categoryOf = (type: string): CategoryKey => {
   const t = (type || "").toLowerCase();
   if (CHANGE_REQUEST_TYPES.has(t) || t === "whatsapp_customer_message" || t.startsWith("request_")) return "leads";
   if (t === ACCEPT_ALERT_TYPE || t === SEND_BLOCKED_TYPE) return "invoices";

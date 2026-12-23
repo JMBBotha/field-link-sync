@@ -175,7 +175,7 @@ export function YardMoneyStrip({
       : figure ? { title: figure.label, lines: [
         figure.amountLabel ? { label: "Total", value: figure.amountLines?.join(" · ") || figure.amountLabel } : null,
         figure.explain ? { label: figure.explain } : null,
-      ].filter((line): line is { label: string; value?: string } => !!line) } : null;
+      ].filter((line) => line !== null) } : null;
   return (
     <>
       <div data-testid="yard-metrics">

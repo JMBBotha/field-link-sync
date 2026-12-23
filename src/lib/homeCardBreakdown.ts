@@ -47,7 +47,7 @@ export function figureBreakdown(figure: HomeMoneyFigure, extra: HomeCardBreakdow
     ...fromFigure,
     ...extra,
     more(figure.lines.length, fromFigure.length),
-  ].filter((line): line is HomeCardBreakdownLine => !!line);
+  ].filter((line) => line !== null);
   return { title: figure.label, lines };
 }
 
@@ -131,7 +131,7 @@ export function stockBreakdown(levels: { name: string; detail: string; short?: n
   const lines: HomeCardBreakdownLine[] = [
     pool ? { label: "Materials pool", value: pool } : null,
     ...shown.map((row) => ({ label: row.name, value: row.short ? `${row.short} short · ${row.detail}` : row.detail })),
-  ].filter((line): line is HomeCardBreakdownLine => !!line);
+  ].filter((line) => line !== null);
   const tail = more(levels.length, shown.length);
   if (tail) lines.push(tail);
   if (levels.length === 0) lines.push({ label: "No quoted materials to compare yet." });
