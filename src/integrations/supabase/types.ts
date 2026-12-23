@@ -4542,6 +4542,55 @@ export type Database = {
           },
         ]
       }
+      feature_flags: {
+        Row: {
+          company_id: string | null
+          description: string
+          enabled: boolean
+          id: string
+          key: string
+          label: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id?: string | null
+          description?: string
+          enabled?: boolean
+          id?: string
+          key: string
+          label: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          description?: string
+          enabled?: boolean
+          id?: string
+          key?: string
+          label?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feature_flags_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feature_flags_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_stats"
+            referencedColumns: ["company_id"]
+          },
+        ]
+      }
       first_fit_points: {
         Row: {
           area: string
@@ -9894,6 +9943,49 @@ export type Database = {
           },
         ]
       }
+      platform_error_logs: {
+        Row: {
+          company_id: string | null
+          context: NonNullable<Json>
+          created_at: string
+          function_name: string | null
+          id: string
+          message: string
+          route: string | null
+          severity: string
+          source: string
+          user_email: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id?: string | null
+          context?: NonNullable<Json>
+          created_at?: string
+          function_name?: string | null
+          id?: string
+          message: string
+          route?: string | null
+          severity?: string
+          source: string
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          context?: NonNullable<Json>
+          created_at?: string
+          function_name?: string | null
+          id?: string
+          message?: string
+          route?: string | null
+          severity?: string
+          source?: string
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       presence_visits: {
         Row: {
           arrived_at: string | null
@@ -14984,6 +15076,46 @@ export type Database = {
           },
         ]
       }
+      super_admin_audit_log: {
+        Row: {
+          action: string
+          actor_email: string
+          actor_id: string | null
+          after_json: Json | null
+          before_json: Json | null
+          created_at: string
+          id: string
+          target_id: string | null
+          target_label: string | null
+          target_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email: string
+          actor_id?: string | null
+          after_json?: Json | null
+          before_json?: Json | null
+          created_at?: string
+          id?: string
+          target_id?: string | null
+          target_label?: string | null
+          target_type: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string
+          actor_id?: string | null
+          after_json?: Json | null
+          before_json?: Json | null
+          created_at?: string
+          id?: string
+          target_id?: string | null
+          target_label?: string | null
+          target_type?: string
+        }
+        Relationships: []
+      }
       supplier_bill_payments: {
         Row: {
           amount: number
@@ -19153,6 +19285,28 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      _super_admin_actor_email: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      _super_admin_audit: {
+        Args: {
+          p_action: string
+          p_actor_email?: string
+          p_actor_id?: string
+          p_after: Json
+          p_before: Json
+          p_target_id: string
+          p_target_label: string
+          p_target_type: string
+        }
+        Returns: string
+      }
+      _super_admin_redact: { Args: { p_text: string }; Returns: string }
+      _super_admin_require: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       _sync_issue_dates: { Args: { p_house: string }; Returns: undefined }
       _tech_offer_fit: {
         Args: { p_lead: string; p_profile: string }
@@ -20907,6 +21061,10 @@ export type Database = {
         Returns: boolean
       }
       is_company_writable: { Args: { cid: string }; Returns: boolean }
+      is_feature_enabled: {
+        Args: { p_company?: string; p_key: string }
+        Returns: boolean
+      }
       is_field_tech_only: { Args: { _uid: string }; Returns: boolean }
       is_master_company_user: { Args: { _uid: string }; Returns: boolean }
       is_my_company_owner: {
@@ -21144,6 +21302,15 @@ export type Database = {
           p_duration: number
           p_phone: string
           p_provider_call_id?: string
+        }
+        Returns: string
+      }
+      log_client_error: {
+        Args: {
+          p_context?: Json
+          p_message: string
+          p_route?: string
+          p_severity?: string
         }
         Returns: string
       }
@@ -23224,6 +23391,58 @@ export type Database = {
           slot_date: string
           slot_start: string
         }[]
+      }
+      super_admin_inspect_company: {
+        Args: { p_company: string }
+        Returns: Json
+      }
+      super_admin_list_audit_log: {
+        Args: { p_action?: string; p_limit?: number; p_query?: string }
+        Returns: Json
+      }
+      super_admin_list_companies: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      super_admin_list_error_logs: {
+        Args: { p_limit?: number; p_query?: string; p_source?: string }
+        Returns: Json
+      }
+      super_admin_list_feature_flags: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      super_admin_list_users: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      super_admin_log_action: {
+        Args: {
+          p_action: string
+          p_after?: Json
+          p_before?: Json
+          p_target_id: string
+          p_target_label: string
+          p_target_type: string
+        }
+        Returns: string
+      }
+      super_admin_search: { Args: { p_query: string }; Returns: Json }
+      super_admin_set_company_plan: {
+        Args: {
+          p_company: string
+          p_plan_code?: string
+          p_plan_status?: string
+        }
+        Returns: Json
+      }
+      super_admin_set_company_status: {
+        Args: { p_company: string; p_status: string }
+        Returns: Json
+      }
+      super_admin_set_feature_flag: {
+        Args: { p_company?: string; p_enabled: boolean; p_key: string }
+        Returns: Json
       }
       survey_linked_to_readable_job: {
         Args: { p_survey: string }
