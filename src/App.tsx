@@ -42,6 +42,7 @@ import AssignRepHarness from "./pages/AssignRepHarness";
 import PoOrderHarness from "./pages/PoOrderHarness";
 import NewLeadsHarness from "./pages/NewLeadsHarness";
 import DocumentChoiceHarness from "./pages/DocumentChoiceHarness";
+import SuperAdminHarness from "./pages/SuperAdminHarness";
 import Auth from "./pages/Auth";
 import FieldAgent from "./pages/FieldAgent";
 import NotFound from "./pages/NotFound";
@@ -86,6 +87,7 @@ const AdminBankPage = lazyRetry(() => import("./pages/admin/AdminBankPage"));
 const AdminSupplierBillsPage = lazyRetry(() => import("./pages/admin/AdminSupplierBillsPage"));
 const AdminPaymentFollowupsPage = lazyRetry(() => import("./pages/admin/AdminPaymentFollowupsPage"));
 const AdminCompanyPlansPage = lazyRetry(() => import("./pages/admin/AdminCompanyPlansPage"));
+const AdminSuperConsolePage = lazyRetry(() => import("./pages/admin/AdminSuperConsolePage"));
 const AdminProjectsPage = lazyRetry(() => import("./pages/admin/AdminProjectsPage"));
 const AdminCashflowPage = lazyRetry(() => import("./pages/admin/AdminCashflowPage"));
 const AdminCashHealthPage = lazyRetry(() => import("./pages/admin/AdminCashHealthPage"));
@@ -250,6 +252,9 @@ const App = () => (
                 {import.meta.env.DEV && (
                   <Route path="/dev/document-choice" element={<DocumentChoiceHarness />} />
                 )}
+                {import.meta.env.DEV && (
+                  <Route path="/dev/super-admin" element={<SuperAdminHarness />} />
+                )}
 
                 {/* Customer Portal Routes */}
                 <Route path="/customer/:token" element={<CustomerPortal />} />
@@ -371,6 +376,7 @@ const App = () => (
                     <Route element={<V8SectionTabs section="documents" />}><Route path="brochures" element={<RequireRole allowedRoles={["admin", "dispatcher"]}><AdminBrochuresPage /></RequireRole>} /></Route>
                     <Route element={<V8SectionTabs section="documents" />}><Route path="unit-content" element={<RequireRole allowedRoles={["admin"]} denySalesRep><RequirePlatformOwner><AdminUnitContentPage /></RequirePlatformOwner></RequireRole>} /></Route>
                     <Route path="companies" element={<RequireRole allowedRoles={["admin"]}><RequirePlatformOwner><CompanyManagement /></RequirePlatformOwner></RequireRole>} />
+                    <Route path="super" element={<RequireRole allowedRoles={["admin"]}><RequirePlatformOwner><AdminSuperConsolePage /></RequirePlatformOwner></RequireRole>} />
                     <Route path="network-agents" element={<Navigate to="/admin/team?tab=applications" replace />} />
                   </Route>
 

@@ -141,3 +141,8 @@ verify_jwt = true
 # FNB alert ingest. Cron key or admin. Does not schedule production.
 [functions.ingest-fnb-alert]
 verify_jwt = false
+
+# Super-admin Auth actions (password reset email, ban/unban). JWT required; the function also checks is_platform_owner().
+[functions.super-admin-actions]
+verify_jwt = true
+

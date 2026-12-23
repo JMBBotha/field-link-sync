@@ -2,6 +2,7 @@ import { Component, ErrorInfo, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { isChunkLoadError, reloadOnceForStaleChunk } from "@/lib/chunkReload";
+import { reportClientError } from "@/lib/clientErrorLog";
 
 interface Props {
   children: ReactNode;
@@ -33,6 +34,11 @@ class ErrorBoundary extends Component<Props, State> {
       componentStack: errorInfo.componentStack,
       url: window.location.pathname,
       timestamp: new Date().toISOString(),
+    });
+    void reportClientError(error.message || "Unhandled render error", {
+      stack: error.stack,
+      componentStack: errorInfo.componentStack ?? undefined,
+      route: window.location.pathname,
     });
   }
 
