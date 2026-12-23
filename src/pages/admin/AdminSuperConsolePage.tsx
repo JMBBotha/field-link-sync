@@ -38,12 +38,12 @@ async function rpcJson<T>(fn: string, args?: Record<string, unknown>): Promise<T
   return (data ?? []) as T;
 }
 
-function RefundStub() {
+function RefundStub({ className }: { className?: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span>
-          <Button size="sm" variant="outline" disabled data-testid="refund-stub">
+        <span className={className}>
+          <Button size="sm" variant="outline" disabled data-testid="refund-stub" className={className}>
             {REFUND_STUB_LABEL}
           </Button>
         </span>
@@ -306,7 +306,7 @@ export default function AdminSuperConsolePage({
   const loading = live && (usersQ.isLoading || companiesQ.isLoading);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 p-3 pb-24 sm:p-4" data-testid="super-admin-console">
+    <div className="mx-auto max-w-[90rem] space-y-4 p-3 pb-24 sm:p-4" data-testid="super-admin-console">
       <div className="rounded-2xl border border-[#136386]/20 bg-white p-4 shadow-sm dark:bg-[#0F2A44]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -345,7 +345,7 @@ export default function AdminSuperConsolePage({
           {loading ? <p className="text-sm text-muted-foreground">Loading users…</p> : null}
           <p className="text-xs text-muted-foreground">{shownUsers.length} user{shownUsers.length === 1 ? "" : "s"} across every company</p>
           <div className="hidden overflow-x-auto rounded-xl border bg-white md:block dark:bg-[#0F2A44]" data-testid="users-table">
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[72rem] text-left text-sm">
               <thead className="bg-[#136386] text-xs uppercase text-white">
                 <tr>
                   <th className="px-3 py-2">Name</th>
@@ -356,7 +356,7 @@ export default function AdminSuperConsolePage({
                   <th className="px-3 py-2">Last login</th>
                   <th className="px-3 py-2">Plan</th>
                   <th className="px-3 py-2">Status</th>
-                  <th className="px-3 py-2">Actions</th>
+                  <th className="w-[17.5rem] min-w-[17.5rem] px-3 py-2 pr-4">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -372,24 +372,24 @@ export default function AdminSuperConsolePage({
                     <td className="px-3 py-2">
                       <Badge variant={u.account_status === "Blocked" ? "destructive" : "secondary"}>{u.account_status}</Badge>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="flex w-[220px] flex-col gap-1">
-                        <Button size="sm" variant="outline" onClick={() => void openInspect(u.company_id)} disabled={busy !== null}>
+                    <td className="w-[17.5rem] min-w-[17.5rem] px-3 py-2 pr-4">
+                      <div className="flex w-full min-w-[16.5rem] flex-col gap-1">
+                        <Button size="sm" variant="outline" className="w-full justify-start" onClick={() => void openInspect(u.company_id)} disabled={busy !== null}>
                           <Eye className="mr-1 h-3.5 w-3.5" /> View as (read-only)
                         </Button>
-                        <Button size="sm" variant="outline" onClick={() => void sendReset(u)} disabled={busy !== null}>
+                        <Button size="sm" variant="outline" className="w-full justify-start" onClick={() => void sendReset(u)} disabled={busy !== null}>
                           <Mail className="mr-1 h-3.5 w-3.5" /> Send password reset
                         </Button>
                         {u.account_status === "Blocked" ? (
-                          <Button size="sm" variant="outline" onClick={() => void setBanned(u, false)} disabled={busy !== null || !canBlockUser({ actorId: user?.id ?? "harness", targetId: u.user_id, targetEmail: u.email })}>
+                          <Button size="sm" variant="outline" className="w-full justify-start" onClick={() => void setBanned(u, false)} disabled={busy !== null || !canBlockUser({ actorId: user?.id ?? "harness", targetId: u.user_id, targetEmail: u.email })}>
                             <Unlock className="mr-1 h-3.5 w-3.5" /> Unblock
                           </Button>
                         ) : (
-                          <Button size="sm" variant="outline" onClick={() => void setBanned(u, true)} disabled={busy !== null || !canBlockUser({ actorId: user?.id ?? "harness", targetId: u.user_id, targetEmail: u.email })}>
+                          <Button size="sm" variant="outline" className="w-full justify-start" onClick={() => void setBanned(u, true)} disabled={busy !== null || !canBlockUser({ actorId: user?.id ?? "harness", targetId: u.user_id, targetEmail: u.email })}>
                             <Ban className="mr-1 h-3.5 w-3.5" /> Block
                           </Button>
                         )}
-                        <RefundStub />
+                        <RefundStub className="w-full justify-start" />
                       </div>
                     </td>
                   </tr>
@@ -422,7 +422,7 @@ export default function AdminSuperConsolePage({
                   ) : (
                     <Button size="sm" variant="outline" onClick={() => void setBanned(u, true)} disabled={!canBlockUser({ actorId: user?.id ?? "harness", targetId: u.user_id, targetEmail: u.email })}>Block</Button>
                   )}
-                  <RefundStub />
+                  <RefundStub className="max-w-full" />
                 </div>
               </article>
             ))}
