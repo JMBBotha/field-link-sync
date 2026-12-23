@@ -15,6 +15,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const auth = await requireUser(req);
+  if (!auth.ok) return auth.response;
   try {
     const body = await req.json();
     // Invoice follow-up (20 Oct 2026): sends ONE owner-approved reminder by email. pf_claim_send (as the caller) enforces approval + send-once.

@@ -4,7 +4,7 @@ import { Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
-/** Server-checked Massair-only flag (public.is_platform_owner()). Partner-company admins get false. */
+/** Server-checked platform-owner flag (public.is_platform_owner()). Only Johan’s account returns true. */
 export function usePlatformOwner() {
   const { user } = useAuth();
   const { data, isLoading } = useQuery({
@@ -30,7 +30,7 @@ export default function RequirePlatformOwner({ children }: { children: ReactNode
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 p-6 text-center" data-testid="platform-access-denied">
         <Shield className="h-10 w-10 text-muted-foreground" />
         <h2 className="text-lg font-semibold">Access Denied</h2>
-        <p className="max-w-sm text-sm text-muted-foreground">This page is only available to the Massair CT (Pty) Ltd platform team.</p>
+        <p className="max-w-sm text-sm text-muted-foreground">This page is only available to the platform owner.</p>
       </div>
     );
   }

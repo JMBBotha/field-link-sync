@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireUser, ADMIN_ROLES } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -54,14 +55,20 @@ serve(async (req: Request) => {
 
     try {
       const rawBody = await req.text();
-      // Meta signs every delivery with the app secret; when it is configured, unsigned or forged posts are refused.
+      // Meta signs every delivery with the app secret. Unsigned posts are refused
+      // unless a signed-in admin is using the WhatsApp test button.
       const appSecret = Deno.env.get("WHATSAPP_APP_SECRET");
+      let signatureOk = false;
       if (appSecret) {
         const sent = (req.headers.get("x-hub-signature-256") ?? "").replace(/^sha256=/, "");
         const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(appSecret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
         const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
         const expected = Array.from(new Uint8Array(mac)).map((b) => b.toString(16).padStart(2, "0")).join("");
-        if (!sent || sent !== expected) return new Response("Invalid signature", { status: 401, headers: corsHeaders });
+        signatureOk = Boolean(sent) && sent === expected;
+      }
+      if (!signatureOk) {
+        const auth = await requireUser(req, ADMIN_ROLES);
+        if (!auth.ok) return new Response("Invalid signature", { status: 401, headers: corsHeaders });
       }
       const body = JSON.parse(rawBody);
       console.log("Incoming webhook received");

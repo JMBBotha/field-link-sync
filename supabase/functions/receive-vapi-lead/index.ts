@@ -63,14 +63,12 @@ serve(async (req) => {
   }
 
   try {
-    // Auth: if a VAPI_WEBHOOK_SECRET is configured AND the caller sent an
-    // x-api-key header, it must match. Callers that cannot set custom headers
-    // (Twilio Studio) may omit it — the endpoint only inserts a lead row.
-    const apiKey = req.headers.get("x-api-key");
+    // Shared secret is mandatory when configured. vapi-server-event already
+    // forwards x-api-key. A missing or wrong key is refused.
+    const apiKey = req.headers.get("x-api-key") || req.headers.get("x-vapi-secret");
     const expectedKey = Deno.env.get("VAPI_WEBHOOK_SECRET");
-    // A caller without the key can still log a lead, but can never trigger a customer message or learn who the customer is.
     const trusted = Boolean(expectedKey) && apiKey === expectedKey;
-    if (expectedKey && apiKey && apiKey !== expectedKey) {
+    if (!expectedKey || apiKey !== expectedKey) {
       console.error("[receive-vapi-lead] Invalid API key");
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
