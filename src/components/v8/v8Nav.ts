@@ -140,6 +140,7 @@ export function v8More(role: V8Role, opts: V8NavOpts = {}): V8Group[] {
   if (opts.manager) return groups.filter((g) => g.links.length);
   if (role === "admin") groups.push({ title: "Platform (Massair)", links: [
     { path: "/admin/companies", label: "Companies", icon: "building" },
+    { path: "/admin/super", label: "Super-Admin", icon: "settings" },
     { path: "/admin/company-plans", label: "Company plans", icon: "wallet" },
     { path: "/admin/audit", label: "Audit log", icon: "file" },
     { path: "/admin/import", label: "Import", icon: "upload" },
