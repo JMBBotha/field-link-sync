@@ -19,6 +19,32 @@
   --foreground: 214 43% 97%;
   --muted-foreground: 214 28% 74%;
 }
+
+/* Gloaming + Prism polish for Field Lynk DIXI dark mode (v3, 24 Dec 2026).
+   Dark mode only, admin/owner/sales shell. Canvas keeps Johan's approved darker background (20 Dec 2026).
+   Footer stays the grey "Powered by SAMSUNG" bar. */
+
+:root.v7-shell.dark {
+  /* Surfaces (Gloaming 15): near-black navy glass with a vertical falloff */
+  --gp-card-top: #121A2A;
+  --gp-card-bot: #0B111C;
+  --gp-card-fill: linear-gradient(180deg, var(--gp-card-top) 0%, var(--gp-card-bot) 100%);
+  /* 1px border that catches light at the top edge and fades down the sides */
+  --gp-card-edge: linear-gradient(180deg, rgba(205,222,255,.20) 0%, rgba(170,200,245,.09) 30%, rgba(148,184,235,.07) 70%, rgba(110,160,235,.12) 100%);
+  --gp-card-border: rgba(148,184,235,.12);
+  --gp-top-sheen: inset 0 1px 0 rgba(255,255,255,.08);
+  --gp-card-shadow: var(--gp-top-sheen), 0 1px 2px rgba(0,0,0,.45), 0 18px 36px -18px rgba(0,0,0,.75);
+  /* Inner wells (mini tiles) sit one step darker than the card */
+  --gp-well: #080D16;
+  --gp-well-border: rgba(150,180,240,.09);
+  /* Ambient glow (Gloaming): one soft blue pool, top-right behind the hero panels */
+  --gp-glow: radial-gradient(900px 480px at 78% -10%, rgba(41,140,225,.20), rgba(41,120,215,.07) 45%, rgba(41,120,215,0) 70%);
+  --gp-glow-2: radial-gradient(700px 420px at 0% 100%, rgba(24,80,160,.10), rgba(24,80,160,0) 70%);
+  /* Type */
+  --gp-t1: #F1F5FB;
+  --gp-t2: #A9BAD0;
+  --gp-t3: #8A9BB3;
+}
 :root.v7-shell.dark .v8-richer-halo {
   background: var(--dixi-navy);
   border-right: 1px solid rgba(255,255,255,.08);
@@ -74,15 +100,17 @@
 :root.v7-shell.dark footer.fixed.bottom-0 { background: #3A4048 !important; border-top-color: #2B3138 !important; }
 :root.v7-shell.dark footer.fixed.bottom-0 img[alt="Samsung"] { filter: brightness(0) invert(1) !important; }
 
-/* ---------- Home canvas: steel blue at the top fading to deep navy ---------- */
+/* ---------- Home canvas: Johan's darker background stays; add the single ambient glow + keep the fine dots ---------- */
 :root.v7-shell.dark .fd-stage { background: #1A2536; }
 :root.v7-shell.dark .fd-canvas {
   color: #F2F6FB;
   background:
-    radial-gradient(760px 380px at 50% -6%, rgba(120,168,208,.55), transparent 70%),
-    radial-gradient(700px 500px at 100% 100%, rgba(61,139,255,.14), transparent 70%),
+    var(--gp-glow),
+    var(--gp-glow-2),
+    radial-gradient(760px 380px at 50% -6%, rgba(120,168,208,.26), transparent 70%),
+    radial-gradient(700px 500px at 100% 100%, rgba(61,139,255,.10), transparent 70%),
     radial-gradient(rgba(255,255,255,.085) 1px, transparent 1.3px) 0 0 / 18px 18px,
-    linear-gradient(180deg, #3E5674 0%, #334761 35%, #26364C 70%, #1E2B3E 100%);
+    linear-gradient(180deg, #293A50 0%, #233246 35%, #1C2839 70%, #17212F 100%);
 }
 @media (min-width: 1024px) {
   :root.v7-shell.dark .fd-canvas { border-top-color: rgba(255,255,255,.14); border-left-color: rgba(255,255,255,.14); }
@@ -100,25 +128,20 @@
 :root.v7-shell.dark .fd-pill.dark { background: linear-gradient(180deg, #FFFFFF, #EEF3F9); color: #0F1B2E; border-color: rgba(255,255,255,.9); box-shadow: 0 10px 24px rgba(8,16,30,.35), inset 0 1px 0 #fff; }
 :root.v7-shell.dark .fd-pill.dark:hover { background: linear-gradient(180deg, #F6F9FC, #E3EAF3); }
 
-/* Cards: frosted white glass, light top edge, soft blue glow along the bottom inside edge */
+/* Cards: dark glass, gradient 1px edge, top-edge light catch, no bottom blue haze */
 :root.v7-shell.dark .fd-card {
   position: relative;
   overflow: hidden;
-  background: var(--dixi-glass);
-  border: 1px solid rgba(255,255,255,.16);
-  box-shadow: var(--dixi-glass-shadow);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  color: #F2F6FB;
+  border: 1px solid transparent;
+  background: var(--gp-card-fill) padding-box, var(--gp-card-edge) border-box;
+  box-shadow: var(--gp-card-shadow);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--gp-t1);
 }
-:root.v7-shell.dark .fd-card::after {
-  content: ""; position: absolute; left: 8%; right: 8%; bottom: -34px; height: 70px; border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(79,180,247,.42) 0%, rgba(61,139,255,.22) 45%, rgba(61,139,255,0) 75%);
-  pointer-events: none; filter: blur(6px);
-}
+:root.v7-shell.dark .fd-card::after { display: none; }
 :root.v7-shell.dark .fd-card > * { position: relative; z-index: 1; }
 :root.v7-shell.dark .fd-ct h2 { color: #F2F6FB; }
-:root.v7-shell.dark .fd-ct p { color: #B9C8DA; }
 :root.v7-shell.dark .fd-delta.up { background: rgba(61,220,151,.16); color: #7BE8B8; border: 1px solid rgba(61,220,151,.28); }
 :root.v7-shell.dark .fd-delta.dn { background: rgba(255,122,122,.15); color: #FFA3A3; border: 1px solid rgba(255,122,122,.28); }
 
@@ -144,37 +167,59 @@
 :root.v7-shell.dark .fd-track { stroke: rgba(255,255,255,.12); }
 :root.v7-shell.dark .fd-needle { stroke: #F1F6FC; }
 :root.v7-shell.dark .fd-hub { fill: #1B2C45; stroke: #F1F6FC; }
-:root.v7-shell.dark .fd-gval b { color: #FFFFFF; }
+:root.v7-shell.dark .fd-gval b { color: #FFFFFF; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 :root.v7-shell.dark .fd-goal-link { color: #B9C8DA; text-decoration-color: rgba(185,200,218,.4); }
 :root.v7-shell.dark .fd-pace { background: rgba(61,220,151,.16); color: #7BE8B8; border: 1px solid rgba(61,220,151,.28); }
 :root.v7-shell.dark .fd-pace i { background: #3DDC97; }
 :root.v7-shell.dark .fd-pace.behind { background: rgba(249,150,70,.16); color: #FDBA74; border-color: rgba(249,150,70,.3); }
 :root.v7-shell.dark .fd-pace.behind i { background: #F99646; }
 
-/* Inner tiles */
-:root.v7-shell.dark .fd-mt { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.10); }
-:root.v7-shell.dark .fd-mt span { color: #B9C8DA; }
-:root.v7-shell.dark .fd-mt b { color: #FFFFFF; }
+/* Inner tiles: recessed wells */
+:root.v7-shell.dark .fd-mt {
+  background: var(--gp-well);
+  border: 1px solid var(--gp-well-border);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.03);
+  padding: 10px 12px;
+}
+:root.v7-shell.dark .fd-mini.three .fd-mt { padding: 10px 11px; } /* keep 'Needed per day' on one line */
+:root.v7-shell.dark .fd-mt span { color: var(--gp-t2); }
+:root.v7-shell.dark .fd-mt b { color: #FFFFFF; font-variant-numeric: tabular-nums; }
 
-/* KPI icons: thin ring circles */
+/* KPI cards: calmer spacing, one crisp primary number */
 :root.v7-shell.dark .fd-ib { border-radius: 50%; background: rgba(79,180,247,.06); }
 :root.v7-shell.dark .fd-ib.t-blue { color: #6FC4FA; box-shadow: inset 0 0 0 1.6px #4FB4F7; }
 :root.v7-shell.dark .fd-ib.t-orange { color: #FDBA74; box-shadow: inset 0 0 0 1.6px rgba(249,150,70,.85); }
 :root.v7-shell.dark .fd-ib.t-green { color: #7BE8B8; box-shadow: inset 0 0 0 1.6px rgba(61,220,151,.85); }
 :root.v7-shell.dark .fd-ib.t-yellow { color: #F5D36B; box-shadow: inset 0 0 0 1.6px rgba(245,196,0,.8); }
-:root.v7-shell.dark .fd-kpi-lab { color: #F2F6FB; }
-:root.v7-shell.dark .fd-kpi-sub { color: #B3C3D6; }
+:root.v7-shell.dark .fd-kpi { padding: 20px 20px 20px; }
+:root.v7-shell.dark .fd-kpi-fig {
+  font-size: 30px; font-weight: 500; letter-spacing: -.035em; line-height: 1;
+  padding-top: 18px; color: #FFFFFF; font-variant-numeric: tabular-nums;
+}
+:root.v7-shell.dark .fd-kpi-lab { margin-top: 10px; font-weight: 500; color: var(--gp-t1); }
+:root.v7-shell.dark .fd-kpi-sub { margin-top: 4px; color: var(--gp-t3); }
+:root.v7-shell.dark .fd-ct p { color: var(--gp-t2); }
 
 /* ---------- Home ops section below the dashboard ---------- */
-:root.v7-shell.dark .fd-ops .rh-frost { background: var(--dixi-glass); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.20); }
-:root.v7-shell.dark .fd-ops .rh-card { box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.20), 0 22px 44px -20px rgba(4,10,22,.65); }
-:root.v7-shell.dark .fd-ops [data-testid="home-earlier-detail"] { background: var(--dixi-glass); border-color: rgba(255,255,255,.16); }
+:root.v7-shell.dark .fd-ops .rh-frost,
+:root.v7-shell.dark .fd-ops .rh-card,
+:root.v7-shell.dark .fd-ops [data-testid="home-earlier-detail"],
+:root.v7-shell.dark .cf-card {
+  background: var(--gp-card-fill);
+  border-color: var(--gp-card-border);
+  box-shadow: var(--gp-top-sheen), 0 0 0 1px var(--gp-card-border), 0 18px 36px -18px rgba(0,0,0,.75);
+}
 :root.v7-shell.dark .fd-ops-title { color: #D3DEEB; }
-:root.v7-shell.dark .cf-card { background: var(--dixi-glass); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.22), 0 22px 44px -20px rgba(4,10,22,.65); color: #F2F6FB; }
+:root.v7-shell.dark .cf-card { color: #F2F6FB; }
 :root.v7-shell.dark .cf-title, :root.v7-shell.dark .cf-big { color: #F2F6FB; }
 :root.v7-shell.dark .cf-k, :root.v7-shell.dark .cf-sub { color: #B9C8DA; }
 :root.v7-shell.dark .cf-toggle button[aria-pressed="true"] { background: linear-gradient(180deg, #FFFFFF, #EEF3F9); color: #0F1B2E; }
 :root.v7-shell.dark .ol-client-count { background: rgba(79,180,247,.22); color: #A9DCFF; }
+
+@media (max-width: 767px) {
+  :root.v7-shell.dark .fd-kpi { padding: 16px; }
+  :root.v7-shell.dark .fd-kpi-fig { font-size: 26px; padding-top: 14px; }
+}
 
 /* ---------- Other admin pages: navy canvas with dots ---------- */
 :root.v7-shell.dark .app-surface {
