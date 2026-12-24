@@ -1,0 +1,231 @@
+/* DIXI-style dark mode (Johan liked the mockup 20 Dec 2026 10:08: "I like it"). PREVIEW.
+   Dark mode only, and only for the admin/owner/sales shell (html.v7-shell). Light mode and the technician phone view are untouched.
+   Footer stays the grey "Powered by SAMSUNG" bar (Johan 17 Dec 23:41: "Make sure samsung is on all Pages footer"). */
+
+/* ---------- Shell: deep navy with a fine dotted grid ---------- */
+:root.v7-shell.dark {
+  --brand-bar: #223046;
+  --brand-bar-hover: #2A3B52;
+  --brand-bar-active: #2A3B52;
+  --brand-bar-bd: #1A2536;
+  --dixi-dots: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1.3px) 0 0 / 18px 18px;
+  --dixi-navy:
+    radial-gradient(700px 420px at 12% 0%, rgba(97,140,178,.28), transparent 65%),
+    radial-gradient(rgba(255,255,255,.08) 1px, transparent 1.3px) 0 0 / 18px 18px,
+    linear-gradient(165deg, #2A3B52 0%, #223046 45%, #1A2536 100%);
+  --dixi-glass: linear-gradient(180deg, rgba(255,255,255,.085) 0%, rgba(255,255,255,.045) 55%, rgba(255,255,255,.035) 100%);
+  --dixi-glass-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 22px 44px -20px rgba(4,10,22,.65), 0 4px 12px rgba(4,10,22,.25);
+  --background: 216 36% 22%;
+  --foreground: 214 43% 97%;
+  --muted-foreground: 214 28% 74%;
+}
+
+/* Gloaming + Prism polish for Field Lynk DIXI dark mode (v3, 24 Dec 2026).
+   Dark mode only, admin/owner/sales shell. Canvas keeps Johan's approved darker background (20 Dec 2026).
+   Footer stays the grey "Powered by SAMSUNG" bar. */
+
+:root.v7-shell.dark {
+  /* Surfaces (Gloaming 15): near-black navy glass with a vertical falloff */
+  --gp-card-top: #121A2A;
+  --gp-card-bot: #0B111C;
+  --gp-card-fill: linear-gradient(180deg, var(--gp-card-top) 0%, var(--gp-card-bot) 100%);
+  /* 1px border that catches light at the top edge and fades down the sides */
+  --gp-card-edge: linear-gradient(180deg, rgba(205,222,255,.20) 0%, rgba(170,200,245,.09) 30%, rgba(148,184,235,.07) 70%, rgba(110,160,235,.12) 100%);
+  --gp-card-border: rgba(148,184,235,.12);
+  --gp-top-sheen: inset 0 1px 0 rgba(255,255,255,.08);
+  --gp-card-shadow: var(--gp-top-sheen), 0 1px 2px rgba(0,0,0,.45), 0 18px 36px -18px rgba(0,0,0,.75);
+  /* Inner wells (mini tiles) sit one step darker than the card */
+  --gp-well: #080D16;
+  --gp-well-border: rgba(150,180,240,.09);
+  /* Ambient glow (Gloaming): one soft blue pool, top-right behind the hero panels */
+  --gp-glow: radial-gradient(900px 480px at 78% -10%, rgba(41,140,225,.20), rgba(41,120,215,.07) 45%, rgba(41,120,215,0) 70%);
+  --gp-glow-2: radial-gradient(700px 420px at 0% 100%, rgba(24,80,160,.10), rgba(24,80,160,0) 70%);
+  /* Type */
+  --gp-t1: #F1F5FB;
+  --gp-t2: #A9BAD0;
+  --gp-t3: #8A9BB3;
+}
+:root.v7-shell.dark .v8-richer-halo {
+  background: var(--dixi-navy);
+  border-right: 1px solid rgba(255,255,255,.08);
+}
+:root.v7-shell.dark .v8-richer-halo .v8-nav.is-active,
+:root.v7-shell.dark .v8-richer-halo .v8-sub.is-active,
+:root.v7-shell.dark .v8-richer-halo .v8-group.has-active,
+:root.v7-shell.dark .v8-richer-halo .v8-rail-item.is-active {
+  background: linear-gradient(180deg, rgba(79,161,244,.32), rgba(61,139,255,.18));
+  border-color: #4FA1F4;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.20), 0 6px 18px rgba(61,139,255,.22);
+}
+:root.v7-shell.dark .v8-richer-halo .v8-nav.is-active svg { color: #8FCBFB; }
+:root.v7-shell.dark .v8-richer-halo .v8-av { background: linear-gradient(145deg, #3D8BFF, #4FB4F7); }
+:root.v7-shell.dark .v8-richer-halo .v8-user { border-color: rgba(255,255,255,.14); }
+:root.v7-shell.dark .fd-gm-bar i { background: linear-gradient(90deg, #3D8BFF, #4FB4F7); }
+:root.v7-shell.dark .fd-gm-top svg { color: #8FCBFB; }
+
+/* Top bar and phone bottom tabs: navy (not flat charcoal). */
+:root.v7-shell.dark .v8-bar-hdr {
+  background: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.3px) 0 0 / 18px 18px, linear-gradient(180deg, #2A3B52 0%, #223046 100%) !important;
+  border-color: rgba(255,255,255,.08) !important;
+}
+:root.v7-shell.dark .v8-tabs {
+  background: linear-gradient(180deg, #24344A 0%, #1A2536 100%);
+  border-color: rgba(255,255,255,.10);
+}
+:root.v7-shell.dark body::before { background: #2A3B52; }
+/* Phone slide-out menu: navy with dots. */
+:root.v7-shell.dark .v8-drawer {
+  background: var(--dixi-navy);
+  color: #F2F6FB;
+}
+:root.v7-shell.dark .v8-drawer .v8-nav.is-active,
+:root.v7-shell.dark .v8-drawer .v8-sub.is-active {
+  background: linear-gradient(180deg, rgba(79,161,244,.32), rgba(61,139,255,.18));
+  border: 1px solid #4FA1F4;
+  color: #fff;
+}
+
+/* Top-bar pieces */
+:root.v7-shell.dark .fd-search { background: rgba(255,255,255,.055); border-color: rgba(255,255,255,.14); color: rgba(214,226,240,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.10); }
+:root.v7-shell.dark .fd-search kbd { color: rgba(230,238,247,.85); background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); }
+:root.v7-shell.dark .fd-ipill { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
+:root.v7-shell.dark .fd-ipill.ai { background: linear-gradient(145deg, #2F6FD6, #4F9EF3 55%, #8ED0FB); border-color: rgba(255,255,255,.28); }
+:root.v7-shell.dark .fd-user { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
+:root.v7-shell.dark .fd-user .fd-av { background: linear-gradient(145deg, #3D8BFF, #4FB4F7); }
+@media (min-width: 1024px) {
+  :root.v7-shell.dark .fd-hdr-bell > button { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
+}
+
+/* Grey "Powered by SAMSUNG" footer with the white logo, in dark mode too. */
+:root.v7-shell.dark footer.fixed.bottom-0 { background: #3A4048 !important; border-top-color: #2B3138 !important; }
+:root.v7-shell.dark footer.fixed.bottom-0 img[alt="Samsung"] { filter: brightness(0) invert(1) !important; }
+
+/* ---------- Home canvas: Johan's darker background stays; add the single ambient glow + keep the fine dots ---------- */
+:root.v7-shell.dark .fd-stage { background: #1A2536; }
+:root.v7-shell.dark .fd-canvas {
+  color: #F2F6FB;
+  background:
+    var(--gp-glow),
+    var(--gp-glow-2),
+    radial-gradient(760px 380px at 50% -6%, rgba(120,168,208,.26), transparent 70%),
+    radial-gradient(700px 500px at 100% 100%, rgba(61,139,255,.10), transparent 70%),
+    radial-gradient(rgba(255,255,255,.085) 1px, transparent 1.3px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #293A50 0%, #233246 35%, #1C2839 70%, #17212F 100%);
+}
+@media (min-width: 1024px) {
+  :root.v7-shell.dark .fd-canvas { border-top-color: rgba(255,255,255,.14); border-left-color: rgba(255,255,255,.14); }
+}
+
+/* Head row */
+:root.v7-shell.dark .fd-live { background: rgba(15,27,46,.42); border-color: rgba(255,255,255,.22); color: #EEF4FB; box-shadow: inset 0 1px 0 rgba(255,255,255,.10); }
+:root.v7-shell.dark .fd-live i { background: #3DDC97; box-shadow: 0 0 0 3px rgba(61,220,151,.22); }
+:root.v7-shell.dark .fd-greet { color: #FFFFFF; }
+:root.v7-shell.dark .fd-greet-name { background: linear-gradient(90deg, #4FB4F7 0%, #4F9EF3 50%, #4F86F0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root.v7-shell.dark .fd-gsub { color: #D3DEEB; }
+:root.v7-shell.dark .fd-pill.light { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.26); color: #F2F6FB; box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+:root.v7-shell.dark .fd-pill.light:hover { background: rgba(255,255,255,.14); }
+/* + New Quote: white pill with dark text */
+:root.v7-shell.dark .fd-pill.dark { background: linear-gradient(180deg, #FFFFFF, #EEF3F9); color: #0F1B2E; border-color: rgba(255,255,255,.9); box-shadow: 0 10px 24px rgba(8,16,30,.35), inset 0 1px 0 #fff; }
+:root.v7-shell.dark .fd-pill.dark:hover { background: linear-gradient(180deg, #F6F9FC, #E3EAF3); }
+
+/* Cards: dark glass, gradient 1px edge, top-edge light catch, no bottom blue haze */
+:root.v7-shell.dark .fd-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  background: var(--gp-card-fill) padding-box, var(--gp-card-edge) border-box;
+  box-shadow: var(--gp-card-shadow);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--gp-t1);
+}
+:root.v7-shell.dark .fd-card::after { display: none; }
+:root.v7-shell.dark .fd-card > * { position: relative; z-index: 1; }
+:root.v7-shell.dark .fd-ct h2 { color: #F2F6FB; }
+:root.v7-shell.dark .fd-delta.up { background: rgba(61,220,151,.16); color: #7BE8B8; border: 1px solid rgba(61,220,151,.28); }
+:root.v7-shell.dark .fd-delta.dn { background: rgba(255,122,122,.15); color: #FFA3A3; border: 1px solid rgba(255,122,122,.28); }
+
+/* Toggles: selected = solid white pill with dark text */
+:root.v7-shell.dark .fd-tog { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); padding: 2px; }
+:root.v7-shell.dark .fd-tog button { color: rgba(214,226,240,.85); }
+:root.v7-shell.dark .fd-tog button.on { background: linear-gradient(180deg, #FFFFFF, #EEF3F9); color: #0F1B2E; box-shadow: 0 2px 8px rgba(4,10,22,.35); }
+
+/* Chart and gauge: #3D8BFF -> #4FB4F7 */
+:root.v7-shell.dark #fdArea stop:first-child { stop-color: #4FA1F4; stop-opacity: .45; }
+:root.v7-shell.dark #fdArea stop:last-child { stop-color: #4F90F0; stop-opacity: .02; }
+:root.v7-shell.dark #fdLine stop:first-child, :root.v7-shell.dark #fdGauge stop:first-child { stop-color: #3D8BFF; }
+:root.v7-shell.dark #fdLine stop:last-child, :root.v7-shell.dark #fdGauge stop:last-child { stop-color: #4FB4F7; }
+:root.v7-shell.dark .fd-legend { color: #B6C6D9; }
+:root.v7-shell.dark .fd-legend i { background: linear-gradient(90deg, #3D8BFF, #4FB4F7); }
+:root.v7-shell.dark .fd-legend i.d { border-top-color: rgba(185,203,224,.7); }
+:root.v7-shell.dark .fd-target { stroke: #B9CBE0; }
+:root.v7-shell.dark .fd-drop { stroke: #7FC0FA; }
+:root.v7-shell.dark .fd-dot { fill: #0F1B2E; stroke: #6FC0FA; }
+:root.v7-shell.dark .fd-ax, :root.v7-shell.dark .fd-empty { fill: #B9C8DA; }
+:root.v7-shell.dark .fd-grid { stroke: rgba(255,255,255,.10); }
+:root.v7-shell.dark .fd-tick { stroke: #9DB2CC; }
+:root.v7-shell.dark .fd-track { stroke: rgba(255,255,255,.12); }
+:root.v7-shell.dark .fd-needle { stroke: #F1F6FC; }
+:root.v7-shell.dark .fd-hub { fill: #1B2C45; stroke: #F1F6FC; }
+:root.v7-shell.dark .fd-gval b { color: #FFFFFF; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+:root.v7-shell.dark .fd-goal-link { color: #B9C8DA; text-decoration-color: rgba(185,200,218,.4); }
+:root.v7-shell.dark .fd-pace { background: rgba(61,220,151,.16); color: #7BE8B8; border: 1px solid rgba(61,220,151,.28); }
+:root.v7-shell.dark .fd-pace i { background: #3DDC97; }
+:root.v7-shell.dark .fd-pace.behind { background: rgba(249,150,70,.16); color: #FDBA74; border-color: rgba(249,150,70,.3); }
+:root.v7-shell.dark .fd-pace.behind i { background: #F99646; }
+
+/* Inner tiles: recessed wells */
+:root.v7-shell.dark .fd-mt {
+  background: var(--gp-well);
+  border: 1px solid var(--gp-well-border);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.03);
+  padding: 10px 12px;
+}
+:root.v7-shell.dark .fd-mini.three .fd-mt { padding: 10px 11px; } /* keep 'Needed per day' on one line */
+:root.v7-shell.dark .fd-mt span { color: var(--gp-t2); }
+:root.v7-shell.dark .fd-mt b { color: #FFFFFF; font-variant-numeric: tabular-nums; }
+
+/* KPI cards: calmer spacing, one crisp primary number */
+:root.v7-shell.dark .fd-ib { border-radius: 50%; background: rgba(79,180,247,.06); }
+:root.v7-shell.dark .fd-ib.t-blue { color: #6FC4FA; box-shadow: inset 0 0 0 1.6px #4FB4F7; }
+:root.v7-shell.dark .fd-ib.t-orange { color: #FDBA74; box-shadow: inset 0 0 0 1.6px rgba(249,150,70,.85); }
+:root.v7-shell.dark .fd-ib.t-green { color: #7BE8B8; box-shadow: inset 0 0 0 1.6px rgba(61,220,151,.85); }
+:root.v7-shell.dark .fd-ib.t-yellow { color: #F5D36B; box-shadow: inset 0 0 0 1.6px rgba(245,196,0,.8); }
+:root.v7-shell.dark .fd-kpi { padding: 20px 20px 20px; }
+:root.v7-shell.dark .fd-kpi-fig {
+  font-size: 30px; font-weight: 500; letter-spacing: -.035em; line-height: 1;
+  padding-top: 18px; color: #FFFFFF; font-variant-numeric: tabular-nums;
+}
+:root.v7-shell.dark .fd-kpi-lab { margin-top: 10px; font-weight: 500; color: var(--gp-t1); }
+:root.v7-shell.dark .fd-kpi-sub { margin-top: 4px; color: var(--gp-t3); }
+:root.v7-shell.dark .fd-ct p { color: var(--gp-t2); }
+
+/* ---------- Home ops section below the dashboard ---------- */
+:root.v7-shell.dark .fd-ops .rh-frost,
+:root.v7-shell.dark .fd-ops .rh-card,
+:root.v7-shell.dark .fd-ops [data-testid="home-earlier-detail"],
+:root.v7-shell.dark .cf-card {
+  background: var(--gp-card-fill);
+  border-color: var(--gp-card-border);
+  box-shadow: var(--gp-top-sheen), 0 0 0 1px var(--gp-card-border), 0 18px 36px -18px rgba(0,0,0,.75);
+}
+:root.v7-shell.dark .fd-ops-title { color: #D3DEEB; }
+:root.v7-shell.dark .cf-card { color: #F2F6FB; }
+:root.v7-shell.dark .cf-title, :root.v7-shell.dark .cf-big { color: #F2F6FB; }
+:root.v7-shell.dark .cf-k, :root.v7-shell.dark .cf-sub { color: #B9C8DA; }
+:root.v7-shell.dark .cf-toggle button[aria-pressed="true"] { background: linear-gradient(180deg, #FFFFFF, #EEF3F9); color: #0F1B2E; }
+:root.v7-shell.dark .ol-client-count { background: rgba(79,180,247,.22); color: #A9DCFF; }
+
+@media (max-width: 767px) {
+  :root.v7-shell.dark .fd-kpi { padding: 16px; }
+  :root.v7-shell.dark .fd-kpi-fig { font-size: 26px; padding-top: 14px; }
+}
+
+/* ---------- Other admin pages: navy canvas with dots ---------- */
+:root.v7-shell.dark .app-surface {
+  background:
+    radial-gradient(760px 380px at 50% -6%, rgba(120,168,208,.40), transparent 70%),
+    radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.3px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #3A5170 0%, #2E4159 40%, #24344A 75%, #1E2B3E 100%);
+}
+:root.v7-shell.dark .app-surface .app-surface { background-color: transparent; background-image: none; }

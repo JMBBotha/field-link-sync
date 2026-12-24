@@ -176,6 +176,13 @@ function GoalEditor({ goal, canEdit, onSave, children, align = "end" }: { goal: 
  * Every figure is real: settled payments, quotes sent and accepted, unpaid invoices and the saved goal. A trend pill or
  * the target line only shows when there is something real to compare with.
  */
+/** Splits "Good morning, Johan" so dark mode can paint the first name with the accent gradient. Light mode is unchanged. */
+function GreetingText({ title }: { title: string }) {
+  const i = title.indexOf(", ");
+  if (i < 0) return <>{title}</>;
+  return <>{title.slice(0, i + 2)}<span className="fd-greet-name">{title.slice(i + 2)}</span></>;
+}
+
 export default function FrostedDashboard({ showMapLink, preview }: { showMapLink?: boolean; preview?: FrostedPreview }) {
   const navigate = useNavigate();
   const identity = useSignedInIdentity();
@@ -262,7 +269,7 @@ export default function FrostedDashboard({ showMapLink, preview }: { showMapLink
             {f ? <> · <HomeCardPeek breakdown={simpleBreakdown("Money received today", [{ label: "Today", value: formatRandWhole(f.today) }, { label: "Opens paid invoices dated today" }])}><Link to={paidTodayHref} className="fd-live-link">{formatRandWhole(f.today)} today</Link></HomeCardPeek></> : null}
             {f && f.activeJobs != null ? <> · <HomeCardPeek breakdown={simpleBreakdown("Active jobs", [{ label: "In progress or dispatched", value: String(f.activeJobs) }])}><Link to={jobsHref} className="fd-live-link">{f.activeJobs} active job{f.activeJobs === 1 ? "" : "s"}</Link></HomeCardPeek></> : null}
           </span>
-          <h1 className="fd-greet" data-testid="fd-greeting">{greetingTitle(now, identity?.name)}</h1>
+          <h1 className="fd-greet" data-testid="fd-greeting"><GreetingText title={greetingTitle(now, identity?.name)} /></h1>
           <p className="fd-gsub">{dateLine}{" · "}{attention > 0 ? `${attention} item${attention === 1 ? "" : "s"} need${attention === 1 ? "s" : ""} your attention` : "Nothing waiting on you"}</p>
         </div>
         <div className="fd-hbtns">
