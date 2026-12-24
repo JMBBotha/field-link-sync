@@ -10,8 +10,8 @@ describe("v8 Simple navigation", () => {
     expect(v8RoleOf({ isAdmin: true, isDispatcher: false, isFieldAgent: false, isSalesRep: false, isMainCo: false })).toBe("owner");
   });
   it("admin pins 6 areas incl. Quotes + Invoices; techs never see leads; owners no Platform", () => {
-    expect(v8Primary("admin").map((l) => l.label)).toEqual(["Home", "Clients", "Jobs", "Quotes", "Invoices", "Stock"]);
-    expect(v8Primary("owner").map((l) => l.label)).toEqual(["Home", "Clients", "Jobs", "Quotes", "Invoices", "Stock"]);
+    expect(v8Primary("admin").map((l) => l.label)).toEqual(["Home", "Clients", "Jobs", "Schedule", "Quotes", "Invoices", "Commissions", "Stock"]);
+    expect(v8Primary("owner").map((l) => l.label)).toEqual(["Home", "Clients", "Jobs", "Schedule", "Quotes", "Invoices", "Commissions", "Stock"]);
     // Quotes moved out of More (Johan 15 Dec 2026); phone tabs stay Home, Jobs, Invoices + More.
     expect(v8More("admin").flatMap((g) => g.links).some((l) => l.path === "/admin/quotes")).toBe(false);
     expect(v8More("owner").flatMap((g) => g.links).some((l) => l.path === "/admin/quotes")).toBe(false);
@@ -19,7 +19,9 @@ describe("v8 Simple navigation", () => {
     expect(v8IsActive(quotes, "/admin/quotes")).toBe(true);
     expect(v8IsActive(quotes, "/admin/quote-preview/abc")).toBe(true);
     expect(v8IsActive(quotes, "/admin/invoices")).toBe(false);
-    expect(v8Primary("sales").map((l) => l.label)).toEqual(["Home", "Pipeline", "Quotes", "Schedule", "Clients"]);
+    expect(v8Primary("sales").map((l) => l.label)).toEqual(["Home", "Pipeline", "Quotes", "Schedule", "Commissions", "Clients"]);
+    expect(v8Primary("tech").map((l) => l.label)).toEqual(["Today", "Schedule", "Earnings"]);
+    expect(v8Primary("tech").some((l) => l.path === "/admin/commissions")).toBe(false);
     expect(all("tech").some((p) => /dispatch|leads|pipeline|customers/.test(p))).toBe(false);
     expect(v8More("owner").some((g) => g.title.startsWith("Platform"))).toBe(false);
     expect(v8More("admin").some((g) => g.title.startsWith("Platform"))).toBe(true);

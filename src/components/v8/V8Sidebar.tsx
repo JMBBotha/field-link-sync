@@ -31,6 +31,8 @@ import "./v8.css";
 import { V8PinnedGroup } from "./V8PinnedGroup";
 import { useIsSalaried } from "@/hooks/usePayType";
 import GoalMiniCard from "@/components/dashboard/frosted/GoalMiniCard";
+import CommissionQuickView from "@/components/schedule/CommissionQuickView";
+import "@/components/schedule/repSchedule.css";
 
 export const V8_ICONS: Record<string, React.ElementType> = {
   home: Home, pipeline: KanbanSquare, calendar: CalendarDays, users: Users, wallet: Wallet, briefcase: Briefcase, pin: MapPin,
@@ -185,11 +187,14 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
           const Icon = V8_ICONS[l.icon] ?? Home;
           const active = v8IsActive(l, pathname, search);
           return (
-            <button key={l.label} type="button" onClick={() => go(l.path)} className={cn("v8-nav", active && "is-active")} style={l.path === "/admin/map" ? { fontWeight: 800 } : undefined} data-testid={l.path === "/admin/map" ? "v8-live-map" : undefined} aria-current={active ? "page" : undefined}>
+            <div key={l.label}>
+            <button type="button" onClick={() => go(l.path)} className={cn("v8-nav", active && "is-active")} style={l.path === "/admin/map" ? { fontWeight: 800 } : undefined} data-testid={l.path === "/admin/map" ? "v8-live-map" : undefined} aria-current={active ? "page" : undefined}>
               <Icon className="h-4 w-4" /><span className="v8-nav-label">{l.label}</span>
               {l.path === "/admin/invoices" && overdue && (
                 <span className="v8-overdue ml-auto" data-testid="v8-invoices-overdue" title={overdueText} aria-label={overdueText}><span className="text-xs">{overdue.count}</span><span aria-hidden="true">·</span><span className="v8-overdue-amt">{randShort(overdue.amount)}</span><span className="v8-overdue-word">overdue</span></span>)}
             </button>
+            {exp && l.path === "/admin/commissions" && !tech && <CommissionQuickView />}
+            </div>
           );
         })}
         {exp && <div className="v8-divider" role="separator" aria-hidden="true" />}

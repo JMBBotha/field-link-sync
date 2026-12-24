@@ -1,0 +1,48 @@
+.frs { color: var(--v8-tx, #0F1B2A); }
+.frs-card {
+  background: rgba(255,255,255,.92);
+  border: 1px solid #E6EDF8;
+  border-radius: 22px;
+  box-shadow: 0 10px 28px rgba(20,50,110,.06), 0 1px 2px rgba(20,50,110,.04);
+}
+.dark .frs-card {
+  background: rgba(11, 22, 38, .92);
+  border-color: #1F3550;
+  color: #EAF2FA;
+}
+.frs-primary {
+  height: 46px; padding: 0 22px; border-radius: 999px;
+  background: #C2410C; color: #fff; font-weight: 650; font-size: 14.5px;
+  display: inline-flex; align-items: center; gap: 8px;
+  box-shadow: 0 10px 22px rgba(194,65,12,.28);
+}
+.frs-pill {
+  height: 38px; padding: 0 15px; border-radius: 999px;
+  background: #fff; border: 1px solid #E2E9F5;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13.5px; font-weight: 600; color: #1E293B;
+}
+.dark .frs-pill { background: #122238; border-color: #1F3550; color: #EAF2FA; }
+.frs-ev { position: absolute; border-radius: 13px; padding: 8px 10px; overflow: hidden; border: 1px solid transparent; text-align: left; }
+.frs-ev.site { background: #D9F0FB; border-color: #B9E2F5; color: #0C4F73; }
+.frs-ev.install { background: #E9E1FC; border-color: #D6C9F7; color: #4A2C91; }
+.frs-ev.service { background: #D6F3E6; border-color: #B9E8D3; color: #0F5A3C; }
+.frs-ev.sel { background: linear-gradient(165deg, #157098, #136386); border-color: #125C7D; color: #fff; box-shadow: 0 16px 30px rgba(19,99,134,.36), 0 0 0 3px rgba(255,255,255,.9); z-index: 5; }
+.dark .frs-ev.site { background: #12344a; color: #d9f0fb; }
+.dark .frs-ev.install { background: #2a2150; color: #e9e1fc; }
+.dark .frs-ev.service { background: #14382a; color: #d6f3e6; }
+.frs-nowlab {
+  position: absolute; left: 6px; width: 42px; text-align: center;
+  font-size: 10.5px; font-weight: 800; color: #1B2128; background: #F5C400;
+  border-radius: 999px; padding: 2px 0; z-index: 7;
+}
+.frs-cq {
+  margin: 2px 4px 8px; border-radius: 14px; padding: 9px 12px 10px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+}
+.frs-day {
+  height: 58px; border-radius: 18px; background: #fff; border: 1px solid #E3EAF6;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+}
+.frs-day.on { background: #136386; border-color: #136386; color: #fff; }
+.frs-tap { min-height: 44px; min-width: 44px; }

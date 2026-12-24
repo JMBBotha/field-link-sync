@@ -65,6 +65,7 @@ vi.mock("@/hooks/useInvoiceDue", () => ({
 vi.mock("@/lib/mandy/registry", () => ({ openMandyVoice: () => state.mandy() }));
 // v7 goal mini card reads company data; its figures are covered in lib/frostedDashboard.test.ts.
 vi.mock("@/components/dashboard/frosted/GoalMiniCard", () => ({ default: () => null }));
+vi.mock("@/components/schedule/CommissionQuickView", () => ({ default: () => null }));
 
 import V8Sidebar from "@/components/v8/V8Sidebar";
 import { NAV_COLLAPSED_KEY } from "@/components/v8/useNavCollapsed";

@@ -83,6 +83,7 @@ const AdminLayout = () => {
     "/admin/jobs-map": "Live Tracking",
     "/admin/dispatch": "Dispatch calendar",
     "/admin/schedule": "Schedule",
+    "/admin/commissions": "Commissions",
     "/admin/quotes": "Quotes",
     "/admin/templates": "Templates",
     "/admin/invoices": "Invoices",

@@ -65,6 +65,8 @@ vi.mock("@/hooks/useInvoiceDue", () => ({
   }),
 }));
 
+vi.mock("@/components/dashboard/frosted/GoalMiniCard", () => ({ default: () => null }));
+vi.mock("@/components/schedule/CommissionQuickView", () => ({ default: () => null }));
 import V8Sidebar from "@/components/v8/V8Sidebar";
 
 function show() {

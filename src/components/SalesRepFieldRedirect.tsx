@@ -5,7 +5,7 @@ import { useSalesRep } from "@/hooks/useSalesRep";
 /** Where a salesperson lands instead of a technician /field screen (Johan 18:58: one clear experience per role). */
 export function salesHomeFor(pathname: string, search = ""): string {
   if (pathname.startsWith("/field/quote-builder")) return `/admin/quote-builder${search}`;
-  if (pathname.startsWith("/field/schedule")) return "/admin/my-appointments";
+  if (pathname.startsWith("/field/schedule")) return "/admin/schedule";
   return "/admin/visits";
 }
 

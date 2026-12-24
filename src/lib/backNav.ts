@@ -1,6 +1,6 @@
 /** Back arrow rules (Johan 31 Oct): hidden on the root tabs, otherwise go back one step,
  *  or to the parent route when there is no in-app history (deep link / fresh tab). */
-const ROOTS = new Set(["/admin", "/admin/jobs", "/admin/visits", "/admin/customers", "/admin/schedule", "/admin/dispatch",
+const ROOTS = new Set(["/admin", "/admin/jobs", "/admin/visits", "/admin/customers", "/admin/schedule", "/admin/commissions", "/admin/dispatch",
   "/field", "/field/schedule", "/field/earnings", "/field/my-jobs"]);
 
 const norm = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
