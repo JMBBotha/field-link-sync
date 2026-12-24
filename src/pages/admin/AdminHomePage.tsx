@@ -15,6 +15,7 @@ import HomeFocus from "@/components/home/HomeFocus";
 import RequestsTodayStrip from "@/components/requests/RequestsTodayStrip";
 import { useV8Role } from "@/components/v8/V8Sidebar";
 import FrostedDashboard from "@/components/dashboard/frosted/FrostedDashboard";
+import Footer from "@/components/Footer";
 
 import { Map, ExternalLink, Maximize2, Minimize2 } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -80,6 +81,9 @@ const AdminHomePage = () => {
             <FrostedDashboard showMapLink={!isSalesRep} />
             <div className="fd-ops" data-testid="fd-ops">
               {v8Role === "sales" ? <SalesLiveHome /> : <AdminLiveHome hideGreeting hideJobsBeingDone />}
+            </div>
+            <div className="fl-scroll-footer lg:hidden">
+              <Footer />
             </div>
           </div>
         </div>

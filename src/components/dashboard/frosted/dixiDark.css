@@ -97,8 +97,10 @@
 }
 
 /* Grey "Powered by SAMSUNG" footer with the white logo, in dark mode too. */
-:root.v7-shell.dark footer.fixed.bottom-0 { background: #3A4048 !important; border-top-color: #2B3138 !important; }
-:root.v7-shell.dark footer.fixed.bottom-0 img[alt="Samsung"] { filter: brightness(0) invert(1) !important; }
+:root.v7-shell.dark footer.fixed.bottom-0,
+:root.v7-shell.dark footer.fl-site-footer { background: #3A4048 !important; border-top-color: #2B3138 !important; }
+:root.v7-shell.dark footer.fixed.bottom-0 img[alt="Samsung"],
+:root.v7-shell.dark footer.fl-site-footer img[alt="Samsung"] { filter: brightness(0) invert(1) !important; }
 
 /* ---------- Home canvas: Johan's darker background stays; add the single ambient glow + keep the fine dots ---------- */
 :root.v7-shell.dark .fd-stage { background: #1A2536; }
@@ -221,11 +223,117 @@
   :root.v7-shell.dark .fd-kpi-fig { font-size: 26px; padding-top: 14px; }
 }
 
-/* ---------- Other admin pages: navy canvas with dots ---------- */
+/* ---------- Other admin pages: same darker Home canvas + dots + glow ---------- */
 :root.v7-shell.dark .app-surface {
   background:
-    radial-gradient(760px 380px at 50% -6%, rgba(120,168,208,.40), transparent 70%),
-    radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.3px) 0 0 / 18px 18px,
-    linear-gradient(180deg, #3A5170 0%, #2E4159 40%, #24344A 75%, #1E2B3E 100%);
+    var(--gp-glow),
+    var(--gp-glow-2),
+    radial-gradient(760px 380px at 50% -6%, rgba(120,168,208,.26), transparent 70%),
+    radial-gradient(700px 500px at 100% 100%, rgba(61,139,255,.10), transparent 70%),
+    radial-gradient(rgba(255,255,255,.085) 1px, transparent 1.3px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #293A50 0%, #233246 35%, #1C2839 70%, #17212F 100%);
 }
 :root.v7-shell.dark .app-surface .app-surface { background-color: transparent; background-image: none; }
+
+/* Shared Gloaming + Prism glass on every admin/owner/sales surface.
+   Light mode is untouched. Client quote/invoice paper stays white. */
+:root.v7-shell.dark {
+  --card: 220 38% 12%;
+  --card-foreground: 214 43% 97%;
+  --popover: 220 38% 12%;
+  --popover-foreground: 214 43% 97%;
+  --muted: 220 40% 8%;
+  --border: 214 32% 28%;
+}
+
+:root.v7-shell.dark .bg-card,
+:root.v7-shell.dark .frs-card,
+:root.v7-shell.dark .v8-card,
+:root.v7-shell.dark .v8-col,
+:root.v7-shell.dark .v8-daycol,
+:root.v7-shell.dark .v8-ccard,
+:root.v7-shell.dark .cf-card,
+:root.v7-shell.dark .rh-card,
+:root.v7-shell.dark .rh-frost {
+  background: var(--gp-card-fill) !important;
+  background-image: var(--gp-card-fill) !important;
+  border-color: var(--gp-card-border) !important;
+  box-shadow: var(--gp-card-shadow) !important;
+  color: var(--gp-t1);
+}
+
+:root.v7-shell.dark .fd-mt,
+:root.v7-shell.dark .bg-muted,
+:root.v7-shell.dark [class*="bg-muted"] {
+  background: var(--gp-well) !important;
+  border-color: var(--gp-well-border);
+}
+
+:root.v7-shell.dark [role="dialog"],
+:root.v7-shell.dark [data-radix-dialog-content],
+:root.v7-shell.dark [vaul-drawer],
+:root.v7-shell.dark [role="alertdialog"] {
+  background: var(--gp-card-fill) !important;
+  border-color: var(--gp-card-border) !important;
+  box-shadow: var(--gp-card-shadow) !important;
+  color: var(--gp-t1);
+}
+
+:root.v7-shell.dark [role="tablist"] {
+  background: var(--gp-well) !important;
+  border: 1px solid var(--gp-well-border);
+}
+:root.v7-shell.dark [role="tab"][data-state="active"] {
+  background: linear-gradient(180deg, #FFFFFF, #EEF3F9) !important;
+  color: #0F1B2E !important;
+}
+
+:root.v7-shell.dark table thead,
+:root.v7-shell.dark .estimate-lines thead {
+  background: var(--gp-well) !important;
+  color: var(--gp-t2);
+}
+
+:root.v7-shell.dark .app-surface input[placeholder^="Search" i],
+:root.v7-shell.dark .app-surface input[placeholder^="Find" i],
+:root.v7-shell.dark .app-surface input[placeholder^="Filter" i],
+:root.v7-shell.dark .app-surface input[type="search"],
+:root.v7-shell.dark .app-surface input[data-search] {
+  background-color: var(--gp-well) !important;
+  border-color: rgba(148,184,235,.22) !important;
+  color: #F1F5FB !important;
+}
+
+:root.v7-shell.dark .fl-qb {
+  --qb-side: #0B111C;
+  --qb-card: #121A2A;
+  --qb-bd: rgba(148,184,235,.16);
+  --qb-mu: #A9BAD0;
+  --qb-in: #080D16;
+  background:
+    var(--gp-glow),
+    radial-gradient(rgba(255,255,255,.085) 1px, transparent 1.3px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #293A50 0%, #233246 35%, #1C2839 70%, #17212F 100%);
+}
+:root.v7-shell.dark .fl-qb-header,
+:root.v7-shell.dark .fl-qb-side,
+:root.v7-shell.dark .fl-qb-strip,
+:root.v7-shell.dark .fl-qb-actions,
+:root.v7-shell.dark .fl-qb-seg,
+:root.v7-shell.dark .fl-qb-pill,
+:root.v7-shell.dark .fl-qb-round {
+  background: var(--gp-card-fill) !important;
+  border-color: var(--gp-card-border) !important;
+  color: var(--gp-t1);
+  box-shadow: var(--gp-top-sheen);
+}
+
+/* Keep the client document paper white in dark mode. */
+:root.v7-shell.dark .bd,
+:root.v7-shell.dark .fl-terms-page,
+:root.v7-shell.dark [data-pdf-a4-sheet] {
+  background: #fff !important;
+  background-image: none !important;
+  color: #1d2a3a !important;
+  box-shadow: none !important;
+}

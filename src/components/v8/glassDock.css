@@ -1,0 +1,163 @@
+/* Frosted liquid-glass phone dock. Shared by every mobile bottom bar
+   (admin/owner/sales V8BottomNav, leftover AdminBottomNav, technician
+   FieldAgentBottomNav, and the signed-out fixtures). Desktop sidebar is untouched. */
+
+:root {
+  --fl-dock-side: 11px;
+  --fl-dock-lift: 10px;
+  --fl-dock-h: 68px;
+  --fl-footer-h: 40px;
+  --fl-dock-clear: calc(var(--fl-dock-lift) + var(--fl-dock-h) + 12px + env(safe-area-inset-bottom, 0px));
+  /* Phone scroll-footer: dock clearance only. The Samsung bar lives in page flow. */
+  --fl-phone-clear: var(--fl-dock-clear);
+}
+
+@media (max-width: 1023px) {
+  .v8-tabs {
+    left: var(--fl-dock-side) !important;
+    right: var(--fl-dock-side) !important;
+    bottom: calc(var(--fl-dock-lift) + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: var(--fl-dock-h);
+    padding: 6px !important;
+    border-radius: 23px !important;
+    border: 1px solid rgba(15, 23, 42, 0.10) !important;
+    background: rgba(255, 255, 255, 0.82) !important;
+    background-image: none !important;
+    color: #3D4F63 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 10px 28px -12px rgba(15, 23, 42, 0.28) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .v8-tabs .v8-tab,
+  .v8-tabs a,
+  .v8-tabs button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 44px;
+    min-height: 48px;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: #4A5D73 !important;
+    font-size: 10px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: transform 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .v8-tabs .v8-tab.is-active,
+  .v8-tabs a.is-active,
+  .v8-tabs a[aria-current="page"] {
+    background: rgba(15, 35, 66, 0.08) !important;
+    color: #0F3A56 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), inset 0 1px 3px rgba(15, 35, 66, 0.10) !important;
+  }
+
+  .v8-tabs .v8-tab.is-active::after,
+  .v8-tabs a.is-active::after,
+  .v8-tabs a[aria-current="page"]::after {
+    content: "";
+    width: 16px;
+    height: 3px;
+    margin-top: 1px;
+    border-radius: 99px;
+    background: #157098;
+  }
+
+  .v8-tabs .v8-tab:active,
+  .v8-tabs a:active,
+  .v8-tabs button:active {
+    transform: scale(0.97);
+  }
+
+  .dark .v8-tabs {
+    background: rgba(14, 22, 36, 0.78) !important;
+    border: 1px solid rgba(170, 200, 245, 0.16) !important;
+    color: #9EB0C8 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 30px -10px rgba(0, 0, 0, 0.72) !important;
+  }
+
+  .dark .v8-tabs .v8-tab,
+  .dark .v8-tabs a,
+  .dark .v8-tabs button {
+    color: #9EB0C8 !important;
+  }
+
+  .dark .v8-tabs .v8-tab.is-active,
+  .dark .v8-tabs a.is-active,
+  .dark .v8-tabs a[aria-current="page"] {
+    background: rgba(8, 13, 22, 0.88) !important;
+    color: #29A9E1 !important;
+    border: 1px solid rgba(148, 184, 235, 0.18);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  .dark .v8-tabs .v8-tab.is-active::after,
+  .dark .v8-tabs a.is-active::after,
+  .dark .v8-tabs a[aria-current="page"]::after {
+    background: #29A9E1;
+  }
+
+  /* Option 2: Samsung footer scrolls with the page. The glass dock floats over content. */
+  .fl-scroll-footer {
+    display: block;
+    margin-top: 1rem;
+  }
+  footer.fl-site-footer {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100%;
+    z-index: 1;
+    border-radius: 14px;
+  }
+
+  .scroll-room {
+    padding-bottom: calc(var(--fl-dock-clear) + 1.25rem) !important;
+  }
+
+  .fd-canvas {
+    padding-bottom: calc(var(--fl-dock-clear) + 1.25rem) !important;
+  }
+
+  .fd-canvas .fl-scroll-footer {
+    margin-left: -12px;
+    margin-right: -12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fl-scroll-footer { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-tabs .v8-tab,
+  .v8-tabs a,
+  .v8-tabs button {
+    transition: none;
+  }
+  .v8-tabs .v8-tab:active,
+  .v8-tabs a:active,
+  .v8-tabs button:active {
+    transform: none;
+  }
+}
+
+@keyframes fl-badge-pop {
+  from { transform: scale(0.6); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+.v8-tabs [data-testid="menu-lead-dot"] {
+  animation: fl-badge-pop 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v8-tabs [data-testid="menu-lead-dot"] { animation: none; }
+}

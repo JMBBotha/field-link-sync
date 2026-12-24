@@ -44,8 +44,7 @@ const AdminBottomNav = ({ onOpenMenu }: AdminBottomNavProps) => {
 
   return (
     <nav
-      className="v8-tabs lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t text-white"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      className="v8-tabs lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t"
     >
       <div className={cn("grid h-full", gridCols)}>
         {visibleTabs.map((tab) => {
@@ -55,11 +54,10 @@ const AdminBottomNav = ({ onOpenMenu }: AdminBottomNavProps) => {
               key={tab.to}
               to={tab.to}
               className={cn(
-                "relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] transition-colors",
-                active ? "text-white" : "text-white/75 hover:text-white"
+                "v8-tab relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] transition-colors",
+                active ? "is-active" : ""
               )}
             >
-              {active && <span className="absolute top-1 h-1 w-8 rounded-full bg-white" />}
               <tab.icon className="h-5 w-5" />
               <span className="text-xs font-medium">{tab.label}</span>
             </NavLink>
@@ -68,7 +66,7 @@ const AdminBottomNav = ({ onOpenMenu }: AdminBottomNavProps) => {
         <button
           type="button"
           onClick={onOpenMenu}
-          className="relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-white/75 hover:text-white transition-colors"
+          className="v8-tab relative flex flex-col items-center justify-center gap-0.5 min-h-[48px]"
           aria-label={tone ? `Menu · New Leads ${tone.tone === "red" ? "overdue" : tone.tone === "amber" ? "due soon" : "waiting"}` : "Menu"}
         >
           <span className="relative">

@@ -12,7 +12,7 @@ export function setVanDriveByEnabled(on: boolean) {
 }
 
 /** bottomClass positions the lane: above the phone bottom nav (breakpoint differs per layout), page bottom on desktop. */
-export default function VanDriveBy({ bottomClass = "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-2" }: { bottomClass?: string }) {
+export default function VanDriveBy({ bottomClass = "bottom-[var(--fl-dock-clear,calc(4.5rem+env(safe-area-inset-bottom)))] lg:bottom-2" }: { bottomClass?: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     const force = new URLSearchParams(window.location.search).has("vandemo");
