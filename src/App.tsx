@@ -69,6 +69,8 @@ const FieldHome = lazyRetry(() => import("./pages/FieldHome"));
 const SiteSurveyReportPage = lazyRetry(() => import("./pages/SiteSurveyReportPage"));
 const AdminMoneyPage = lazyRetry(() => import("./pages/admin/AdminMoneyPage"));
 const AdminMyCommissionPage = lazyRetry(() => import("./pages/admin/AdminMyCommissionPage"));
+const AdminRepSchedulePage = lazyRetry(() => import("./pages/admin/AdminRepSchedulePage"));
+const AdminCommissionsPage = lazyRetry(() => import("./pages/admin/AdminCommissionsPage"));
 const MySignaturePage = lazyRetry(() => import("./pages/admin/MySignaturePage"));
 const FieldEarningsPage = lazyRetry(() => import("./pages/FieldEarningsPage"));
 const CustomerFeedbackForm = lazyRetry(() => import("./components/CustomerFeedbackForm"));
@@ -312,7 +314,8 @@ const App = () => (
                     <Route path="visits/:leadId" element={<RequireRole allowedRoles={["admin", "dispatcher"]}><AdminVisitDetailPage /></RequireRole>} />
                     <Route path="visits/:leadId/survey" element={<RequireRole allowedRoles={["admin", "dispatcher"]}><SiteSurveyPage /></RequireRole>} />
                     <Route path="visits/:leadId/survey/report" element={<RequireRole allowedRoles={["admin", "dispatcher"]}><SiteSurveyReportPage /></RequireRole>} />
-                    <Route path="schedule" element={<DispatchCalendarRedirect />} />
+                    <Route path="schedule" element={<RequireRole allowedRoles={["admin", "dispatcher"]}><AdminRepSchedulePage /></RequireRole>} />
+                    <Route path="commissions" element={<RequireRole allowedRoles={["admin", "dispatcher"]}><AdminCommissionsPage /></RequireRole>} />
                     <Route path="quotes" element={<AdminQuotesPage />} />
                     <Route path="estimates/:id" element={<AdminEstimateDetailPage />} />
 

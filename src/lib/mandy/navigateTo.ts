@@ -66,7 +66,7 @@ const PAGES: Record<PageId, { label: string; path: (a: NavActor) => string; useD
   dispatch: { label: "Dispatch", path: () => "/admin/dispatch" },
   calendar: {
     label: "Schedule",
-    path: (a) => (techOnly(a) ? "/field/schedule" : a.salesRep ? "/admin/my-appointments" : "/admin/schedule"),
+    path: (a) => (techOnly(a) ? "/field/schedule" : "/admin/schedule"),
   },
   clients: { label: "Clients", path: () => "/admin/customers" },
   stock: { label: "Stock", path: () => "/admin/inventory" },

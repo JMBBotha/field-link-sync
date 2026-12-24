@@ -131,7 +131,8 @@ describe("spoken intent → route", () => {
       ["open quotes", "/admin/quotes"],
       ["open jobs", "/admin/jobs"],
       ["open dispatch", "/admin/jobs"],
-      ["open the calendar", "/admin/jobs"],
+      ["open the calendar", "/admin/schedule"],
+      ["open schedule", "/admin/schedule"],
       ["open clients", "/admin/customers"],
       ["open stock", "/admin/cash-health"],
       ["open reports", "/admin/reports"],
@@ -219,7 +220,7 @@ describe("permission checks", () => {
     expect(resolvePage("clients", sales, routes)).toMatchObject({ kind: "go", route: "/admin/customers" });
     expect(resolvePage("leads", sales, routes)).toMatchObject({ kind: "go", route: "/admin/jobs?tab=pipeline", say: "Opening Pipeline." });
     expect(resolvePage("dispatch", sales, routes)).toMatchObject({ kind: "go", route: "/admin/requests", say: "Opening Requests." });
-    expect(resolvePage("calendar", sales, routes)).toMatchObject({ kind: "go", route: "/admin/my-appointments", say: "Opening My appointments." });
+    expect(resolvePage("calendar", sales, routes)).toMatchObject({ kind: "go", route: "/admin/schedule", say: "Opening Schedule." });
     expect(roleAllows(matchRoute("/admin/map", routes)!, sales).ok).toBe(false);
     expect(roleAllows(matchRoute("/field", routes)!, sales).ok).toBe(false);
   });

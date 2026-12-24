@@ -20,6 +20,7 @@ export function v8Primary(role: V8Role, opts?: { salary?: boolean }): V8Link[] {
     { path: "/admin/jobs?tab=pipeline", label: "Pipeline", icon: "pipeline", match: ["/admin/estimates", "/admin/quote-builder", "/admin/jobs"] },
     { path: "/admin/quotes", label: "Quotes", icon: "file" },
     { path: "/admin/schedule", label: "Schedule", icon: "calendar", match: ["/admin/visits", "/admin/my-appointments"] },
+    { path: "/admin/commissions", label: "Commissions", icon: "wallet", match: ["/admin/my-commission"] },
     { path: "/admin/customers", label: "Clients", icon: "users" },
   ];
   return [
@@ -27,11 +28,12 @@ export function v8Primary(role: V8Role, opts?: { salary?: boolean }): V8Link[] {
     // Clients pinned to the top group (Johan 15 Dec 11:12): moved out of More > Jobs & requests.
     { path: "/admin/customers", label: "Clients", icon: "users", match: ["/admin/calls"] },
     { path: "/admin/jobs", label: "Jobs", icon: "briefcase", match: ["/admin/jobs"] },
+    { path: "/admin/schedule", label: "Schedule", icon: "calendar", match: ["/admin/visits", "/admin/my-appointments"] },
     // Quotes pinned to the top group (Johan 15 Dec 07:3x): moved out of More > Jobs & requests.
     { path: "/admin/quotes", label: "Quotes", icon: "file", match: ["/admin/quote-preview"] },
     { path: "/admin/invoices", label: "Invoices", icon: "wallet" },
+    { path: "/admin/commissions", label: "Commissions", icon: "wallet", match: ["/admin/my-commission"] },
     { path: "/admin/cash-health?tab=stock", label: "Stock", icon: "box", match: ["/admin/inventory"] },
-    // Schedule removed (Johan 14 Dec 06:55): /admin/schedule only redirects to the Jobs page, so it was a duplicate link.
   ];
 }
 
@@ -152,7 +154,6 @@ export function v8More(role: V8Role, opts: V8NavOpts = {}): V8Group[] {
 
 export function v8IsActive(link: V8Link, pathname: string, search = ""): boolean {
   const [p, q] = link.path.split("?");
-  if (p === "/admin/schedule" && pathname === "/admin/jobs") return search.includes("tab=dispatch");
   if (q && p === "/admin/cash-health") return (pathname === p && search.includes(q)) || !!link.match?.some((m) => pathname === m || pathname.startsWith(m + "/"));
   if (!q && p === "/admin/cash-health" && pathname === p) return !search.includes("tab=stock");
   if (p === "/admin/jobs") {
