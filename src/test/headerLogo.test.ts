@@ -10,6 +10,8 @@ describe("V8 top bar company logo", () => {
     expect(V8_HEADER_LOGO_CLASS).not.toContain("object-cover");
     expect(V8_HEADER_LOGO_CLASS).not.toContain("lg:hidden");
     expect(V8_HEADER_LOGO_CLASS).toContain("h-16");
+    expect(V8_HEADER_LOGO_CLASS).toContain("max-md:h-[4.25rem]");
+    expect(V8_HEADER_LOGO_CLASS).toContain("max-md:max-w-[13.75rem]");
     expect(V8_HEADER_LOGO_CLASS).not.toMatch(/\bh-9\b/);
     expect(V8_HEADER_ROW_CLASS).toContain("h-[4.5rem]");
     expect(V8_HEADER_ROW_CLASS).toContain("lg:h-16");

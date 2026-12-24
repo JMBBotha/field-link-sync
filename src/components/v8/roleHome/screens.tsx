@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { MaterialCheck, MaterialLine, StockLevel, StockOrder } from "@/lib/materialCheck";
 import { checkSummary } from "@/lib/materialCheck";
@@ -17,6 +17,9 @@ import type { UnitShortageRow } from "@/lib/jobPurchaseOrder";
 import { StockOrdersCard } from "@/components/purchasing/StockOrdersCard";
 import { HomeKpiStrip } from "./HomeKpiStrip";
 import { homeDaySummary, type HomeKpi } from "@/lib/homeKpis";
+import { expectedMoneyBreakdown, openLeadsBreakdown, simpleBreakdown, stockBreakdown } from "@/lib/homeCardBreakdown";
+import { HomeCardPeek } from "./HomeCardPeek";
+import { HomeSourceSheet } from "./HomeSourceSheet";
 
 const quietLink = { color: "inherit", textDecoration: "none" } as const;
 
@@ -114,14 +117,21 @@ export function TechHomeScreen({ eyebrow, title, jobs }: { eyebrow: string; titl
               <SummaryChip check={j.check} />
             </>
           );
+          const peek = simpleBreakdown(j.client, [{ label: "When", value: j.time }, { label: "Work", value: j.type }, { label: "Place", value: j.area }]);
           if (i === 0) {
             return (
               <Glass key={j.id} as="div" className="rh-nest" radius={14} testId="tech-job-first">
-                <RowLink to={j.href} testId="tech-job-row">{inner}</RowLink>
+                <HomeCardPeek breakdown={peek}>
+                  <RowLink to={j.href} testId="tech-job-row">{inner}</RowLink>
+                </HomeCardPeek>
               </Glass>
             );
           }
-          return <RowLink key={j.id} to={j.href} testId="tech-job-row">{inner}</RowLink>;
+          return (
+            <HomeCardPeek key={j.id} breakdown={peek}>
+              <RowLink to={j.href} testId="tech-job-row">{inner}</RowLink>
+            </HomeCardPeek>
+          );
         })}
       </Glass>
     </div>
@@ -262,22 +272,26 @@ export function SalesHomeScreen({
         <div className="rh-head"><h2>Today’s appointments</h2><span className="rh-count">{appointments.length}</span></div>
         {appointments.length === 0 && <p className="rh-muted">No appointments today.</p>}
         {appointments.map((a) => (
-          <RowLink key={a.id} to={a.href} testId="sales-appointment">
-            <b>{a.time} · {a.type}</b>
-            <div className="rh-muted">{a.place}</div>
-            {a.chip && <Chip tone={a.chip.tone}>{a.chip.label}</Chip>}
-          </RowLink>
+          <HomeCardPeek key={a.id} breakdown={simpleBreakdown(a.type, [{ label: "When", value: a.time }, { label: "Where", value: a.place }, a.chip ? { label: a.chip.label } : null].filter(Boolean) as { label: string; value?: string }[])}>
+            <RowLink to={a.href} testId="sales-appointment">
+              <b>{a.time} · {a.type}</b>
+              <div className="rh-muted">{a.place}</div>
+              {a.chip && <Chip tone={a.chip.tone}>{a.chip.label}</Chip>}
+            </RowLink>
+          </HomeCardPeek>
         ))}
       </Glass>
       <Glass>
         <div className="rh-head"><h2>Jobs booked under your name</h2><span className="rh-count">{booked.length}</span></div>
         {booked.length === 0 && <p className="rh-muted">Jobs you booked or are assigned to show here.</p>}
         {booked.map((j) => (
-          <RowLink key={j.id} to={j.href} testId="sales-booked-job">
-            <b>{j.when} · {j.type}</b>
-            <div className="rh-muted">{j.client} · {j.area}</div>
-            <Chip tone="tech">{j.tech || "No technician yet"}</Chip>
-          </RowLink>
+          <HomeCardPeek key={j.id} breakdown={simpleBreakdown(j.client, [{ label: "When", value: j.when }, { label: "Work", value: j.type }, { label: "Place", value: j.area }, { label: "Technician", value: j.tech || "No technician yet" }])}>
+            <RowLink to={j.href} testId="sales-booked-job">
+              <b>{j.when} · {j.type}</b>
+              <div className="rh-muted">{j.client} · {j.area}</div>
+              <Chip tone="tech">{j.tech || "No technician yet"}</Chip>
+            </RowLink>
+          </HomeCardPeek>
         ))}
       </Glass>
     </div>
@@ -339,31 +353,28 @@ function CompanyGreeting({ eyebrow, title, companyName, summary }: { eyebrow: st
   );
 }
 
-function FollowOnLists({ model, leadActions, hideJobsBeingDone = false }: { model: YardHomeModel; leadActions?: OpenLeadActions; hideJobsBeingDone?: boolean }) {
+function FollowOnLists({ model, hideJobsBeingDone = false }: { model: YardHomeModel; hideJobsBeingDone?: boolean }) {
   const jobs = model.stages.flatMap((stage) => stage.jobs);
+  if (hideJobsBeingDone) return null;
   return (
-    <>
-      <OpenLeadsCard rows={model.openLeadRows} actions={leadActions} warnDays={model.warnAfterDays} />
-      {/* v7 frosted Home (Johan 19 Dec 2026): "Jobs being done" repeated the compact Jobs row above, so it is left out there. */}
-      {!hideJobsBeingDone && <Glass testId="jobs-being-done-section">
-        <div className="rh-head">
-          <h2>Jobs being done</h2>
-          <span className="rh-count" data-testid="jobs-being-done-count">{jobs.length}</span>
-        </div>
-        {jobs.length === 0 && <p className="rh-muted" data-testid="jobs-being-done-empty">There are no jobs being done today.</p>}
-        {jobs.map((job) => (
-          <RowLink key={job.id} to={job.href} testId="jobs-being-done-row">
-            <HomeRowPeek detail={job.detail}>
-              <b>{job.customer} · {job.type}</b>
-              {job.place && job.place !== job.area && <div className="rh-sub" data-testid="job-place">{job.place}</div>}
-            </HomeRowPeek>
-            {job.area && <div className="rh-muted">{job.area}</div>}
-            <div className="rh-muted">{job.when} · {job.assignee}</div>
-            <div className="rh-muted">{job.status}</div>
-          </RowLink>
-        ))}
-      </Glass>}
-    </>
+    <Glass testId="jobs-being-done-section">
+      <div className="rh-head">
+        <h2>Jobs being done</h2>
+        <span className="rh-count" data-testid="jobs-being-done-count">{jobs.length}</span>
+      </div>
+      {jobs.length === 0 && <p className="rh-muted" data-testid="jobs-being-done-empty">There are no jobs being done today.</p>}
+      {jobs.map((job) => (
+        <RowLink key={job.id} to={job.href} testId="jobs-being-done-row">
+          <HomeRowPeek detail={job.detail}>
+            <b>{job.customer} · {job.type}</b>
+            {job.place && job.place !== job.area && <div className="rh-sub" data-testid="job-place">{job.place}</div>}
+          </HomeRowPeek>
+          {job.area && <div className="rh-muted">{job.area}</div>}
+          <div className="rh-muted">{job.when} · {job.assignee}</div>
+          <div className="rh-muted">{job.status}</div>
+        </RowLink>
+      ))}
+    </Glass>
   );
 }
 
@@ -372,6 +383,18 @@ function scrollToWork(event: { preventDefault: () => void }) {
   if (!el) return;
   event.preventDefault();
   if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start" });
+}
+
+function scrollToOpenLeads(event: { preventDefault: () => void }) {
+  const el = document.querySelector("[data-testid='open-leads-section']");
+  if (!el) return;
+  event.preventDefault();
+  if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start" });
+}
+
+function openLeadsSummary(count: number): string {
+  if (count === 0) return "There are no open leads.";
+  return count === 1 ? "1 lead still open" : `${count} leads still open`;
 }
 
 /** Frosted Admin Home: Expected money as a card in the grid, beside Stock orders this week. Same add form and Received / Cancel controls as before. */
@@ -386,22 +409,35 @@ function ExpectedMoneyCard({
 }) {
   const rows = picture.rows;
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
+  const [listOpen, setListOpen] = useState(!!startOpen);
+  useEffect(() => {
+    if (!listOpen) return;
+    const list = document.querySelector("[data-testid='expected-list']");
+    if (list && typeof list.scrollIntoView === "function") list.scrollIntoView({ block: "nearest" });
+  }, [listOpen]);
   return (
     <Glass testId="expected-money-card">
       <div className="rh-head">
-        <h2>Expected money</h2>
+        <HomeCardPeek breakdown={expectedMoneyBreakdown(rows, fmtHomeRand(total))}>
+          <button type="button" className="home-card-open" data-testid="expected-money-open" onClick={() => setListOpen(true)}>
+            <h2>Expected money</h2>
+          </button>
+        </HomeCardPeek>
         <span className="rh-count" data-testid="expected-money-count">{rows.length}</span>
       </div>
       {rows.length > 0 ? (
-        <p className="pool-on-hand" data-testid="expected-money-summary">Expected in <b>{fmtHomeRand(total)}</b></p>
+        <HomeCardPeek breakdown={expectedMoneyBreakdown(rows, fmtHomeRand(total))}>
+          <button type="button" className="pool-on-hand home-card-open" data-testid="expected-money-summary" onClick={() => setListOpen(true)}>Expected in <b>{fmtHomeRand(total)}</b></button>
+        </HomeCardPeek>
       ) : null}
       <div className="rh-muted">Deposits, finals and other money you expect to come in</div>
       {rows.length === 0 && <p className="rh-muted" data-testid="expected-money-empty">Nothing expected yet.</p>}
       <div className="expected-money-card-body">
         <ExpectedMoneyBand
+          key={listOpen ? "expected-open" : "expected-shut"}
           picture={picture}
           invoices={invoices}
-          startOpen={startOpen}
+          startOpen={listOpen}
           onAdd={onAdd}
           onStatus={onStatus}
           showTiles={false}
@@ -466,10 +502,14 @@ export function AdminHomeScreen({
   /** v7 frosted Home already shows the compact Jobs row, so the "Jobs being done" list is left out. */
   hideJobsBeingDone?: boolean;
 }) {
+  const jobsKpi = kpis?.find((k) => k.key === "jobs");
+  const stripKpis = kpis?.filter((k) => k.key !== "jobs") ?? [];
+  const [jobsOpen, setJobsOpen] = useState(false);
   return (
     <div data-testid="role-admin-home" className="home-fit">
       {!hideGreeting && <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} summary={kpis ? homeDaySummary(kpis) : undefined} />}
-      {kpis && kpis.length > 0 && <HomeKpiStrip kpis={kpis} />}
+      {/* Jobs today lives on the Jobs being done today card, so the small tile is left out of the strip. */}
+      {stripKpis.length > 0 && <HomeKpiStrip kpis={stripKpis} />}
       {/* Frosted Home: the orange ready-to-invoice banner repeated the "Ready to invoice" KPI tile, which opens the same draft list (Johan 19 Dec 2026). */}
       {!hideJobsBeingDone && invoice && invoice.count > 0 && <InvoiceBanner count={invoice.count} total={invoice.total} onReview={onReview} onOpen={onInvoice} />}
       {model ? (
@@ -478,16 +518,24 @@ export function AdminHomeScreen({
         <p className="rh-muted" data-testid="home-money-loading">{modelLoading ? "Loading…" : "These figures could not be loaded."}</p>
       )}
       <div className="rh-grid">
-        <Glass>
+        <Glass className="rh-card rh-span" testId="today-jobs-card">
           <div className="rh-head">
             <Link to={jobsHref} data-testid="today-jobs-heading" style={quietLink}><h2>Jobs being done today</h2></Link>
             <span className="home-job-tools">
               <a href="#work-in-motion" data-testid="open-yard-view" className="home-yard-link" onClick={scrollToWork}>Yard view</a>
-              <span className="rh-count">{crew.length}</span>
+              <span className="rh-count">{jobsKpi?.value ?? crew.length}</span>
             </span>
           </div>
+          {jobsKpi && (
+            <HomeCardPeek breakdown={simpleBreakdown("Jobs being done today", [{ label: "Today", value: jobsKpi.value }, { label: jobsKpi.sub }, ...crew.slice(0, 5).map((c) => ({ label: `${c.who} · ${c.type}`, value: c.client }))])}>
+              <Link to={jobsKpi.href} className="home-jobs-today-figure home-card-open" data-testid="jobs-today-figure" style={quietLink} onClick={(event) => { event.preventDefault(); setJobsOpen(true); }}>
+                <b>{jobsKpi.value}</b>
+                <span className="rh-muted">{jobsKpi.sub}</span>
+              </Link>
+            </HomeCardPeek>
+          )}
           <Link to={mapHref} className="rh-muted" data-testid="who-is-where" style={quietLink}>{crew.length} on site · who is where</Link>
-          {crew.length === 0 && <div className="home-empty" data-testid="home-today-empty"><p className="rh-muted">Nothing booked today.</p><p className="rh-muted" style={{ fontSize: 13 }}>No jobs are scheduled for today. <Link to={jobsHref} style={{ color: "#157098", fontWeight: 600 }}>Open Jobs to book one</Link></p></div>}
+          {crew.length === 0 && <div className="home-empty" data-testid="home-today-empty">{!jobsKpi && <p className="rh-muted">Nothing booked today.</p>}<p className="rh-muted" style={{ fontSize: 13 }}>No jobs are scheduled for today. <Link to={jobsHref} style={{ color: "#157098", fontWeight: 600 }}>Open Jobs to book one</Link></p></div>}
           {crew.slice(0, 5).map((c) => (
             <RowLink key={c.id} to={c.href} testId="admin-today-job">
               <b>{c.who} · {c.type}</b>
@@ -498,11 +546,33 @@ export function AdminHomeScreen({
             </RowLink>
           ))}
           {crew.length > 5 && <Link to={jobsHref} className="rh-muted">View all {crew.length} jobs →</Link>}
+          {model && (
+            <HomeCardPeek breakdown={openLeadsBreakdown(model.openLeadRows)}>
+              <a href="#open-leads" className="home-open-leads-summary" data-testid="home-open-leads-summary" onClick={scrollToOpenLeads}>
+                <span>
+                  <b>Open leads</b>
+                  <span className="rh-muted">{openLeadsSummary(model.openLeadRows.length)}</span>
+                </span>
+                <span className="rh-count">{model.openLeadRows.length}</span>
+              </a>
+            </HomeCardPeek>
+          )}
           <Link to={bookHref} className="rh-btn" data-testid="book-today-job" style={{ marginTop: 8 }}>Book a job</Link>
         </Glass>
+        {model && (
+          <div className="rh-span" id="open-leads">
+            <OpenLeadsCard rows={model.openLeadRows} actions={leadActions} warnDays={model.warnAfterDays} />
+          </div>
+        )}
         <Glass testId="material-stock-levels">
-          <Link to={stockHref} data-testid="stock-levels-heading" style={quietLink}><h2>Material &amp; stock levels</h2></Link>
-          {poolOnHand && <p className="pool-on-hand" data-testid="pool-on-hand">Materials pool <b>{poolOnHand}</b></p>}
+          <HomeCardPeek breakdown={stockBreakdown(levels, poolOnHand)}>
+            <Link to={stockHref} data-testid="stock-levels-heading" style={quietLink}><h2>Material &amp; stock levels</h2></Link>
+          </HomeCardPeek>
+          {poolOnHand && (
+            <HomeCardPeek breakdown={stockBreakdown(levels, poolOnHand)}>
+              <Link to={stockHref} className="pool-on-hand home-card-open" data-testid="pool-on-hand" style={quietLink}>Materials pool <b>{poolOnHand}</b></Link>
+            </HomeCardPeek>
+          )}
           <div className="rh-muted">On hand against what this week’s checks need</div>
           {levels.length === 0 && <p className="rh-muted">No quoted materials to compare yet.</p>}
           {levels.slice(0, 6).map((l) => (
@@ -534,7 +604,23 @@ export function AdminHomeScreen({
         )}
       </div>
       {model && <YardWork model={model} yardPageHref={ADMIN_HOME_ROUTES.yard} hideSalesLeads={hideJobsBeingDone} />}
-      {model && <FollowOnLists model={model} leadActions={leadActions} hideJobsBeingDone={hideJobsBeingDone} />}
+      {model && <FollowOnLists model={model} hideJobsBeingDone={hideJobsBeingDone} />}
+      {jobsOpen && jobsKpi && (
+        <HomeSourceSheet
+          title="Jobs being done today"
+          breakdown={simpleBreakdown("Jobs being done today", [{ label: "Today", value: jobsKpi.value }, { label: jobsKpi.sub }, ...crew.map((c) => ({ label: `${c.who} · ${c.type}`, value: c.client }))])}
+          href={jobsKpi.href}
+          action="Open today's jobs"
+          onClose={() => setJobsOpen(false)}
+        >
+          <ul className="yard-lines">
+            {crew.map((c) => (
+              <li key={c.id}><Link to={c.href}><span>{c.who} · {c.type}</span><b>{c.client}</b></Link></li>
+            ))}
+            {crew.length === 0 && <li className="rh-muted">Nothing booked today.</li>}
+          </ul>
+        </HomeSourceSheet>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { verifyTwilioSignature } from "../_shared/whatsapp.ts";
 
 /**
  * twilio-inbound-call
@@ -60,6 +61,15 @@ serve(async (req) => {
 
   try {
     const body = await parseBody(req);
+    const token = Deno.env.get("TWILIO_AUTH_TOKEN")?.trim();
+    if (token) {
+      const url = Deno.env.get("TWILIO_INBOUND_WEBHOOK_URL")?.trim() || req.url;
+      const valid = await verifyTwilioSignature(url, body, req.headers.get("X-Twilio-Signature"));
+      if (!valid) {
+        console.error("[twilio-inbound-call] invalid Twilio signature");
+        return new Response(TWIML_FALLBACK, { status: 200, headers: TWIML_HEADERS });
+      }
+    }
     const rawPhone = body.From || body.from || body.Caller || "";
     const callSid = body.CallSid || body.call_sid || "";
     if (!rawPhone) {

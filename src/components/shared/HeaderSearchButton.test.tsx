@@ -44,5 +44,14 @@ describe("header search is wired into both top bars", () => {
   it("V8 (NewAdminHeader) uses HeaderSearchButton", () => {
     // The Classic header lived in AdminLayout and is gone (14 Dec 2026); only the V8 header remains.
     expect(src("src/components/admin/AdminLayout.tsx")).not.toContain("<header");
+    expect(src("src/components/admin/NewAdminHeader.tsx")).toContain("HeaderSearchButton");
+  });
+
+  it("hides the header Search button on phones and keeps a Search row in the hamburger drawer", () => {
+    const header = src("src/components/admin/NewAdminHeader.tsx");
+    expect(header).toContain('className={cn("max-md:hidden", lg)}');
+    const sidebar = src("src/components/v8/V8Sidebar.tsx");
+    expect(sidebar).toContain('data-testid="v8-drawer-search"');
+    expect(sidebar).toContain("onSearch(); onMobileClose?.();");
   });
 });

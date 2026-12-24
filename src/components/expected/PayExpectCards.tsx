@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { payExpectSettings, type PayExpectSettings, type ProjectExpectOverride } from "@/lib/expectedPayDates";
 import { savePayExpectDefaults, savePayExpectInvoice, savePayExpectProject } from "@/lib/payExpectApi";
 import { InvoiceExpectForm, PayExpectSettingsForm, ProjectExpectForm } from "./PayExpectForms";
+import { ExpectedDateTap } from "@/components/invoicing/ExpectedDateTap";
 
 const db = supabase as unknown as {
   from: (table: string) => {
@@ -128,21 +129,34 @@ export function InvoiceExpectCard({ invoiceId }: { invoiceId: string }) {
       return {
         deposit: String(list.find((row) => row.part === "deposit")?.expected_on || "").slice(0, 10),
         finalOn: String(list.find((row) => row.part === "final")?.expected_on || "").slice(0, 10),
+        retention: String(list.find((row) => row.part === "retention")?.expected_on || "").slice(0, 10),
       };
     },
   });
   const [deposit, setDeposit] = useState("");
   const [finalOn, setFinal] = useState("");
+  const [retention, setRetention] = useState("");
   useEffect(() => {
     if (!query.data) return;
     setDeposit(query.data.deposit);
     setFinal(query.data.finalOn);
+    setRetention(query.data.retention);
   }, [query.data]);
   if (!admin) return null;
+  const refreshDates = () => {
+    qc.invalidateQueries({ queryKey: ["pay-expect"] });
+    qc.invalidateQueries({ queryKey: ["pay-expect-invoice", invoiceId] });
+    qc.invalidateQueries({ queryKey: ["invoice-balance-extras"] });
+  };
   return (
     <Card className="print:hidden" data-testid="invoice-expect-card">
       <CardHeader className="pb-2"><CardTitle className="text-base">Expected payment date</CardTitle></CardHeader>
-      <CardContent>
+      <CardContent className="space-y-3">
+        <div className="flex flex-col gap-1" data-testid="invoice-expect-taps">
+          <ExpectedDateTap invoiceId={invoiceId} part="deposit" date={deposit || null} label="Deposit expected" onSaved={refreshDates} />
+          <ExpectedDateTap invoiceId={invoiceId} part="final" date={finalOn || null} label="Final expected" onSaved={refreshDates} />
+          <ExpectedDateTap invoiceId={invoiceId} part="retention" date={retention || null} label="Retention expected" onSaved={refreshDates} />
+        </div>
         <InvoiceExpectForm deposit={deposit} finalOn={finalOn} onDeposit={setDeposit} onFinal={setFinal} onSave={() => {
           Promise.all([
             savePayExpectInvoice(invoiceId, "deposit", deposit || null),

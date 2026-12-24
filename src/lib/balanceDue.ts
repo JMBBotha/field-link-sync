@@ -53,16 +53,63 @@ export function expectedFinal(b: Pick<BalanceInfo, "waiting" | "balance" | "stat
   return inv?.due_date && inv.due_date_source === "manual" ? inv.due_date : null;
 }
 
+const money = (n: number | null | undefined) => Math.round((Number(n) || 0) * 100) / 100;
+
+/** Payments recorded after the deposit slice. Zero when only the deposit (or nothing) has been paid. */
+export function laterPaidAmount(b: Pick<BalanceInfo, "paid_total" | "deposit_amount" | "deposit_paid">): number {
+  const paid = money(b.paid_total);
+  const depositCap = money(b.deposit_amount) > 0 ? money(b.deposit_amount) : money(b.deposit_paid);
+  return Math.max(0, money(paid - Math.min(paid, depositCap)));
+}
+
+/** True when the recorded payments leave only a small holdback, such as Cape Estates 10% retention.
+ *  A missing payment is not treated as retention: nothing paid means the invoice is still open. */
+export function retentionHeld(
+  b: Pick<BalanceInfo, "balance" | "paid_total" | "total" | "deposit_amount" | "deposit_paid">,
+  notes?: string | null,
+): boolean {
+  const bal = money(b.balance);
+  const paid = money(b.paid_total);
+  const total = money(b.total);
+  if (bal <= 0.005 || paid <= 0.005) return false;
+  const deposit = money(b.deposit_amount);
+  const depositPaid = money(b.deposit_paid);
+  const noteSaysRetention = /retention/i.test(notes || "");
+  if (noteSaysRetention && total > 0 && bal <= total * 0.2 + 0.05) return true;
+  if (deposit > 0 && depositPaid >= deposit - 0.005 && paid > deposit + 0.005 && total > 0 && bal <= total * 0.15 + 0.05) return true;
+  return false;
+}
+
+export function completedBalanceLabel(
+  b: Pick<BalanceInfo, "balance" | "paid_total" | "total" | "deposit_amount" | "deposit_paid">,
+  notes?: string | null,
+): string {
+  if (retentionHeld(b, notes)) return "Job complete · paid except retention";
+  const total = money(b.total);
+  const deposit = money(b.deposit_amount);
+  const balance = money(b.balance);
+  if (total > 0 && deposit > 0 && Math.abs(balance - (total - deposit)) < 1) {
+    const depositPct = Math.round((deposit / total) * 100);
+    const finalPct = Math.max(0, 100 - depositPct);
+    return `Job complete · final ${finalPct}% unpaid`;
+  }
+  return "Job complete · balance unpaid";
+}
+
 export type InstallStage = { key: "first_fit" | "due" | "installed" | "paid"; label: string; edge: string; chip: string };
 /** Status colour for the Payment & installation card; same colours as the project house tiles (PR #168):
  *  orange first fit, red 50% due, purple units in / installed, green fully paid. Null when nothing to say. */
-export function installStage(b: Pick<BalanceInfo, "balance" | "status" | "deposit_amount" | "deposit_paid" | "job_done">, steps?: { step_key: string; done: boolean }[] | null): InstallStage | null {
+export function installStage(
+  b: Pick<BalanceInfo, "balance" | "status" | "deposit_amount" | "deposit_paid" | "job_done" | "paid_total" | "total">,
+  steps?: { step_key: string; done: boolean }[] | null,
+  notes?: string | null,
+): InstallStage | null {
   const st = (b.status || "").toLowerCase();
   if (st === "void" || st === "cancelled") return null;
   if ((Number(b.balance) || 0) <= 0.005) return { key: "paid", label: "Fully paid", edge: "border-l-emerald-500", chip: "bg-emerald-500 text-white" };
   const done = (k: string) => !!steps?.some((s) => s.step_key === k && s.done);
   // Final half only once the job is marked complete (completed job, or the house commissioning tick). Units on the wall is not enough.
-  if (b.job_done || done("commissioning")) return { key: "installed", label: "Job complete · final 50% unpaid", edge: "border-l-violet-500", chip: "bg-violet-500 text-white" };
+  if (b.job_done || done("commissioning")) return { key: "installed", label: completedBalanceLabel(b, notes), edge: "border-l-violet-500", chip: "bg-violet-500 text-white" };
   if (b.deposit_amount > 0 && b.deposit_paid < b.deposit_amount - 0.005 && st !== "draft") return { key: "due", label: "Deposit 50% unpaid · invoice sent", edge: "border-l-red-500", chip: "bg-red-500 text-white" };
   if (done("first_fit")) return { key: "first_fit", label: "First fit done", edge: "border-l-amber-500", chip: "bg-amber-500 text-white" };
   return null;

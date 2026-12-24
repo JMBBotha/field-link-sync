@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import {
   Home, KanbanSquare, CalendarDays, Users, Wallet, Briefcase, MoreHorizontal, Bell, Plus, LogOut, X, ChevronDown,
   MapPin, PenLine, HelpCircle, Settings, BookOpen, FileText, Inbox, Phone, BarChart3, ShoppingBag, Package, Building2, Tag, Upload,
-  PanelLeftClose, PanelLeftOpen,
+  PanelLeftClose, PanelLeftOpen, Search,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useNavCollapsed } from "./useNavCollapsed";
@@ -31,6 +31,8 @@ import "./v8.css";
 import { V8PinnedGroup } from "./V8PinnedGroup";
 import { useIsSalaried } from "@/hooks/usePayType";
 import GoalMiniCard from "@/components/dashboard/frosted/GoalMiniCard";
+import CommissionQuickView from "@/components/schedule/CommissionQuickView";
+import "@/components/schedule/repSchedule.css";
 
 export const V8_ICONS: Record<string, React.ElementType> = {
   home: Home, pipeline: KanbanSquare, calendar: CalendarDays, users: Users, wallet: Wallet, briefcase: Briefcase, pin: MapPin,
@@ -62,8 +64,9 @@ interface Props {
 }
 
 /** Field Lynk v8 Simple sidebar ("New" layout). Classic stays one click away via the layout toggle. */
-// onSearch is kept in the props so callers stay unchanged; the sidebar search bar was removed (Johan 14 Dec 06:56). Header Search and Ctrl/Cmd+K stay.
-export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobileClose }: Props) {
+// Desktop/tablet sidebar search stays off (Johan 14 Dec 06:56). Header Search and Ctrl/Cmd+K stay from md up.
+// Phones hide the header Search button (Johan 21 Dec 2026); the drawer keeps a Search row so the phone still has a way in.
+export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpen, onMobileClose }: Props) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const role = useV8Role();
@@ -175,15 +178,23 @@ export default function V8Sidebar({ onCreateLead, onSignOut, mobileOpen, onMobil
       )}
 
       <nav id={exp ? "v8-sidebar-nav" : undefined} ref={exp ? navRef : undefined} onScroll={exp ? checkNav : undefined} data-more={exp && navMore ? "true" : undefined} className={cn("flex-1 overflow-y-auto px-2", exp ? "v8-navlist mt-2" : "mt-[13px]")} aria-label="Main">
+        {!exp && onSearch && (
+          <button type="button" data-testid="v8-drawer-search" className="v8-nav" onClick={() => { onSearch(); onMobileClose?.(); }}>
+            <Search className="h-4 w-4" /><span className="v8-nav-label">Search</span>
+          </button>
+        )}
         {primary.map((l) => {
           const Icon = V8_ICONS[l.icon] ?? Home;
           const active = v8IsActive(l, pathname, search);
           return (
-            <button key={l.label} type="button" onClick={() => go(l.path)} className={cn("v8-nav", active && "is-active")} style={l.path === "/admin/map" ? { fontWeight: 800 } : undefined} data-testid={l.path === "/admin/map" ? "v8-live-map" : undefined} aria-current={active ? "page" : undefined}>
+            <div key={l.label}>
+            <button type="button" onClick={() => go(l.path)} className={cn("v8-nav", active && "is-active")} style={l.path === "/admin/map" ? { fontWeight: 800 } : undefined} data-testid={l.path === "/admin/map" ? "v8-live-map" : undefined} aria-current={active ? "page" : undefined}>
               <Icon className="h-4 w-4" /><span className="v8-nav-label">{l.label}</span>
               {l.path === "/admin/invoices" && overdue && (
                 <span className="v8-overdue ml-auto" data-testid="v8-invoices-overdue" title={overdueText} aria-label={overdueText}><span className="text-xs">{overdue.count}</span><span aria-hidden="true">·</span><span className="v8-overdue-amt">{randShort(overdue.amount)}</span><span className="v8-overdue-word">overdue</span></span>)}
             </button>
+            {exp && l.path === "/admin/commissions" && !tech && <CommissionQuickView />}
+            </div>
           );
         })}
         {exp && <div className="v8-divider" role="separator" aria-hidden="true" />}

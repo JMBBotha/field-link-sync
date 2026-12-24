@@ -1,7 +1,7 @@
 import { assertEquals } from "https://deno.land/std@0.190.0/testing/asserts.ts";
 import { handleRequest } from "./index.ts";
 
-Deno.test("hello returns success response", async () => {
+Deno.test("hello refuses a caller with no login", async () => {
   const req = new Request("http://localhost/functions/v1/hello", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -9,12 +9,7 @@ Deno.test("hello returns success response", async () => {
   });
 
   const res = await handleRequest(req);
-  const json = await res.json();
-
-  assertEquals(res.status, 200);
-  assertEquals(json.success, true);
-  assertEquals(json.message, "Hello from Lovable Edge Functions");
-  assertEquals(json.echoed.name, "Lovable");
+  assertEquals(res.status, 401);
 });
 
 Deno.test("hello handles CORS preflight", async () => {

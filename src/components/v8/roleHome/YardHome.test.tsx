@@ -48,7 +48,7 @@ describe("yard view vans and dated money", () => {
     const empty = screen.getByTestId("yard-bay-on_site");
     expect(empty).toHaveAttribute("data-count", "0");
     expect(empty.querySelector("img")).toBeNull();
-    expect(empty.tagName).toBe("DIV");
+    expect(empty.tagName).toBe("BUTTON");
     expect(screen.queryByTestId("yard-van-on_site")).toBeNull();
 
     const van = screen.getByTestId("yard-van-waiting") as HTMLImageElement;
@@ -84,7 +84,7 @@ describe("yard view vans and dated money", () => {
     expect(money).toHaveTextContent("Other jobs");
     expect(money).toHaveTextContent("Harbour");
     expect(money).toHaveTextContent("DEP-9");
-    expect(money).toHaveTextContent("Expected 12 Nov");
+    expect(money).toHaveTextContent("Deposit expected 12 Nov 2026");
     expect(money).toHaveTextContent("Due");
     expect(screen.getByTestId("yard-money-line-dep")).toHaveAttribute("href", "/admin/invoices/dep");
   });

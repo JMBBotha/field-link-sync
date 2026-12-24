@@ -31,6 +31,7 @@ describe("houseStatus (billing flow)", () => {
     expect(stageLabel("due", inv("2026-10-01T08:00:00Z", 100, 0))).toBe("Deposit 50% unpaid · invoice sent");
     expect(stageLabel("due", inv("2026-10-01T08:00:00Z", 100, 50))).toBe("Deposit paid · balance due when the job is finished");
     expect(stageLabel("units_in", inv("2026-10-01T08:00:00Z", 100, 50))).toBe("Job complete · final 50% unpaid");
+    expect(stageLabel("units_in", inv("2026-10-01T08:00:00Z", 76426.79, 72605.46))).toBe("Job complete · paid except retention");
   });
 });
 

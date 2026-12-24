@@ -9,6 +9,9 @@ import { buildYardHome, type YardJob } from "@/lib/yardView";
 import RoleMapFrame from "@/components/v8/roleHome/RoleMapFrame";
 import { OpenLeadsCard } from "@/components/v8/roleHome/OpenLeadsCard";
 import { AdminHomeScreen, SalesHomeScreen, SalesJobScreen, TechHomeScreen, TechJobScreen, YardViewScreen } from "@/components/v8/roleHome/screens";
+import { deriveHomeKpis, jobsTodayFromStages } from "@/lib/homeKpis";
+import FrostedDashboard from "@/components/dashboard/frosted/FrostedDashboard";
+import { todayInJohannesburg } from "@/lib/todaysJobs";
 import { ExpectedFinalPaymentField } from "@/components/invoicing/ExpectedFinalPaymentField";
 import { MaterialsDesk } from "@/components/stock/MaterialsDesk";
 import NewAdminHeader from "@/components/admin/NewAdminHeader";
@@ -391,15 +394,41 @@ export default function RoleHomeHarness() {
     const cased = moneyCase ? inv045Case(moneyCase) : null;
     const home = cased ? cased.model : shot ? shotYard : yard;
     const panel = sp.get("panel");
+    const frosted = sp.get("frosted") === "1";
+    const emptyJobs = sp.get("empty") === "1";
+    const jobsToday = jobsTodayFromStages(home.stages, home.jobs.today);
     body = (
+      <>
+      {frosted && <FrostedDashboard preview={{
+        payments: [{ amount: 12500, payment_date: todayInJohannesburg(), status: "paid" }],
+        quotes: [
+          { id: "qs", status: "sent", total: 2000, sent_at: `${todayInJohannesburg()}T08:00:00+02:00` },
+          { id: "qa", status: "accepted", total: 9350, sent_at: `${todayInJohannesburg()}T08:00:00+02:00`, accepted_at: `${todayInJohannesburg()}T10:00:00+02:00` },
+        ],
+        activeJobs: 2,
+        goal: 450000,
+        owedTotal: 30000,
+        owedLines: [
+          { id: "d1", label: "DEMO-D1 · Demo client A", amountLabel: "R 8 000", href: "/admin/invoices?state=unpaid" },
+          { id: "f", label: "DEMO-F · Demo client C", amountLabel: "R 22 000", href: "/admin/invoices?state=unpaid" },
+        ],
+      }} />}
       <AdminHomeScreen
+        hideGreeting={frosted}
+        hideJobsBeingDone={frosted}
+        kpis={frosted ? deriveHomeKpis({
+          jobsToday: emptyJobs ? { total: 0, onSite: 0, booked: 0, done: 0 } : (jobsToday ? { ...jobsToday, href: home.jobs.todayHref } : null),
+          newLeads: { count: 0, oldestMs: null },
+          openQuotes: { count: 4, total: 219413 },
+          readyToInvoice: { count: 1, total: 18400 },
+        }) : undefined}
         eyebrow={moneyCase ? "WEDNESDAY, 18 NOV" : shot ? "TUESDAY, 17 NOV" : "SATURDAY, 07 NOV"}
         title="Good afternoon, Johan"
         companyName="Demo company (Pty) Ltd"
         invoice={home.invoice.count > 0 ? home.invoice : null}
         model={home}
         startPanel={panel === "deposits" || panel === "finals" || panel === "cash" || panel === "liabilities" ? panel : undefined}
-        crew={[
+        crew={emptyJobs ? [] : [
           crewCard("1", "Tech A", "Installation", "Paarl", "CAPE ESTATES PAARL (Pty) Ltd", "Paarl Estate", "18", "18 Estate Road, Paarl"),
           crewCard("2", "Tech B", "Service", "Paarl", "CAPE ESTATES PAARL (Pty) Ltd", "Paarl Estate", "32", "32 Estate Road, Paarl"),
         ]}
@@ -422,6 +451,7 @@ export default function RoleHomeHarness() {
         onReview={() => navigate(ADMIN_HOME_ROUTES.reviewSend)}
         onInvoice={() => navigate(ADMIN_HOME_ROUTES.reviewSend)}
       />
+      </>
     );
   }
   return (

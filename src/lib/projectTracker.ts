@@ -13,7 +13,7 @@ export interface ProjectHouse {
 export interface HouseInvoice {
   id: string; number: string | null; total: number; paid: number; sent_at: string | null; issue_date?: string | null;
   /** Stored on the invoice. Never invented from the issue date. */
-  expected_final_date?: string | null; expected_deposit_date?: string | null; due_date?: string | null; due_date_source?: string | null;
+  expected_final_date?: string | null; expected_deposit_date?: string | null; expected_retention_date?: string | null; due_date?: string | null; due_date_source?: string | null;
 }
 export interface HouseMoney { invoiced: number; paid: number; invoiceCount: number; invoiceNumbers: string[]; invoices?: HouseInvoice[] }
 
@@ -44,6 +44,10 @@ export function expectedPaymentDate(money: HouseMoney | undefined, kind: "deposi
   const inv = primaryInvoice(money);
   if (!inv) return null;
   if (kind === "deposit") return inv.expected_deposit_date || null;
+  const left = (Number(inv.total) || 0) - (Number(inv.paid) || 0);
+  if (inv.expected_retention_date && (Number(inv.paid) || 0) > (Number(inv.total) || 0) * 0.5 + 0.005 && left > 0.005 && left <= (Number(inv.total) || 0) * 0.15 + 0.05) {
+    return inv.expected_retention_date;
+  }
   if (inv.expected_final_date) return inv.expected_final_date;
   if (inv.due_date_source === "manual" && inv.due_date) return inv.due_date;
   return null;
@@ -78,13 +82,27 @@ export function houseStatus(h: Pick<ProjectHouse, "steps" | "status_override">, 
   return "not_started";
 }
 
+/** Paid more than the first half, with only a small holdback still open. */
+export function retentionStillOpen(money?: HouseMoney): boolean {
+  if (!money || money.invoiced <= 0) return false;
+  const left = money.invoiced - money.paid;
+  return money.paid > money.invoiced * 0.5 + 0.005 && left > 0.005 && left <= money.invoiced * 0.15 + 0.05;
+}
+
+function completedMoneyLabel(money?: HouseMoney): string {
+  if (retentionStillOpen(money)) return "Job complete · paid except retention";
+  if (money && money.invoiced > 0 && money.paid > 0.005 && money.paid + 0.005 < money.invoiced * 0.5) return "Job complete · balance unpaid";
+  if (money && money.paid > money.invoiced * 0.5 + 0.005) return "Job complete · balance unpaid";
+  return "Job complete · final 50% unpaid";
+}
+
 /** Card wording. The legend keeps the short bucket name; the card says what is owed and why, plus a stored expected date. */
 export function stageLabel(status: HouseStatus, money?: HouseMoney): string {
   if (status === "due") {
     const base = depositSettled(money) ? "Deposit paid · balance due when the job is finished" : "Deposit 50% unpaid · invoice sent";
     return withExpected(base, expectedPaymentDate(money, depositSettled(money) ? "final" : "deposit"));
   }
-  if (status === "units_in") return withExpected("Job complete · final 50% unpaid", expectedPaymentDate(money, "final"));
+  if (status === "units_in") return withExpected(completedMoneyLabel(money), expectedPaymentDate(money, "final"));
   return STATUS_META[status].label;
 }
 
@@ -96,7 +114,12 @@ export function showNoInvoice(status: HouseStatus, money?: HouseMoney): boolean 
 export function finalBalanceText(money?: HouseMoney): string {
   const inv = primaryInvoice(money);
   const ref = inv?.number ? ` on ${inv.number}` : "";
-  return withExpected(`Final 50% still unpaid · job is complete${ref}`, expectedPaymentDate(money, "final"));
+  const head = retentionStillOpen(money)
+    ? `Paid except retention · job is complete${ref}`
+    : money && money.paid > money.invoiced * 0.5 + 0.005
+      ? `Balance still unpaid · job is complete${ref}`
+      : `Final 50% still unpaid · job is complete${ref}`;
+  return withExpected(head, expectedPaymentDate(money, "final"));
 }
 
 export interface HouseReminder { kind: "send_estimate" | "check_units" | "final_due"; text: string }
@@ -162,7 +185,7 @@ export const STEP_SHORT: Record<string, string> = { first_fit: "1st fit", piping
 
 interface InvRow {
   id: string; sent_at?: string | null; issue_date?: string | null; project_house_id: string | null; grand_total: number | null; status: string | null; invoice_number: string | null; archived_at?: string | null;
-  expected_final_date?: string | null; expected_deposit_date?: string | null; due_date?: string | null; due_date_source?: string | null;
+  expected_final_date?: string | null; expected_deposit_date?: string | null; expected_retention_date?: string | null; due_date?: string | null; due_date_source?: string | null;
 }
 interface PayRow { invoice_id: string; amount: number | null; status: string | null }
 
@@ -181,7 +204,7 @@ export function moneyByHouse(invoices: InvRow[], payments: PayRow[]): Record<str
     m.paid += paidByInv[i.id] || 0;
     (m.invoices ||= []).push({
       id: i.id, number: i.invoice_number, total: Number(i.grand_total || 0), paid: paidByInv[i.id] || 0, sent_at: i.sent_at ?? null, issue_date: i.issue_date ?? null,
-      expected_final_date: i.expected_final_date ?? null, expected_deposit_date: i.expected_deposit_date ?? null, due_date: i.due_date ?? null, due_date_source: i.due_date_source ?? null,
+      expected_final_date: i.expected_final_date ?? null, expected_deposit_date: i.expected_deposit_date ?? null, expected_retention_date: i.expected_retention_date ?? null, due_date: i.due_date ?? null, due_date_source: i.due_date_source ?? null,
     });
     m.invoiceCount += 1;
     if (i.invoice_number) m.invoiceNumbers.push(i.invoice_number);

@@ -9,6 +9,7 @@ import "./index.css";
 import "./components/v8/v8.css";
 import { primeMapboxToken } from "@/lib/mapboxToken";
 import { isPushWorkerUrl } from "@/lib/webPush";
+import { installClientErrorReporting } from "@/lib/clientErrorLog";
 
 // ── Apply saved / system theme BEFORE first paint to avoid a flash ──
 (() => {
@@ -65,4 +66,5 @@ window.addEventListener("unhandledrejection", (event) => {
 });
 
 installFeedback();
+installClientErrorReporting();
 createRoot(document.getElementById("root")!).render(<App />);

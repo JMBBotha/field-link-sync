@@ -15,6 +15,7 @@ export const EXPENSE_CATEGORIES = [
   ["marketing", "Marketing"],
   ["office", "Office"],
   ["other", "Other"],
+  ["owner_drawings", "Loan account / owner's drawings"],
 ] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number][0];
 export const categoryLabel = (c: string | null | undefined) => EXPENSE_CATEGORIES.find(([k]) => k === c)?.[1] ?? "Other";

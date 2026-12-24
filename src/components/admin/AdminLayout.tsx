@@ -84,6 +84,7 @@ const AdminLayout = () => {
     "/admin/jobs-map": "Live Tracking",
     "/admin/dispatch": "Dispatch calendar",
     "/admin/schedule": "Schedule",
+    "/admin/commissions": "Commissions",
     "/admin/quotes": "Quotes",
     "/admin/templates": "Templates",
     "/admin/invoices": "Invoices",
@@ -107,6 +108,7 @@ const AdminLayout = () => {
     "/admin/billing": "Billing & Subscription",
     "/admin/suppliers": "Supplier Database",
     "/admin/companies": "Company Management",
+    "/admin/super": "Super-Admin Console",
   };
   const pageTitle = pageTitles[location.pathname] || "Admin Dashboard";
   // Dashboard and map pages own their mobile bottom spacing so their map surfaces

@@ -32,7 +32,7 @@ import { speakableFirstName, speakableFullName, buildMandyFirstMessage } from ".
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-api-key",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-api-key, x-vapi-secret",
 };
 
 // ─── Helpers ───────────────────────────────────────────────
@@ -784,6 +784,18 @@ serve(async (req) => {
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const expectedSecret = Deno.env.get("VAPI_WEBHOOK_SECRET") ?? "";
+  const providedSecret =
+    req.headers.get("x-vapi-secret") ||
+    req.headers.get("x-api-key") ||
+    "";
+  if (!expectedSecret || providedSecret !== expectedSecret) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

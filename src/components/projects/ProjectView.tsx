@@ -17,6 +17,7 @@ import { useRole } from "@/hooks/useRole";
 import PhaseEditor from "./PhaseEditor";
 import SiteMap from "./SiteMap";
 import { ProjectExpectCard } from "@/components/expected/PayExpectCards";
+import { HouseExpectedDates } from "@/components/projects/HouseExpectedDates";
 
 const ORDER: HouseStatus[] = STATUS_ORDER;
 
@@ -114,7 +115,7 @@ export default function ProjectView({ projectId, backTo }: { projectId: string; 
             <ul className="space-y-0.5">{r.slice(0, 8).map((x, i) => <li key={i}><button className="hover:underline" onClick={() => setOpenHouse(x.e.h.id)}>House {x.e.h.house_no}: {x.text}</button></li>)}</ul>
           </div>) : null; })()}
         {shown.length === 0 ? <div className="rounded-2xl border p-8 text-center text-sm text-muted-foreground">No houses here yet.</div> : (
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6" data-testid="house-grid">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6" data-testid="house-grid">
             {shown.map(({ h, status, money }) => <HouseCard key={h.id} h={h} status={status} money={money} photos={data.photos?.[h.id]} docs={showDocs ? data.docs?.[h.id] : undefined} fit={fit[h.id]} onOpen={() => setOpenHouse(h.id)} />)}
           </div>)}
       </>)}
@@ -126,7 +127,7 @@ export default function ProjectView({ projectId, backTo }: { projectId: string; 
   );
 }
 
-export function HouseCard({ h, status, money, photos, docs, fit, onOpen }: { h: ProjectHouse; status: HouseStatus; money?: HouseMoney; photos?: HousePhotos; docs?: HouseDocs; fit?: HouseFitBadge; onOpen: () => void }) {
+export function HouseCard({ h, status, money, photos, docs, fit, onOpen, previewDates }: { h: ProjectHouse; status: HouseStatus; money?: HouseMoney; photos?: HousePhotos; docs?: HouseDocs; fit?: HouseFitBadge; onOpen: () => void; previewDates?: boolean }) {
   const inv = primaryInvoice(money);
   const rem = houseReminders(h, money)[0];
   const label = stageLabel(status, money);
@@ -137,6 +138,7 @@ export function HouseCard({ h, status, money, photos, docs, fit, onOpen }: { h: 
       <button type="button" data-testid="house-open" onClick={(e) => { e.stopPropagation(); onOpen(); }} className="block w-full text-left text-base font-semibold">House {h.house_no}</button>
       <div className="truncate text-xs text-muted-foreground">{[h.make, h.unit_sizes].filter(Boolean).join(" ") || "No units set"}</div>
       <span data-testid="stage-chip" className={cn("mt-1 inline-block rounded-md px-1.5 py-0.5 text-[10px] font-bold", STATUS_META[status].chip)}>{label}</span>
+      <HouseExpectedDates money={money} preview={previewDates} />
       {fit?.live && <span data-testid="live-badge" className="ml-1 mt-1 inline-block rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">Live</span>}
       {fit && (fit.points > 0 || fit.areas > 0) && <div data-testid="first-fit-progress" className="mt-1 text-[11px] text-muted-foreground">{fit.areas > 0 ? `${Math.min(fit.points, fit.areas)}/${fit.areas} areas` : `${fit.points} point${fit.points === 1 ? "" : "s"}`}{fit.pipeM ? ` · ${fit.pipeM} m` : ""}</div>}
       {fit?.alreadyInvoicedOn && <div data-testid="card-covered" className="mt-0.5 text-[11px] font-medium text-foreground">Already invoiced on {fit.alreadyInvoicedOn}</div>}

@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import type { StockOrder } from "@/lib/materialCheck";
 import type { UnitShortageRow } from "@/lib/jobPurchaseOrder";
 import { Glass } from "@/components/v8/roleHome/chrome";
+import { HomeCardPeek } from "@/components/v8/roleHome/HomeCardPeek";
+import { simpleBreakdown } from "@/lib/homeCardBreakdown";
 
 const quietLink = { color: "inherit", textDecoration: "none" } as const;
 
@@ -98,7 +100,13 @@ export function StockOrdersCard({
   return (
     <Glass testId="stock-orders">
       <div className="rh-head">
-        <Link to={stockHref} data-testid="stock-orders-heading" style={quietLink}><h2>Stock orders this week</h2></Link>
+        <HomeCardPeek breakdown={simpleBreakdown("Stock orders this week", [
+          { label: "To order", value: String(nag) },
+          ...orders.slice(0, 5).map((order) => ({ label: order.label, value: order.detail })),
+          ...unitRows.slice(0, 3).map((row) => ({ label: row.title, value: row.when })),
+        ])}>
+          <Link to={stockHref} data-testid="stock-orders-heading" style={quietLink}><h2>Stock orders this week</h2></Link>
+        </HomeCardPeek>
         <span className="rh-count" data-testid="stock-orders-count">{nag}</span>
       </div>
       <div className="rh-muted">From upcoming job material checks</div>
