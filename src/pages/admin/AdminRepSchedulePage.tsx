@@ -371,8 +371,9 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
                   {week.map((d) => <div key={d} className={`border-l border-[#E8EEF7] ${d === today ? "bg-[rgba(61,155,235,.05)]" : ""}`} />)}
                 </div>
                 {HOURS.map((h, i) => (
-                  <div key={h} className="absolute left-0 right-0 border-t border-[#E8EEF7]" style={{ top: i * HOUR_PX }}>
-                    <em className="absolute left-1 top-[-8px] w-12 text-right text-[11.5px] font-semibold not-italic text-slate-500">{hourLabel(h)}</em>
+                  <div key={h}>
+                    <div className="frs-hline" style={{ top: i * HOUR_PX }} />
+                    <em className="frs-hourlab" style={{ top: i * HOUR_PX + 3 }}>{hourLabel(h)}</em>
                   </div>
                 ))}
                 {shown.map((v) => {
@@ -381,18 +382,19 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
                   const { top, height } = blockStyle(v.start, v.end, 8, HOUR_PX);
                   const left = `calc(58px + ${dayIdx} * ((100% - 58px) / 7) + 4px)`;
                   const width = `calc((100% - 58px) / 7 - 8px)`;
+                  const compact = height <= 58;
                   return (
                     <button
                       key={v.key}
                       type="button"
                       data-testid={`visit-${v.key}`}
-                      className={`frs-ev ${v.kind} ${selectedKey === v.key ? "sel" : ""}`}
+                      className={`frs-ev ${v.kind} ${compact ? "compact" : ""} ${selectedKey === v.key ? "sel" : ""}`}
                       style={{ top, height, left, width }}
                       onClick={() => setSelectedKey(v.key)}
                     >
                       <b className="block text-[12.4px] leading-tight">{v.title}</b>
-                      <span className="mt-0.5 block text-[11.4px]">{v.start} – {v.end}</span>
-                      {height > 70 && v.suburb && <span className="mt-0.5 block text-[11.2px]">{v.suburb}</span>}
+                      <span className="frs-ev-time mt-0.5 block text-[11.4px]">{v.start} – {v.end}</span>
+                      {!compact && height > 70 && v.suburb && <span className="mt-0.5 block text-[11.2px]">{v.suburb}</span>}
                     </button>
                   );
                 })}

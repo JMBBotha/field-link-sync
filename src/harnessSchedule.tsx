@@ -11,6 +11,7 @@ import AdminRepSchedulePage, { type ScheduleFixture } from "@/pages/admin/AdminR
 import AdminCommissionsPage from "@/pages/admin/AdminCommissionsPage";
 import CommissionQuickView from "@/components/schedule/CommissionQuickView";
 import Footer from "@/components/Footer";
+import logoWhite from "@/assets/fieldlynk-logo-white.png";
 import { TechHomeScreen } from "@/components/v8/roleHome/screens";
 import { toVisit, type ScheduleRep } from "@/lib/repSchedule";
 import type { CommissionRollup } from "@/lib/repCommission";
@@ -73,9 +74,9 @@ function Shell({ children, commissions }: { children: ReactNode; commissions?: b
     <div className="flex h-screen flex-col overflow-hidden bg-[#D6DEE5] dark:bg-[#0B1626]">
       <div className="flex min-h-0 flex-1">
         <aside className="hidden w-[240px] shrink-0 flex-col bg-[#136386] text-white lg:flex dark:bg-[#2B3138]" data-testid="harness-sidebar">
-          <div className="border-b border-white/10 px-4 py-4 text-center">
-            <div className="text-sm font-extrabold">Field Lynk Sync</div>
-            <div className="text-[11px] text-white/70">Massair CT (Pty) Ltd</div>
+          <div className="border-b border-white/10 px-4 py-3 text-center" data-testid="harness-logo-band">
+            <img src={logoWhite} alt="0800-BE-COOL! AC Super Service" className="mx-auto h-10 w-auto" />
+            <div className="mt-1 text-[11px] text-white/70">Massair CT (Pty) Ltd</div>
           </div>
           <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-3">
             {nav.map((label) => (

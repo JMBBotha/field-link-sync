@@ -6,10 +6,12 @@
  * Rate lives on companies.sales_commission_percent and is applied server-side
  * inside _earnings_for_quote. Missing rate or no rows → R 0. Never invent numbers.
  *
- * Label mapping for this preview (Johan to confirm before go-live):
- *   Payable (Deposit Paid) — accepted quotes whose deposit invoice is paid
- *   Pending (Quoted) — sent/viewed quotes, plus accepted quotes with no deposit paid yet
- * Live earn rule today is different: commission freezes as earned only when the job is fully paid.
+ * Live earn rule (matches the My commission tracker):
+ *   Payable (Fully Paid) — tracker earned + paid_out (_snapshot_sales_commission
+ *     freezes commission only when the job is fully paid)
+ *   Pending (Quoted / Unpaid) — sent/viewed quotes, plus accepted quotes still
+ *     in tracker pipeline (not yet fully paid)
+ * A quote is counted once: Payable and Pending never overlap.
  */
 import type { TrackerRow } from "@/lib/salesTracker";
 
@@ -47,7 +49,6 @@ export type CommissionRollup = {
 
 const QUOTED = new Set(["sent", "viewed"]);
 const ACCEPTED = "accepted";
-const VOID = new Set(["void", "voided", "cancelled", "canceled"]);
 
 const money = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -57,16 +58,6 @@ export function commissionScopeRepId(viewer: CommissionViewer, selectedRepId?: s
   if (viewer.role === "tech") return "none";
   if (viewer.role === "sales") return viewer.userId;
   return selectedRepId || null;
-}
-
-export function depositPaid(invoices: InvoiceLite[]): boolean {
-  return invoices.some((inv) => {
-    const st = String(inv.status || "").toLowerCase();
-    if (VOID.has(st)) return false;
-    if (st === "paid" || st === "partially_paid") return true;
-    if (inv.paid_date) return true;
-    return money(inv.amount_paid) > 0;
-  });
 }
 
 function inScope(repId: string | null | undefined, scope: string | null | "none"): boolean {
@@ -80,23 +71,27 @@ function commissionOf(
   profits: Record<string, ProfitLite>,
   trackerByQuote: Map<string, TrackerRow>,
 ): number {
-  const p = profits[quoteId];
-  if (p && p.commission != null) return money(p.commission);
   const t = trackerByQuote.get(quoteId);
   if (t && t.commission != null) return money(t.commission);
+  const p = profits[quoteId];
+  if (p && p.commission != null) return money(p.commission);
   return 0;
+}
+
+/** Fully paid on the live tracker: earned (frozen, not paid out) or paid_out. */
+export function isFullyPaidCommission(row: TrackerRow | undefined): boolean {
+  return !!row && (row.grp === "earned" || row.grp === "paid_out");
 }
 
 /**
  * Roll up Payable / Pending / Accepted Quotes for the scoped rep.
- * quotes + invoices + profits are the live rows; trackerRows fill accepted amounts
- * when the profit list has not loaded a figure yet.
+ * Tracker groups decide Payable vs Pending for accepted quotes.
  */
 export function rollupCommission(opts: {
   viewer: CommissionViewer;
   selectedRepId?: string | null;
   quotes: QuoteLite[];
-  invoices: InvoiceLite[];
+  invoices?: InvoiceLite[];
   profits: Record<string, ProfitLite>;
   trackerRows?: TrackerRow[];
 }): CommissionRollup {
@@ -106,13 +101,7 @@ export function rollupCommission(opts: {
   }
 
   const trackerByQuote = new Map((opts.trackerRows ?? []).map((r) => [r.quote_id, r]));
-  const invoicesByQuote = new Map<string, InvoiceLite[]>();
-  for (const inv of opts.invoices) {
-    if (!inv.quote_id) continue;
-    const list = invoicesByQuote.get(inv.quote_id) ?? [];
-    list.push(inv);
-    invoicesByQuote.set(inv.quote_id, list);
-  }
+  const seen = new Set<string>();
 
   let payable = 0;
   let pending = 0;
@@ -125,23 +114,23 @@ export function rollupCommission(opts: {
     const isAccepted = st === ACCEPTED;
     const isQuoted = QUOTED.has(st);
     if (!isAccepted && !isQuoted) continue;
+    seen.add(q.id);
     quoted += 1;
     if (isAccepted) accepted += 1;
     const amount = commissionOf(q.id, opts.profits, trackerByQuote);
-    if (isAccepted && depositPaid(invoicesByQuote.get(q.id) ?? [])) payable += amount;
+    if (isAccepted && isFullyPaidCommission(trackerByQuote.get(q.id))) payable += amount;
     else pending += amount;
   }
 
-  // Tracker-only fallback: accepted quotes the quotes list did not return.
-  if (opts.quotes.length === 0 && (opts.trackerRows?.length ?? 0) > 0) {
-    for (const row of opts.trackerRows ?? []) {
-      if (!inScope(row.rep_id, scope)) continue;
-      quoted += 1;
-      accepted += 1;
-      const amount = money(row.commission);
-      if (row.grp === "earned" || row.grp === "paid_out") payable += amount;
-      else pending += amount;
-    }
+  // Tracker rows the quotes list did not return (still scoped, still counted once).
+  for (const row of opts.trackerRows ?? []) {
+    if (!inScope(row.rep_id, scope) || seen.has(row.quote_id)) continue;
+    seen.add(row.quote_id);
+    quoted += 1;
+    accepted += 1;
+    const amount = money(row.commission);
+    if (isFullyPaidCommission(row)) payable += amount;
+    else pending += amount;
   }
 
   return {

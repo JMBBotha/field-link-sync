@@ -34,12 +34,12 @@ export default function CommissionQuickView({
       </div>
       <div className="flex h-6 items-center gap-2">
         <i className="h-2 w-2 shrink-0 rounded-full bg-[#3DD68C]" aria-hidden="true" />
-        <span className="text-[12.5px] text-white/80">Payable</span>
+        <span className="text-[12.5px] text-white/80" title="Payable (Fully Paid)">Payable</span>
         <b className="ml-auto text-sm font-extrabold text-[#7FE0B4]">{randOrZero(rollup.payable)}</b>
       </div>
       <div className="flex h-6 items-center gap-2">
         <i className="h-2 w-2 shrink-0 rounded-full bg-[#F5C400]" aria-hidden="true" />
-        <span className="text-[12.5px] text-white/80">Pending</span>
+        <span className="text-[12.5px] text-white/80" title="Pending (Quoted / Unpaid)">Pending</span>
         <b className="ml-auto text-sm font-extrabold text-[#F5C400]">{randOrZero(rollup.pending)}</b>
       </div>
     </button>

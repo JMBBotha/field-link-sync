@@ -22,11 +22,11 @@ export default function CommissionStrip({
         <span className="text-xs font-semibold text-white/80 truncate">{title}</span>
         <span className="h-4 w-px bg-white/20" />
         <span className="flex flex-col leading-tight">
-          <span className="text-[9.5px] font-semibold text-white/55">Payable</span>
+          <span className="text-[9.5px] font-semibold text-white/55" title="Payable (Fully Paid)">Payable</span>
           <b className="text-[12.5px] text-[#7FE0B4]">{randOrZero(rollup.payable)}</b>
         </span>
         <span className="flex flex-col leading-tight">
-          <span className="text-[9.5px] font-semibold text-white/55">Pending</span>
+          <span className="text-[9.5px] font-semibold text-white/55">Pending (Unpaid)</span>
           <b className="text-[12.5px] text-[#F5C400]">{randOrZero(rollup.pending)}</b>
         </span>
         <span className="ml-auto text-white/70">›</span>
@@ -41,14 +41,14 @@ export default function CommissionStrip({
       <div className="flex items-center gap-2 border-l border-[#E3E9EE] px-4 dark:border-[#1F3550]">
         <span className="h-2.5 w-2.5 rounded-full bg-[#22A06B]" />
         <div>
-          <span className="block text-[11.5px] font-semibold text-[#5A6877] dark:text-[#8CA2BA]">Payable (Deposit Paid)</span>
+          <span className="block text-[11.5px] font-semibold text-[#5A6877] dark:text-[#8CA2BA]">Payable (Fully Paid)</span>
           <b className="text-[17px] font-extrabold">{randOrZero(rollup.payable)}</b>
         </div>
       </div>
       <div className="flex items-center gap-2 border-l border-[#E3E9EE] px-4 dark:border-[#1F3550]">
         <span className="h-2.5 w-2.5 rounded-full bg-[#F5C400]" />
         <div>
-          <span className="block text-[11.5px] font-semibold text-[#5A6877] dark:text-[#8CA2BA]">Pending (Quoted)</span>
+          <span className="block text-[11.5px] font-semibold text-[#5A6877] dark:text-[#8CA2BA]">Pending (Quoted / Unpaid)</span>
           <b className="text-[17px] font-extrabold">{randOrZero(rollup.pending)}</b>
         </div>
       </div>

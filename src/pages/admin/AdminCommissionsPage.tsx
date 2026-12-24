@@ -17,7 +17,7 @@ export default function AdminCommissionsPage({ fixture }: { fixture?: { title: s
     <div className="frs v8-scope space-y-4 p-3 md:p-6" data-testid="commissions-page">
       <div>
         <h1 className="text-2xl font-extrabold">Commissions</h1>
-        <p className="text-sm text-muted-foreground">Payable uses accepted quotes with a paid deposit. Pending uses quoted work still waiting. Amounts come from Field Lynk commission on items profit.</p>
+        <p className="text-sm text-muted-foreground">Payable is fully paid earned commission, matching the live tracker. Pending is quoted work plus accepted quotes not yet fully paid. Amounts come from Field Lynk commission on items profit.</p>
       </div>
       <CommissionStrip title={title} rollup={rollup} />
       {!fixture && <SalesTracker />}
