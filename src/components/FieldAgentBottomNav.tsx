@@ -40,7 +40,7 @@ const FieldAgentBottomNav = () => {
               ? "bg-amber-500/95 text-amber-950"
               : "bg-blue-500/95 text-white"
           )}
-          style={{ bottom: v8Bar ? "calc(64px + env(safe-area-inset-bottom))" : "calc(68px + env(safe-area-inset-bottom))" }}
+          style={{ bottom: "var(--fl-dock-clear, calc(68px + env(safe-area-inset-bottom)))" }}
         >
           {!isOnline ? (
             <>
@@ -58,8 +58,7 @@ const FieldAgentBottomNav = () => {
       )}
 
       {!v8Bar && <nav
-        className="fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--brand-bar-bd)] bg-[var(--brand-bar)] text-white md:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        className="v8-tabs fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--brand-bar-bd)] bg-[var(--brand-bar)] text-white md:hidden"
       >
         <div className={cn("grid h-[68px]", shown.length === 5 ? "grid-cols-5" : "grid-cols-4")}>
           {shown.map((tab) => {
@@ -69,13 +68,10 @@ const FieldAgentBottomNav = () => {
                 key={tab.label}
                 to={tab.to}
                 className={cn(
-                  "relative flex flex-col items-center justify-center gap-1 transition-colors active:scale-[0.96]",
-                  active ? "text-white" : "text-white/75"
+                  "v8-tab relative flex flex-col items-center justify-center gap-1 transition-colors",
+                  active ? "is-active" : ""
                 )}
               >
-                {active && (
-                  <span className="absolute top-1 h-1 w-8 rounded-full bg-white" />
-                )}
                 <tab.icon className="h-6 w-6" strokeWidth={active ? 2.4 : 2} />
                 <span className="text-xs font-medium leading-none">{tab.label}</span>
               </NavLink>
@@ -83,7 +79,7 @@ const FieldAgentBottomNav = () => {
           })}
         </div>
       </nav>}
-      <VanDriveBy bottomClass="bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-2" />
+      <VanDriveBy bottomClass="bottom-[var(--fl-dock-clear,calc(4.5rem+env(safe-area-inset-bottom)))] md:bottom-2" />
     </>
   );
 };

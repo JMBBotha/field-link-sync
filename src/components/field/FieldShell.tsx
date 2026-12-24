@@ -46,7 +46,7 @@ export default function FieldShell({ title, back = false, children }: FieldShell
         </div>
       </header>
       <RoleAccentStrip />
-      <main className="v8-scope mx-auto max-w-3xl p-4 pb-[calc(8rem+env(safe-area-inset-bottom))]">{children}</main>
+      <main className="v8-scope mx-auto max-w-3xl p-4 pb-[calc(var(--fl-dock-clear,8rem)+env(safe-area-inset-bottom))]">{children}</main>
       <FieldAgentBottomNav />
     </div>
   );

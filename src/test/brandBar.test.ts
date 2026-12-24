@@ -85,5 +85,7 @@ describe("brand-bar chrome tokens", () => {
     expect(src("src/components/admin/AdminSidebar.tsx")).toContain("bg-[var(--brand-bar)]");
     expect(src("src/components/shared/HeaderSearchButton.tsx")).toContain("bg-[var(--brand-bar-pill)]");
     expect(src("src/components/admin/AdminBottomNav.tsx")).toContain("v8-tabs");
+    expect(src("src/components/FieldAgentBottomNav.tsx")).toContain("v8-tabs");
+    expect(src("src/components/v8/V8BottomNav.tsx")).toContain("v8-tabs");
   });
 });

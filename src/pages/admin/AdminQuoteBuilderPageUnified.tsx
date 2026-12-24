@@ -283,6 +283,12 @@ function BuilderMandyActions({ bridgeRef, onRemount }: { bridgeRef: MutableRefOb
 /* ─── Inner content (needs context) ─── */
 function UnifiedQuoteBuilderInner({ mode = "admin", bridgeRef, tabRef, onRemount }: { mode?: QuoteBuilderMode; bridgeRef?: MutableRefObject<MandyBridge | null>; tabRef?: MutableRefObject<string | null>; onRemount?: () => void }) {
   const navigate = useNavigate();
+  // Quote Builder sits outside AdminLayout, so it sets the same v7 shell tokens as every other admin page.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("v7-shell");
+    return () => root.classList.remove("v7-shell");
+  }, []);
   const { items: ctxItems, areas: ctxAreas, loading: ctxLoading, error: ctxError, serverReady, quoteId, meta, addItem: ctxAddItem, addArea: ctxAddArea, refetch: ctxRefetch } = useQuoteContext();
   const awaitingQuote = serverReady === false && ctxItems.length === 0 && ctxAreas.length === 0;
   // Two-editor guard: presence pauses saving; the line stamp blocks writes over outside changes.

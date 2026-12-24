@@ -13,7 +13,7 @@ export default function V8BottomNav({ onOpenMenu }: { onOpenMenu: () => void }) 
   const salary = useIsSalaried();
   const tabs = v8Tabs(role, { salary });
   return (
-    <nav className="v8-tabs lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t" style={{ paddingBottom: "env(safe-area-inset-bottom)" }} data-testid="v8-bottom-nav">
+    <nav className="v8-tabs lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t" data-testid="v8-bottom-nav">
       <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0,1fr))` }}>
         {tabs.map((t) => {
           const Icon = V8_ICONS[t.icon];

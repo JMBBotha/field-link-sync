@@ -267,10 +267,12 @@ const AdminLayout = () => {
           )}
         </main>
 
-        {/* Bottom nav owns the mobile footer area — avoid a double stack */}
-        <div className="hidden lg:block">
+        {/* Phone: Samsung footer sits above the floating glass dock. Desktop footer stays put. */}
+        <div>
           <Footer />
-          <VanDriveBy />
+          <div className="hidden lg:block">
+            <VanDriveBy />
+          </div>
         </div>
         <BottomNavC onOpenMenu={() => setMobileMenuOpen(true)} />
       </div>

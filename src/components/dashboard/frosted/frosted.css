@@ -123,7 +123,7 @@
     radial-gradient(900px 600px at 20% 100%, rgba(41,169,225,.20), transparent 70%),
     linear-gradient(135deg, #8592A0 0%, #97A4B1 30%, #B2BEC9 62%, #CCD5DE 100%);
   background-attachment: local;
-  padding: 14px 12px 96px;
+  padding: 14px 12px calc(var(--fl-phone-clear, 96px) + 8px);
   color: #0F1A24;
   font-variant-numeric: tabular-nums;
 }

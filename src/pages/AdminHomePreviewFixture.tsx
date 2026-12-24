@@ -45,7 +45,7 @@ function Banner() {
 
 function Tabs({ view }: { view: string }) {
   const item = (id: string, label: string, icon: ReactNode) => (
-    <Link to={`/dev/admin-home?view=${id}`} className={view === id ? "v8-tab is-active" : "v8-tab"} style={{ color: "#fff", textDecoration: "none" }}>
+    <Link to={`/dev/admin-home?view=${id}`} className={view === id ? "v8-tab is-active" : "v8-tab"} style={{ textDecoration: "none" }}>
       {icon}<span>{label}</span>
     </Link>
   );
@@ -55,7 +55,7 @@ function Tabs({ view }: { view: string }) {
       {item("jobs", "Jobs", <Briefcase className="h-5 w-5" />)}
       {item("review", "Invoices", <Wallet className="h-5 w-5" />)}
       {item("jobs", "Schedule", <CalendarDays className="h-5 w-5" />)}
-      <button type="button" className="v8-tab" style={{ color: "#fff", background: "none", border: 0 }}><MoreHorizontal className="h-5 w-5" /><span>More</span></button>
+      <button type="button" className="v8-tab" style={{ background: "none", border: 0 }}><MoreHorizontal className="h-5 w-5" /><span>More</span></button>
     </nav>
   );
 }

@@ -7,6 +7,8 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import "./components/v8/v8.css";
+import "./components/v8/glassDock.css";
+import "./components/dashboard/frosted/dixiDark.css";
 import { primeMapboxToken } from "@/lib/mapboxToken";
 import { isPushWorkerUrl } from "@/lib/webPush";
 import { installClientErrorReporting } from "@/lib/clientErrorLog";
