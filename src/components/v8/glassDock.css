@@ -8,7 +8,8 @@
   --fl-dock-h: 68px;
   --fl-footer-h: 40px;
   --fl-dock-clear: calc(var(--fl-dock-lift) + var(--fl-dock-h) + 12px + env(safe-area-inset-bottom, 0px));
-  --fl-phone-clear: calc(var(--fl-dock-clear) + var(--fl-footer-h));
+  /* Phone scroll-footer: dock clearance only. The Samsung bar lives in page flow. */
+  --fl-phone-clear: var(--fl-dock-clear);
 }
 
 @media (max-width: 1023px) {
@@ -104,22 +105,37 @@
     background: #29A9E1;
   }
 
-  /* Grey Samsung footer sits above the floating dock on phones. */
-  footer.fixed.bottom-0 {
-    left: var(--fl-dock-side) !important;
-    right: var(--fl-dock-side) !important;
-    bottom: calc(var(--fl-dock-lift) + var(--fl-dock-h) + 8px + env(safe-area-inset-bottom, 0px)) !important;
+  /* Option 2: Samsung footer scrolls with the page. The glass dock floats over content. */
+  .fl-scroll-footer {
+    display: block;
+    margin-top: 1rem;
+  }
+  footer.fl-site-footer {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100%;
+    z-index: 1;
     border-radius: 14px;
-    z-index: 35;
   }
 
   .scroll-room {
-    padding-bottom: calc(var(--fl-phone-clear) + 1.25rem) !important;
+    padding-bottom: calc(var(--fl-dock-clear) + 1.25rem) !important;
   }
 
   .fd-canvas {
-    padding-bottom: calc(var(--fl-phone-clear) + 1.25rem) !important;
+    padding-bottom: calc(var(--fl-dock-clear) + 1.25rem) !important;
   }
+
+  .fd-canvas .fl-scroll-footer {
+    margin-left: -12px;
+    margin-right: -12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fl-scroll-footer { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

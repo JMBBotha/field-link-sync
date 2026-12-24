@@ -381,7 +381,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 /* Phone menu drawer (light surface): yellow left bar on the active item. */
 :root:not(.dark) .v8-drawer :is(.v8-nav, .v8-sub, .v8-side-item).is-active { box-shadow: inset 3px 0 0 #F5C400; }
 /* Grey footer on desktop. */
-:root:not(.dark) footer.fixed.bottom-0 { background: #3A4048 !important; border-top-color: #2B3138 !important; }
+:root:not(.dark) footer.fixed.bottom-0,
+:root:not(.dark) footer.fl-site-footer { background: #3A4048 !important; border-top-color: #2B3138 !important; }
 /* Home controls row (Dashboard / Live Map / Fullscreen / New Window): inactive controls light grey with charcoal text; active Dashboard stays teal with a yellow underline. */
 :root:not(.dark) .v8-home-controls > button { background: #F3F4F6; color: #2B3138; }
 :root:not(.dark) .v8-home-controls > button:hover { background: #E5E7EB; color: #2B3138; }

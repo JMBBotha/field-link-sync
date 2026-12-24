@@ -104,6 +104,11 @@ function HomeBody() {
             <p className="fd-gsub">Client 4 · final due 28 Nov · R 96 000</p>
           </section>
         </div>
+        {!desktop && (
+          <div className="fl-scroll-footer lg:hidden">
+            <Footer />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -148,6 +153,11 @@ function ScheduleBody() {
         <b>Notes</b>
         <p className="mt-2 text-sm">Last card on this sample Schedule page.</p>
       </div>
+      {!desktop && (
+        <div className="fl-scroll-footer lg:hidden">
+          <Footer />
+        </div>
+      )}
     </div>
   );
 }
@@ -189,9 +199,11 @@ function App() {
           >
             {body}
           </main>
-          <div>
-            <Footer />
-          </div>
+          {desktop && (
+            <div>
+              <Footer />
+            </div>
+          )}
           {!desktop && <Tabs />}
         </div>
       </div>

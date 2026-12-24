@@ -20,7 +20,7 @@ export const mapHeroStageClass = "relative min-h-0 flex-1";
 
 /** Scrolling dashboard over the map. Absolute against the flex stage. */
 export const homeOverlayClass =
-  "absolute inset-0 z-10 overflow-y-auto overflow-x-hidden p-3 pb-[calc(var(--fl-phone-clear,6rem)+0.5rem)] md:p-4 md:pb-20 lg:pb-4 space-y-3";
+  "absolute inset-0 z-10 overflow-y-auto overflow-x-hidden p-3 pb-[calc(var(--fl-dock-clear,6rem)+0.5rem)] md:p-4 md:pb-20 lg:pb-4 space-y-3";
 
 /**
  * Classic home keeps a light wash so the old solid cards stay readable.

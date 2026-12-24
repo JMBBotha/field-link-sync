@@ -20,9 +20,22 @@ describe("frosted liquid-glass phone dock", () => {
     expect(css).toContain("prefers-reduced-motion");
   });
 
-  it("clears the Samsung footer above the dock and keeps Home mini-tile padding", () => {
-    expect(css).toContain("--fl-phone-clear");
-    expect(css).toContain("footer.fixed.bottom-0");
+  it("scrolls the Samsung footer with the page on phones and keeps the desktop footer fixed", () => {
+    expect(css).toContain("Option 2: Samsung footer scrolls with the page");
+    expect(css).toContain(".fl-scroll-footer");
+    expect(css).toContain("footer.fl-site-footer");
+    expect(css).toContain("position: relative !important");
+    expect(css).not.toContain("footer.fixed.bottom-0");
+    expect(css).toContain("--fl-dock-clear");
+    expect(css).toContain("@media (min-width: 1024px)");
+    expect(css).toContain(".fl-scroll-footer { display: none; }");
+    expect(src("src/components/Footer.tsx")).toContain("fl-site-footer");
+    expect(src("src/components/Footer.tsx")).toContain("fixed bottom-0");
+    expect(src("src/components/admin/AdminLayout.tsx")).toContain('className="fl-scroll-footer lg:hidden"');
+    expect(src("src/components/admin/AdminLayout.tsx")).toContain('className="hidden lg:block"');
+    expect(src("src/pages/admin/AdminHomePage.tsx")).toContain("fl-scroll-footer");
+    expect(src("src/components/field/FieldShell.tsx")).toContain("fl-scroll-footer");
+    expect(src("src/components/v8/V8FieldShell.tsx")).toContain("fl-scroll-footer");
     expect(dark).toContain(".fd-mini.three .fd-mt { padding: 10px 11px; }");
     expect(dark).toContain("#293A50 0%");
     expect(dark).toContain("#17212F 100%");

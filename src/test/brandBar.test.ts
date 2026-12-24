@@ -81,6 +81,8 @@ describe("brand-bar chrome tokens", () => {
     expect(src("src/components/admin/NewAdminHeader.tsx")).toContain("bg-[var(--brand-bar)]");
     expect(src("src/components/v8/V8FieldShell.tsx")).toContain("bg-[var(--brand-bar)]");
     expect(src("src/components/Footer.tsx")).toContain("bg-[var(--brand-bar)]");
+    expect(src("src/components/Footer.tsx")).toContain("fixed bottom-0");
+    expect(src("src/components/Footer.tsx")).toContain("fl-site-footer");
     expect(src("src/components/Footer.tsx")).not.toContain("bg-primary");
     expect(src("src/components/admin/AdminSidebar.tsx")).toContain("bg-[var(--brand-bar)]");
     expect(src("src/components/shared/HeaderSearchButton.tsx")).toContain("bg-[var(--brand-bar-pill)]");

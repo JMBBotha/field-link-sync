@@ -262,17 +262,18 @@ const AdminLayout = () => {
               transition={{ duration: 0.22, ease: "easeOut" }}
             >
               <JobLocationShare /><ContractGate><Outlet /></ContractGate>
+              <div className="fl-scroll-footer lg:hidden">
+                <Footer />
+              </div>
             </motion.div>
           </AnimatePresence>
           )}
         </main>
 
-        {/* Phone: Samsung footer sits above the floating glass dock. Desktop footer stays put. */}
-        <div>
+        {/* Desktop keeps the fixed grey Samsung footer. Phones scroll it with the page. */}
+        <div className="hidden lg:block">
           <Footer />
-          <div className="hidden lg:block">
-            <VanDriveBy />
-          </div>
+          <VanDriveBy />
         </div>
         <BottomNavC onOpenMenu={() => setMobileMenuOpen(true)} />
       </div>

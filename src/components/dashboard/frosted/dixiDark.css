@@ -97,8 +97,10 @@
 }
 
 /* Grey "Powered by SAMSUNG" footer with the white logo, in dark mode too. */
-:root.v7-shell.dark footer.fixed.bottom-0 { background: #3A4048 !important; border-top-color: #2B3138 !important; }
-:root.v7-shell.dark footer.fixed.bottom-0 img[alt="Samsung"] { filter: brightness(0) invert(1) !important; }
+:root.v7-shell.dark footer.fixed.bottom-0,
+:root.v7-shell.dark footer.fl-site-footer { background: #3A4048 !important; border-top-color: #2B3138 !important; }
+:root.v7-shell.dark footer.fixed.bottom-0 img[alt="Samsung"],
+:root.v7-shell.dark footer.fl-site-footer img[alt="Samsung"] { filter: brightness(0) invert(1) !important; }
 
 /* ---------- Home canvas: Johan's darker background stays; add the single ambient glow + keep the fine dots ---------- */
 :root.v7-shell.dark .fd-stage { background: #1A2536; }

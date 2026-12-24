@@ -11,6 +11,7 @@ import { V8_HEADER_LOGO_CLASS, V8_HEADER_ROW_CLASS } from "@/components/shared/v
 import { isRootPath } from "@/lib/backNav";
 import { cn } from "@/lib/utils";
 import { useNavCollapsed } from "./useNavCollapsed";
+import Footer from "@/components/Footer";
 
 /** v8 Simple: tech /field pages inside the same shell (New layout, techs only). Admins and dispatchers see the page as before. */
 export default function V8FieldShell({ children }: { children: React.ReactNode }) {
@@ -33,7 +34,7 @@ export default function V8FieldShell({ children }: { children: React.ReactNode }
           <CompanyLogo data-testid="header-logo" className={cn(V8_HEADER_LOGO_CLASS, !navCollapsed && "lg:hidden")} />
         </div>
       </header>
-          <main data-scroll-root data-testid={mapHero ? "map-hero-frame" : undefined} className={mapHero ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "min-h-0 flex-1 overflow-auto scroll-bounce scroll-room"}><V8BarContext.Provider value={true}>{children}</V8BarContext.Provider></main>
+          <main data-scroll-root data-testid={mapHero ? "map-hero-frame" : undefined} className={mapHero ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "min-h-0 flex-1 overflow-auto scroll-bounce scroll-room"}><V8BarContext.Provider value={true}>{children}{!mapHero && <div className="fl-scroll-footer lg:hidden"><Footer /></div>}</V8BarContext.Provider></main>
           <V8BottomNav onOpenMenu={() => setOpen(true)} />
         </div>
       </div>
