@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isoDate } from "@/lib/cashflow";
+import { useCallerCompanyId } from "@/hooks/useCashflow";
 import { HOUSE_EMBED } from "@/lib/invoiceHouse";
 import { prevPeriod, vatPeriodFor, type CashHealthData, type CfSettings, type Commitment, type Overhead, type Receipt, type StockItem } from "@/lib/cashHealth";
 
@@ -11,12 +12,22 @@ const must = <T,>(r: { data: T; error: any }) => { if (r.error) throw r.error; r
 
 /** Feature flag: cf_settings.enabled for the caller's company (RLS: owner/management only, so others always see "off"). */
 export function useCashHealthEnabled() {
-  const company = useQuery({ queryKey: ["caller-company-id"], queryFn: async () => ((await db.rpc("caller_company_id")).data as string | null) ?? null, staleTime: 300000 });
+  const company = useCallerCompanyId();
   const flag = useQuery({
-    queryKey: ["cf-enabled", company.data], enabled: !!company.data, staleTime: 300000,
-    queryFn: async () => !!((await db.from("cf_settings").select("enabled").eq("company_id", company.data).maybeSingle()).data?.enabled),
+    queryKey: ["cf-enabled", company.userId, company.companyId], enabled: !!company.companyId, staleTime: 300000,
+    queryFn: async () => {
+      const { data, error } = await db.from("cf_settings").select("enabled").eq("company_id", company.companyId).maybeSingle();
+      if (error) throw error;
+      return !!data?.enabled;
+    },
   });
-  return { companyId: company.data ?? null, enabled: !!flag.data, loading: company.isLoading || flag.isLoading };
+  return {
+    companyId: company.companyId,
+    enabled: !!flag.data,
+    loading: company.loading || (!!company.companyId && flag.isPending),
+    error: company.error || flag.error || null,
+    refetch: () => { void company.refetch(); void flag.refetch(); },
+  };
 }
 
 export type CashHealthActions = {
