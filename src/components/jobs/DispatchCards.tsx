@@ -17,15 +17,16 @@ import LeadCardV2 from "@/components/leads/LeadCardV2";
 import AssignTechDialog from "@/components/jobs/AssignTechDialog";
 import { Button } from "@/components/ui/button";
 import { Phone, Users, Zap, ArrowRight, Check, Receipt } from "lucide-react";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
+import type { AvatarStatus } from "@/lib/initialsAvatar";
 
 type Job = DJob & {
   company_id?: string | null; customer_id?: string | null; invoice_id?: string | null; address?: string | null;
   customers?: { name?: string | null; phone?: string | null } | null; customer_locations?: { address?: string | null } | null;
 };
-const initials = (n?: string | null) => (n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-const STATE: Record<string, { label: string; dot: string }> = {
-  on_site: { label: "On site", dot: "bg-emerald-500" }, en_route: { label: "En route", dot: "bg-orange-500" },
-  next: { label: "Next", dot: "bg-blue-500" }, done: { label: "No more jobs today", dot: "bg-slate-400" },
+const STATE: Record<string, { label: string; status: AvatarStatus }> = {
+  on_site: { label: "On site", status: "online" }, en_route: { label: "En route", status: "away" },
+  next: { label: "Next", status: "active" }, done: { label: "No more jobs today", status: "offline" },
 };
 
 /** Dispatch · Cards: new leads (Lead card v2) · the day's jobs, most urgent first · techs today. No money shown. */
@@ -208,9 +209,7 @@ export default function DispatchCards() {
           <h3 className="text-xs font-bold tracking-wide text-muted-foreground">TECHS {dayKey === "today" ? "TODAY" : "TOMORROW"}</h3>
           {techs.length === 0 ? <div className="rounded-xl border border-dashed p-4 text-center text-xs text-muted-foreground">No techs booked</div> : techs.map((t) => (
             <div key={t.id} className="flex items-center gap-2 rounded-xl border bg-card p-2.5" data-tech-row>
-              <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-800 text-xs font-bold text-white">
-                {initials(t.name)}<span className={cn("absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-card", STATE[t.state].dot)} />
-              </span>
+              <InitialsAvatar name={t.name} size={32} status={STATE[t.state].status} />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold">{t.name}</div>
                 <div className={cn("truncate text-xs", t.late ? "text-red-600" : "text-muted-foreground")}>

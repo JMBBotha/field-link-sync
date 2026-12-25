@@ -150,7 +150,7 @@ export async function runBundleCheckAfterImport() {
     const r = await checkAllBundles();
     const missing = r.bundles.flatMap((b) => b.lines.filter((l) => !l.found).map((l) => `${b.name}: ${l.text}`));
     if (missing.length) {
-      const { toast } = await import("sonner");
+      const { toast } = await import("@/components/ui/sonner");
       toast.warning(`${missing.length} bundle item(s) not found after import`, { description: missing.slice(0, 3).join(" · ") + " — remap them in Catalog → Bundles." });
     }
   } catch (e) { console.warn("[bundles] post-import check failed", e); }

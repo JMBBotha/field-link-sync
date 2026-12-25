@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Building2, Globe, MapPin, Pencil, Users, Package, FileText, Wallet, Tag, Percent, Settings2, Loader2, CheckCircle2, Upload } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import SupplierContactsTab from "./SupplierContactsTab";
 import SupplierDocumentsTab from "./SupplierDocumentsTab";
 import SupplierBrandCounts from "./SupplierBrandCounts";

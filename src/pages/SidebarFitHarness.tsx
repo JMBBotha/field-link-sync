@@ -5,6 +5,7 @@ import {
   Bell, Briefcase, CalendarDays, ChevronDown, FileText, Home, Inbox, LogOut, MoreHorizontal,
   Package, Plus, Users, Wallet, X,
 } from "lucide-react";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 
 type Role = "admin" | "sales" | "tech";
 type Frame = "desktop" | "tablet" | "phone";
@@ -71,7 +72,7 @@ function Menu({ role, active = "Home" }: { role: Role; active?: string }) {
         </div>
         <div className="mt-1.5 truncate text-sm font-bold" data-testid="v8-company">Demo company (Pty) Ltd</div>
         <button type="button" className="v8-user mt-1.5 flex w-full items-center gap-2 rounded-xl p-1.5 text-left" data-testid="v8-namecard">
-          <span className="v8-av flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold">JB</span>
+          <InitialsAvatar name="Johan Botha" size={44} status="online" className="v8-av" />
           <div className="min-w-0">
             <div className="truncate text-sm font-semibold">Johan Botha</div>
             <div className="truncate text-xs opacity-70">{role === "admin" ? "Owner · admin" : role === "sales" ? "Sales" : "Technician"}</div>

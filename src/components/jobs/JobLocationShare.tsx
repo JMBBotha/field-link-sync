@@ -4,7 +4,7 @@ import { MapPin, Navigation } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { PresenceTarget, presenceLabel, sastTime, canCancelTrip } from "@/lib/techLocation";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 
 const MIN_SEND_MS = 30_000;   // throttle watchPosition fixes
 const TICK_MS = 45_000;       // foreground heartbeat (iPhone pauses watchPosition when idle)

@@ -20,7 +20,7 @@ import {
   RefreshCw,
   TestTube,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 const PHONE_NUMBER_ID = "913256445215502";

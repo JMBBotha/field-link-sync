@@ -6,7 +6,7 @@ import { Volume2, VolumeX } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSalesHeartbeat } from "@/hooks/useSalesHeartbeat";
 import { mmss } from "@/lib/leadClock";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 
 /** Persistent hot-lead banner on every admin/sales page until someone presses "I'm on it" or logs first contact. Never for techs. */
 export default function HotLeadBanner() {

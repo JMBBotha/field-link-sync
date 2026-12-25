@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { finalSentLabel, finalInvoiceWhatsAppUrl } from "@/lib/invoiceMoney";
 import { useInvoiceReminderState } from "@/hooks/useInvoiceReminderState";
 

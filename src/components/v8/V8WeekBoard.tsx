@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { v8OutsideHours, v8WinMinutes, v8FillTone, type Win } from "@/lib/v8Hours";
 import { dayBadge, dayBadgeTitle, hoursText, type BoardDayState } from "@/lib/jobDays";
 import "./v8.css";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 
 /** v8 Schedule (New layout): pipeline-style day columns. Pure view: every drop goes back to the page's existing handlers. */
 export type V8Sched = { id: string; lead_id: string; job_id?: string | null; agent_id: string | null; scheduled_date: string; start_time: string; end_time: string;
@@ -22,7 +23,6 @@ export function v8KindOf(s: V8Sched, lane: string | null | undefined): V8Kind {
 }
 const mins = (t: string) => { const [h, m] = (t || "0:0").split(":").map(Number); return h * 60 + (m || 0); };
 export const v8Dur = (s: V8Sched) => Math.max(0, mins(s.end_time) - mins(s.start_time));
-const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 
 interface Props {
   days: Date[]; month: boolean; byDate: Map<string, V8Sched[]>; people: { id: string; full_name: string }[]; staff: string; setStaff: (s: string) => void;
@@ -59,7 +59,7 @@ export default function V8WeekBoard(p: Props) {
         <button className={cn("v8-chip", staff === "all" && "on")} onClick={() => p.setStaff("all")}>Everyone</button>
         {people.length <= 6 ? people.map((a) => (
           <button key={a.id} className={cn("v8-chip", staff === a.id && "on")} onClick={() => p.setStaff(a.id)}>
-            <span className="v8-av2">{initials(a.full_name)}</span>{a.full_name.split(" ")[0]}
+            <InitialsAvatar name={a.full_name} size={20} />{a.full_name.split(" ")[0]}
           </button>)) : (
           <select aria-label="Person" value={staff} onChange={(e) => p.setStaff(e.target.value)} className="v8-chip pr-6">
             <option value="all">Everyone</option>{people.map((a) => <option key={a.id} value={a.id}>{a.full_name}</option>)}
@@ -106,7 +106,7 @@ export default function V8WeekBoard(p: Props) {
                       <div className="truncate text-xs font-bold">{s.leads?.customer_name || "Booking"}</div>
                       {!p.month && <div className="truncate text-xs opacity-70">{s.leads?.customer_address || s.leads?.service_type} · {Math.round(v8Dur(s) / 60 * 10) / 10} h</div>}
                       {dsText && <div className={cn("v8-dstate", ds!.state)} data-testid="v8-day-state">{dsText}</div>}
-                      {!p.month && <div className="mt-1 flex items-center justify-between"><span className="v8-tag">{V8_KIND[k].label}</span><span className="v8-av2">{s.agent_id ? initials(name(s.agent_id)) : "—"}</span></div>}
+                      {!p.month && <div className="mt-1 flex items-center justify-between"><span className="v8-tag">{V8_KIND[k].label}</span>{s.agent_id ? <InitialsAvatar name={name(s.agent_id)} size={20} /> : <span className="v8-av2">—</span>}</div>}
                     </div>);
                 })}
                 {p.dragOver === key && <div className="v8-ghost">{p.draggingRun ? "Drop: move the whole run from here" : "Drop: move here (same time)"}</div>}

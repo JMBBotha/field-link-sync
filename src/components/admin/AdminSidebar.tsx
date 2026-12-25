@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import CompanyLogo from "@/components/shared/CompanyLogo";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 import { sidebarRoleLabel } from "@/lib/sidebarRoleLabel";
 import { useLeadInbox, INBOX_ROUTE } from "@/hooks/useLeadInbox";
 import { usePendingApplicants } from "@/hooks/usePendingApplicants";
@@ -77,7 +78,6 @@ const AdminSidebar = ({
   const hotCount = !techOnly && hbCanSee ? (hb?.hot.length ?? 0) : 0;
   const toneClass = hotCount > 0 ? "bg-[#DC2626] hover:bg-[#DC2626]/90 text-white ring-2 ring-red-300/50" : "";
   const hotLabel = hotCount > 99 ? "99+" : String(hotCount);
-  const initials = (identity?.name || "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
   const { count: pendingApplicants } = usePendingApplicants();
 
 
@@ -469,7 +469,7 @@ const AdminSidebar = ({
         </button>
         {!collapsed && identity && (
           <div className="mt-1.5 flex items-center gap-2 rounded-md bg-white/[0.06] px-2 py-1.5" data-testid="sidebar-user-row">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-white">{initials}</span>
+            <InitialsAvatar name={identity.name} size={36} status="online" />
             <div className="min-w-0">
               <div className="line-clamp-2 break-words leading-tight text-xs font-semibold text-white" title={identity.name}>{identity.name}</div>
               <div className="truncate text-xs text-white/75 dark:text-nav-muted">{roleLabel}</div>

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Check, Wand2, X, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { hapticTap } from "@/lib/haptics";
 import { useBackButtonGuard } from "@/hooks/useBackButtonGuard";
 import type { PaletteProduct, Basket, BasketItem } from "../QuoteBuilderTab";

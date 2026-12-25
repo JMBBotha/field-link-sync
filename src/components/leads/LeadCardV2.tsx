@@ -3,7 +3,7 @@ import { useLeadBooking } from "@/hooks/useLeadBooking";
 import { bookingFromLead, formatBookingWhen, isBookableStatus } from "@/lib/leadBooking";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, MapPin, Phone } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +21,7 @@ import LeadCallChip from "@/components/leads/LeadCallChip";
 import { hhmm as bookingTime } from "@/lib/schedulingDefaults";
 import { useAuth } from "@/contexts/AuthContext";
 import { techCardContent } from "@/components/cards/JobCard";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 
 export type LeadV2 = {
   id: string; customer_name?: string | null; customer_address?: string | null; customer_phone?: string | null; phone?: string | null;
@@ -47,7 +48,6 @@ export const sourceLabel = (l: Pick<LeadV2, "source" | "notes">) =>
     : ["website_form", "facebook_lead_ads", "google_lsa"].includes(String(l.source)) ? "Web form" : "Manual";
 
 const waLink = (p: string) => { const d = p.replace(/\D/g, ""); return `https://wa.me/${d.startsWith("0") ? "27" + d.slice(1) : d}`; };
-const initials = (n?: string | null) => (n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
 function Steps({ clock, lead }: { clock: LeadClock; lead: LeadV2 }) {
   const dot = (n: number, done: boolean, active: boolean) => (
@@ -223,7 +223,7 @@ export default function LeadCardV2({ lead, onOpen, onAssign, assigneeName, actio
           </div>
         ) : compact && tech && who === "You" ? null : (
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{initials(who)}</span>
+            <InitialsAvatar name={who} size={24} />
             <span className="truncate text-xs font-medium">{text(who) || "Assigned"}</span>
           </div>
         ))}

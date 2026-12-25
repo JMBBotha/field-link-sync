@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { AlertTriangle, MessageSquare, Phone } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import TellClientDialog from "@/components/jobs/TellClientDialog";
 import { TELL_CLIENT_RULES, WATCH_RULE_LABEL } from "@/lib/jobWatch";
 

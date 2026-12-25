@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useIsMainCompany } from "@/hooks/useIsMainCompany";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { closedLabel, DISMISS_EXAMPLES, LOST_LABEL, LOST_REASONS, NOT_REAL_JOB_LABEL, NOT_REAL_JOB_REASONS, type CloseOutcome } from "@/lib/leadClose";
 

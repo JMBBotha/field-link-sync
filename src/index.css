@@ -1,3 +1,5 @@
+@import "./styles/uiPolish.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -87,6 +89,17 @@ All colors MUST be HSL.
     --gradient-surface: linear-gradient(180deg, hsl(var(--grey-50)) 0%, hsl(var(--grey-200)) 100%);
 
     --radius: 0.75rem;
+    --radius-card: 16px;
+    --radius-card-pad: 8px;
+    --radius-inner: 8px;
+    --radius-modal: 16px;
+    --radius-dropdown: 12px;
+    --radius-dropdown-inner: 8px;
+    --radius-sheet: 16px;
+    --radius-flush: 0px;
+    --shadow-card: 0 4px 8px rgba(15, 25, 40, 0.14);
+    --shadow-dropdown: 0 12px 24px rgba(15, 25, 40, 0.12);
+    --shadow-modal: 0 24px 48px rgba(15, 25, 40, 0.10);
 
     --sidebar-background: 0 0% 98%;
 
@@ -193,6 +206,10 @@ All colors MUST be HSL.
     --fb-accent-hover: 28 90% 44%;
     --fb-accent-foreground: 0 0% 100%;
     --fb-accent-tint: 38 92% 50%;
+
+    --shadow-card: 0 4px 8px rgba(0, 0, 0, 0.42);
+    --shadow-dropdown: 0 12px 24px rgba(0, 0, 0, 0.36);
+    --shadow-modal: 0 24px 48px rgba(0, 0, 0, 0.30);
   }
 }
 
@@ -839,8 +856,8 @@ button[role="switch"] > span {
   backdrop-filter: blur(var(--surface-blur)) saturate(140%);
   -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(140%);
   border: 1px solid hsl(var(--surface-border) / var(--surface-border-alpha));
-  border-radius: var(--radius);
-  box-shadow: var(--surface-shadow);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .surface-card-interactive:hover {
@@ -856,15 +873,15 @@ button[role="switch"] > span {
   backdrop-filter: blur(8px) saturate(125%);
   -webkit-backdrop-filter: blur(8px) saturate(125%);
   border: 1px solid hsl(var(--surface-border) / var(--surface-border-alpha));
-  border-radius: var(--radius);
-  box-shadow: var(--surface-shadow);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 /* Inset rows inside surfaces (list items) */
 .surface-row {
   background-color: hsl(var(--surface-glass) / 0.35);
   border: 1px solid hsl(var(--surface-border) / calc(var(--surface-border-alpha) * 0.8));
-  border-radius: calc(var(--radius) - 0.35rem);
+  border-radius: var(--radius-inner);
   transition: background-color .18s ease, border-color .18s ease;
 }
 .surface-row:hover {
@@ -876,10 +893,10 @@ button[role="switch"] > span {
 .surface-segment {
   background-color: hsl(var(--surface-glass) / 0.35);
   border: 1px solid hsl(var(--surface-border) / var(--surface-border-alpha));
-  border-radius: calc(var(--radius) - 0.35rem);
+  border-radius: var(--radius-inner);
 }
 .surface-segment-item {
-  border-radius: calc(var(--radius) - 0.45rem);
+  border-radius: calc(var(--radius-inner) - 2px);
   color: hsl(var(--muted-foreground));
   transition: background-color .18s ease, color .18s ease;
 }

@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Search, User, Building2, Phone, MapPin, Plus, Loader2 } from "lucide-react";
+import { Search, User, Phone, MapPin, Plus, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCustomerSearch, type CustomerSearchResult } from "@/hooks/useCustomerSearch";
 import { clientHeaderName } from "@/lib/clientAddresses";
 import { cn } from "@/lib/utils";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 
 interface CustomerSearchSelectorProps {
   value: string;
@@ -143,13 +144,7 @@ const CustomerSearchSelector = ({
                     setOpen(false);
                   }}
                 >
-                  <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                    {c.is_company ? (
-                      <Building2 className="h-3.5 w-3.5 text-primary" />
-                    ) : (
-                      <User className="h-3.5 w-3.5 text-primary" />
-                    )}
-                  </div>
+                  <InitialsAvatar name={displayName(c)} kind={c.is_company ? "company" : "person"} size={32} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{displayName(c)}</p>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">

@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useUserCompanyId } from "@/hooks/useUserCompanyId";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { refreshOnVisit } from "@/lib/queryDefaults";
 import LeadCloseActions, { V8_OUTLINE } from "@/components/leads/LeadCloseActions";
 

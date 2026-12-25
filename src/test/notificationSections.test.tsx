@@ -13,7 +13,10 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 vi.mock("react-router-dom", async (orig) => ({ ...(await orig<any>()), useNavigate: () => navigate }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", () => {
+  const toast = Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn(), message: vi.fn(), dismiss: vi.fn() });
+  return { toast, Toaster: () => null };
+});
 vi.mock("@/components/calls/CallRecordingPlayer", () => ({ default: () => null }));
 
 import NotificationsList from "@/components/notifications/NotificationsList";

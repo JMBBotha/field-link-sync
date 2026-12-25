@@ -32,6 +32,8 @@ import { V8PinnedGroup } from "./V8PinnedGroup";
 import { useIsSalaried } from "@/hooks/usePayType";
 import GoalMiniCard from "@/components/dashboard/frosted/GoalMiniCard";
 import CommissionQuickView from "@/components/schedule/CommissionQuickView";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
+import { initialsFromName } from "@/lib/initialsAvatar";
 import "@/components/schedule/repSchedule.css";
 
 export const V8_ICONS: Record<string, React.ElementType> = {
@@ -96,7 +98,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
   const toggle = (t: string) => setOpen((o) => { const n = { ...o, [t]: !o[t] }; writeOpen(n); return n; });
   const moreActive = more.some((g) => g.links.some((l) => v8IsActive(l, pathname, search))) && !primary.some((l) => v8IsActive(l, pathname, search));
   const go = (p: string) => { navigate(p); onMobileClose?.(); };
-  const initials = (identity?.name || "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
+  const initials = initialsFromName(identity?.name);
   const company = settings?.company_name?.trim() || "My Company";
 
   const [collapsed, setCollapsed] = useNavCollapsed();
@@ -167,7 +169,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
         <img src={logoCard} alt="0800-BE-COOL! AC Super Service" className="v8-logo-light w-full max-w-[170px] h-auto rounded-xl" />
         <div className="mt-1.5 truncate text-sm font-bold" data-testid="v8-company">{company}</div>
         <button type="button" disabled={!mgmt} onClick={() => setMeOpen((v) => !v)} aria-expanded={mgmt ? meOpen : undefined} data-testid="v8-namecard" className="v8-user mt-1.5 flex w-full items-center gap-2 rounded-xl p-1.5 text-left">
-          <span className="v8-av flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold">{initials}</span>
+          <InitialsAvatar name={identity?.name} size={44} status="online" className="v8-av" />
           <div className="min-w-0">
             <div className="truncate text-sm font-semibold">{identity?.name || ""}</div>
             <div className="truncate text-xs opacity-70">{roleLabel}</div>
@@ -262,7 +264,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
         {meLinks}
         <div className="flex items-center gap-1.5">
           <button type="button" disabled={!mgmt} onClick={() => setMeOpen((v) => !v)} aria-expanded={mgmt ? meOpen : undefined} data-testid="v8-namecard" className="v8-user flex min-w-0 flex-1 items-center gap-2 rounded-xl p-1.5 text-left">
-            <span className="v8-av flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold">{initials}</span>
+            <InitialsAvatar name={identity?.name} size={44} status="online" className="v8-av" />
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold" title={roleLabel}>{identity?.name || ""}</div>
               <div className="truncate text-xs opacity-70" data-testid="v8-company">{company}</div>
@@ -345,7 +347,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
         </>)}
         <Popover modal open={fly === "me"} onOpenChange={(o) => setFly(o ? "me" : null)}>
           <PopoverTrigger asChild>
-            <button type="button" data-testid="v8-namecard" className="v8-av v8-rail-avatar" aria-haspopup="dialog" aria-expanded={fly === "me"} aria-label={`${identity?.name || "Account"} – account menu` } title={identity?.name || "Account"}>{initials}</button>
+            <button type="button" data-testid="v8-namecard" className="v8-av v8-rail-avatar" aria-haspopup="dialog" aria-expanded={fly === "me"} aria-label={`${identity?.name || "Account"} – account menu` } title={identity?.name || "Account"}><InitialsAvatar name={identity?.name} size={44} status="online" /></button>
           </PopoverTrigger>
           <PopoverContent side="right" align="end" sideOffset={12} collisionPadding={16} aria-label="Account menu" data-testid="v8-flyout-me" className="v8-flyout v8-flyout-narrow">
             <div className="px-2 pb-2">
