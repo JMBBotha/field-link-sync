@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatRand } from "@/utils/formatRand";
 import { isoDate } from "@/lib/cashflow";
+import { useCashflowAccess } from "@/hooks/useCashflow";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const db = supabase as any;
@@ -38,8 +39,7 @@ export default function AdminSupplierBillsPage() {
   const [busy, setBusy] = useState(false);
   const today = isoDate(new Date());
 
-  const { data: companyId } = useQuery({ queryKey: ["caller-company-id"], queryFn: async () => ((await db.rpc("caller_company_id")).data as string | null) ?? null });
-  const { data: allowed } = useQuery({ queryKey: ["cf-ok", companyId], enabled: !!companyId, queryFn: async () => !!(await db.rpc("_cf_ok", { p_company: companyId })).data });
+  const { companyId, allowed, loading: accessLoading, error: accessError, missingCompany, refetch: refetchAccess } = useCashflowAccess();
   const { data: bills = [], isLoading } = useQuery({
     queryKey: ["supplier-bills", companyId], enabled: !!allowed,
     queryFn: async () => {
@@ -71,7 +71,10 @@ export default function AdminSupplierBillsPage() {
   const overdueAmt = bills.filter((b) => ["draft", "unpaid", "part_paid"].includes(b.status) && b.due_date && b.due_date < today).reduce((s, b) => s + Number(b.amount_incl) - Number(b.amount_paid), 0);
   const refresh = () => { qc.invalidateQueries({ queryKey: ["supplier-bills"] }); qc.invalidateQueries({ queryKey: ["cashflow"] }); };
 
+  if (accessLoading) return <div className="p-6"><Loader2 className="h-5 w-5 animate-spin" /></div>;
+  if (accessError || missingCompany) return <div className="space-y-3 p-6 text-sm"><p className="text-muted-foreground">Couldn't check whether you can see supplier bills.</p><Button type="button" variant="outline" onClick={() => refetchAccess()}>Try again</Button></div>;
   if (allowed === false) return <div className="p-6 text-sm text-muted-foreground">Only owners and admins can see supplier bills.</div>;
+  if (allowed !== true) return <div className="p-6"><Loader2 className="h-5 w-5 animate-spin" /></div>;
 
   const save = async () => {
     if (!form || !companyId) return;

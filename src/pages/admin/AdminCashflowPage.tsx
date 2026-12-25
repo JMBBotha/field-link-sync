@@ -16,7 +16,7 @@ const Stat = ({ label, value, tone, sub }: { label: string; value: string; tone?
 
 /** Owner + admin only: cash flow (bank, in/out, 12 weeks) and profit per job / month. */
 export default function AdminCashflowPage() {
-  const { companyId, allowed, loading } = useCashflowAccess();
+  const { companyId, allowed, loading, error, missingCompany, refetch } = useCashflowAccess();
   const [tab, setTab] = useState<"cash" | "profit">("cash");
   const [withExpected, setWithExpected] = useState(false);
   const now = new Date();
@@ -27,7 +27,9 @@ export default function AdminCashflowPage() {
 
   const weeks = useMemo(() => (cf.data ? buildWeeks(cf.data.data, new Date(), 12, cf.data.depositPct) : []), [cf.data]);
   if (loading) return <div className="p-6"><Loader2 className="h-5 w-5 animate-spin" /></div>;
-  if (!allowed) return <div className="p-6 text-sm text-muted-foreground">Only owners and admins can see cash flow.</div>;
+  if (error || missingCompany) return <div className="space-y-3 p-6 text-sm"><p className="text-muted-foreground">Couldn't check whether you can see cash flow.</p><Button type="button" variant="outline" onClick={() => refetch()}>Try again</Button></div>;
+  if (allowed === false) return <div className="p-6 text-sm text-muted-foreground">Only owners and admins can see cash flow.</div>;
+  if (allowed !== true) return <div className="p-6"><Loader2 className="h-5 w-5 animate-spin" /></div>;
 
   const d = cf.data?.data;
   const bank = d ? bankBalance(d) : { total: 0, asOf: null };
