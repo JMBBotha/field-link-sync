@@ -3,6 +3,8 @@ import { cn } from "@/lib/utils";
 import JobCardsView from "./JobCardsView";
 import type { JobCardModel } from "@/lib/jobCards";
 import { BLOCK_STYLE, DAY_START, DAY_END, blockPos, dayProgress, needsYou, ageTone, snapStart, type BlockKind, type ChipKey } from "@/lib/jobsCalm";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
+import type { AvatarStatus } from "@/lib/initialsAvatar";
 
 /** Presentational only (no queries) so it can be rendered from sample data. Calm Jobs page, Johan 20 Oct. No WhatsApp. */
 export type CalmTab = "today" | "week" | "month" | "pipeline";
@@ -46,8 +48,7 @@ type Props = {
 const VIEW_KEY = "fls.jobs.calm.view";
 const readView = (): "cards" | "timeline" => { try { return localStorage.getItem(VIEW_KEY) === "timeline" ? "timeline" : "cards"; } catch { return "cards"; } };
 
-const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-const DOT = { green: "bg-emerald-500", orange: "bg-orange-500", grey: "bg-slate-300", blue: "bg-sky-500" };
+const DOT_STATUS: Record<CalmPerson["dot"], AvatarStatus> = { green: "online", orange: "away", grey: "offline", blue: "active" };
 const TONE = { green: "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300", amber: "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300", red: "bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-300" };
 const STRIPE = { green: "bg-emerald-500", amber: "bg-amber-400", red: "bg-red-500" };
 const fmtAge = (m: number) => (m >= 1440 ? `${Math.floor(m / 1440)}d` : m >= 60 ? `${Math.floor(m / 60)}h` : `${m}m`);
@@ -225,9 +226,7 @@ export default function JobsCalmView(p: Props) {
               <div key={per.id} className="border-t border-slate-100 dark:border-white/10" data-calm-row>
               <div className="flex items-stretch py-1">
                 <div className="flex w-[150px] shrink-0 items-center gap-2 pr-2">
-                  <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sky-50 dark:bg-sky-500/15 text-[11px] font-semibold text-sky-700 dark:text-sky-300">
-                    {initials(per.name)}<span className={cn("absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white", DOT[per.dot])} />
-                  </span>
+                  <InitialsAvatar name={per.name} size={32} status={DOT_STATUS[per.dot]} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">{per.name}</div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">{per.role}</div>
@@ -266,7 +265,7 @@ export default function JobsCalmView(p: Props) {
             {p.people.map((per) => (
               <div key={per.id} className="contents" data-calm-row>
                 <div className="flex items-center gap-2 border-t border-slate-100 dark:border-white/10 py-2 pr-2">
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-sky-50 dark:bg-sky-500/15 text-[10px] font-semibold text-sky-700 dark:text-sky-300">{initials(per.name)}</span>
+                  <InitialsAvatar name={per.name} size={28} />
                   <div className="min-w-0"><div className="truncate text-[13px] font-semibold">{per.name}</div><div className="text-[11px] text-slate-500 dark:text-slate-400">{per.role}</div></div>
                 </div>
                 {p.weekDays.map((d) => (
@@ -295,7 +294,7 @@ export default function JobsCalmView(p: Props) {
       {p.people.map((per) => (
         <div key={per.id} className="rounded-2xl bg-white dark:bg-card p-3 shadow-sm ring-1 ring-slate-200/70 dark:ring-white/10">
           <div className="mb-2 flex items-center gap-2">
-            <span className="relative grid h-7 w-7 place-items-center rounded-full bg-sky-50 dark:bg-sky-500/15 text-[10px] font-semibold text-sky-700 dark:text-sky-300">{initials(per.name)}<span className={cn("absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border-2 border-white", DOT[per.dot])} /></span>
+            <InitialsAvatar name={per.name} size={28} status={DOT_STATUS[per.dot]} />
             <span className="text-[13px] font-semibold">{per.name}</span><span className="text-[11px] text-slate-500 dark:text-slate-400">{per.role}</span>
           </div>
           <div className="space-y-1.5">{rowBlocks(per.id).sort((a, b) => a.day.localeCompare(b.day) || (a.start ?? 9999) - (b.start ?? 9999)).map((b) => (

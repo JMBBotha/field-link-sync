@@ -42,7 +42,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DetailPageSkeleton } from "@/components/ui/skeletons";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 import { summarizeInvoices, finalInvoiceStep } from "@/lib/invoiceMoney";
 import FinalInvoiceCTA from "@/components/invoicing/FinalInvoiceCTA";
 import { CustomerPaymentsTab, CustomerPhotosTab, CustomerDocumentsTab, CustomerHistoryTab } from "@/components/customers/CustomerRecordTabs";
@@ -93,11 +93,6 @@ const statusBadge = (status?: string | null) => {
   if (s === "draft") return "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-400/15 dark:text-slate-200 dark:border-slate-400/30";
   if (s === "sent" || s === "viewed" || s === "scheduled" || s === "in_progress") return "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-400/30";
   return "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/30";
-};
-
-const getInitials = (first?: string | null, last?: string | null, company?: string | null) => {
-  const src = company || `${first || ""} ${last || ""}`.trim();
-  return src.split(/\s+/).filter(Boolean).slice(0, 2).map(s => s[0]?.toUpperCase()).join("") || "?";
 };
 
 const AdminCustomerDetailPage = () => {
@@ -840,11 +835,11 @@ const AdminCustomerDetailPage = () => {
                   <p className="text-xs text-muted-foreground">Changing this does not hide private or company details.</p>
                 </div>
                 <div className="flex flex-col items-center text-center gap-3">
-                  <Avatar className="h-20 w-20">
-                    <AvatarFallback className="bg-[#136386] text-white text-xl font-bold">
-                      {getInitials(customer.first_name, customer.last_name, customer.company_name)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <InitialsAvatar
+                    name={customer.is_company ? (customer.company_name || contactName || headerName) : (contactName || headerName)}
+                    kind={customer.is_company ? "company" : "person"}
+                    size={80}
+                  />
                   <div>
                     <p className="font-bold text-base">{contactName || headerName}</p>
                     {customer.is_company && fullName && (

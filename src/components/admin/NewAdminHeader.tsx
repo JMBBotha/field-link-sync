@@ -11,6 +11,7 @@ import BackButton from "@/components/shared/BackButton";
 import CompanyLogo from "@/components/shared/CompanyLogo";
 import { V8_HEADER_LOGO_CLASS, V8_HEADER_ROW_CLASS } from "@/components/shared/v8HeaderLogo";
 import IdentityBadge from "@/components/IdentityBadge";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 import { openMandyVoice } from "@/lib/mandy/registry";
 import { useRole } from "@/hooks/useRole";
 import { useSalesRep } from "@/hooks/useSalesRep";
@@ -26,7 +27,6 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
   v7?: boolean; isHome?: boolean;
 }) {
   const identity = useSignedInIdentity();
-  const initials = (identity?.name || "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
   const lg = v7 ? "lg:hidden" : "";
   const [navCollapsed] = useNavCollapsed();
   const { isAdmin, isDispatcher, isFieldAgent } = useRole();
@@ -65,7 +65,7 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
         <span className={v7 ? "contents lg:hidden" : "contents"}><IdentityBadge /></span>
         {v7 && identity && (
           <div className="fd-user hidden lg:inline-flex" data-testid="fd-user-pill" title={`${identity.name} · ${identity.role}`}>
-            <span className="fd-av" aria-hidden="true">{initials}</span>
+            <InitialsAvatar name={identity.name} size={36} status="online" className="fd-av" />
             <span className="min-w-0"><b>{identity.name}</b><span className="fd-role">{identity.role}</span></span>
           </div>
         )}

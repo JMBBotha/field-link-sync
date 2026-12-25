@@ -12,7 +12,7 @@ import {
   FileImage, ZoomIn, ZoomOut, Search, X, ChevronLeft, ChevronRight, Plus, Package,
 } from "lucide-react";
 import { allTermsMatchBlob } from "./searchSynonyms";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 
 interface PdfPage {
   id: string;

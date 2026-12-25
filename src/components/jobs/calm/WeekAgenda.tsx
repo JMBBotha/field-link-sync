@@ -2,8 +2,8 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import EmptyState from "@/components/shared/EmptyState";
 import { groupWeek, jhbTimeOf, unbookedJobs, type AgendaJob } from "@/lib/weekAgenda";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 
-const initials = (n?: string | null) => (n || "").split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("") || "?";
 const TYPE_EDGE: Record<string, string> = { installation: "#29A9E1", service: "#16A34A", repair: "#DC2626", site_survey: "#7C3AED" };
 
 /**
@@ -28,7 +28,7 @@ export default function WeekAgenda({ days, today, jobs, open, onOpen, onMove, no
         <div className="break-words text-[14px] font-semibold leading-tight">{j.title || "Job"}</div>
         <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
           <span className="min-w-0 flex-1 truncate">{j.place || ""}</span>
-          {j.assignee && <span title={j.assignee} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#136386] text-[11px] font-bold text-white">{initials(j.assignee)}</span>}
+          {j.assignee && <InitialsAvatar name={j.assignee} size={24} title={j.assignee} />}
         </div>
       </button>
       {!booked && (

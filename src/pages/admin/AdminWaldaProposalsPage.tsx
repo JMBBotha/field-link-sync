@@ -5,7 +5,7 @@ import { Bot, Check, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import BotLoginCard from "@/components/supplierDocs/BotLoginCard";
 
 const sb = supabase as any;

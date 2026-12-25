@@ -8,7 +8,7 @@ import { Lock, FileText } from "lucide-react";
 import { useRole } from "@/hooks/useRole";
 import { useSalesRep } from "@/hooks/useSalesRep";
 import { sb, openDocFile, docTypeLabel } from "./api";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 
 type Line = { line_no: number; model: string | null; serial: string | null; qty: number; description: string | null };
 type ClientDoc = { id: string; supplier: string | null; doc_type: string; doc_number: string | null; po_number: string | null; doc_date: string | null; storage_path: string | null; notes: string[] | null; whole: boolean; shared_with: number; lines: Line[] };

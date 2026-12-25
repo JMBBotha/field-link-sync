@@ -6,6 +6,7 @@ installChunkReload();
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import "./styles/uiPolish.css";
 import "./components/v8/v8.css";
 import "./components/v8/glassDock.css";
 import "./components/dashboard/frosted/dixiDark.css";

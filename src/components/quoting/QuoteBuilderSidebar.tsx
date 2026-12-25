@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import logoWhite from "@/assets/fieldlynk-logo-white.png";
 import logoCard from "@/assets/fieldlynk-logo-card.png";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 
 const NAV = [
   { path: "/admin", label: "Home", icon: Home },
@@ -31,7 +32,6 @@ export default function QuoteBuilderSidebar({ onNavigate }: { onNavigate: (path:
       return { name: p?.full_name ?? "", company };
     },
   });
-  const initials = (me.data?.name || "").split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
   return (
     <aside className="fl-qb-side hidden lg:flex w-[200px] shrink-0 flex-col gap-3 p-3 print:hidden" data-testid="qb-sidebar" data-html2canvas-ignore data-pdf-hide>
       <img src={logoWhite} alt="0800-BE-COOL! AC Super Service" className="fl-logo-dark w-full h-auto" />
@@ -39,7 +39,7 @@ export default function QuoteBuilderSidebar({ onNavigate }: { onNavigate: (path:
       {me.data?.company && <div className="text-sm font-bold truncate">{me.data.company}</div>}
       {me.data?.name && (
         <div className="fl-qb-user flex items-center gap-2 rounded-xl p-2">
-          <span className="fl-qb-av flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold">{initials}</span>
+          <InitialsAvatar name={me.data.name} size={36} className="fl-qb-av" />
           <span className="truncate text-sm font-semibold">{me.data.name}</span>
         </div>
       )}

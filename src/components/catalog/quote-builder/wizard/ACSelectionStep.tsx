@@ -21,7 +21,7 @@ import { pickKitForUnit } from "@/lib/kitSizes";
 import { extractBtu } from "@/lib/bundles";
 import { buildKitMaterial, withKitLength, DEFAULT_KIT_LENGTH_M } from "../kitLine";
 import { computeLineTotal, resolvePricingUnit, formatUnitPrice } from "@/lib/pricingUnits";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 
 /** Single source of truth for a bundle/material/consumable unit price. */
 function unitPriceOf(product: any): number {

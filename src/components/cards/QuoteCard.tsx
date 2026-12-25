@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import RowMenu, { type RowMenuItem } from "@/components/shared/RowMenu";
 import { cn } from "@/lib/utils";
 import { FLAG_META, fmtRand, type Deal, type PipeQuote } from "@/lib/quotePipeline";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 
 type CardQuote = PipeQuote & {
   customer_name?: string | null;
@@ -21,8 +22,6 @@ const TONE = {
   orange: "border-orange-300 bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-200",
   yellow: "border-yellow-300 bg-yellow-50 text-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-200",
 };
-const initials = (n?: string | null) => (n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("");
-
 /** Presentation only: callers own navigation, actions and drag state. */
 export default function QuoteCard({ deal: d, repName, onOpen, onBook, menuItems = [], action,
   density = "full", showRep = true, note, className, ...rest }: QuoteCardProps) {
@@ -38,7 +37,7 @@ export default function QuoteCard({ deal: d, repName, onOpen, onBook, menuItems 
         {[d.quote.customers?.area || d.quote.customers?.city, d.quote.quote_number || "no number"].filter(Boolean).join(" · ")}
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-1">
-        {showRep && <span title={repName || "Rep"} data-rep-initials className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background">{initials(repName)}</span>}
+        {showRep && <InitialsAvatar name={repName} size={20} title={repName || "Rep"} data-rep-initials="" />}
         {d.paid > 0 && <span className="rounded border border-emerald-300 bg-emerald-50 px-1.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200">{fmtRand(d.paid)} PAID</span>}
         {d.partPaid && <span className="rounded border border-emerald-300 bg-emerald-50 px-1.5 text-xs font-bold text-emerald-700">PART PAID</span>}
         {d.depositDue && <span className="rounded border border-amber-300 bg-amber-50 px-1.5 text-xs font-bold text-amber-800 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100">DEPOSIT DUE</span>}

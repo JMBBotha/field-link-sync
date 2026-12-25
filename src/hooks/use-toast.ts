@@ -1,9 +1,10 @@
 import { feedbackForToast } from "@/lib/feedback";
+import { TOAST_MS, TOAST_VISIBLE } from "@/lib/smartToast";
 import * as React from "react";
 
 import type { ToastActionElement, ToastProps } from "@/components/ui/toast";
 
-const TOAST_LIMIT = 1;
+const TOAST_LIMIT = TOAST_VISIBLE;
 const TOAST_REMOVE_DELAY = 1000000;
 
 type ToasterToast = ToastProps & {
@@ -11,6 +12,7 @@ type ToasterToast = ToastProps & {
   title?: React.ReactNode;
   description?: React.ReactNode;
   action?: ToastActionElement;
+  duration?: number;
 };
 
 const actionTypes = {
@@ -52,6 +54,12 @@ interface State {
 }
 
 const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
+const toastLife = new Map<string, ReturnType<typeof setTimeout>>();
+let toastPaused = false;
+
+export function pauseToasts(paused: boolean) {
+  toastPaused = paused;
+}
 
 const addToRemoveQueue = (toastId: string) => {
   if (toastTimeouts.has(toastId)) {
@@ -135,6 +143,32 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">;
 
+function radixDuration(props: Toast): number {
+  if (typeof props.duration === "number") return props.duration;
+  if (props.variant === "destructive") return TOAST_MS.error;
+  return TOAST_MS.default;
+}
+
+function armLife(id: string, ms: number, dismiss: () => void) {
+  const prev = toastLife.get(id);
+  if (prev) clearTimeout(prev);
+  if (!Number.isFinite(ms) || ms <= 0) return;
+  let left = ms;
+  let last = Date.now();
+  const tick = () => {
+    const now = Date.now();
+    if (!toastPaused) left -= now - last;
+    last = now;
+    if (left <= 0) {
+      toastLife.delete(id);
+      dismiss();
+      return;
+    }
+    toastLife.set(id, setTimeout(tick, Math.min(200, left)));
+  };
+  toastLife.set(id, setTimeout(tick, Math.min(200, ms)));
+}
+
 function toast({ ...props }: Toast) {
   try { feedbackForToast(props as any); } catch { /* never block a toast */ }
   const id = genId();
@@ -144,7 +178,11 @@ function toast({ ...props }: Toast) {
       type: "UPDATE_TOAST",
       toast: { ...props, id },
     });
-  const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id });
+  const dismiss = () => {
+    const life = toastLife.get(id);
+    if (life) { clearTimeout(life); toastLife.delete(id); }
+    dispatch({ type: "DISMISS_TOAST", toastId: id });
+  };
 
   dispatch({
     type: "ADD_TOAST",
@@ -157,6 +195,8 @@ function toast({ ...props }: Toast) {
       },
     },
   });
+
+  armLife(id, radixDuration(props), dismiss);
 
   return {
     id: id,

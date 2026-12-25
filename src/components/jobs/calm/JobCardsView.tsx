@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { ProgressRing } from "@/components/shared/ProgressRing";
 import { PinStar } from "@/components/shared/PinStar";
 import { filterJobCards, jobCardCounts, type JobCardFilter, type JobCardModel } from "@/lib/jobCards";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 
 /** Design 01 (16 Dec 2026): jobs as cards. Presentational: the cards come from the page's existing jobs query. */
 const FILTERS: { key: JobCardFilter; label: string }[] = [
@@ -21,7 +22,6 @@ const TONE = {
   green: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
   orange: "bg-orange-50 text-[#C2410C] dark:bg-orange-500/15 dark:text-orange-300",
 };
-const AV = ["bg-[#136386]", "bg-emerald-700", "bg-violet-700"];
 
 export function JobCard({ c, onOpen }: { c: JobCardModel; onOpen: () => void }) {
   const Icon = ICON[c.icon];
@@ -53,7 +53,7 @@ export function JobCard({ c, onOpen }: { c: JobCardModel; onOpen: () => void }) 
       <div className="mt-3 flex items-center gap-2">
         <span className="flex -space-x-2">
           {c.assignees.length === 0 && <span className="rounded-lg bg-red-50 px-2 py-1 text-[12px] font-semibold text-red-600 dark:bg-red-500/15 dark:text-red-300">Unassigned</span>}
-          {c.assignees.map((a, i) => <span key={a.name + i} title={a.name} className={cn("grid h-7 w-7 place-items-center rounded-full text-[11px] font-semibold text-white ring-2 ring-white dark:ring-card", AV[i % AV.length])}>{a.initials}</span>)}
+          {c.assignees.map((a, i) => <InitialsAvatar key={a.name + i} name={a.name} size={28} title={a.name} />)}
         </span>
         <span className="text-[13px] text-slate-500 dark:text-slate-400" data-testid="job-card-steps">{c.stepsDone} of {c.stepsTotal} steps</span>
         <span className="ml-auto sm:hidden">{countdown}</span>

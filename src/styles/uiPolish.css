@@ -1,0 +1,118 @@
+/* Cross-app UI polish: concentric radii, single-light-source shadows, avatar rings, toast placement. */
+
+:root {
+  --radius-card: 16px;
+  --radius-card-pad: 8px;
+  --radius-inner: calc(var(--radius-card) - var(--radius-card-pad));
+  --radius-modal: 16px;
+  --radius-modal-pad: 8px;
+  --radius-modal-inner: calc(var(--radius-modal) - var(--radius-modal-pad));
+  --radius-dropdown: 12px;
+  --radius-dropdown-pad: 4px;
+  --radius-dropdown-inner: calc(var(--radius-dropdown) - var(--radius-dropdown-pad));
+  --radius-sheet: 16px;
+  --radius-flush: 0px;
+  --radius-home-card: 24px;
+  --radius-home-pad: 16px;
+  --radius-home-inner: calc(var(--radius-home-card) - var(--radius-home-pad));
+
+  /* Straight-down elevation: x = 0, blur = 2 × drop, lighter opacity on higher layers. */
+  --shadow-card: 0 4px 8px rgba(15, 25, 40, 0.14);
+  --shadow-dropdown: 0 12px 24px rgba(15, 25, 40, 0.12);
+  --shadow-modal: 0 24px 48px rgba(15, 25, 40, 0.10);
+
+  --avatar-ring: hsl(var(--card));
+  --avatar-foot: 44px;
+  --avatar-rail: 44px;
+}
+
+.dark {
+  --shadow-card: 0 4px 8px rgba(0, 0, 0, 0.42);
+  --shadow-dropdown: 0 12px 24px rgba(0, 0, 0, 0.36);
+  --shadow-modal: 0 24px 48px rgba(0, 0, 0, 0.30);
+}
+
+/* Shared cards / wells */
+.surface-card,
+.surface-card-solid {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.surface-row,
+.surface-segment {
+  border-radius: var(--radius-inner);
+}
+
+.fl-card {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.fl-well {
+  border-radius: var(--radius-inner);
+}
+.fl-dropdown {
+  border-radius: var(--radius-dropdown);
+  box-shadow: var(--shadow-dropdown);
+}
+.fl-dropdown-item {
+  border-radius: var(--radius-dropdown-inner);
+}
+.fl-modal {
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-modal);
+}
+.fl-sheet-flush {
+  border-radius: var(--radius-flush);
+  box-shadow: var(--shadow-modal);
+}
+.fl-sheet-bottom {
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  box-shadow: var(--shadow-modal);
+}
+
+/* Home nested wells: inner radius = 24px card − 16px pad. Keep .fd-mini.three .fd-mt padding. */
+.fd-card,
+.fd-ops .rh-card,
+.fd-ops .rh-intro,
+.fd-ops [data-testid="home-earlier-detail"],
+.cf-card {
+  box-shadow: var(--shadow-card);
+}
+.fd-mt,
+.fd-ops .rh-nest,
+.cf-head {
+  border-radius: var(--radius-home-inner);
+}
+
+.v8-richer-halo {
+  --avatar-ring: #105674;
+}
+.dark .v8-richer-halo,
+:root.v7-shell.dark .v8-richer-halo {
+  --avatar-ring: #1A2536;
+}
+
+.v8-foot .fl-avatar,
+.v8-user .fl-avatar {
+  width: var(--avatar-foot) !important;
+  height: var(--avatar-foot) !important;
+}
+.v8-richer-halo .v8-rail-avatar {
+  width: var(--avatar-rail);
+  height: var(--avatar-rail);
+}
+
+/* Toasts: desktop bottom-right, phone top edge (clears the frosted dock). */
+[data-sonner-toaster][data-y-position="top"] {
+  top: max(28px, env(safe-area-inset-top, 0px)) !important;
+}
+@media (max-width: 767px) {
+  [data-sonner-toaster] {
+    --offset: max(12px, env(safe-area-inset-top, 0px)) !important;
+  }
+}
+
+/* Gloaming + Prism: keep the top sheen, swap the drop for the card token. */
+:root.v7-shell.dark {
+  --gp-card-shadow: var(--gp-top-sheen), var(--shadow-card);
+}

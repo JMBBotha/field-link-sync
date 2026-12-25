@@ -23,6 +23,7 @@ import CommissionStrip from "@/components/schedule/CommissionStrip";
 import VisitEditPopover from "@/components/schedule/VisitEditPopover";
 import VisitEditSheet from "@/components/schedule/VisitEditSheet";
 import "@/components/schedule/repSchedule.css";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 const HOUR_PX = 58;
@@ -312,7 +313,7 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
                   onClick={() => setSelectedRepId((cur) => (role === "sales" ? userId : cur === r.id ? null : r.id))}
                   className={`mb-1.5 flex w-full items-center gap-3 rounded-2xl border px-2 py-2 text-left ${sel ? "border-[#136386] bg-[#E8F5FC] dark:border-[#3D9BEB] dark:bg-[#123A66]" : "border-transparent"}`}
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#136386] text-xs font-bold text-white">{r.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+                  <InitialsAvatar name={r.name} size={40} />
                   <span className="min-w-0 flex-1">
                     <b className="block truncate text-sm">{r.name}</b>
                     <span className="block truncate text-xs text-slate-500">{r.title}</span>

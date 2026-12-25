@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Plus, Copy, Pencil, Trash2, Package, ChevronDown, ChevronUp } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import BundleBuilder from "./BundleBuilder";
 import BundleCheckPanel from "./BundleCheckPanel";
 

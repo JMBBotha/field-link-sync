@@ -33,7 +33,7 @@
   --gp-card-edge: linear-gradient(180deg, rgba(205,222,255,.20) 0%, rgba(170,200,245,.09) 30%, rgba(148,184,235,.07) 70%, rgba(110,160,235,.12) 100%);
   --gp-card-border: rgba(148,184,235,.12);
   --gp-top-sheen: inset 0 1px 0 rgba(255,255,255,.08);
-  --gp-card-shadow: var(--gp-top-sheen), 0 1px 2px rgba(0,0,0,.45), 0 18px 36px -18px rgba(0,0,0,.75);
+  --gp-card-shadow: var(--gp-top-sheen), var(--shadow-card);
   /* Inner wells (mini tiles) sit one step darker than the card */
   --gp-well: #080D16;
   --gp-well-border: rgba(150,180,240,.09);
@@ -91,7 +91,7 @@
 :root.v7-shell.dark .fd-ipill { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
 :root.v7-shell.dark .fd-ipill.ai { background: linear-gradient(145deg, #2F6FD6, #4F9EF3 55%, #8ED0FB); border-color: rgba(255,255,255,.28); }
 :root.v7-shell.dark .fd-user { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
-:root.v7-shell.dark .fd-user .fd-av { background: linear-gradient(145deg, #3D8BFF, #4FB4F7); }
+:root.v7-shell.dark .fd-user .fd-av { background: transparent; }
 @media (min-width: 1024px) {
   :root.v7-shell.dark .fd-hdr-bell > button { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
 }
@@ -209,7 +209,7 @@
 :root.v7-shell.dark .cf-card {
   background: var(--gp-card-fill);
   border-color: var(--gp-card-border);
-  box-shadow: var(--gp-top-sheen), 0 0 0 1px var(--gp-card-border), 0 18px 36px -18px rgba(0,0,0,.75);
+  box-shadow: var(--gp-top-sheen), 0 0 0 1px var(--gp-card-border), var(--shadow-card);
 }
 :root.v7-shell.dark .fd-ops-title { color: #D3DEEB; }
 :root.v7-shell.dark .cf-card { color: #F2F6FB; }
@@ -275,7 +275,7 @@
 :root.v7-shell.dark [role="alertdialog"] {
   background: var(--gp-card-fill) !important;
   border-color: var(--gp-card-border) !important;
-  box-shadow: var(--gp-card-shadow) !important;
+  box-shadow: var(--gp-top-sheen), var(--shadow-modal) !important;
   color: var(--gp-t1);
 }
 

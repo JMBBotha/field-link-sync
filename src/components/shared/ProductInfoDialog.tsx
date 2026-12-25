@@ -18,7 +18,7 @@ import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { useRole } from "@/hooks/useRole";
 import type { PaletteProduct } from "@/components/catalog/QuoteBuilderTab";
 import { detectBTU } from "@/components/catalog/quote-builder/quoteWizardTypes";

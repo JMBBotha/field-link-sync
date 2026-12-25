@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { addKeyword, topCorrections, typeLabel } from "@/lib/requests";
 
 /** Admin only (RPC returns [] for others): words that keep getting re-sorted by hand. One tap teaches the sorter. */

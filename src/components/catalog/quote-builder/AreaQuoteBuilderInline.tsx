@@ -13,7 +13,7 @@ import type { PdfSelectionHandlers } from "@/types/pdfSelection";
 import { ChevronLeft, ChevronRight, Check, Save, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { computeLineTotal, resolvePricingUnit } from "@/lib/pricingUnits";
 import { hapticTap } from "@/lib/haptics";
 import { buildKitMaterial, kitBasketFields } from "./kitLine";

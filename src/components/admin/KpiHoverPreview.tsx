@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronRight, Briefcase, Send, Loader2, X } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { format } from "date-fns";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { assertQuotePriced } from "@/lib/quoteSend";
 import { assertQuoteUnitImages } from "@/lib/findProductImage";
 import { publicQuoteUrl } from "@/lib/publicAppUrl";

@@ -15,6 +15,7 @@ import { NO_TECHS_ASSIGNED } from "@/lib/salesTechAccess";
 import AvailabilityPicker from "./AvailabilityPicker";
 import DurationPicker from "./DurationPicker";
 import { endTimeFor } from "@/lib/schedulingDefaults";
+import InitialsAvatar from "@/components/shared/InitialsAvatar";
 
 export interface AppointmentValue {
   /** ISO date "YYYY-MM-DD" */
@@ -305,9 +306,7 @@ const AppointmentPicker = ({ value, onChange, showAgentPicker = true, assignment
                     )}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">
-                        {(a.full_name || "?").slice(0, 2).toUpperCase()}
-                      </div>
+                      <InitialsAvatar name={a.full_name} size={32} />
                       <div className="min-w-0">
                         <p className="text-sm font-medium truncate">{a.full_name || "Unnamed"}</p>
                         <p className="text-xs text-muted-foreground">

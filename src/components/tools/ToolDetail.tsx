@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { STATUS, ageDays, costText, eventLine, fmtDate, parseRands, type Tool, type ToolType } from "@/lib/companyTools";
