@@ -6,6 +6,7 @@ import { useOfflineContext } from "@/contexts/OfflineContext";
 import { useContext } from "react";
 import { V8BarContext } from "@/components/v8/v8BarContext";
 import { useIsSalaried } from "@/hooks/usePayType";
+import SamsungDockCredit from "@/components/shared/SamsungDockCredit";
 
 /**
  * Mobile bottom navigation for field technicians.
@@ -60,7 +61,7 @@ const FieldAgentBottomNav = () => {
       {!v8Bar && <nav
         className="v8-tabs fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--brand-bar-bd)] bg-[var(--brand-bar)] text-white md:hidden"
       >
-        <div className={cn("grid h-[68px]", shown.length === 5 ? "grid-cols-5" : "grid-cols-4")}>
+        <div className={cn("fl-dock-tabs grid", shown.length === 5 ? "grid-cols-5" : "grid-cols-4")}>
           {shown.map((tab) => {
             const active = tab.match(pathname, search);
             return (
@@ -78,6 +79,7 @@ const FieldAgentBottomNav = () => {
             );
           })}
         </div>
+        <SamsungDockCredit />
       </nav>}
       <VanDriveBy bottomClass="bottom-[var(--fl-dock-clear,calc(4.5rem+env(safe-area-inset-bottom)))] md:bottom-2" />
     </>

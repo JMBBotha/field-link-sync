@@ -176,8 +176,8 @@ function ToastPanel() {
         <Button className="mt-3" onClick={fire}>Show sample toasts</Button>
       </div>
       {phone && (
-        <nav className="v8-tabs fixed bottom-0 inset-x-0 z-40 h-16 border-t" data-testid="v8-bottom-nav">
-          <div className="grid h-full grid-cols-4 text-center text-xs">
+        <nav className="v8-tabs fixed bottom-0 inset-x-0 z-40 border-t" data-testid="v8-bottom-nav">
+          <div className="fl-dock-tabs grid grid-cols-4 text-center text-xs">
             <span className="grid place-items-center">Home</span>
             <span className="grid place-items-center">Jobs</span>
             <span className="grid place-items-center">Money</span>

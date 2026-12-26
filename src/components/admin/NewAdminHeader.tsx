@@ -35,7 +35,7 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
   const twoRow = isSalesRep; // sales gets the availability strip on phones
   const ghost = "text-white/90 hover:bg-white/10 hover:text-white";
   return (
-    <header data-testid="v7-header" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }} className="v8-bar-over-halo shrink-0 border-b z-20 v8-bar-hdr bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
+    <header data-testid="v7-header" className="v8-bar-over-halo shrink-0 border-b z-20 v8-bar-hdr bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
       <div className={V8_HEADER_ROW_CLASS}>
       {/* From lg up the logo lives in the sidebar band; the header only shows it when the sidebar is collapsed to the rail. */}
       <CompanyLogo data-testid="header-logo" className={cn(V8_HEADER_LOGO_CLASS, !navCollapsed && "lg:hidden")} />

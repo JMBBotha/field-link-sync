@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { applyStatusBarChrome } from "@/lib/statusBarChrome";
 
 export type Theme = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
@@ -20,18 +21,9 @@ const readStored = (): Theme => {
 
 export const BRAND_BAR = { light: "#136386", dark: "#2B3138" } as const;
 
-/** Keep the iPhone status bar (theme-color) on the same --brand-bar as the top and bottom chrome. */
-export const syncThemeColor = (resolved: ResolvedTheme) => {
-  if (typeof document === "undefined") return;
-  const raw = getComputedStyle(document.documentElement).getPropertyValue("--brand-bar").trim();
-  const color = raw || BRAND_BAR[resolved];
-  let meta = document.querySelector('meta[name="theme-color"]');
-  if (!meta) {
-    meta = document.createElement("meta");
-    meta.setAttribute("name", "theme-color");
-    document.head.appendChild(meta);
-  }
-  meta.setAttribute("content", color);
+/** Keep the iPhone status bar on the same colour as the header (or the login canvas). */
+export const syncThemeColor = (_resolved: ResolvedTheme) => {
+  applyStatusBarChrome();
 };
 
 const applyTheme = (theme: Theme) => {

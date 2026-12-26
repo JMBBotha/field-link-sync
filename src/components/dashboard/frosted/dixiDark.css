@@ -75,7 +75,9 @@
   border-color: rgba(255,255,255,.10);
 }
 :root.v7-shell.dark #fl-status-fill { background: #2A3B52; }
-:root.v7-shell.dark { background-color: #2A3B52; }
+:root.v7-shell.dark { background-color: #2A3B52; --fl-status-bar: #2A3B52; }
+:root.v7-shell.dark.fl-app-chrome,
+:root.v7-shell.dark.fl-app-chrome body { background-color: #2A3B52; }
 /* Phone slide-out menu: navy with dots. */
 :root.v7-shell.dark .v8-drawer {
   background: var(--dixi-navy);
@@ -99,9 +101,11 @@
   :root.v7-shell.dark .fd-hdr-bell > button { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
 }
 
-/* Grey "Powered by SAMSUNG" footer with the white logo, in dark mode too. */
-:root.v7-shell.dark footer.fixed.bottom-0,
-:root.v7-shell.dark footer.fl-site-footer { background: #3A4048 !important; border-top-color: #2B3138 !important; }
+/* Grey "Powered by SAMSUNG" footer with the white logo on desktop. Phones put the credit in the dock. */
+@media (min-width: 1024px) {
+  :root.v7-shell.dark footer.fixed.bottom-0,
+  :root.v7-shell.dark footer.fl-site-footer { background: #3A4048 !important; border-top-color: #2B3138 !important; }
+}
 :root.v7-shell.dark footer.fixed.bottom-0 img[alt="Samsung"],
 :root.v7-shell.dark footer.fl-site-footer img[alt="Samsung"] { filter: brightness(0) invert(1) !important; }
 
