@@ -82,4 +82,31 @@ describe("Super-Admin Console UI", () => {
     expect(screen.getByTestId("contractor-applications")).toHaveTextContent("pending");
     expect(screen.getByTestId("contractor-applications")).toHaveTextContent("does not create a company or open access");
   });
+
+  it("shows the 6 vetting fields and a clickable website on the applicant card", () => {
+    renderConsole({ initialTab: "applications" });
+    const cards = screen.getAllByTestId("contractor-application-row");
+    const highveld = cards.find((card) => card.textContent?.includes("Highveld Air Demo"));
+    expect(highveld).toBeTruthy();
+    expect(highveld).toHaveTextContent("2–3 teams");
+    expect(highveld).toHaveTextContent("On the tools & quoting");
+    expect(highveld).toHaveTextContent("5+ yrs");
+    expect(highveld).toHaveTextContent("Residential splits · Service & repairs");
+    expect(highveld).toHaveTextContent("Spreadsheets / PDF");
+    expect(highveld).toHaveTextContent("Yes");
+    const link = within(highveld as HTMLElement).getByTestId("contractor-application-website");
+    expect(link).toHaveAttribute("href", "https://highveldair.example.test/");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("renders dashes for legacy applications whose new vetting columns are null", () => {
+    renderConsole({ initialTab: "applications" });
+    const cards = screen.getAllByTestId("contractor-application-row");
+    const legacy = cards.find((card) => card.textContent?.includes("Legacy Air Demo"));
+    expect(legacy).toBeTruthy();
+    expect(legacy).toHaveTextContent("Legacy Applicant");
+    expect(within(legacy as HTMLElement).getByTestId("contractor-application-vetting")).toHaveTextContent("—");
+    expect(within(legacy as HTMLElement).queryByTestId("contractor-application-website")).not.toBeInTheDocument();
+  });
 });

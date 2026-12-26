@@ -10,16 +10,29 @@ import {
   BOTTLENECKS,
   MONTHLY_VOLUME_LABELS,
   MONTHLY_VOLUMES,
+  OWNER_INVOLVEMENTS,
   QUOTE_CALC_DEFAULT,
   QUOTE_CALC_MAX,
   QUOTE_CALC_MIN,
+  QUOTING_SETUPS,
+  SARACCA_STATUSES,
+  TEAM_COUNTS,
+  WORK_FOCUSES,
+  YEARS_IN_BUSINESS,
   clampQuoteCount,
+  contractorApplicationRpcArgs,
   formatRand,
   leakedInstallMaths,
-  normalizeVolume,
+  toggleWorkFocus,
   validateContractorApplication,
   type Bottleneck,
   type MonthlyVolume,
+  type OwnerInvolvement,
+  type QuotingSetup,
+  type SaraccaStatus,
+  type TeamCount,
+  type WorkFocus,
+  type YearsInBusiness,
 } from "@/lib/contractorApplication";
 import "./apply.css";
 
@@ -75,6 +88,47 @@ function scrollToForm() {
   document.getElementById("apply-form")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
 
+function ChoicePills<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  columns,
+  multi = false,
+}: {
+  label: string;
+  options: readonly T[];
+  value: T | "" | readonly T[];
+  onChange: (next: T) => void;
+  columns: "three" | "four";
+  multi?: boolean;
+}) {
+  const selected = (option: T) => (Array.isArray(value) ? value.includes(option) : value === option);
+  return (
+    <fieldset className="fl-apply-field" style={{ marginTop: 16, border: 0, padding: 0 }}>
+      <legend className="fl-apply-choice-label">{label}</legend>
+      <div
+        className={`fl-apply-choices ${columns}`}
+        role={multi ? "group" : "radiogroup"}
+        aria-label={label}
+      >
+        {options.map((option) => (
+          <button
+            key={option}
+            type="button"
+            role={multi ? "checkbox" : "radio"}
+            aria-checked={selected(option)}
+            className="fl-apply-choice"
+            onClick={() => onChange(option)}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export default function ContractorApplyPage() {
   const { resolvedTheme, toggleTheme } = useTheme();
   const dark = resolvedTheme === "dark";
@@ -85,6 +139,13 @@ export default function ContractorApplyPage() {
   const [serviceAreas, setServiceAreas] = useState("");
   const [monthlyVolume, setMonthlyVolume] = useState<MonthlyVolume | "">("");
   const [bottleneck, setBottleneck] = useState<Bottleneck | "">("");
+  const [teamCount, setTeamCount] = useState<TeamCount | "">("");
+  const [ownerInvolvement, setOwnerInvolvement] = useState<OwnerInvolvement | "">("");
+  const [yearsInBusiness, setYearsInBusiness] = useState<YearsInBusiness | "">("");
+  const [workFocus, setWorkFocus] = useState<WorkFocus[]>([]);
+  const [currentQuotingSetup, setCurrentQuotingSetup] = useState<QuotingSetup | "">("");
+  const [saraccaStatus, setSaraccaStatus] = useState<SaraccaStatus | "">("");
+  const [websiteOrFacebookUrl, setWebsiteOrFacebookUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [received, setReceived] = useState(false);
@@ -92,8 +153,38 @@ export default function ContractorApplyPage() {
   const maths = leakedInstallMaths(quotes);
 
   const input = useMemo(
-    () => ({ fullName, companyName, mobile, email, serviceAreas, monthlyVolume, bottleneck }),
-    [fullName, companyName, mobile, email, serviceAreas, monthlyVolume, bottleneck],
+    () => ({
+      fullName,
+      companyName,
+      mobile,
+      email,
+      serviceAreas,
+      monthlyVolume,
+      bottleneck,
+      teamCount,
+      ownerInvolvement,
+      yearsInBusiness,
+      workFocus,
+      currentQuotingSetup,
+      saraccaStatus,
+      websiteOrFacebookUrl,
+    }),
+    [
+      fullName,
+      companyName,
+      mobile,
+      email,
+      serviceAreas,
+      monthlyVolume,
+      bottleneck,
+      teamCount,
+      ownerInvolvement,
+      yearsInBusiness,
+      workFocus,
+      currentQuotingSetup,
+      saraccaStatus,
+      websiteOrFacebookUrl,
+    ],
   );
 
   const onSubmit = async (event: FormEvent) => {
@@ -106,18 +197,9 @@ export default function ContractorApplyPage() {
     setError(null);
     setSubmitting(true);
     try {
-      const volume = normalizeVolume(monthlyVolume);
       const { data, error: rpcError } = await (supabase as unknown as {
-        rpc: (fn: string, args: Record<string, string>) => Promise<{ data: { ok?: boolean; status?: string } | null; error: { message: string } | null }>;
-      }).rpc("submit_contractor_application", {
-        p_full_name: fullName.trim(),
-        p_company_name: companyName.trim(),
-        p_mobile: mobile.trim(),
-        p_email: email.trim(),
-        p_service_areas: serviceAreas.trim(),
-        p_monthly_volume: volume ?? monthlyVolume,
-        p_bottleneck: bottleneck,
-      });
+        rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: { ok?: boolean; status?: string } | null; error: { message: string } | null }>;
+      }).rpc("submit_contractor_application", contractorApplicationRpcArgs(input));
       if (rpcError) throw new Error(rpcError.message);
       if (data && data.status && data.status !== "pending") {
         throw new Error("Application could not be queued for review.");
@@ -330,6 +412,65 @@ export default function ContractorApplyPage() {
                     ))}
                   </div>
                 </fieldset>
+
+                <ChoicePills
+                  label="Question 4: Number of installation / service teams"
+                  options={TEAM_COUNTS}
+                  value={teamCount}
+                  onChange={(value) => setTeamCount(value)}
+                  columns="four"
+                />
+                <ChoicePills
+                  label="Question 5: Is the owner hands-on?"
+                  options={OWNER_INVOLVEMENTS}
+                  value={ownerInvolvement}
+                  onChange={(value) => setOwnerInvolvement(value)}
+                  columns="three"
+                />
+                <ChoicePills
+                  label="Question 6: Years in HVAC business"
+                  options={YEARS_IN_BUSINESS}
+                  value={yearsInBusiness}
+                  onChange={(value) => setYearsInBusiness(value)}
+                  columns="four"
+                />
+                <ChoicePills
+                  label="Question 7: Main work focus"
+                  options={WORK_FOCUSES}
+                  value={workFocus}
+                  onChange={(value) => setWorkFocus((current) => toggleWorkFocus(current, value))}
+                  columns="four"
+                  multi
+                />
+                <ChoicePills
+                  label="Question 8: Current quoting setup"
+                  options={QUOTING_SETUPS}
+                  value={currentQuotingSetup}
+                  onChange={(value) => setCurrentQuotingSetup(value)}
+                  columns="four"
+                />
+                <ChoicePills
+                  label="Question 9: SARACCA registered?"
+                  options={SARACCA_STATUSES}
+                  value={saraccaStatus}
+                  onChange={(value) => setSaraccaStatus(value)}
+                  columns="three"
+                />
+
+                <div className="fl-apply-field" style={{ marginTop: 16 }}>
+                  <label htmlFor="apply-website">Website or Facebook page URL (optional)</label>
+                  <input
+                    id="apply-website"
+                    name="websiteOrFacebookUrl"
+                    type="text"
+                    inputMode="url"
+                    autoComplete="url"
+                    placeholder="https://..."
+                    value={websiteOrFacebookUrl}
+                    onChange={(e) => setWebsiteOrFacebookUrl(e.target.value)}
+                  />
+                  <p className="fl-apply-optional-hint">Used only for a 1-click reputation check. Leave blank if you do not have a page.</p>
+                </div>
 
                 {error ? <p className="fl-apply-error" role="alert">{error}</p> : null}
 
