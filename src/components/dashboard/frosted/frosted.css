@@ -149,6 +149,11 @@
 .fd-live i { width: 8px; height: 8px; border-radius: 50%; background: #22A06B; box-shadow: 0 0 0 3px rgba(34,160,107,.2); flex-shrink: 0; }
 .fd-greet { margin-top: 0; font-size: 26px; font-weight: 700; letter-spacing: -.03em; color: #0F1A24; line-height: 1.1; }
 .fd-gsub { margin-top: 6px; font-size: 14px; color: #0F1A24; font-weight: 500; }
+.fd-attention { display: inline; margin: 0; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.fd-attention:hover, .fd-attention:focus-visible { color: #136386; }
+.fd-attention:active { opacity: .72; }
+.fd-attention:focus-visible { outline: 2px solid #3D9BEB; outline-offset: 2px; border-radius: 4px; }
+.dark .fd-attention:hover, .dark .fd-attention:focus-visible { color: #7FCBF0; }
 .fd-hbtns { display: flex; flex-wrap: wrap; gap: 10px; }
 .fd-pill { min-height: 44px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .fd-pill.light { background: rgba(248,250,252,.78); border: 1px solid rgba(255,255,255,.7); color: #1E2A36; box-shadow: 0 4px 14px rgba(20,30,45,.08); }

@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { readFileSync } from "fs";
 
-const state = vi.hoisted(() => ({ goal: 450000 as number | null, payments: [] as unknown[], quotes: [] as unknown[] }));
+const state = vi.hoisted(() => ({ goal: 450000 as number | null, payments: [] as unknown[], quotes: [] as unknown[], leads: 2, overdue: 1 }));
 
 vi.mock("@/hooks/useRole", () => ({ useRole: () => ({ isAdmin: true }) }));
 vi.mock("@/hooks/useSignedInIdentity", () => ({ useSignedInIdentity: () => ({ name: "Johan Botha", role: "Admin" }) }));
-vi.mock("@/hooks/useLeadInbox", () => ({ useNewUncontactedLeads: () => ({ count: 2, isLoading: false, leads: [] }) }));
-vi.mock("@/hooks/useInvoiceDue", () => ({ useInvoiceDue: () => ({ summary: { overdue: { count: 1, amount: 100 } } }) }));
+vi.mock("@/hooks/useLeadInbox", () => ({ INBOX_ROUTE: "/admin/dispatch?inbox=1", useNewUncontactedLeads: () => ({ count: state.leads, isLoading: false, leads: [] }) }));
+vi.mock("@/hooks/useInvoiceDue", () => ({ useInvoiceDue: () => ({ summary: { overdue: { count: state.overdue, amount: 100 } }, rows: state.overdue === 1 ? [{ invoice_id: "inv-late", days: 4, waiting: false }] : [] }) }));
 vi.mock("@/components/v8/AdminHomeFigures", () => ({ useAdminHomeFigures: () => ({ source: undefined }) }));
 vi.mock("@/components/v8/roleHome/data", () => ({ countsFor: () => null }));
 vi.mock("./useFrostedData", () => ({
@@ -30,6 +30,8 @@ describe("FrostedDashboard", () => {
     state.goal = 450000;
     state.payments = [{ amount: 90000, payment_date: `${ym}-01`, status: "paid" }];
     state.quotes = [];
+    state.leads = 2;
+    state.overdue = 1;
     render(<MemoryRouter><FrostedDashboard showMapLink /></MemoryRouter>);
     expect(screen.getByTestId("fd-live").textContent).toContain("3 active jobs");
     expect(screen.getByTestId("fd-greeting").textContent).toContain("Johan");
@@ -79,5 +81,39 @@ describe("FrostedDashboard", () => {
     expect(screen.getByTestId("fd-goal-card").contains(screen.getByTestId("fd-customize"))).toBe(true);
     expect(screen.queryByTestId("fd-pace")).toBeNull();
     expect(screen.queryByTestId("fd-live-map")).toBeNull();
+  });
+
+  it("opens the attention lists from the greeting line", () => {
+    state.goal = 450000;
+    state.leads = 2;
+    state.overdue = 1;
+    const mixed = render(<MemoryRouter><FrostedDashboard /></MemoryRouter>);
+    expect(screen.getByTestId("fd-attention").textContent).toBe("3 items need your attention");
+    fireEvent.click(screen.getByTestId("fd-attention"));
+    expect(screen.getByTestId("home-source-sheet")).toHaveTextContent("Needs your attention");
+    expect(screen.getByTestId("fd-source-line-leads")).toHaveAttribute("href", "/admin/dispatch?inbox=1");
+    expect(screen.getByTestId("fd-source-line-overdue")).toHaveAttribute("href", "/admin/invoices/inv-late");
+    mixed.unmount();
+
+    state.leads = 1;
+    state.overdue = 0;
+    render(
+      <MemoryRouter initialEntries={["/admin"]}>
+        <Routes>
+          <Route path="/admin" element={<FrostedDashboard />} />
+          <Route path="/admin/dispatch" element={<div data-testid="went-inbox">Inbox</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByTestId("fd-attention"));
+    expect(screen.getByTestId("went-inbox")).toBeTruthy();
+  });
+
+  it("leaves Nothing waiting as plain text", () => {
+    state.leads = 0;
+    state.overdue = 0;
+    render(<MemoryRouter><FrostedDashboard /></MemoryRouter>);
+    expect(screen.getByTestId("fd-date").textContent).toContain("Nothing waiting on you");
+    expect(screen.queryByTestId("fd-attention")).toBeNull();
   });
 });

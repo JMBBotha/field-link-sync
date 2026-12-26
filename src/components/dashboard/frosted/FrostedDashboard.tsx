@@ -5,7 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Input } from "@/components/ui/input";
 import { useRole } from "@/hooks/useRole";
 import { useSignedInIdentity } from "@/hooks/useSignedInIdentity";
-import { useNewUncontactedLeads } from "@/hooks/useLeadInbox";
+import { INBOX_ROUTE, useNewUncontactedLeads } from "@/hooks/useLeadInbox";
 import { useInvoiceDue } from "@/hooks/useInvoiceDue";
 import { useAdminHomeFigures } from "@/components/v8/AdminHomeFigures";
 import { countsFor } from "@/components/v8/roleHome/data";
@@ -198,7 +198,7 @@ export default function FrostedDashboard({ showMapLink, preview }: { showMapLink
   const counts = countsFor(preview ? null : companyId, figures.source);
   const [sheet, setSheet] = useState<FrostedOpen | null>(null);
   const newLeads = useNewUncontactedLeads();
-  const { summary: due } = useInvoiceDue();
+  const { summary: due, rows: dueRows } = useInvoiceDue();
   const [mode, setMode] = useState<Mode>("revenue");
   const [range, setRange] = useState<Range>(6);
   const now = new Date();
@@ -241,7 +241,28 @@ export default function FrostedDashboard({ showMapLink, preview }: { showMapLink
   const pace = goalPace(f?.revenueMonth ?? 0, goal, now);
   const outstanding = preview ? (preview.owedTotal ?? null) : (counts ? counts.owed.total : null);
   const owedLines = preview?.owedLines || (counts?.owed.lines || []).map((line) => ({ id: line.id, label: line.label, amountLabel: formatRandWhole(line.amount), href: line.href }));
-  const attention = (newLeads.isLoading ? 0 : newLeads.count) + (counts?.waiting.count || 0) + (due.overdue.count || 0);
+  const leadCount = newLeads.isLoading ? 0 : newLeads.count;
+  const waitingCount = counts?.waiting.count || 0;
+  const overdueCount = due.overdue.count || 0;
+  const attention = leadCount + waitingCount + overdueCount;
+  const overdueRows = (dueRows || []).filter((row) => !row.waiting && row.days > 0);
+  const attentionGroups = [
+    leadCount > 0 ? { id: "leads", label: leadCount === 1 ? "1 new lead" : `${leadCount} new leads`, value: String(leadCount), href: INBOX_ROUTE } : null,
+    waitingCount > 0 ? { id: "waiting", label: waitingCount === 1 ? "1 invoice to send" : `${waitingCount} invoices to send`, value: String(waitingCount), href: waitingCount === 1 && counts?.waiting.lines[0]?.href ? counts.waiting.lines[0].href : "/admin/invoices?state=draft" } : null,
+    overdueCount > 0 ? { id: "overdue", label: overdueCount === 1 ? "1 overdue invoice" : `${overdueCount} overdue invoices`, value: String(overdueCount), href: overdueCount === 1 && overdueRows[0] ? `/admin/invoices/${overdueRows[0].invoice_id}` : "/admin/invoices?due=overdue" } : null,
+  ].filter((row): row is { id: string; label: string; value: string; href: string } => !!row);
+  const attentionLabel = `${attention} item${attention === 1 ? "" : "s"} need${attention === 1 ? "s" : ""} your attention`;
+  const openAttention = () => {
+    if (attentionGroups.length === 1) { navigate(attentionGroups[0].href); return; }
+    if (attentionGroups.length < 2) return;
+    openSheet({
+      title: "Needs your attention",
+      breakdown: simpleBreakdown("Needs your attention", attentionGroups.map((group) => ({ label: group.label, value: group.value }))),
+      href: attentionGroups[0].href,
+      action: `Open ${attentionGroups[0].label}`,
+      lines: attentionGroups.map((group) => ({ id: group.id, label: group.label, value: group.value, href: group.href })),
+    });
+  };
   const dateLine = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Johannesburg" });
   const loading = money.isLoading;
   const failed = money.isError;
@@ -264,7 +285,7 @@ export default function FrostedDashboard({ showMapLink, preview }: { showMapLink
       <div className="fd-head">
         <div className="min-w-0">
           <h1 className="fd-greet" data-testid="fd-greeting"><GreetingText title={greetingTitle(now, identity?.name)} /></h1>
-          <p className="fd-gsub" data-testid="fd-date">{dateLine}{" · "}{attention > 0 ? `${attention} item${attention === 1 ? "" : "s"} need${attention === 1 ? "s" : ""} your attention` : "Nothing waiting on you"}</p>
+          <p className="fd-gsub" data-testid="fd-date">{dateLine}{" · "}{attention > 0 ? <button type="button" className="fd-attention" data-testid="fd-attention" onClick={openAttention}>{attentionLabel}</button> : "Nothing waiting on you"}</p>
           <span className="fd-live" data-testid="fd-live">
             <i aria-hidden="true" />
             Live

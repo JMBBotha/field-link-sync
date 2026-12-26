@@ -65,6 +65,9 @@ vi.mock("@/hooks/useInvoiceDue", () => ({
   }),
 }));
 
+vi.mock("@/hooks/useUserCompanyId", () => ({ useUserCompanyId: () => ({ companyId: "co", loading: false }) }));
+vi.mock("@/components/v8/AdminHomeFigures", () => ({ useAdminHomeFigures: () => ({ source: undefined }) }));
+vi.mock("@/components/v8/roleHome/data", () => ({ countsFor: () => null }));
 vi.mock("@/components/dashboard/frosted/GoalMiniCard", () => ({ default: () => null }));
 vi.mock("@/components/schedule/CommissionQuickView", () => ({ default: () => null }));
 import V8Sidebar from "@/components/v8/V8Sidebar";
