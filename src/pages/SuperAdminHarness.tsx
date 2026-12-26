@@ -13,7 +13,8 @@ export default function SuperAdminHarness() {
       : shot === "ops" ? "features"
         : shot === "errors" ? "errors"
           : shot === "audit" ? "audit"
-            : "users";
+            : shot === "applications" ? "applications"
+              : "users";
   return (
     <div className="min-h-screen bg-[#eef2f5] pb-16 text-[#0F2A44]" data-testid="super-admin-harness">
       <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: "#136386" }}>

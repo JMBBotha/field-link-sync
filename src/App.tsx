@@ -84,6 +84,7 @@ const ClientProposalView = lazyRetry(() => import("./components/client/ClientPro
 const QuotePreviewRedirect = lazyRetry(() => import("./pages/admin/QuotePreviewRedirect"));
 const ClientQuoteBundleView = lazyRetry(() => import("./components/client/ClientQuoteBundleView"));
 const UnitBrochurePage = lazyRetry(() => import("./pages/public/UnitBrochurePage"));
+const ContractorApplyPage = lazyRetry(() => import("./pages/public/ContractorApplyPage"));
 const PublicStatement = lazyRetry(() => import("./pages/PublicStatement"));
 const AdminExpensesPage = lazyRetry(() => import("./pages/admin/AdminExpensesPage"));
 const AdminBankPage = lazyRetry(() => import("./pages/admin/AdminBankPage"));
@@ -191,6 +192,7 @@ const App = () => (
                 <Route path="/" element={<Index />} />
                 <Route path="/login" element={<Auth />} />
                 <Route path="/auth" element={<Navigate to="/login" replace />} />
+                <Route path="/apply" element={<ContractorApplyPage />} />
                 
                 <Route path="/onboarding" element={<UnifiedOnboarding />} />
                 <Route path="/signup/independent" element={<IndependentSignup />} />

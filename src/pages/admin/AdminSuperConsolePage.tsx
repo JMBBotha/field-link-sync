@@ -28,6 +28,8 @@ import {
   type SuperAdminTab,
   type SuperAdminUser,
 } from "@/lib/superAdmin";
+import ContractorApplicationsPanel from "@/components/admin/ContractorApplicationsPanel";
+import type { ContractorApplicationRow } from "@/lib/contractorApplication";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const db = supabase as any;
@@ -153,12 +155,18 @@ export default function AdminSuperConsolePage({
     enabled: live && tab === "audit",
     queryFn: () => rpcJson<SuperAdminAuditRow[]>("super_admin_list_audit_log", { p_query: query, p_limit: 120 }),
   });
+  const applicationsQ = useQuery({
+    queryKey: ["super-admin-contractor-applications"],
+    enabled: live,
+    queryFn: () => rpcJson<ContractorApplicationRow[]>("super_admin_list_contractor_applications"),
+  });
 
   const users = fixture?.users ?? usersQ.data ?? [];
   const companies = fixture?.companies ?? companiesQ.data ?? [];
   const flags = fixture?.flags ?? flagsQ.data ?? [];
   const errors = fixture?.errors ?? errorsQ.data ?? [];
   const audit = fixture?.audit ?? auditQ.data ?? [];
+  const applications = fixture?.applications ?? applicationsQ.data ?? [];
 
   const shownUsers = useMemo(() => filterUsers(users, query), [users, query]);
   const shownCompanies = useMemo(() => filterCompanies(companies, query), [companies, query]);
@@ -170,6 +178,10 @@ export default function AdminSuperConsolePage({
     () => audit.filter((a) => !query.trim() || [a.action, a.actor_email, a.target_label, a.target_id].some((v) => (v || "").toLowerCase().includes(query.trim().toLowerCase()))),
     [audit, query],
   );
+  const shownApplications = useMemo(
+    () => applications.filter((a) => !query.trim() || [a.company_name, a.full_name, a.email, a.mobile, a.service_areas, a.monthly_volume, a.bottleneck, a.status].some((v) => (v || "").toLowerCase().includes(query.trim().toLowerCase()))),
+    [applications, query],
+  );
 
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["super-admin-users"] });
@@ -177,6 +189,24 @@ export default function AdminSuperConsolePage({
     void qc.invalidateQueries({ queryKey: ["super-admin-flags"] });
     void qc.invalidateQueries({ queryKey: ["super-admin-errors"] });
     void qc.invalidateQueries({ queryKey: ["super-admin-audit"] });
+    void qc.invalidateQueries({ queryKey: ["super-admin-contractor-applications"] });
+  };
+
+  const setApplicationStatus = async (row: ContractorApplicationRow, status: "reviewed" | "approved" | "declined" | "pending") => {
+    if (fixture) {
+      toast({ title: `${row.company_name} marked ${status}`, description: "Harness only — no company or login is created." });
+      return;
+    }
+    setBusy(`app-${row.id}`);
+    try {
+      await rpcJson("super_admin_set_contractor_application_status", { p_id: row.id, p_status: status });
+      toast({ title: `${row.company_name} is now ${status}`, description: "Review only. No company or login was created." });
+      refresh();
+    } catch (err) {
+      toast({ title: "Application not updated", description: err instanceof Error ? err.message : "Failed", variant: "destructive" });
+    } finally {
+      setBusy(null);
+    }
   };
 
   const openInspect = async (companyId: string | null) => {
@@ -336,6 +366,7 @@ export default function AdminSuperConsolePage({
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 bg-[#F4F5F7] p-1">
           <TabsTrigger value="users" data-testid="tab-users">Users</TabsTrigger>
           <TabsTrigger value="companies" data-testid="tab-companies">Companies</TabsTrigger>
+          <TabsTrigger value="applications" data-testid="tab-applications">Applications</TabsTrigger>
           <TabsTrigger value="errors" data-testid="tab-errors">Error log</TabsTrigger>
           <TabsTrigger value="features" data-testid="tab-features">Kill-switches</TabsTrigger>
           <TabsTrigger value="audit" data-testid="tab-audit">Admin audit</TabsTrigger>
@@ -451,6 +482,16 @@ export default function AdminSuperConsolePage({
               </div>
             </article>
           ))}
+        </TabsContent>
+
+        <TabsContent value="applications" className="space-y-3">
+          {live && applicationsQ.isError ? (
+            <p className="text-sm text-muted-foreground">
+              Contractor applications load after the contractor_applications migration is applied.
+            </p>
+          ) : (
+            <ContractorApplicationsPanel rows={shownApplications} busy={busy} onStatus={(row, status) => void setApplicationStatus(row, status)} />
+          )}
         </TabsContent>
 
         <TabsContent value="errors" className="space-y-2" data-testid="error-log">

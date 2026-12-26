@@ -4,7 +4,7 @@ export const PLATFORM_OWNER_EMAIL = "johan@0800becool.co.za";
 export const REFUND_STUB_LABEL = "Refund (Billing not wired yet)";
 export const REFUND_STUB_NOTE = "SaaS billing is not live yet. Refunds are not available.";
 
-export type SuperAdminTab = "users" | "companies" | "errors" | "features" | "audit";
+export type SuperAdminTab = "users" | "companies" | "applications" | "errors" | "features" | "audit";
 
 export type SuperAdminUser = {
   user_id: string;
@@ -99,6 +99,7 @@ export type SuperAdminFixture = {
   errors: SuperAdminErrorRow[];
   audit: SuperAdminAuditRow[];
   inspect: Record<string, SuperAdminInspect>;
+  applications?: import("@/lib/contractorApplication").ContractorApplicationRow[];
 };
 
 const SECRET_KEY = /(password|passwd|pwd|secret|token|authorization|bearer|api[_-]?key|refresh_token|access_token|card_number|cvv)/i;
