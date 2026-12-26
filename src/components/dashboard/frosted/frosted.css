@@ -159,11 +159,19 @@
 @container fdc (max-width: 559px) {
   .fd-tog button { min-height: 44px; min-width: 44px; padding: 0 14px; }
   .fd-goal-link { min-height: 44px; }
-  .fd-hbtns { width: 100%; flex-wrap: nowrap; }
-  .fd-hbtns .fd-pill { padding: 0 14px; }
-  .fd-hbtns .fd-cust { width: 44px; padding: 0; justify-content: center; flex-shrink: 0; }
-  .fd-hbtns .fd-cust span { display: none; }
-  .fd-hbtns [data-testid="fd-new-quote"] { margin-left: auto; }
+  /* Phone hero: greeting + New Quote on one row, then the date and Live pill. Live map stays in the menu / desktop hero. */
+  .fd-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 0; }
+  .fd-head > .min-w-0 { display: contents; }
+  .fd-greet { grid-column: 1; grid-row: 1; min-width: 0; font-size: 22px; white-space: nowrap; }
+  .fd-hbtns { grid-column: 2; grid-row: 1; width: auto; flex-wrap: nowrap; justify-content: flex-end; }
+  .fd-gsub { grid-column: 1 / -1; }
+  .fd-live { grid-column: 1 / -1; justify-self: start; }
+  .fd-hbtns .fd-live-map { display: none; }
+  .fd-hbtns [data-testid="fd-new-quote"] { margin-left: 0; min-height: 44px; padding: 0 12px; font-size: 13px; gap: 6px; }
+}
+@container fdc (max-width: 379px) {
+  .fd-greet { font-size: 20px; }
+  .fd-hbtns [data-testid="fd-new-quote"] { padding: 0 10px; }
 }
 .dark .fd-live { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); color: #EAF2FA; }
 .dark .fd-greet { color: #F4F8FC; }
@@ -225,6 +233,12 @@ a.fd-chart-open, a.fd-goal-open { display: block; }
 .fd-mini.three .fd-mt { padding: 10px 11px; display: flex; flex-direction: column; justify-content: space-between; }
 .dark .fd-mt { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.08); box-shadow: none; }
 .dark .fd-mt span { color: #A9B6C4; }
+.fd-goal-card .fd-ct { display: block; }
+.fd-goal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fd-goal-tools { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.fd-goal-edit { width: 44px; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: rgba(248,250,252,.78); border: 1px solid rgba(255,255,255,.7); color: #1E2A36; }
+.fd-goal-edit:hover { background: rgba(255,255,255,.92); }
+.dark .fd-goal-edit { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); color: #EAF2FA; }
 .fd-pace { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: 999px; background: #DDF3E7; color: #126B45; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .fd-pace i { width: 7px; height: 7px; border-radius: 50%; background: #22A06B; }
 .fd-pace.behind { background: #FFE9D6; color: #9A3412; }

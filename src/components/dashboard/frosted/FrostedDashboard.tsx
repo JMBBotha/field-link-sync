@@ -151,7 +151,7 @@ function GoalEditor({ goal, canEdit, onSave, children, align = "end" }: { goal: 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent align={align} className="w-72 space-y-3" data-testid="fd-goal-editor">
+      <PopoverContent align={align} collisionPadding={12} className="w-72 space-y-3" data-testid="fd-goal-editor">
         <div>
           <div className="text-sm font-semibold">Monthly revenue goal</div>
           <p className="text-xs text-muted-foreground">Money received this month (settled payments, incl. VAT) is measured against this.</p>
@@ -273,10 +273,7 @@ export default function FrostedDashboard({ showMapLink, preview }: { showMapLink
           </span>
         </div>
         <div className="fd-hbtns">
-          {showMapLink && <button type="button" className="fd-pill light" onClick={() => navigate("/admin/map")} data-testid="fd-live-map"><MapIcon className="h-4 w-4" aria-hidden="true" />Live map</button>}
-          <GoalEditor goal={goal} canEdit={isAdmin} onSave={onSaveGoal}>
-            <button type="button" className="fd-pill light fd-cust" data-testid="fd-customize" aria-label="Customize: monthly goal" title="Customize: monthly goal"><SlidersHorizontal className="h-4 w-4" aria-hidden="true" /><span>Customize</span></button>
-          </GoalEditor>
+          {showMapLink && <button type="button" className="fd-pill light fd-live-map" onClick={() => navigate("/admin/map")} data-testid="fd-live-map"><MapIcon className="h-4 w-4" aria-hidden="true" />Live map</button>}
           <button type="button" className="fd-pill dark" onClick={() => navigate("/admin/quote-builder")} data-testid="fd-new-quote"><Plus className="h-4 w-4" aria-hidden="true" />New Quote</button>
         </div>
       </div>
@@ -349,13 +346,18 @@ export default function FrostedDashboard({ showMapLink, preview }: { showMapLink
           </section>
         </div>
 
-        <section className="fd-card fd-rc" data-testid="fd-goal-card">
+        <section className="fd-card fd-rc fd-goal-card" data-testid="fd-goal-card">
           <div className="fd-ct">
-            <div className="min-w-0">
+            <div className="fd-goal-head">
               <h2>Monthly goal</h2>
-              <p><span>{goal != null ? `Revenue against the ${randCompact(goal)} goal` : "No monthly goal saved yet"}</span></p>
+              <div className="fd-goal-tools">
+                <GoalEditor goal={goal} canEdit={isAdmin} onSave={onSaveGoal}>
+                  <button type="button" className="fd-goal-edit" data-testid="fd-customize" aria-label="Customize: monthly goal" title="Customize: monthly goal"><SlidersHorizontal className="h-4 w-4" aria-hidden="true" /></button>
+                </GoalEditor>
+                {pace.onPace != null && f && <span className={cn("fd-pace", !pace.onPace && "behind")} data-testid="fd-pace"><i aria-hidden="true" />{pace.onPace ? "On pace" : "Behind"}</span>}
+              </div>
             </div>
-            {pace.onPace != null && f && <span className={cn("fd-pace", !pace.onPace && "behind")} data-testid="fd-pace"><i aria-hidden="true" />{pace.onPace ? "On pace" : "Behind"}</span>}
+            <p><span>{goal != null ? `Revenue against the ${randCompact(goal)} goal` : "No monthly goal saved yet"}</span></p>
           </div>
           <div className="fd-gwrap">
             <HomeCardPeek breakdown={simpleBreakdown("Monthly goal", [

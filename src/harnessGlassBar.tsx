@@ -64,8 +64,7 @@ function HomeBody() {
               <span className="fd-live"><i aria-hidden="true" /> Live · 3 active jobs</span>
             </div>
             <div className="fd-hbtns">
-              <button type="button" className="fd-pill light">Customize</button>
-              <button type="button" className="fd-pill dark">New Quote</button>
+              <button type="button" className="fd-pill dark" data-testid="fd-new-quote">New Quote</button>
             </div>
           </div>
           <section className="fd-card fd-rc">

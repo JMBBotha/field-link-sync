@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { readFileSync } from "fs";
 
 const state = vi.hoisted(() => ({ goal: 450000 as number | null, payments: [] as unknown[], quotes: [] as unknown[] }));
 
@@ -56,15 +57,26 @@ describe("FrostedDashboard", () => {
     expect(screen.getByTestId("fd-mini-accepted")).toHaveAttribute("href", "/admin/quotes?status=accepted&type=estimate");
     expect(screen.getByTestId("fd-goal-pct").textContent).toBe("20%");
     expect(screen.getByTestId("fd-new-quote")).toBeTruthy();
-    expect(screen.getByTestId("fd-customize")).toBeTruthy();
+    expect(screen.getByTestId("fd-live-map")).toBeTruthy();
+    const goalCard = screen.getByTestId("fd-goal-card");
+    const customize = screen.getByTestId("fd-customize");
+    expect(goalCard.contains(customize)).toBe(true);
+    expect(screen.getByTestId("fd-dashboard").querySelector(".fd-hbtns")?.contains(customize)).toBe(false);
+    const css = readFileSync("src/components/dashboard/frosted/frosted.css", "utf8");
+    expect(css).toContain(".fd-hbtns .fd-live-map { display: none; }");
+    expect(css).toContain(".fd-head > .min-w-0 { display: contents; }");
+    expect(css).toContain(".fd-goal-edit");
     // No earlier data: no trend pill on the range, no fabricated comparison.
     expect(screen.queryByTestId("fd-range-delta")).toBeNull();
+    fireEvent.click(customize);
+    expect(screen.getByTestId("fd-goal-editor")).toHaveTextContent("Monthly revenue goal");
   });
 
   it("offers to set a goal instead of inventing one", () => {
     state.goal = null;
     render(<MemoryRouter><FrostedDashboard /></MemoryRouter>);
     expect(screen.getByTestId("fd-goal-set").textContent).toBe("Set a monthly goal");
+    expect(screen.getByTestId("fd-goal-card").contains(screen.getByTestId("fd-customize"))).toBe(true);
     expect(screen.queryByTestId("fd-pace")).toBeNull();
     expect(screen.queryByTestId("fd-live-map")).toBeNull();
   });
