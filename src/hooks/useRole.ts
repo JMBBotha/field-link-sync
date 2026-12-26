@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { withTimeout } from "@/lib/withTimeout";
+
+export const ROLE_LOOKUP_TIMEOUT_MS = 8000;
+export const ROLE_LOOKUP_TIMEOUT_MESSAGE = "Checking your access is taking too long.";
 
 export type AppRole = "admin" | "field_agent" | "dispatcher" | "viewer";
 
@@ -17,20 +21,27 @@ interface UseRoleReturn {
   canDelete: boolean;
   userId: string | null;
   loading: boolean;
+  /** True when the role lookup failed and no roles are cached. Callers must not treat this as a deny. */
+  error: boolean;
+  reload: () => void;
 }
 
 export const useRole = (): UseRoleReturn => {
   const { user, loading: authLoading } = useAuth();
   const userId = user?.id ?? null;
 
-  const { data: roles = [], isLoading, isError } = useQuery({
+  const { data: roles = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["user-roles", userId],
     queryFn: async () => {
       if (!userId) return [];
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId);
+      const { data, error } = await withTimeout(
+        supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", userId),
+        ROLE_LOOKUP_TIMEOUT_MS,
+        ROLE_LOOKUP_TIMEOUT_MESSAGE,
+      );
 
       if (error) throw error;
       return (data?.map((r) => r.role) || []) as AppRole[];
@@ -58,6 +69,9 @@ export const useRole = (): UseRoleReturn => {
     canWrite: isAdmin || isFieldAgent || isDispatcher,
     canDelete: isAdmin,
     userId,
-    loading: authLoading || isLoading || (isError && roles.length === 0),
+    // Keep retrying in the background, but do not leave route guards blank forever.
+    loading: authLoading || isLoading,
+    error: !!userId && isError && roles.length === 0,
+    reload: () => { void refetch(); },
   };
 };

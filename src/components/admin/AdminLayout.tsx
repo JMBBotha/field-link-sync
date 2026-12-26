@@ -177,7 +177,15 @@ const AdminLayout = () => {
   }, [authLoading, userId, redirectTo, navigate]);
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      await withTimeout(
+        supabase.auth.signOut({ scope: "local" }),
+        8000,
+        "Sign-out is taking too long.",
+      );
+    } catch (err) {
+      console.error("AdminLayout signOut error:", err);
+    }
     navigate("/login");
   };
 
@@ -204,7 +212,7 @@ const AdminLayout = () => {
           <p className="text-sm text-muted-foreground">{shellError}</p>
           <div className="flex gap-2 justify-center">
             <Button onClick={() => { void access.refetch(); }}>Retry</Button>
-            <Button variant="outline" onClick={() => { void supabase.auth.signOut({ scope: "local" }); navigate("/login"); }}>Sign out</Button>
+            <Button variant="outline" onClick={() => { void handleSignOut(); }}>Sign out</Button>
           </div>
         </div>
       </div>

@@ -13,6 +13,11 @@ import { resolvePostLoginPath } from "@/lib/postLoginRedirect";
 import { SIGNUP_ROLES, signupMetadata, type SignupRole } from "@/lib/signupRoles";
 import "./auth.css";
 
+/** Covers post-login profile lookup (8s + one retry) and a stuck same-page redirect. */
+export const SIGN_IN_REDIRECT_TIMEOUT_MS = 20000;
+export const SIGN_IN_REDIRECT_TIMEOUT_MESSAGE = "Signing you in is taking too long. Check your connection and try again.";
+const AUTH_REQUEST_TIMEOUT_MS = 12000;
+
 const ROLE_ICONS: Record<SignupRole, typeof Building2> = {
   company_new: Building2, company_tech: Wrench, company_sales: Tag, massair_dual: Repeat, independent: Star,
 };
@@ -37,30 +42,62 @@ const Auth = () => {
   const nextPath = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "";
   const { toast } = useToast();
   const { session } = useAuth();
+  const sessionUserId = session?.user?.id ?? null;
   const { resolvedTheme, toggleTheme } = useTheme();
   const dark = resolvedTheme === "dark";
 
   useEffect(() => {
-    if (!session) return;
+    // A dropped session must free the form. Leaving redirecting set keeps Sign in disabled.
+    if (!sessionUserId) {
+      redirectingRef.current = false;
+      setRedirecting(false);
+      return;
+    }
+
+    let alive = true;
+    const watchdog = window.setTimeout(() => {
+      if (!alive) return;
+      redirectingRef.current = false;
+      setRedirecting(false);
+      toast({
+        title: "Couldn't finish signing in",
+        description: SIGN_IN_REDIRECT_TIMEOUT_MESSAGE,
+        variant: "destructive",
+      });
+    }, SIGN_IN_REDIRECT_TIMEOUT_MS);
 
     const redirectUser = async (userId: string) => {
       if (redirectingRef.current) return;
       redirectingRef.current = true;
       setRedirecting(true);
 
-      if (nextPath) {
-        window.location.replace(nextPath);
-        return;
+      try {
+        if (nextPath) {
+          window.location.replace(nextPath);
+          return;
+        }
+        const { path, error } = await resolvePostLoginPath(userId);
+        if (error && alive) {
+          toast({ title: "Couldn't load your account", description: error, variant: "destructive" });
+        }
+        navigate(path);
+      } catch (e: unknown) {
+        if (!alive) return;
+        redirectingRef.current = false;
+        setRedirecting(false);
+        const message = e instanceof Error && e.message ? e.message : SIGN_IN_REDIRECT_TIMEOUT_MESSAGE;
+        toast({ title: "Couldn't finish signing in", description: message, variant: "destructive" });
       }
-      const { path, error } = await resolvePostLoginPath(userId);
-      if (error) {
-        toast({ title: "Couldn't load your account", description: error, variant: "destructive" });
-      }
-      navigate(path);
     };
 
-    redirectUser(session.user.id);
-  }, [session, navigate, nextPath]);
+    void redirectUser(sessionUserId);
+    return () => {
+      alive = false;
+      window.clearTimeout(watchdog);
+    };
+    // toast is stable enough for this page; including it restarts the redirect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionUserId, navigate, nextPath]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -82,7 +119,7 @@ const Auth = () => {
       if (isLogin) {
         const { error } = await withTimeout(
           supabase.auth.signInWithPassword({ email: emailValue, password: passwordValue }),
-          12000,
+          AUTH_REQUEST_TIMEOUT_MS,
           "Sign-in is taking too long. Check your connection and try again.",
         );
         if (error) throw error;
@@ -94,16 +131,20 @@ const Auth = () => {
         const emailRedirectTo = nextPath
           ? `${window.location.origin}/login?next=${encodeURIComponent(nextPath)}`
           : `${window.location.origin}/`;
-        const { error } = await supabase.auth.signUp({
-          email: emailValue,
-          password: passwordValue,
-          options: {
-            data: signupMetadata(role, {
-              fullName: fullNameValue, companyName: companyName.trim(), phone: phone.trim(), independentKind: indKind,
-            }),
-            emailRedirectTo,
-          },
-        });
+        const { error } = await withTimeout(
+          supabase.auth.signUp({
+            email: emailValue,
+            password: passwordValue,
+            options: {
+              data: signupMetadata(role, {
+                fullName: fullNameValue, companyName: companyName.trim(), phone: phone.trim(), independentKind: indKind,
+              }),
+              emailRedirectTo,
+            },
+          }),
+          AUTH_REQUEST_TIMEOUT_MS,
+          "Creating your account is taking too long. Check your connection and try again.",
+        );
         if (error) throw error;
         toast({
           title: "Account created!",
@@ -128,8 +169,17 @@ const Auth = () => {
   const sendPasswordLink = async () => {
     const em = ((document.getElementById("email") as HTMLInputElement)?.value || email).trim();
     if (!em) return toast({ title: "Enter your email first", variant: "destructive" });
-    const { error } = await supabase.auth.resetPasswordForEmail(em, { redirectTo: `${window.location.origin}/set-password` });
-    toast(error ? { title: "Error", description: error.message, variant: "destructive" } : { title: "Check your email for a link to set a new password" });
+    try {
+      const { error } = await withTimeout(
+        supabase.auth.resetPasswordForEmail(em, { redirectTo: `${window.location.origin}/set-password` }),
+        AUTH_REQUEST_TIMEOUT_MS,
+        "Sending the reset link is taking too long. Check your connection and try again.",
+      );
+      toast(error ? { title: "Error", description: error.message, variant: "destructive" } : { title: "Check your email for a link to set a new password" });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Could not send the reset link.";
+      toast({ title: "Error", description: message, variant: "destructive" });
+    }
   };
 
   const needsCompany = role === "company_new" || role === "company_tech" || role === "company_sales";

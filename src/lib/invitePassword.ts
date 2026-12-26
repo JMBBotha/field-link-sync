@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { withTimeout } from "@/lib/withTimeout";
 
 /**
  * Team invites (Q4/Q4b): the invite applies when the invitee confirms their email via the link; until they set a
@@ -9,7 +10,14 @@ export async function redirectIfPasswordMissing(loc: Pick<Location, "pathname" |
   try {
     const rpc = (supabase as unknown as { rpc?: (fn: string) => Promise<{ data: unknown; error: unknown }> }).rpc;
     if (typeof rpc !== "function") return false;
-    const { data, error } = await rpc.call(supabase, "me_needs_password");
+    const lookup: Promise<{ data: unknown; error: unknown }> = rpc.call(supabase, "me_needs_password");
+    const result = await withTimeout(
+      lookup,
+      8000,
+      "Checking your password setup is taking too long.",
+    );
+    const data = result?.data;
+    const error = result?.error;
     if (!error && data === true) {
       loc.replace("/set-password");
       return true;
