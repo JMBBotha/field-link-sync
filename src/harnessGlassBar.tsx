@@ -11,6 +11,7 @@ import "@/components/schedule/repSchedule.css";
 import { createRoot } from "react-dom/client";
 import { Briefcase, Home, MoreHorizontal, Wallet } from "lucide-react";
 import Footer from "@/components/Footer";
+import SamsungDockCredit from "@/components/shared/SamsungDockCredit";
 import logoWhite from "@/assets/fieldlynk-logo-white.png";
 
 const params = new URLSearchParams(location.search);
@@ -34,10 +35,10 @@ function Tabs() {
   );
   return (
     <nav
-      className="v8-tabs lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t"
+      className="v8-tabs lg:hidden fixed bottom-0 inset-x-0 z-40 border-t"
       data-testid="v8-bottom-nav"
     >
-      <div className="grid h-full" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
+      <div className="fl-dock-tabs grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))" }}>
         {item("Home", Home, page === "home")}
         {item("Jobs", Briefcase, false)}
         {item("Invoices", Wallet, false)}
@@ -46,6 +47,7 @@ function Tabs() {
           <span>More</span>
         </button>
       </div>
+      <SamsungDockCredit />
     </nav>
   );
 }

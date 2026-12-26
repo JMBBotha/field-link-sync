@@ -28,7 +28,7 @@ export default function V8FieldShell({ children }: { children: React.ReactNode }
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
         <V8Sidebar onCreateLead={() => {}} onSignOut={async () => { await supabase.auth.signOut(); navigate("/login"); }} mobileOpen={open} onMobileClose={() => setOpen(false)} />
         <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-      <header data-testid="v8-field-top-bar" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }} className="v8-bar-over-halo v8-bar-hdr shrink-0 border-b z-20 bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
+      <header data-testid="v8-field-top-bar" className="v8-bar-over-halo v8-bar-hdr shrink-0 border-b z-20 bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
         <div className={V8_HEADER_ROW_CLASS}>
           <CompanyLogo data-testid="header-logo" className={cn(V8_HEADER_LOGO_CLASS, !navCollapsed && "lg:hidden")} />
           {!isRootPath(pathname) && <BackButton />}

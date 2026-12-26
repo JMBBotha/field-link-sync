@@ -8,6 +8,7 @@ import { queryDefaults } from "@/lib/queryDefaults";
 import { EntityRealtimeSync } from "@/hooks/useEntityRealtimeSync";
 import ZoomableViewport from "@/components/shared/ZoomableViewport";
 import ScrollManager from "@/components/ScrollManager";
+import StatusBarChrome from "@/components/shared/StatusBarChrome";
 import RubberBandManager from "@/components/RubberBandManager";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { OfflineProvider } from "@/contexts/OfflineContext";
@@ -176,6 +177,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <StatusBarChrome />
               <ScrollManager />
               <RubberBandManager />
               <MandyActionsProvider>

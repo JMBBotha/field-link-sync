@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { v8Tabs, v8IsActive } from "./v8Nav";
 import { useV8Role, V8_ICONS } from "./V8Sidebar";
 import { useIsSalaried } from "@/hooks/usePayType";
+import SamsungDockCredit from "@/components/shared/SamsungDockCredit";
 
 /** v8 phone tabs: max 4 role areas + More (Quotes/Invoices top of the More drawer). */
 export default function V8BottomNav({ onOpenMenu }: { onOpenMenu: () => void }) {
@@ -13,8 +14,8 @@ export default function V8BottomNav({ onOpenMenu }: { onOpenMenu: () => void }) 
   const salary = useIsSalaried();
   const tabs = v8Tabs(role, { salary });
   return (
-    <nav className="v8-tabs lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t" data-testid="v8-bottom-nav">
-      <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0,1fr))` }}>
+    <nav className="v8-tabs lg:hidden fixed bottom-0 inset-x-0 z-40 border-t" data-testid="v8-bottom-nav">
+      <div className="fl-dock-tabs grid" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0,1fr))` }}>
         {tabs.map((t) => {
           const Icon = V8_ICONS[t.icon];
           const active = v8IsActive(t, pathname, search);
@@ -26,6 +27,7 @@ export default function V8BottomNav({ onOpenMenu }: { onOpenMenu: () => void }) 
         })}
         <button type="button" onClick={onOpenMenu} className="v8-tab"><MoreHorizontal className="h-5 w-5" /><span>More</span></button>
       </div>
+      <SamsungDockCredit />
     </nav>
   );
 }

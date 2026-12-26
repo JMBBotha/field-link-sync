@@ -28,6 +28,11 @@ import { installClientErrorReporting } from "@/lib/clientErrorLog";
     root.classList.remove("light", "dark");
     root.classList.add(theme);
     root.style.colorScheme = theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      const auth = root.classList.contains("fl-auth-page");
+      meta.setAttribute("content", auth ? (theme === "dark" ? "#05080C" : "#EEF3F8") : (theme === "dark" ? "#2B3138" : "#136386"));
+    }
   } catch {
     /* ignore */
   }

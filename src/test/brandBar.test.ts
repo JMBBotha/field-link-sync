@@ -58,21 +58,23 @@ describe("brand-bar chrome tokens", () => {
   });
 
   it("paints the header, tabs, halo, status-bar strip and iPhone theme-color from the token", () => {
-    expect(css).toContain(".v8-bar-hdr{position:sticky;top:0;background:var(--brand-bar)!important");
+    expect(css).toContain(".v8-bar-hdr{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);background:var(--brand-bar)!important");
     expect(css).toContain("background-image:none!important");
     expect(css).not.toContain(".dark .v8-bar-hdr{background:var(--v8-top)!important");
     expect(css).toContain(".v8-tabs{background:var(--brand-bar)");
     expect(css).not.toContain(".dark .v8-tabs{background:var(--v8-side)");
     expect(css).toContain("background-color: #136386"); // sidebar solid Kasboek blue since 15 Dec 2026; header, tabs, footer keep --brand-bar
-    expect(css).toContain("#fl-status-fill{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--brand-bar)");
-    expect(css).toContain("@supports (-webkit-touch-callout:none){#fl-status-fill{height:max(6px,env(safe-area-inset-top,0px))}}");
+    expect(css).toContain("#fl-status-fill{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--fl-status-bar,var(--brand-bar))");
+    expect(css).toContain("@supports (-webkit-touch-callout:none){#fl-status-fill{height:max(16px,env(safe-area-inset-top,0px))}}");
+    expect(css).toContain("html.fl-app-chrome,html.fl-app-chrome body{background-color:var(--fl-status-bar,#136386)}");
+    expect(css).toContain("@media (max-width:1023px){.v8-bar-hdr{padding-top:calc(env(safe-area-inset-top,0px) + var(--fl-header-fade,16px))}}");
     expect(css).not.toContain("body::before{content:\"\"");
     expect(css).not.toContain("background:#29A9E1;z-index:2147483000");
     expect(html).toContain('id="fl-status-fill"');
     expect(html).toContain('<meta name="theme-color" content="#136386"');
-    expect(html).toContain('setAttribute("content", "#2B3138")');
+    expect(html).toContain('dark ? "#05080C" : "#EEF3F8"');
     expect(theme).toContain("syncThemeColor");
-    expect(theme).toContain('getPropertyValue("--brand-bar")');
+    expect(theme).toContain("applyStatusBarChrome");
   });
 
   it("keeps the v7 header a solid fill with no top gradient or wash", () => {

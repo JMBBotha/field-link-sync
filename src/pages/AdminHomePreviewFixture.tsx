@@ -13,6 +13,7 @@ import { countAdminHome } from "@/lib/adminHomeCount";
 import { ADMIN_HOME_ROUTES, cashProjectionSlices } from "@/lib/roleHome";
 import { buildYardHome } from "@/lib/yardView";
 import "@/components/v8/v8.css";
+import SamsungDockCredit from "@/components/shared/SamsungDockCredit";
 
 const DEMO = "00000000-0000-4000-8000-0000000000aa";
 const FIXTURE_NOW = new Date("2026-11-07T15:33:00Z");
@@ -50,12 +51,15 @@ function Tabs({ view }: { view: string }) {
     </Link>
   );
   return (
-    <nav className="v8-tabs" data-testid="fixture-bottom-nav" style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 40, display: "grid", gridTemplateColumns: "repeat(5, minmax(0,1fr))", height: 64 }}>
-      {item("home", "Home", <Home className="h-5 w-5" />)}
-      {item("jobs", "Jobs", <Briefcase className="h-5 w-5" />)}
-      {item("review", "Invoices", <Wallet className="h-5 w-5" />)}
-      {item("jobs", "Schedule", <CalendarDays className="h-5 w-5" />)}
-      <button type="button" className="v8-tab" style={{ background: "none", border: 0 }}><MoreHorizontal className="h-5 w-5" /><span>More</span></button>
+    <nav className="v8-tabs" data-testid="fixture-bottom-nav" style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 40 }}>
+      <div className="fl-dock-tabs" style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0,1fr))" }}>
+        {item("home", "Home", <Home className="h-5 w-5" />)}
+        {item("jobs", "Jobs", <Briefcase className="h-5 w-5" />)}
+        {item("review", "Invoices", <Wallet className="h-5 w-5" />)}
+        {item("jobs", "Schedule", <CalendarDays className="h-5 w-5" />)}
+        <button type="button" className="v8-tab" style={{ background: "none", border: 0 }}><MoreHorizontal className="h-5 w-5" /><span>More</span></button>
+      </div>
+      <SamsungDockCredit />
     </nav>
   );
 }

@@ -16,7 +16,15 @@
         try {
           var t = localStorage.getItem("theme");
           var dark = t === "dark" || ((t === "system" || !t) && window.matchMedia("(prefers-color-scheme: dark)").matches);
-          if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#2B3138");
+          var p = location.pathname;
+          var auth = p === "/" || p === "/login" || p === "/auth" || p === "/onboarding" || p === "/set-password" || p === "/pending-approval" || p.indexOf("/signup") === 0;
+          var app = p.indexOf("/admin") === 0 || p.indexOf("/field") === 0 || p.indexOf("/dev/") === 0;
+          var root = document.documentElement;
+          if (auth) root.classList.add("fl-auth-page");
+          else if (app) root.classList.add("fl-app-chrome");
+          var color = auth ? (dark ? "#05080C" : "#EEF3F8") : (dark ? "#2B3138" : "#136386");
+          root.style.setProperty("--fl-status-bar", color);
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", color);
         } catch (e) {}
       })();
     </script>

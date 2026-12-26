@@ -140,13 +140,23 @@
 .v8-scope :is(.rounded-lg.border.bg-card){border-radius:16px}
 /* Bars stay flat --brand-bar with bold white labels (Johan 1 Nov 2026 21:20; not #1478C8).
    Top bar, footer, phone tabs and the iOS status-bar zone share the token: sky blue in light, #2B3138 in dark. No gradient/blur/fade. */
-html{background-color:var(--brand-bar)}
-.v8-bar-hdr{position:sticky;top:0;background:var(--brand-bar)!important;background-color:var(--brand-bar)!important;background-image:none!important;border-color:var(--brand-bar-bd)!important;color:#fff;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+:root{--fl-status-bar:#136386;--fl-header-fade:16px}
+.dark{--fl-status-bar:#2B3138}
+:root.v7-shell.dark{--fl-status-bar:#2A3B52}
+html.fl-auth-page{--fl-status-bar:#EEF3F8}
+html.fl-auth-page.dark{--fl-status-bar:#05080C}
+html{background-color:var(--fl-status-bar,var(--brand-bar))}
+/* Safari 26/27 ignore theme-color and sample body. Staff chrome matches the header; login matches its canvas. */
+html.fl-app-chrome,html.fl-app-chrome body{background-color:var(--fl-status-bar,#136386)}
+html.fl-auth-page,html.fl-auth-page body{background-color:var(--fl-status-bar,#EEF3F8)}
+.v8-bar-hdr{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);background:var(--brand-bar)!important;background-color:var(--brand-bar)!important;background-image:none!important;border-color:var(--brand-bar-bd)!important;color:#fff;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+/* Phones: sit the logo, bell badge and name pill below the iOS status-bar fade. Desktop stays on the safe-area inset only. */
+@media (max-width:1023px){.v8-bar-hdr{padding-top:calc(env(safe-area-inset-top,0px) + var(--fl-header-fade,16px))}}
 .v8-bar-hdr::before,.v8-bar-hdr::after{background:none!important;background-image:none!important}
 /* Real element, not body::before: iOS 27 samples a full-width fixed bar at top:0 and drops the status-bar blur. */
-#fl-status-fill{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--brand-bar);z-index:2147483000;pointer-events:none}
-/* iOS needs a qualifying bar at least 6px tall when the inset is 0. Other phones keep a 0-height strip so login stays clear. */
-@media (max-width:1023px){@supports (-webkit-touch-callout:none){#fl-status-fill{height:max(6px,env(safe-area-inset-top,0px))}}}
+#fl-status-fill{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--fl-status-bar,var(--brand-bar));z-index:2147483000;pointer-events:none}
+/* Safari 26 needs a qualifying bar taller than 10px. Header fade padding keeps the logo below this strip. */
+@media (max-width:1023px){@supports (-webkit-touch-callout:none){#fl-status-fill{height:max(16px,env(safe-area-inset-top,0px))}}}
 @media print{#fl-status-fill{display:none}}
 
 /* UI polish (Johan 1 Nov 20:56): primary = orange. White on #F97316 is 2.80:1 (fails AA even for large text), so the filled primary uses #C2410C (white 5.18:1, AA normal text); pressed #9A3412. #F97316 stays for calendar tints. */
@@ -385,9 +395,11 @@ html{background-color:var(--brand-bar)}
 :root:not(.dark) .v8-tab.is-active { box-shadow: inset 0 3px 0 #F5C400; }
 /* Phone menu drawer (light surface): yellow left bar on the active item. */
 :root:not(.dark) .v8-drawer :is(.v8-nav, .v8-sub, .v8-side-item).is-active { box-shadow: inset 3px 0 0 #F5C400; }
-/* Grey footer on desktop. */
-:root:not(.dark) footer.fixed.bottom-0,
-:root:not(.dark) footer.fl-site-footer { background: #3A4048 !important; border-top-color: #2B3138 !important; }
+/* Grey footer on desktop. Phones put the Samsung credit in the dock (see glassDock.css). */
+@media (min-width: 1024px) {
+  :root:not(.dark) footer.fixed.bottom-0,
+  :root:not(.dark) footer.fl-site-footer { background: #3A4048 !important; border-top-color: #2B3138 !important; }
+}
 /* Home controls row (Dashboard / Live Map / Fullscreen / New Window): inactive controls light grey with charcoal text; active Dashboard stays teal with a yellow underline. */
 :root:not(.dark) .v8-home-controls > button { background: #F3F4F6; color: #2B3138; }
 :root:not(.dark) .v8-home-controls > button:hover { background: #E5E7EB; color: #2B3138; }
