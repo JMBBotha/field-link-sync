@@ -20,11 +20,16 @@ describe("V8 top bar company logo", () => {
     expect(header).toContain('data-testid="header-logo"');
     expect(header).toContain("V8_HEADER_LOGO_CLASS");
     expect(header).not.toMatch(/header-logo" className="[^"]*lg:hidden/);
+    // Phone header: logo on the far left, hamburger immediately to its right (Johan 26 Dec 2026).
+    expect(header.indexOf('data-testid="header-logo"')).toBeLessThan(header.indexOf('data-testid="header-menu"'));
+    expect(header.indexOf('data-testid="header-menu"')).toBeLessThan(header.indexOf("<BackButton"));
+    expect(header.indexOf('aria-label="Menu"')).toBeGreaterThan(header.indexOf('data-testid="header-logo"'));
 
     const shell = src("src/components/v8/V8FieldShell.tsx");
     expect(shell).toContain('data-testid="header-logo"');
     expect(shell).toContain("V8_HEADER_LOGO_CLASS");
     expect(shell).toContain('data-testid="v8-field-top-bar"');
+    expect(shell.indexOf('data-testid="header-logo"')).toBeLessThan(shell.indexOf("<BackButton"));
     // Sidebar layout preview: the sidebar runs the full height and the bar sits over the content column.
     expect(shell.indexOf("<V8Sidebar")).toBeLessThan(shell.indexOf("v8-field-top-bar"));
 

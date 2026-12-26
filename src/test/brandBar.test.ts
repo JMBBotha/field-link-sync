@@ -58,17 +58,35 @@ describe("brand-bar chrome tokens", () => {
   });
 
   it("paints the header, tabs, halo, status-bar strip and iPhone theme-color from the token", () => {
-    expect(css).toContain(".v8-bar-hdr{background:var(--brand-bar)!important");
+    expect(css).toContain(".v8-bar-hdr{position:sticky;top:0;background:var(--brand-bar)!important");
+    expect(css).toContain("background-image:none!important");
     expect(css).not.toContain(".dark .v8-bar-hdr{background:var(--v8-top)!important");
     expect(css).toContain(".v8-tabs{background:var(--brand-bar)");
     expect(css).not.toContain(".dark .v8-tabs{background:var(--v8-side)");
     expect(css).toContain("background-color: #136386"); // sidebar solid Kasboek blue since 15 Dec 2026; header, tabs, footer keep --brand-bar
-    expect(css).toContain("body::before{content:\"\";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--brand-bar)");
+    expect(css).toContain("#fl-status-fill{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--brand-bar)");
+    expect(css).toContain("@supports (-webkit-touch-callout:none){#fl-status-fill{height:max(6px,env(safe-area-inset-top,0px))}}");
+    expect(css).not.toContain("body::before{content:\"\"");
     expect(css).not.toContain("background:#29A9E1;z-index:2147483000");
+    expect(html).toContain('id="fl-status-fill"');
     expect(html).toContain('<meta name="theme-color" content="#136386"');
     expect(html).toContain('setAttribute("content", "#2B3138")');
     expect(theme).toContain("syncThemeColor");
     expect(theme).toContain('getPropertyValue("--brand-bar")');
+  });
+
+  it("keeps the v7 header a solid fill with no top gradient or wash", () => {
+    const frosted = src("src/components/dashboard/frosted/frosted.css");
+    const dark = src("src/components/dashboard/frosted/dixiDark.css");
+    expect(frosted).toContain(":root.v7-shell:not(.dark) .v8-bar-hdr");
+    expect(frosted).toContain("background-image: none !important");
+    expect(frosted).not.toContain("linear-gradient(180deg, #157098 0%, #136386 100%)");
+    expect(dark).toContain(":root.v7-shell.dark .v8-bar-hdr");
+    expect(dark).toContain("background: #2A3B52 !important");
+    expect(dark).not.toContain("linear-gradient(180deg, #2A3B52 0%, #223046 100%)");
+    expect(dark).toContain(":root.v7-shell.dark #fl-status-fill { background: #2A3B52; }");
+    expect(src("src/components/admin/NewAdminHeader.tsx")).toContain("v8-bar-hdr");
+    expect(src("src/components/v8/V8FieldShell.tsx")).toContain("v8-bar-hdr");
   });
 
   it("routes every chrome bar through the tokens and drops the old mixed fills", () => {

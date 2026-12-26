@@ -140,9 +140,14 @@
 .v8-scope :is(.rounded-lg.border.bg-card){border-radius:16px}
 /* Bars stay flat --brand-bar with bold white labels (Johan 1 Nov 2026 21:20; not #1478C8).
    Top bar, footer, phone tabs and the iOS status-bar zone share the token: sky blue in light, #2B3138 in dark. No gradient/blur/fade. */
-.v8-bar-hdr{background:var(--brand-bar)!important;background-image:none!important;border-color:var(--brand-bar-bd)!important;color:#fff;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+html{background-color:var(--brand-bar)}
+.v8-bar-hdr{position:sticky;top:0;background:var(--brand-bar)!important;background-color:var(--brand-bar)!important;background-image:none!important;border-color:var(--brand-bar-bd)!important;color:#fff;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 .v8-bar-hdr::before,.v8-bar-hdr::after{background:none!important;background-image:none!important}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--brand-bar);z-index:2147483000;pointer-events:none}
+/* Real element, not body::before: iOS 27 samples a full-width fixed bar at top:0 and drops the status-bar blur. */
+#fl-status-fill{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--brand-bar);z-index:2147483000;pointer-events:none}
+/* iOS needs a qualifying bar at least 6px tall when the inset is 0. Other phones keep a 0-height strip so login stays clear. */
+@media (max-width:1023px){@supports (-webkit-touch-callout:none){#fl-status-fill{height:max(6px,env(safe-area-inset-top,0px))}}}
+@media print{#fl-status-fill{display:none}}
 
 /* UI polish (Johan 1 Nov 20:56): primary = orange. White on #F97316 is 2.80:1 (fails AA even for large text), so the filled primary uses #C2410C (white 5.18:1, AA normal text); pressed #9A3412. #F97316 stays for calendar tints. */
 :root{--fl-primary:#C2410C;--fl-primary-pressed:#9A3412;--fl-link:#157098;--fl-btn2-bd:#CFD8E3;--fl-muted:#5B6B7F}

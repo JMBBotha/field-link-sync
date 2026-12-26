@@ -30,8 +30,8 @@ export default function V8FieldShell({ children }: { children: React.ReactNode }
         <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
       <header data-testid="v8-field-top-bar" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }} className="v8-bar-over-halo v8-bar-hdr shrink-0 border-b z-20 bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
         <div className={V8_HEADER_ROW_CLASS}>
-          {!isRootPath(pathname) && <BackButton />}
           <CompanyLogo data-testid="header-logo" className={cn(V8_HEADER_LOGO_CLASS, !navCollapsed && "lg:hidden")} />
+          {!isRootPath(pathname) && <BackButton />}
         </div>
       </header>
           <main data-scroll-root data-testid={mapHero ? "map-hero-frame" : undefined} className={mapHero ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "min-h-0 flex-1 overflow-auto scroll-bounce scroll-room"}><V8BarContext.Provider value={true}>{children}{!mapHero && <div className="fl-scroll-footer lg:hidden"><Footer /></div>}</V8BarContext.Provider></main>

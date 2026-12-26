@@ -63,16 +63,19 @@
 :root.v7-shell.dark .fd-gm-bar i { background: linear-gradient(90deg, #3D8BFF, #4FB4F7); }
 :root.v7-shell.dark .fd-gm-top svg { color: #8FCBFB; }
 
-/* Top bar and phone bottom tabs: navy (not flat charcoal). */
+/* Top bar and phone bottom tabs: navy (not flat charcoal). Header stays a solid fill so the logo is not washed. */
 :root.v7-shell.dark .v8-bar-hdr {
-  background: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.3px) 0 0 / 18px 18px, linear-gradient(180deg, #2A3B52 0%, #223046 100%) !important;
+  background: #2A3B52 !important;
+  background-color: #2A3B52 !important;
+  background-image: none !important;
   border-color: rgba(255,255,255,.08) !important;
 }
 :root.v7-shell.dark .v8-tabs {
   background: linear-gradient(180deg, #24344A 0%, #1A2536 100%);
   border-color: rgba(255,255,255,.10);
 }
-:root.v7-shell.dark body::before { background: #2A3B52; }
+:root.v7-shell.dark #fl-status-fill { background: #2A3B52; }
+:root.v7-shell.dark { background-color: #2A3B52; }
 /* Phone slide-out menu: navy with dots. */
 :root.v7-shell.dark .v8-drawer {
   background: var(--dixi-navy);
