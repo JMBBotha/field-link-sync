@@ -1,0 +1,15 @@
+-- MANUAL GO-LIVE ONLY. Do not run as a migration. Do not apply from the preview PR.
+-- After 20261226190000_post_job_google_review.sql is applied AND auto-review-requests is deployed:
+--   SELECT cron.schedule(...) below, using the existing app_webhook_config.cron_token as x-cron-key.
+-- Auto-send stays OFF until a company turns on "Auto-send 2 hours after job marked Completed".
+-- Rollback: SELECT cron.unschedule('auto-review-requests');
+
+-- SELECT cron.schedule('auto-review-requests', '*/15 * * * *', $$
+--   SELECT net.http_post(
+--     url := 'https://rvzapfbifggovccebrjp.supabase.co/functions/v1/auto-review-requests',
+--     headers := jsonb_build_object(
+--       'Content-Type', 'application/json',
+--       'x-cron-key', (SELECT cron_token FROM public.app_webhook_config WHERE id = 1)
+--     ),
+--     body := '{}'::jsonb)
+-- $$);

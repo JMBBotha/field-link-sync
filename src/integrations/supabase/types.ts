@@ -2527,6 +2527,7 @@ export type Database = {
       companies: {
         Row: {
           accounts_email: string | null
+          auto_review_request_enabled: boolean
           billing_live: boolean
           contract_ends_at: string | null
           contract_signed_at: string | null
@@ -2535,6 +2536,7 @@ export type Database = {
           custom_service_limit: number
           default_rate: number | null
           dormant_payments_locked: boolean
+          google_review_url: string | null
           gp_target_percent: number
           id: string
           install_handoff_default: string
@@ -2576,6 +2578,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           accounts_email?: string | null
+          auto_review_request_enabled?: boolean
           billing_live?: boolean
           contract_ends_at?: string | null
           contract_signed_at?: string | null
@@ -2584,6 +2587,7 @@ export type Database = {
           custom_service_limit?: number
           default_rate?: number | null
           dormant_payments_locked?: boolean
+          google_review_url?: string | null
           gp_target_percent?: number
           id?: string
           install_handoff_default?: string
@@ -2624,6 +2628,7 @@ export type Database = {
         }
         Update: {
           accounts_email?: string | null
+          auto_review_request_enabled?: boolean
           billing_live?: boolean
           contract_ends_at?: string | null
           contract_signed_at?: string | null
@@ -2632,6 +2637,7 @@ export type Database = {
           custom_service_limit?: number
           default_rate?: number | null
           dormant_payments_locked?: boolean
+          google_review_url?: string | null
           gp_target_percent?: number
           id?: string
           install_handoff_default?: string
@@ -7101,6 +7107,7 @@ export type Database = {
           outcome: string | null
           priority: string | null
           quote_id: string | null
+          review_requested_at: string | null
           scheduled_for: string | null
           scheduled_until: string | null
           site_check_status: string | null
@@ -7133,6 +7140,7 @@ export type Database = {
           outcome?: string | null
           priority?: string | null
           quote_id?: string | null
+          review_requested_at?: string | null
           scheduled_for?: string | null
           scheduled_until?: string | null
           site_check_status?: string | null
@@ -7164,6 +7172,7 @@ export type Database = {
           outcome?: string | null
           priority?: string | null
           quote_id?: string | null
+          review_requested_at?: string | null
           scheduled_for?: string | null
           scheduled_until?: string | null
           site_check_status?: string | null
@@ -21194,6 +21203,17 @@ export type Database = {
         }
       }
       job_watchdog_scan: { Args: Record<PropertyKey, never>; Returns: number }
+      jobs_due_auto_review_request: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_id: string
+          company_name: string
+          customer_email: string
+          customer_first_name: string
+          google_review_url: string
+          job_id: string
+        }[]
+      }
       lead_archive: {
         Args: { p_lead: string; p_reason: string }
         Returns: Json
@@ -22467,6 +22487,14 @@ export type Database = {
           p_mode?: string
           p_to?: string
         }
+        Returns: Json
+      }
+      send_job_review_request: {
+        Args: { p_job_id: string; p_mode?: string }
+        Returns: Json
+      }
+      send_job_review_request_auto: {
+        Args: { p_job_id: string }
         Returns: Json
       }
       send_payment_reminder: {

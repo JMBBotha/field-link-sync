@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import EmptyState, { emptyActionClass } from "@/components/shared/EmptyState";
 import { JobCardShapeSkeleton, LoadError } from "@/components/shared/LoadStates";
 import { OFFLINE_RECONNECT } from "@/lib/offlineCopy";
@@ -23,7 +23,7 @@ const TONE = {
   orange: "bg-orange-50 text-[#C2410C] dark:bg-orange-500/15 dark:text-orange-300",
 };
 
-export function JobCard({ c, onOpen }: { c: JobCardModel; onOpen: () => void }) {
+export function JobCard({ c, onOpen, extra }: { c: JobCardModel; onOpen: () => void; extra?: ReactNode }) {
   const Icon = ICON[c.icon];
   const countdown = c.countdown && (
     <span className={cn("shrink-0 rounded-lg px-2 py-1 text-[12px] font-semibold", c.late ? "bg-orange-50 text-[#C2410C] dark:bg-orange-500/15 dark:text-orange-300" : "bg-sky-50 text-[#157098] dark:bg-sky-500/15 dark:text-sky-300")} data-testid="job-card-countdown">{c.countdown}</span>
@@ -58,11 +58,12 @@ export function JobCard({ c, onOpen }: { c: JobCardModel; onOpen: () => void }) 
         <span className="text-[13px] text-slate-500 dark:text-slate-400" data-testid="job-card-steps">{c.stepsDone} of {c.stepsTotal} steps</span>
         <span className="ml-auto sm:hidden">{countdown}</span>
       </div>
+      {extra}
     </article>
   );
 }
 
-export default function JobCardsView({ cards, onOpen, empty, onAdd, loading, error, offline, onRetry }: { cards: JobCardModel[]; onOpen: (id: string) => void; onAdd?: () => void; loading?: boolean; error?: boolean; offline?: boolean; onRetry?: () => void; empty?: (filter: JobCardFilter, total: number, clear: () => void) => React.ReactNode }) {
+export default function JobCardsView({ cards, onOpen, empty, onAdd, loading, error, offline, onRetry, renderCardExtra }: { cards: JobCardModel[]; onOpen: (id: string) => void; onAdd?: () => void; loading?: boolean; error?: boolean; offline?: boolean; onRetry?: () => void; empty?: (filter: JobCardFilter, total: number, clear: () => void) => React.ReactNode; renderCardExtra?: (c: JobCardModel) => ReactNode }) {
   const [filter, setFilter] = useState<JobCardFilter>("all");
   const counts = jobCardCounts(cards);
   const shown = filterJobCards(cards, filter);
@@ -85,7 +86,7 @@ export default function JobCardsView({ cards, onOpen, empty, onAdd, loading, err
               : <button type="button" onClick={() => setFilter("all")} className={emptyActionClass + " bg-white text-[#14324d] ring-1 ring-slate-200"}>{e.actionLabel}</button>} />
         ); })()
       )) : (
-        <div className="grid grid-cols-1 gap-3 min-[1440px]:grid-cols-2">{shown.map((c) => <JobCard key={c.id} c={c} onOpen={() => onOpen(c.id)} />)}</div>
+        <div className="grid grid-cols-1 gap-3 min-[1440px]:grid-cols-2">{shown.map((c) => <JobCard key={c.id} c={c} onOpen={() => onOpen(c.id)} extra={renderCardExtra?.(c)} />)}</div>
       )}
     </div>
   );

@@ -26,9 +26,10 @@ import { dropIso, jhbTimeOf, type AgendaJob } from "@/lib/weekAgenda";
 import WeekAgenda from "./WeekAgenda";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import JobsCalmView, { type CancelledRow, type CalmBlock, type CalmLead, type CalmPerson, type CalmTab, type CalmUnassigned } from "./JobsCalmView";
+import ReviewRequestJobActions from "@/components/jobs/ReviewRequestJobActions";
 
-type Job = DJob & { address?: string | null; customer_id?: string | null; created_at?: string | null; customers?: { name?: string | null; phone?: string | null } | null; customer_locations?: { address?: string | null } | null };
-const JOB_COLS = "id, title, status, priority, scheduled_for, started_at, job_type, address, customer_id, created_at, customers(name, phone), customer_locations!jobs_location_id_fkey(address), assignments(id, profile_id, status, profiles!assignments_profile_id_fkey(full_name, phone, participant_type))";
+type Job = DJob & { address?: string | null; customer_id?: string | null; created_at?: string | null; review_requested_at?: string | null; customers?: { name?: string | null; first_name?: string | null; email?: string | null; phone?: string | null } | null; customer_locations?: { address?: string | null } | null };
+const JOB_COLS = "id, title, status, priority, scheduled_for, started_at, job_type, address, customer_id, created_at, review_requested_at, customers(name, first_name, email, phone), customer_locations!jobs_location_id_fkey(address), assignments(id, profile_id, status, profiles!assignments_profile_id_fkey(full_name, phone, participant_type))";
 const CLOSED = ["completed", "cancelled", "canceled"];
 const PILL: Record<string, string> = { completed: "Done", in_progress: "On site", dispatched: "En route", scheduled: "Scheduled" };
 const plusDay = (d: string, n: number) => todayInJohannesburg(new Date(new Date(`${d}T12:00:00+02:00`).getTime() + n * 86_400_000));
@@ -294,6 +295,11 @@ export default function JobsCalm({ initialTab = "today", salesOnly = false, init
         onCancelJob={salesOnly ? undefined : setCancelJobId}
         jobCards={tab === "today" || tab === "week" ? jobCards : undefined}
         jobCardsState={{ loading: jobsLoading, error: jobsError, offline: !isOnline, onRetry: () => void refetchJobs() }}
+        renderCardExtra={salesOnly ? undefined : (c) => {
+          const j = jobs.find((x) => x.id === c.id);
+          if (!j || String(j.status || "").toLowerCase() !== "completed") return null;
+          return <ReviewRequestJobActions job={j} compact />;
+        }}
         weekAgenda={tab === "week" && !salesOnly ? (
           <WeekAgenda days={weekDays.map((d) => ({ day: d.day, label: d.label }))} today={today} jobs={jobs.map(toAgenda)} open={openJobs.map(toAgenda)}
             nowLabel={jhbTimeOf(new Date().toISOString())} onOpen={(id) => navigate(`/admin/jobs/${id}`)}

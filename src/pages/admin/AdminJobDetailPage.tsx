@@ -64,6 +64,7 @@ import CallNotes from "@/components/jobs/CallNotes";
 import { isCallDump } from "@/lib/callSummary";
 import JobProgressPanel from "@/components/jobs/JobProgressPanel";
 import { jobSteps, markStepAction } from "@/lib/jobProgress";
+import ReviewRequestJobActions from "@/components/jobs/ReviewRequestJobActions";
 
 const STATUS_COLORS: Record<string, string> = {
   scheduled: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
@@ -124,7 +125,7 @@ const AdminJobDetailPage = () => {
       const { data, error } = await supabase
         .from("jobs")
         .select(
-          "*, customers(id, name, phone), customer_locations!jobs_location_id_fkey(id, label, address), invoices!jobs_invoice_id_fkey(id, invoice_number, status, grand_total)"
+          "*, customers(id, name, first_name, email, phone), customer_locations!jobs_location_id_fkey(id, label, address), invoices!jobs_invoice_id_fkey(id, invoice_number, status, grand_total)"
         )
         .eq("id", id!)
         .maybeSingle();
@@ -313,6 +314,9 @@ const AdminJobDetailPage = () => {
         )}
         <BalanceDueBlockForJob job={j as any} />
         <FinalInvoiceCTAForJob customerId={j.customers?.id ?? j.customer_id} job={j as any} />
+        {canAccessAdmin && !isSalesRep && j.status === "completed" && (
+          <ReviewRequestJobActions job={j as any} />
+        )}
 
         <TechLocationBlock jobId={j.id} />
 
