@@ -362,6 +362,12 @@
   box-shadow: 0 0 0 3px rgba(41, 169, 225, 0.18);
   background: rgba(41, 169, 225, 0.2);
 }
+.fl-apply-optional-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--apply-dim);
+}
 .fl-apply-error {
   margin: 12px 0 0;
   color: #b42318;
@@ -408,6 +414,7 @@
   .fl-apply-grid.two { grid-template-columns: 1fr 1fr; }
   .fl-apply-choices.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fl-apply-choices.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fl-apply-choices.four.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .fl-apply-form { padding: 28px 28px 32px; }
 }
 

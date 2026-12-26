@@ -179,7 +179,23 @@ export default function AdminSuperConsolePage({
     [audit, query],
   );
   const shownApplications = useMemo(
-    () => applications.filter((a) => !query.trim() || [a.company_name, a.full_name, a.email, a.mobile, a.service_areas, a.monthly_volume, a.bottleneck, a.status].some((v) => (v || "").toLowerCase().includes(query.trim().toLowerCase()))),
+    () => applications.filter((a) => !query.trim() || [
+      a.company_name,
+      a.full_name,
+      a.email,
+      a.mobile,
+      a.service_areas,
+      a.monthly_volume,
+      a.bottleneck,
+      a.status,
+      a.team_count,
+      a.owner_involvement,
+      a.years_in_business,
+      a.current_quoting_setup,
+      a.saracca_status,
+      a.website_or_facebook_url,
+      ...(a.work_focus ?? []),
+    ].some((v) => (v || "").toLowerCase().includes(query.trim().toLowerCase()))),
     [applications, query],
   );
 
