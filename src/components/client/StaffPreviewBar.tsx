@@ -26,7 +26,7 @@ export default function StaffPreviewBar({ token, allowEdit = true }: { token: st
   const back = () => (window.history.length > 1 ? navigate(-1) : navigate("/admin/quotes"));
   const draft = !d || ["draft", "pending"].includes(d.status || "draft");
   return (
-    // iPhone: clear the notch/status bar (viewport-fit=cover + the V8 body::before inset strip would hide the top
+    // iPhone: clear the notch/status bar (viewport-fit=cover + the V8 #fl-status-fill inset strip would hide the top
     // of the bar), Back first, then 44px actions that wrap below Back so all fit at 375-390px (Johan 2 Nov 14:36).
     <div className="sticky top-0 z-50 border-b border-[#29A9E1] bg-[#136386] px-2 pb-2 text-white print:hidden" data-testid="staff-preview-bar"
       style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}>

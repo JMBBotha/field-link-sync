@@ -37,10 +37,10 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
   return (
     <header data-testid="v7-header" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }} className="v8-bar-over-halo shrink-0 border-b z-20 v8-bar-hdr bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
       <div className={V8_HEADER_ROW_CLASS}>
-      <BackButton />
-      <Button variant="ghost" size="icon" onClick={onMenu} className={`lg:hidden shrink-0 h-9 w-9 ${ghost}`} aria-label="Menu"><Menu className="h-5 w-5" /></Button>
       {/* From lg up the logo lives in the sidebar band; the header only shows it when the sidebar is collapsed to the rail. */}
       <CompanyLogo data-testid="header-logo" className={cn(V8_HEADER_LOGO_CLASS, !navCollapsed && "lg:hidden")} />
+      <Button variant="ghost" size="icon" onClick={onMenu} className={`lg:hidden shrink-0 h-9 w-9 ${ghost}`} aria-label="Menu" data-testid="header-menu"><Menu className="h-5 w-5" /></Button>
+      <BackButton />
       <h1 className={cn("hidden min-[400px]:block min-w-0 truncate text-base sm:text-lg font-bold text-white")} title={typeof pageTitle === "string" ? pageTitle : undefined}>{pageTitle}</h1>
 
 
@@ -85,7 +85,7 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
       </div>
       </div>
       {twoRow && (
-        /* Phones only: second slim strip so row 1 (menu, logo, bell, avatar) never clips. */
+        /* Phones only: second slim strip so row 1 (logo, menu, bell, avatar) never clips. */
         <div data-testid="v7-mobile-strip" className="md:hidden flex min-h-12 items-center gap-1.5 border-t border-white/15 px-2">
           <MyAvailabilitySwitch labelled className="flex-1 max-w-[260px]" />
           <LocationShareButton />

@@ -36,6 +36,9 @@
   </head>
 
   <body>
+    <!-- Opaque strip at the top edge. iOS 27 blurs the status-bar zone unless a real
+         full-width fixed element sits there; a body::before pseudo-element is ignored. -->
+    <div id="fl-status-fill" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
