@@ -59,9 +59,9 @@ function HomeBody() {
         <div className="fd-dash">
           <div className="fd-head">
             <div>
-              <span className="fd-live"><i aria-hidden="true" /> Live · 3 active jobs</span>
               <h1 className="fd-greet">Good evening, <span className="fd-greet-name">Johan</span></h1>
               <p className="fd-gsub">Thursday, 24 December · 2 items need your attention</p>
+              <span className="fd-live"><i aria-hidden="true" /> Live · 3 active jobs</span>
             </div>
             <div className="fd-hbtns">
               <button type="button" className="fd-pill light">Customize</button>

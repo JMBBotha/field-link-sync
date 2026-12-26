@@ -263,14 +263,14 @@ export default function FrostedDashboard({ showMapLink, preview }: { showMapLink
     <div className="fd-dash" data-testid="fd-dashboard">
       <div className="fd-head">
         <div className="min-w-0">
+          <h1 className="fd-greet" data-testid="fd-greeting"><GreetingText title={greetingTitle(now, identity?.name)} /></h1>
+          <p className="fd-gsub" data-testid="fd-date">{dateLine}{" · "}{attention > 0 ? `${attention} item${attention === 1 ? "" : "s"} need${attention === 1 ? "s" : ""} your attention` : "Nothing waiting on you"}</p>
           <span className="fd-live" data-testid="fd-live">
             <i aria-hidden="true" />
             Live
             {f ? <> · <HomeCardPeek breakdown={simpleBreakdown("Money received today", [{ label: "Today", value: formatRandWhole(f.today) }, { label: "Opens paid invoices dated today" }])}><Link to={paidTodayHref} className="fd-live-link">{formatRandWhole(f.today)} today</Link></HomeCardPeek></> : null}
             {f && f.activeJobs != null ? <> · <HomeCardPeek breakdown={simpleBreakdown("Active jobs", [{ label: "In progress or dispatched", value: String(f.activeJobs) }])}><Link to={jobsHref} className="fd-live-link">{f.activeJobs} active job{f.activeJobs === 1 ? "" : "s"}</Link></HomeCardPeek></> : null}
           </span>
-          <h1 className="fd-greet" data-testid="fd-greeting"><GreetingText title={greetingTitle(now, identity?.name)} /></h1>
-          <p className="fd-gsub">{dateLine}{" · "}{attention > 0 ? `${attention} item${attention === 1 ? "" : "s"} need${attention === 1 ? "s" : ""} your attention` : "Nothing waiting on you"}</p>
         </div>
         <div className="fd-hbtns">
           {showMapLink && <button type="button" className="fd-pill light" onClick={() => navigate("/admin/map")} data-testid="fd-live-map"><MapIcon className="h-4 w-4" aria-hidden="true" />Live map</button>}
@@ -284,66 +284,70 @@ export default function FrostedDashboard({ showMapLink, preview }: { showMapLink
       {failed && <div className="fd-card fd-note" role="status">The dashboard figures could not be loaded. The daily money list below still works.</div>}
 
       <div className="fd-row1">
-        <section className="fd-card fd-rc" data-testid="fd-revenue-card">
-          <div className="fd-ct">
-            <div className="min-w-0">
-              <h2>{mode === "revenue" ? "Revenue" : "Accepted quotes"}</h2>
-              <p>
-                <span>{f ? `${randCompact(f.curSum)} in the last ${range} months · ${monthNow} so far` : loading ? "Loading…" : "No figures yet"}</span>
-                <Delta v={f?.rangeDelta ?? null} testId="fd-range-delta" />
-              </p>
-            </div>
-            <div className="fd-togs">
-              <div className="fd-tog" role="group" aria-label="Chart figure">
-                <button type="button" aria-pressed={mode === "revenue"} className={cn(mode === "revenue" && "on")} onClick={() => setMode("revenue")}>Revenue</button>
-                <button type="button" aria-pressed={mode === "quotes"} className={cn(mode === "quotes" && "on")} onClick={() => setMode("quotes")}>Quotes</button>
+        <div className="fd-revcol">
+          <section className="fd-card fd-rc" data-testid="fd-revenue-card">
+            <div className="fd-ct">
+              <div className="min-w-0">
+                <h2>{mode === "revenue" ? "Revenue" : "Accepted quotes"}</h2>
+                <p>
+                  <span>{f ? `${randCompact(f.curSum)} in the last ${range} months · ${monthNow} so far` : loading ? "Loading…" : "No figures yet"}</span>
+                  <Delta v={f?.rangeDelta ?? null} testId="fd-range-delta" />
+                </p>
               </div>
-              <div className="fd-tog" role="group" aria-label="Months shown">
-                {([3, 6, 12] as Range[]).map((r) => <button key={r} type="button" aria-pressed={range === r} className={cn(range === r && "on")} onClick={() => setRange(r)}>{r}M</button>)}
+              <div className="fd-togs">
+                <div className="fd-tog" role="group" aria-label="Chart figure">
+                  <button type="button" aria-pressed={mode === "revenue"} className={cn(mode === "revenue" && "on")} onClick={() => setMode("revenue")}>Revenue</button>
+                  <button type="button" aria-pressed={mode === "quotes"} className={cn(mode === "quotes" && "on")} onClick={() => setMode("quotes")}>Quotes</button>
+                </div>
+                <div className="fd-tog" role="group" aria-label="Months shown">
+                  {([3, 6, 12] as Range[]).map((r) => <button key={r} type="button" aria-pressed={range === r} className={cn(range === r && "on")} onClick={() => setRange(r)}>{r}M</button>)}
+                </div>
               </div>
             </div>
-          </div>
-          <div className="fd-legend" aria-hidden="true">
-            <span><i />{mode === "revenue" ? "Money received" : "Quotes accepted (value)"}</span>
-            {mode === "revenue" && goal != null && <span><i className="d" />Monthly goal</span>}
-          </div>
-          {f ? (
-            <HomeCardPeek breakdown={simpleBreakdown(mode === "revenue" ? "Revenue" : "Accepted quotes", [
-              { label: `Last ${range} months`, value: randCompact(f.curSum) },
-              ...f.keys.map((key, i) => ({ label: monthLabel(key), value: randCompact(f.cur[i] || 0) })),
-            ])}>
-              <Link to={mode === "revenue" ? paidMonthHref : acceptedHref} className="fd-chart-open" data-testid="fd-chart-open" onClick={(event) => {
-                event.preventDefault();
-                openSheet({
-                  title: mode === "revenue" ? "Revenue" : "Accepted quotes",
-                  breakdown: simpleBreakdown(mode === "revenue" ? "Revenue" : "Accepted quotes", [
-                    { label: `Last ${range} months`, value: randCompact(f.curSum) },
-                    ...f.keys.map((key, i) => ({ label: monthLabel(key), value: randCompact(f.cur[i] || 0) })),
-                  ]),
-                  href: mode === "revenue" ? paidMonthHref : acceptedHref,
-                  action: "Open the list",
-                  lines: monthPayments.map((row, i) => ({ id: `pay-${i}`, label: row.payment_date || "Payment", value: formatRandWhole(Number(row.amount) || 0), href: paidMonthHref })),
-                });
-              }}>
-                <AreaChart keys={f.keys} values={f.cur} target={mode === "revenue" ? goal : null} height={220} />
-              </Link>
-            </HomeCardPeek>
-          ) : <div className="fd-chart fd-chart-wait" style={{ height: 220 }}>{loading ? "Loading…" : "No figures"}</div>}
-          <div className="fd-mini four">
-            <HomeCardPeek breakdown={simpleBreakdown("Revenue", [{ label: `Last ${range} months`, value: fig(f?.rangeRevenue) }, { label: "Settled payments, incl. VAT" }])}>
-              <Link to={paidMonthHref} className="fd-mt" data-testid="fd-mini-revenue" onClick={(event) => { event.preventDefault(); openSheet({ title: "Revenue", breakdown: simpleBreakdown("Revenue", [{ label: `Last ${range} months`, value: fig(f?.rangeRevenue) }, { label: "Settled payments, incl. VAT" }]), href: paidMonthHref, action: "Open paid invoices", lines: monthPayments.map((row, i) => ({ id: `rev-${i}`, label: row.payment_date || "Payment", value: formatRandWhole(Number(row.amount) || 0), href: paidMonthHref })) }); }}><span>Revenue</span><b>{fig(f?.rangeRevenue)}</b></Link>
-            </HomeCardPeek>
-            <HomeCardPeek breakdown={simpleBreakdown("Accepted Quotes", [{ label: `Last ${range} months`, value: f ? String(f.rangeAccepted) : dash }, { label: "Quotes accepted in this range" }])}>
-              <Link to={acceptedHref} className="fd-mt" data-testid="fd-mini-accepted" onClick={(event) => { event.preventDefault(); openSheet({ title: "Accepted Quotes", breakdown: simpleBreakdown("Accepted Quotes", [{ label: `Last ${range} months`, value: f ? String(f.rangeAccepted) : dash }, { label: "Quotes accepted in this range" }]), href: acceptedHref, action: "Open accepted quotes", lines: [] }); }}><span>Accepted Quotes</span><b>{f ? f.rangeAccepted : dash}</b></Link>
-            </HomeCardPeek>
-            <HomeCardPeek breakdown={simpleBreakdown("Avg Quote", [{ label: `Last ${range} months`, value: fig(f?.rangeAvg) }, { label: "Average of quotes sent, incl. VAT" }])}>
-              <Link to={quotesHref} className="fd-mt" data-testid="fd-mini-avg" onClick={(event) => { event.preventDefault(); openSheet({ title: "Avg Quote", breakdown: simpleBreakdown("Avg Quote", [{ label: `Last ${range} months`, value: fig(f?.rangeAvg) }, { label: "Average of quotes sent, incl. VAT" }]), href: quotesHref, action: "Open quotes", lines: [] }); }}><span>Avg Quote</span><b>{fig(f?.rangeAvg)}</b></Link>
-            </HomeCardPeek>
-            <HomeCardPeek breakdown={simpleBreakdown("Outstanding", [{ label: "Unpaid invoices", value: fig(outstanding) }, { label: "Balance still owing after payments and credit notes" }])}>
-              <Link to={unpaidHref} className="fd-mt" data-testid="fd-mini-outstanding" onClick={(event) => { event.preventDefault(); openSheet({ title: "Outstanding", breakdown: simpleBreakdown("Outstanding", [{ label: "Unpaid invoices", value: fig(outstanding) }, { label: "Balance still owing after payments and credit notes" }]), href: unpaidHref, action: "Open unpaid invoices", lines: owedLines.map((line) => ({ id: line.id, label: line.label, value: line.amountLabel, href: line.href })) }); }}><span>Outstanding</span><b>{fig(outstanding)}</b></Link>
-            </HomeCardPeek>
-          </div>
-        </section>
+            <div className="fd-legend" aria-hidden="true">
+              <span><i />{mode === "revenue" ? "Money received" : "Quotes accepted (value)"}</span>
+              {mode === "revenue" && goal != null && <span><i className="d" />Monthly goal</span>}
+            </div>
+            {f ? (
+              <HomeCardPeek breakdown={simpleBreakdown(mode === "revenue" ? "Revenue" : "Accepted quotes", [
+                { label: `Last ${range} months`, value: randCompact(f.curSum) },
+                ...f.keys.map((key, i) => ({ label: monthLabel(key), value: randCompact(f.cur[i] || 0) })),
+              ])}>
+                <Link to={mode === "revenue" ? paidMonthHref : acceptedHref} className="fd-chart-open" data-testid="fd-chart-open" onClick={(event) => {
+                  event.preventDefault();
+                  openSheet({
+                    title: mode === "revenue" ? "Revenue" : "Accepted quotes",
+                    breakdown: simpleBreakdown(mode === "revenue" ? "Revenue" : "Accepted quotes", [
+                      { label: `Last ${range} months`, value: randCompact(f.curSum) },
+                      ...f.keys.map((key, i) => ({ label: monthLabel(key), value: randCompact(f.cur[i] || 0) })),
+                    ]),
+                    href: mode === "revenue" ? paidMonthHref : acceptedHref,
+                    action: "Open the list",
+                    lines: monthPayments.map((row, i) => ({ id: `pay-${i}`, label: row.payment_date || "Payment", value: formatRandWhole(Number(row.amount) || 0), href: paidMonthHref })),
+                  });
+                }}>
+                  <AreaChart keys={f.keys} values={f.cur} target={mode === "revenue" ? goal : null} height={220} />
+                </Link>
+              </HomeCardPeek>
+            ) : <div className="fd-chart fd-chart-wait" style={{ height: 220 }}>{loading ? "Loading…" : "No figures"}</div>}
+          </section>
+          <section className="fd-card fd-range-stats" data-testid="fd-range-stats">
+            <div className="fd-mini four">
+              <HomeCardPeek breakdown={simpleBreakdown("Revenue", [{ label: `Last ${range} months`, value: fig(f?.rangeRevenue) }, { label: "Settled payments, incl. VAT" }])}>
+                <Link to={paidMonthHref} className="fd-mt" data-testid="fd-mini-revenue" onClick={(event) => { event.preventDefault(); openSheet({ title: "Revenue", breakdown: simpleBreakdown("Revenue", [{ label: `Last ${range} months`, value: fig(f?.rangeRevenue) }, { label: "Settled payments, incl. VAT" }]), href: paidMonthHref, action: "Open paid invoices", lines: monthPayments.map((row, i) => ({ id: `rev-${i}`, label: row.payment_date || "Payment", value: formatRandWhole(Number(row.amount) || 0), href: paidMonthHref })) }); }}><span>Revenue</span><b>{fig(f?.rangeRevenue)}</b></Link>
+              </HomeCardPeek>
+              <HomeCardPeek breakdown={simpleBreakdown("Accepted Quotes", [{ label: `Last ${range} months`, value: f ? String(f.rangeAccepted) : dash }, { label: "Quotes accepted in this range" }])}>
+                <Link to={acceptedHref} className="fd-mt" data-testid="fd-mini-accepted" onClick={(event) => { event.preventDefault(); openSheet({ title: "Accepted Quotes", breakdown: simpleBreakdown("Accepted Quotes", [{ label: `Last ${range} months`, value: f ? String(f.rangeAccepted) : dash }, { label: "Quotes accepted in this range" }]), href: acceptedHref, action: "Open accepted quotes", lines: [] }); }}><span>Accepted Quotes</span><b>{f ? f.rangeAccepted : dash}</b></Link>
+              </HomeCardPeek>
+              <HomeCardPeek breakdown={simpleBreakdown("Avg Quote", [{ label: `Last ${range} months`, value: fig(f?.rangeAvg) }, { label: "Average of quotes sent, incl. VAT" }])}>
+                <Link to={quotesHref} className="fd-mt" data-testid="fd-mini-avg" onClick={(event) => { event.preventDefault(); openSheet({ title: "Avg Quote", breakdown: simpleBreakdown("Avg Quote", [{ label: `Last ${range} months`, value: fig(f?.rangeAvg) }, { label: "Average of quotes sent, incl. VAT" }]), href: quotesHref, action: "Open quotes", lines: [] }); }}><span>Avg Quote</span><b>{fig(f?.rangeAvg)}</b></Link>
+              </HomeCardPeek>
+              <HomeCardPeek breakdown={simpleBreakdown("Outstanding", [{ label: "Unpaid invoices", value: fig(outstanding) }, { label: "Balance still owing after payments and credit notes" }])}>
+                <Link to={unpaidHref} className="fd-mt" data-testid="fd-mini-outstanding" onClick={(event) => { event.preventDefault(); openSheet({ title: "Outstanding", breakdown: simpleBreakdown("Outstanding", [{ label: "Unpaid invoices", value: fig(outstanding) }, { label: "Balance still owing after payments and credit notes" }]), href: unpaidHref, action: "Open unpaid invoices", lines: owedLines.map((line) => ({ id: line.id, label: line.label, value: line.amountLabel, href: line.href })) }); }}><span>Outstanding</span><b>{fig(outstanding)}</b></Link>
+              </HomeCardPeek>
+            </div>
+          </section>
+        </div>
 
         <section className="fd-card fd-rc" data-testid="fd-goal-card">
           <div className="fd-ct">

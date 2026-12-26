@@ -244,10 +244,15 @@ export default function RoleHomeHarness() {
   const [sp] = useSearchParams();
   const navigate = useNavigate();
   const dark = sp.get("theme") === "dark";
+  const frostedHome = sp.get("frosted") === "1";
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    return () => document.documentElement.classList.remove("dark");
-  }, [dark]);
+    document.documentElement.classList.toggle("v7-shell", frostedHome);
+    return () => {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.classList.remove("v7-shell");
+    };
+  }, [dark, frostedHome]);
   const view = sp.get("view") || "tech-home";
   const tablet = view.endsWith("tablet");
   const phone = !tablet;
@@ -397,9 +402,8 @@ export default function RoleHomeHarness() {
     const frosted = sp.get("frosted") === "1";
     const emptyJobs = sp.get("empty") === "1";
     const jobsToday = jobsTodayFromStages(home.stages, home.jobs.today);
-    body = (
-      <>
-      {frosted && <FrostedDashboard preview={{
+    const dash = frosted ? (
+      <FrostedDashboard preview={{
         payments: [{ amount: 12500, payment_date: todayInJohannesburg(), status: "paid" }],
         quotes: [
           { id: "qs", status: "sent", total: 2000, sent_at: `${todayInJohannesburg()}T08:00:00+02:00` },
@@ -412,7 +416,9 @@ export default function RoleHomeHarness() {
           { id: "d1", label: "DEMO-D1 · Demo client A", amountLabel: "R 8 000", href: "/admin/invoices?state=unpaid" },
           { id: "f", label: "DEMO-F · Demo client C", amountLabel: "R 22 000", href: "/admin/invoices?state=unpaid" },
         ],
-      }} />}
+      }} />
+    ) : null;
+    const ops = (
       <AdminHomeScreen
         hideGreeting={frosted}
         hideJobsBeingDone={frosted}
@@ -451,16 +457,23 @@ export default function RoleHomeHarness() {
         onReview={() => navigate(ADMIN_HOME_ROUTES.reviewSend)}
         onInvoice={() => navigate(ADMIN_HOME_ROUTES.reviewSend)}
       />
-      </>
     );
+    body = frosted ? (
+      <div className="fd-stage" data-testid="fd-stage" style={{ minHeight: "100vh" }}>
+        <div className="fd-canvas" data-testid="home-dashboard" style={{ position: "relative" }}>
+          {dash}
+          <div className="fd-ops">{ops}</div>
+        </div>
+      </div>
+    ) : ops;
   }
   return (
     <div style={{ minHeight: "100vh", background: "#e9e7e4" }} data-testid={`harness-${view}`}>
       <Bar title={title} tech={view.startsWith("tech")} dark={dark} />
       <div style={{ display: "flex", minHeight: "calc(100vh - 4.5rem)" }}>
         {tablet && <Side items={view.startsWith("admin") ? ADMIN_NAV : view.startsWith("tech") ? ["Today", "Schedule", "Earnings"] : SALES_NAV} />}
-        <div style={{ flex: 1, minWidth: 0, maxWidth: phone ? 430 : undefined, margin: phone ? "0 auto" : undefined }}>
-          <RoleMapFrame map={sp.get("map") === "1"}>{body}</RoleMapFrame>
+        <div style={{ flex: 1, minWidth: 0, maxWidth: phone && !frostedHome ? 430 : undefined, margin: phone && !frostedHome ? "0 auto" : undefined }}>
+          {frostedHome ? body : <RoleMapFrame map={sp.get("map") === "1"}>{body}</RoleMapFrame>}
         </div>
       </div>
     </div>
