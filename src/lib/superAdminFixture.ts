@@ -83,6 +83,21 @@ export const SUPER_ADMIN_FIXTURE: SuperAdminFixture = {
     { id: "a2", created_at: "2026-12-23T04:40:00.000Z", actor_id: "u-johan", actor_email: "johan@0800becool.co.za", action: "user_block", target_type: "user", target_id: "u-blocked", target_label: "lebo.demo@example.test", before_json: { banned: false }, after_json: { banned: true } },
     { id: "a3", created_at: "2026-12-23T04:20:00.000Z", actor_id: "u-johan", actor_email: "johan@0800becool.co.za", action: "feature_toggle", target_type: "feature_flag", target_id: "f5", target_label: "new_company_signups (global)", before_json: { enabled: true }, after_json: { enabled: false } },
   ],
+  applications: [
+    {
+      id: "app-1",
+      full_name: "Naledi Demo",
+      company_name: "Highveld Air Demo",
+      mobile: "0820000001",
+      email: "naledi.demo@example.test",
+      service_areas: "Gauteng · Johannesburg and Pretoria",
+      monthly_volume: "11-30",
+      bottleneck: "Slow quoting",
+      status: "pending",
+      created_at: "2026-12-26T08:00:00.000Z",
+      reviewed_at: null,
+    },
+  ],
   inspect: {
     "c-cape": {
       company: { id: "c-cape", name: "Cape Air Demo", status: "active", plan_code: "standard", plan_status: "grace", mandy_enabled: true, is_master: false },

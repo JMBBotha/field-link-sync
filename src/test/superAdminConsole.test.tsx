@@ -72,4 +72,14 @@ describe("Super-Admin Console UI", () => {
     expect(screen.getByTestId("admin-audit-log")).toHaveTextContent("Append-only");
     expect(screen.getByTestId("admin-audit-log")).toHaveTextContent("user_block");
   });
+
+  it("lists pending contractor applications for Johan to review", () => {
+    renderConsole({ initialTab: "applications" });
+    expect(screen.getByTestId("contractor-applications")).toHaveTextContent("Highveld Air Demo");
+    expect(screen.getByTestId("contractor-applications")).toHaveTextContent("Gauteng · Johannesburg and Pretoria");
+    expect(screen.getByTestId("contractor-applications")).toHaveTextContent("11–30");
+    expect(screen.getByTestId("contractor-applications")).toHaveTextContent("Slow quoting");
+    expect(screen.getByTestId("contractor-applications")).toHaveTextContent("pending");
+    expect(screen.getByTestId("contractor-applications")).toHaveTextContent("does not create a company or open access");
+  });
 });
