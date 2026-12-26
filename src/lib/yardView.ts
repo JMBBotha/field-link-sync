@@ -30,6 +30,7 @@ import { jhbDate } from "@/lib/drilldown";
 import { countAdminHome, fmtHomeRand, inSignedInCompany, jobWorkAt, type HomeInvoice, type HomeJob, type HomeQuote } from "@/lib/adminHomeCount";
 import { quoteHiddenByClosedLead } from "@/lib/archiveGaps";
 import { invoicedKeys, latestActivity, openLeadIsStale, quoteActivity, quoteIsInvoiced, type OpenLeadInvoice } from "@/lib/openLeads";
+import { archiveDateReached } from "@/lib/openLeadNext";
 export { canArchiveOpenLead, OPEN_LEAD_STALE_DAYS } from "@/lib/openLeads";
 import { buildDeals, type PipeJob } from "@/lib/quotePipeline";
 import { buildHomeRowDetail, homeRowSubtitle, quotePlaceTitle, usefulJobTitle, type HomeRowDetail, type HomeRowSource } from "@/lib/homeRowPlace";
@@ -97,6 +98,8 @@ export interface YardLead {
   created_at?: string | null;
   last_activity_at?: string | null;
   archived_at?: string | null;
+  open_lead_followup_at?: string | null;
+  open_lead_archive_at?: string | null;
   dismissed_at?: string | null;
   closed_at?: string | null;
   /** Display only. A lead has no house link; the address and the note are the place. */
@@ -537,6 +540,14 @@ export interface OpenLeadRow {
   /** Project and house, else the quote title, else a short site address. */
   place: string | null;
   detail: HomeRowDetail;
+  sentAt?: string | null;
+  viewedAt?: string | null;
+  sentChannel?: string | null;
+  sentMethod?: string | null;
+  followupAt?: string | null;
+  archiveAt?: string | null;
+  /** Contact person first name from the client record, when one is stored. */
+  contactFirstName?: string | null;
 }
 
 const SERVICE = "service";
@@ -577,9 +588,9 @@ export function countSales(input: {
   const companyId = input.companyId;
   const now = input.now ?? new Date();
   const intent = { ...(input.leadIntent || {}) };
-  const leads = (input.leads || []).filter((lead) => usableLead(lead, companyId) && !lead.archived_at && !lead.dismissed_at && !lead.closed_at);
+  const leads = (input.leads || []).filter((lead) => usableLead(lead, companyId) && !lead.archived_at && !lead.dismissed_at && !lead.closed_at && !archiveDateReached(lead.open_lead_archive_at, now));
   for (const lead of leads) if (lead.primary_intent) intent[lead.id] = lead.primary_intent;
-  const quotes = (input.quotes || []).filter((quote) => inSignedInCompany(quote.company_id, companyId) && !quote.archived_at && String(quote.status || "").toLowerCase() !== "superseded");
+  const quotes = (input.quotes || []).filter((quote) => inSignedInCompany(quote.company_id, companyId) && !quote.archived_at && String(quote.status || "").toLowerCase() !== "superseded" && !archiveDateReached(quote.open_lead_archive_at, now));
   const salesQuotes = quotes.filter((quote) => !quote.lead_id || intent[quote.lead_id] !== SERVICE);
   const jobs = (input.quoteJobs || []).filter((job) => !job.company_id || inSignedInCompany(job.company_id, companyId));
   const invoiced = invoicedKeys(input.leadInvoices, jobs);
@@ -643,6 +654,8 @@ export function countSales(input: {
         stale: openLeadIsStale(lastActivityAt, now, input.warnAfterDays),
         place: info.place,
         detail: info.detail,
+        followupAt: lead.open_lead_followup_at || null,
+        archiveAt: lead.open_lead_archive_at || null,
       };
     });
   const stageRank: Record<OpenLeadStage, number> = { "New lead": 0, Quoting: 1, "Waiting on customer": 2, Accepted: 3 };
@@ -685,6 +698,12 @@ export function countSales(input: {
         stale: openLeadIsStale(lastActivityAt, now, input.warnAfterDays),
         place: info.place,
         detail: info.detail,
+        sentAt: deal.quote.sent_at || null,
+        viewedAt: deal.quote.viewed_at || null,
+        sentChannel: deal.quote.sent_channel || null,
+        sentMethod: deal.quote.sent_method || null,
+        followupAt: deal.quote.open_lead_followup_at || null,
+        archiveAt: deal.quote.open_lead_archive_at || null,
       };
     });
   const openLeadRows = [...freshRows, ...dealRows];

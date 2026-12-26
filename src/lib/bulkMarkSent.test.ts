@@ -40,6 +40,10 @@ describe("bulk mark sent selection", () => {
       body: "This doesn't email the client. 1 already sent, accepted, or paid was skipped.",
     });
     expect(markSentDialogCopy(1, 0, 0).body).toBe("This doesn't email the client.");
+    expect(markSentDialogCopy(0, 24, 0)).toEqual({
+      title: "Nothing to mark as sent",
+      body: "None of the selected quotes are drafts. They are already sent, accepted, or paid.",
+    });
     expect(bulkMarkSentResultCopy(2, 1, 0, 0)).toMatchObject({
       title: "2 quotes marked as sent",
       ok: true,

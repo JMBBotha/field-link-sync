@@ -83,6 +83,8 @@ describe("Open leads card", () => {
     expect(screen.getByTestId("bulk-mark-dialog")).toHaveTextContent("1 already sent, accepted, or paid was skipped.");
     fireEvent.click(screen.getByTestId("bulk-mark-confirm"));
     expect(onBulkMarkSent).toHaveBeenCalledWith([expect.objectContaining({ id: "a" })], "email", { already: 1, other: 0 });
+    expect(await screen.findByTestId("open-lead-next-step")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
     fireEvent.click(screen.getAllByTestId("open-lead-tick")[0]);
     fireEvent.click(screen.getByTestId("bulk-send"));
     expect(screen.getByTestId("bulk-send-review")).toBeInTheDocument();
@@ -90,6 +92,66 @@ describe("Open leads card", () => {
     expect(confirmBulkSend).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId("bulk-clear"));
     expect(screen.queryByTestId("open-lead-bulk")).not.toBeInTheDocument();
+  });
+
+  it("does not ask to mark 0 quotes when every selected quote is already sent", () => {
+    renderCard({ canArchive: () => true }, [
+      row({ id: "s1", customer: "Sent client", docStatus: "sent", stage: "Waiting on customer", sentAt: "2026-12-12T08:00:00Z", sentChannel: "email" }),
+      row({ id: "s2", customer: "Mailed client", docStatus: "sent", stage: "Waiting on customer", sentAt: "2026-12-11T08:00:00Z", sentChannel: "whatsapp" }),
+    ]);
+    fireEvent.click(screen.getByLabelText("Select all visible"));
+    fireEvent.click(screen.getByTestId("bulk-mark-sent"));
+    const dialog = screen.getByTestId("bulk-mark-dialog");
+    expect(dialog).toHaveTextContent("Nothing to mark as sent");
+    expect(dialog).toHaveTextContent("None of the selected quotes are drafts. They are already sent, accepted, or paid.");
+    expect(dialog).not.toHaveTextContent("Mark 0");
+    expect(screen.queryByTestId("bulk-mark-confirm")).not.toBeInTheDocument();
+  });
+
+  it("shows a green mailed mark, a follow-up due label, and the next-step choices", () => {
+    const onPlan = vi.fn();
+    renderCard({ canArchive: () => true, onPlan, previewNext: true, initialSelected: ["s1"] }, [
+      row({ id: "d1", customer: "Draft client", docStatus: "draft" }),
+      row({
+        id: "s1",
+        customer: "Mailed client",
+        docStatus: "sent",
+        stage: "Waiting on customer",
+        sentAt: "2026-12-12T08:00:00Z",
+        sentChannel: "email",
+        followupAt: "2026-12-01T08:00:00Z",
+      }),
+    ]);
+    expandClients();
+    expect(screen.getByText("Needs to be sent")).toBeInTheDocument();
+    expect(screen.getByText("Mailed")).toBeInTheDocument();
+    expect(screen.getByTestId("open-lead-sent-ago")).toHaveTextContent(/Sent /);
+    expect(screen.queryByTestId("open-lead-sent-date")).not.toBeInTheDocument();
+    expect(screen.getByText("Follow-up due")).toBeInTheDocument();
+    expect(screen.getAllByTestId("open-lead-next").length).toBeGreaterThan(0);
+    expect(screen.getByTestId("open-lead-next-step")).toHaveTextContent("Follow up in 1 week");
+    expect(screen.getByTestId("open-lead-next-step")).toHaveTextContent("Follow up in 3 weeks");
+    expect(screen.getByTestId("open-lead-next-step")).toHaveTextContent("Follow up in 6 weeks");
+    expect(screen.getByTestId("open-lead-next-step")).toHaveTextContent("Archive in 3 weeks");
+    expect(screen.getByTestId("open-lead-next-step")).toHaveTextContent("Archive in 6 weeks");
+    fireEvent.click(screen.getByTestId("open-lead-followup-3w"));
+    expect(onPlan).toHaveBeenCalledWith([expect.objectContaining({ id: "s1" })], expect.objectContaining({ kind: "followup" }));
+  });
+
+  it("asks for a custom follow-up date as day/month/year", () => {
+    const onPlan = vi.fn();
+    renderCard({ canArchive: () => true, onPlan, previewNext: true, initialSelected: ["s1"] }, [
+      row({ id: "s1", customer: "Mailed client", docStatus: "sent", stage: "Waiting on customer", sentChannel: "email" }),
+    ]);
+    const field = screen.getByTestId("open-lead-followup-custom");
+    expect(field).toHaveAttribute("placeholder", "25/01/2027");
+    expect(field).not.toHaveAttribute("type", "date");
+    fireEvent.change(field, { target: { value: "01/25/2027" } });
+    expect(screen.getByTestId("open-lead-followup-custom-save")).toBeDisabled();
+    fireEvent.change(field, { target: { value: "25/01/2027" } });
+    expect(screen.getByTestId("open-lead-followup-custom-preview")).toHaveTextContent("Follow up 25 Jan 2027");
+    fireEvent.click(screen.getByTestId("open-lead-followup-custom-save"));
+    expect(onPlan).toHaveBeenCalledWith([expect.objectContaining({ id: "s1" })], { kind: "followup", at: new Date("2027-01-25T08:00:00+02:00").toISOString() });
   });
 
   it("shows the house under the client and opens details on touch without dropping the link", () => {

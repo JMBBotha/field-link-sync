@@ -10,8 +10,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { BulkMarkSentDialog } from "@/components/documents/BulkMarkSentDialog";
 import { bulkSendLine, leadToMarkTarget, markSentSplit, sendableLines, type BulkSendLine } from "@/lib/openLeadBulk";
 import { splitMarkSent } from "@/lib/bulkMarkSent";
+import { openLeadMarks } from "@/lib/openLeadNext";
 import { reasonOk } from "@/lib/quoteDeleteArchive";
 import { OPEN_LEAD_STALE_DAYS, type OpenLeadRow } from "@/lib/yardView";
+import { OpenLeadNextStep, type OpenLeadPlanChoice } from "./OpenLeadNextStep";
 import { groupOpenLeadsByClient } from "@/lib/openLeadGroups";
 import { SENT_CHANNELS } from "@/components/documents/MarkSentManually";
 import "./openLeadsGrouped.css";
@@ -26,6 +28,10 @@ export type OpenLeadActions = {
   onArchiveStale?: (rows: OpenLeadRow[]) => void;
   onBulkMarkSent?: (drafts: OpenLeadRow[], channel: string, skipped: { already: number; other: number }) => Promise<void> | void;
   onBulkArchive?: (rows: OpenLeadRow[], reason: string) => Promise<void> | void;
+  onPlan?: (rows: OpenLeadRow[], choice: OpenLeadPlanChoice) => Promise<void> | void;
+  onFollowUpSend?: (row: OpenLeadRow, draft: { subject: string; body: string; to: string }) => Promise<{ ok: boolean; detail: string }>;
+  onFollowUpEmail?: (row: OpenLeadRow) => Promise<string | null>;
+  onFollowUpContact?: (row: OpenLeadRow) => Promise<string | null>;
   prepareBulkSend?: (rows: OpenLeadRow[]) => Promise<BulkSendLine[]>;
   confirmBulkSend?: (lines: BulkSendLine[]) => Promise<{ customer: string; ok: boolean; detail: string }[]>;
   /** Harness: keep this row's menu open for a screenshot. */
@@ -36,6 +42,8 @@ export type OpenLeadActions = {
   previewReview?: BulkSendLine[];
   /** Harness: open the mark-sent question. Nothing is marked. */
   previewMark?: boolean;
+  /** Harness: open the next-step choices. Nothing is saved. */
+  previewNext?: boolean;
   /** Harness: keep this row's detail card open for a screenshot. */
   forcePeekId?: string | null;
 };
@@ -71,6 +79,12 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
   /** "Mark as sent" channel choice: one draft row id, or "group:<client key>" for all drafts of a client. */
   const [markChoice, setMarkChoice] = useState<string | null>(null);
   const [marking, setMarking] = useState(false);
+  const [nextRows, setNextRows] = useState<OpenLeadRow[] | null>(() => {
+    if (!actions?.previewNext) return null;
+    const picked = rows.filter((row) => (actions.initialSelected || []).includes(row.id));
+    return (picked.length ? picked : rows).slice(0, 1);
+  });
+  const [planning, setPlanning] = useState(false);
   useEffect(() => { if (actions?.initialSelected) setPicked(actions.initialSelected); }, [actions?.initialSelected?.join("|")]);
   const allow = (row: OpenLeadRow) => (actions?.canArchive ? actions.canArchive(row) : true);
   const stale = rows.filter((row) => row.stale && allow(row));
@@ -82,8 +96,15 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
   const toggle = (id: string) => setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
   const clearPick = () => setPicked([]);
   const runMark = async () => {
+    if (sentSplit.mark.length === 0) return;
+    const drafts = split.drafts;
     setBusy(true);
-    try { await actions?.onBulkMarkSent?.(split.drafts, channel, { already: sentSplit.already, other: sentSplit.other }); setMarkOpen(false); clearPick(); }
+    try {
+      await actions?.onBulkMarkSent?.(drafts, channel, { already: sentSplit.already, other: sentSplit.other });
+      setMarkOpen(false);
+      clearPick();
+      if (drafts.length) setNextRows(drafts);
+    }
     finally { setBusy(false); }
   };
   const runArchive = async () => {
@@ -125,9 +146,25 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
     try {
       if (actions?.onBulkMarkSent) await actions.onBulkMarkSent(drafts, ch, { already: 0, other: 0 });
       else if (drafts.length === 1) actions?.onMarkSent?.(drafts[0]);
+      if (drafts.length) setNextRows(drafts);
     } finally {
       setMarking(false);
       setMarkChoice(null);
+    }
+  };
+  const savePlan = async (choice: OpenLeadPlanChoice) => {
+    if (!nextRows?.length) return;
+    setPlanning(true);
+    try {
+      if (choice.kind === "archiveNow") {
+        if (nextRows.length === 1) actions?.onArchive?.(nextRows[0]);
+        else await actions?.onBulkArchive?.(nextRows.filter(allow), "Archived from Open leads");
+      } else {
+        await actions?.onPlan?.(nextRows, choice);
+      }
+      setNextRows(null);
+    } finally {
+      setPlanning(false);
     }
   };
   const channelChoice = (id: string, drafts: OpenLeadRow[]) => (
@@ -221,15 +258,20 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
                             {row.place && row.kind !== "lead" && title !== row.place && <div className="rh-sub" data-testid="open-lead-place">{row.place}</div>}
                           </HomeRowPeek>
                           <div className="rh-muted">{row.stage}{row.typeLabel ? ` · ${row.typeLabel}` : ""}{row.amountLabel ? ` · ${row.amountLabel}` : ""}</div>
+                          <div className="ol-marks" data-testid="open-lead-marks">
+                            {openLeadMarks(row).map((mark) => (
+                              <span key={`${mark.label}-${mark.ago || ""}`} className={`ol-mark ol-mark-${mark.tone}`} data-testid="open-lead-status">
+                                <span className="ol-mark-main">
+                                  {mark.tone === "sent" && <span className="ol-mark-tick" aria-hidden="true">✓</span>}
+                                  {mark.label}
+                                </span>
+                                {mark.ago && <span className="ol-mark-ago" data-testid="open-lead-sent-ago">{mark.ago}</span>}
+                              </span>
+                            ))}
+                          </div>
                           {row.stale && <div className="rh-old" data-testid="open-lead-old">Old — archive?</div>}
                         </Link>
                         <div className="open-lead-tools ol-tools" onClick={stop} onKeyDown={stop}>
-                          {mark && markChoice !== row.id && (
-                            <button type="button" className="ol-mark-btn" data-testid="open-lead-mark-sent" onClick={() => setMarkChoice(row.id)}>Mark as sent</button>
-                          )}
-                          {!mark && row.kind === "quote" && (
-                            <span className="ol-status" data-testid="open-lead-sent-badge">{row.stage === "Accepted" ? "Accepted" : "Sent"}</span>
-                          )}
                           <DropdownMenu modal={false} open={actions?.forceMenuId === row.id ? true : undefined}>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Actions for ${row.customer}${row.quoteRef ? ` ${row.quoteRef}` : ""}`} data-testid="open-lead-menu">
@@ -239,12 +281,19 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
                             <DropdownMenuContent align="end" data-testid="open-lead-menu-list">
                               {send && <DropdownMenuItem data-testid="open-lead-menu-send" onSelect={() => actions?.onSend?.(row)}>Send</DropdownMenuItem>}
                               {mark && <DropdownMenuItem data-testid="open-lead-menu-mark-sent" onSelect={() => setMarkChoice(row.id)}>Mark as sent</DropdownMenuItem>}
+                              <DropdownMenuItem data-testid="open-lead-menu-next" onSelect={() => setNextRows([row])}>Next step</DropdownMenuItem>
                               {archive && <DropdownMenuItem data-testid="open-lead-menu-archive" onSelect={() => actions?.onArchive?.(row)}>Archive</DropdownMenuItem>}
                               {(send || mark || archive) && <DropdownMenuSeparator />}
                               <DropdownMenuItem data-testid="open-lead-menu-open" onSelect={() => navigate(row.href)}>Open</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
+                      </div>
+                      <div className="ol-row-actions" onClick={stop} onKeyDown={stop}>
+                        {mark && markChoice !== row.id && (
+                          <button type="button" className="ol-mark-btn" data-testid="open-lead-mark-sent" onClick={() => setMarkChoice(row.id)}>Mark as sent</button>
+                        )}
+                        <button type="button" className="ol-next-row" data-testid="open-lead-next" onClick={() => setNextRows([row])}>Next step</button>
                       </div>
                       {mark && markChoice === row.id && channelChoice(row.id, [row])}
                     </div>
@@ -265,6 +314,14 @@ export function OpenLeadsCard({ rows, actions, warnDays = OPEN_LEAD_STALE_DAYS }
         onChannel={setChannel}
         busy={busy}
         onConfirm={() => void runMark()}
+      />
+      <OpenLeadNextStep
+        open={!!nextRows?.length}
+        rows={nextRows || []}
+        canArchive={!!nextRows?.length && nextRows.every(allow)}
+        busy={planning}
+        onClose={() => setNextRows(null)}
+        onChoose={(choice) => void savePlan(choice)}
       />
       <Dialog open={archiveOpen} onOpenChange={(next) => { if (!busy) setArchiveOpen(next); }}>
         <DialogContent className="sm:max-w-md" data-testid="bulk-archive-dialog">

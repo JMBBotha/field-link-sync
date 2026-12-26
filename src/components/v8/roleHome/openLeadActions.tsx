@@ -21,6 +21,7 @@ import { assertQuoteUnitImages } from "@/lib/findProductImage";
 import { publicQuoteUrl } from "@/lib/publicAppUrl";
 import { clearLocalSendLock, readSendReply, setLocalSendLock, type SendReply } from "@/lib/quoteEmailSend";
 import type { OpenLeadRow } from "@/lib/yardView";
+import type { OpenLeadPlanChoice } from "./OpenLeadNextStep";
 import type { OpenLeadActions } from "./OpenLeadsCard";
 
 const rpc = (fn: string, args: Record<string, unknown>) => (supabase.rpc as any)(fn, args);
@@ -138,6 +139,50 @@ export function useOpenLeadActions(): { actions: OpenLeadActions; dialogs: React
         title: copy.title,
         description: failed.length ? `${copy.description} ${failed.join(", ")}` : copy.description,
         variant: copy.ok ? "default" : "destructive",
+      });
+    },
+    onFollowUpEmail: async (row) => {
+      if (!row.customerId) return null;
+      const { data } = await supabase.from("customers").select("email").eq("id", row.customerId).maybeSingle();
+      return (data as { email?: string | null } | null)?.email || null;
+    },
+    onFollowUpContact: async (row) => {
+      if (row.contactFirstName) return row.contactFirstName;
+      if (!row.customerId) return null;
+      const { data } = await supabase.from("customers").select("first_name").eq("id", row.customerId).maybeSingle();
+      const first = String((data as { first_name?: string | null } | null)?.first_name || "").trim();
+      return first || null;
+    },
+    onFollowUpSend: async (row, draft) => {
+      if (!row.quoteId) return { ok: false, detail: "This lead has no quote to follow up by email" };
+      const { data, error } = await supabase.functions.invoke("send-open-lead-followup", {
+        body: { reviewed: true, quoteId: row.quoteId, to: draft.to, subject: draft.subject, body: draft.body },
+      });
+      if (error || !(data as { success?: boolean } | null)?.success) {
+        return { ok: false, detail: error?.message || (data as { error?: string } | null)?.error || "Could not send" };
+      }
+      await rpc("set_open_lead_plan", { p_kind: "quote", p_id: row.quoteId, p_clear_followup: true });
+      refresh();
+      return { ok: true, detail: `Sent to ${draft.to}` };
+    },
+    onPlan: async (list, choice: OpenLeadPlanChoice) => {
+      if (choice.kind === "archiveNow") return;
+      const failed: string[] = [];
+      for (const row of list) {
+        const kind = row.kind === "quote" && row.quoteId ? "quote" : row.kind === "lead" && row.leadId ? "lead" : null;
+        const id = kind === "quote" ? row.quoteId : row.leadId;
+        if (!kind || !id) { failed.push(row.customer); continue; }
+        const args = choice.kind === "followup"
+          ? { p_kind: kind, p_id: id, p_followup_at: choice.at, p_archive_at: null, p_clear_followup: false, p_clear_archive: false }
+          : { p_kind: kind, p_id: id, p_followup_at: null, p_archive_at: choice.at, p_clear_followup: false, p_clear_archive: false };
+        const { error } = await rpc("set_open_lead_plan", args);
+        if (error) failed.push(`${row.quoteRef || row.customer}: ${/set_open_lead_plan|schema cache|could not find/i.test(error.message || "") ? "Follow-up dates need the Open leads next-steps migration. It is written and has not been applied." : error.message}`);
+      }
+      refresh();
+      toast({
+        title: failed.length ? "Could not save every next step" : choice.kind === "followup" ? "Follow-up saved" : "Archive scheduled",
+        description: failed.length ? failed.join(", ") : choice.kind === "followup" ? "It stays on Open leads and comes back as Follow-up due on that day." : "It stays on Open leads until that day, then moves to Archived. Nothing is deleted.",
+        variant: failed.length ? "destructive" : "default",
       });
     },
     onBulkArchive: async (list, why) => {

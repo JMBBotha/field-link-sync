@@ -29,6 +29,7 @@ export function BulkMarkSentDialog({
   testId?: string;
 }) {
   const copy = markSentDialogCopy(markCount, already, other);
+  const nothing = markCount <= 0;
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!busy) onOpenChange(next); }}>
       <DialogContent className="sm:max-w-md" data-testid={testId}>
@@ -36,20 +37,24 @@ export function BulkMarkSentDialog({
           <DialogTitle>{copy.title}</DialogTitle>
           <DialogDescription>{copy.body}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-2">
-          <div className="text-sm font-medium">How was it sent?</div>
-          <div className="flex flex-wrap gap-2">
-            {SENT_CHANNELS.map((item) => (
-              <Button key={item.k} type="button" size="sm" className="min-h-11" variant={channel === item.k ? "default" : "outline"} onClick={() => onChannel(item.k)}>{item.label}</Button>
-            ))}
+        {!nothing && (
+          <div className="space-y-2">
+            <div className="text-sm font-medium">How was it sent?</div>
+            <div className="flex flex-wrap gap-2">
+              {SENT_CHANNELS.map((item) => (
+                <Button key={item.k} type="button" size="sm" className="min-h-11" variant={channel === item.k ? "default" : "outline"} onClick={() => onChannel(item.k)}>{item.label}</Button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
         <DialogFooter className="gap-2">
-          <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="button" className="min-h-11 bg-[#C2410C] text-white hover:bg-[#9a3412]" disabled={markCount === 0 || busy} data-testid="bulk-mark-confirm" onClick={onConfirm}>
-            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Mark {markCount} sent
-          </Button>
+          <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => onOpenChange(false)}>{nothing ? "Close" : "Cancel"}</Button>
+          {!nothing && (
+            <Button type="button" className="min-h-11 bg-[#C2410C] text-white hover:bg-[#9a3412]" disabled={busy} data-testid="bulk-mark-confirm" onClick={onConfirm}>
+              {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Mark {markCount} sent
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
