@@ -18,7 +18,13 @@ export function salesHomeFor(pathname: string, search = ""): string {
 export default function SalesRepFieldRedirect({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
   const { isSalesRep, loading } = useSalesRep();
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="h-10 w-10 rounded-full bg-primary/40 animate-pulse" />
+      </div>
+    );
+  }
   if (isSalesRep) return <Navigate to={salesHomeFor(pathname, search)} replace />;
   return <>{children}</>;
 }

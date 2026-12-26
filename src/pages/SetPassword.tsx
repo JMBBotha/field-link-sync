@@ -6,6 +6,7 @@ import { Lock } from "lucide-react";
 import FlAuthFrame, { PwBars } from "@/components/auth/FlAuthFrame";
 import { useToast } from "@/hooks/use-toast";
 import { resolvePostLoginPath } from "@/lib/postLoginRedirect";
+import { withTimeout } from "@/lib/withTimeout";
 
 /** Landing page for invite magic links and "Forgot password?" emails. */
 export default function SetPassword() {
@@ -17,9 +18,22 @@ export default function SetPassword() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password: pw });
+    try {
+      const { error } = await withTimeout(
+        supabase.auth.updateUser({ password: pw }),
+        12000,
+        "Saving your password is taking too long. Check your connection and try again.",
+      );
+      if (error) {
+        setBusy(false);
+        return toast({ title: "Couldn't set password", description: error.message, variant: "destructive" });
+      }
+    } catch (e: unknown) {
+      setBusy(false);
+      const message = e instanceof Error ? e.message : "Could not save your password.";
+      return toast({ title: "Couldn't set password", description: message, variant: "destructive" });
+    }
     setBusy(false);
-    if (error) return toast({ title: "Couldn't set password", description: error.message, variant: "destructive" });
     toast({ title: "Password set" });
     navigate((await resolvePostLoginPath(session!.user.id)).path, { replace: true });
   };

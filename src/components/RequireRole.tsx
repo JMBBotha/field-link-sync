@@ -31,7 +31,7 @@ const RequireRole = ({ allowedRoles, redirectTo, redirectOnDeny, denySalesRep, c
   const location = useLocation();
   const { toast } = useToast();
   const { session, loading: authLoading } = useAuth();
-  const { roles, loading: roleLoading } = useRole();
+  const { roles, loading: roleLoading, error: roleError, reload: reloadRole } = useRole();
 
   const salesRep = useSalesRep();
 
@@ -41,7 +41,7 @@ const RequireRole = ({ allowedRoles, redirectTo, redirectOnDeny, denySalesRep, c
 
   useEffect(() => {
     // Only fire redirect logic after both auth and role loading are settled.
-    if (loading) return;
+    if (loading || roleError) return;
 
     if (!session) {
       const isFieldContext =
@@ -57,10 +57,31 @@ const RequireRole = ({ allowedRoles, redirectTo, redirectOnDeny, denySalesRep, c
         variant: "destructive",
       });
     }
-  }, [loading, session, hasAccess, redirectOnDeny, navigate, toast]);
+  }, [loading, roleError, session, hasAccess, redirectOnDeny, navigate, toast]);
 
-  // Prevent UI flash before auth/role resolution
-  if (loading) return null;
+  // Show a spinner while auth/role resolve. A blank screen looks like sign-in hung.
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="h-10 w-10 rounded-full bg-primary/40 animate-pulse" />
+      </div>
+    );
+  }
+
+  if (session && roleError) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background p-4">
+        <div className="max-w-sm w-full space-y-4 text-center">
+          <p className="font-semibold text-foreground">Couldn't check your access</p>
+          <p className="text-sm text-muted-foreground">The role lookup failed. Try again, or sign out and sign back in.</p>
+          <div className="flex gap-2 justify-center">
+            <Button onClick={() => reloadRole()}>Retry</Button>
+            <Button variant="outline" onClick={() => navigate("/login", { replace: true })}>Back to sign in</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!session) {
     return (

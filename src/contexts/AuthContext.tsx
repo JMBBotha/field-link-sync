@@ -50,11 +50,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!isMounted) return;
         if (_event === "PASSWORD_RECOVERY" && window.location.pathname !== "/set-password") window.location.replace("/set-password");
         if (!session && _event !== "SIGNED_OUT" && _event !== "INITIAL_SESSION") {
-          // No session without an explicit sign-out (e.g. mid token refresh): check again, don't log out
-          void restoreStartupSession(() => supabase.auth.getSession()).then((result) => {
+          // No session without an explicit sign-out (e.g. mid token refresh): check again, don't log out.
+          // Defer getSession: calling it inside this callback can deadlock token refresh.
+          window.setTimeout(() => {
             if (!stillMounted()) return;
-            applySession(result.session);
-          });
+            void restoreStartupSession(() => supabase.auth.getSession()).then((result) => {
+              if (!stillMounted()) return;
+              applySession(result.session);
+            });
+          }, 0);
           return;
         }
         setSession(session);
