@@ -60,7 +60,7 @@ describe("v8 Simple navigation", () => {
   });
   it("Live map stays reachable for admin from More, and sales never see it", () => {
     const adminMore = v8More("admin").flatMap((x) => x.links);
-    expect(adminMore.some((l) => l.path === "/admin/map")).toBe(true);
+    expect(adminMore.some((l) => l.path === "/admin/map" && l.label === "Live map" && l.icon === "pin")).toBe(true);
     expect(v8Primary("sales").some((l) => l.path === "/admin/map")).toBe(false);
     expect(v8More("sales").flatMap((x) => x.links).some((l) => l.path === "/admin/map")).toBe(false);
     expect(v8Primary("admin").some((l) => l.path === "/admin/map")).toBe(false);

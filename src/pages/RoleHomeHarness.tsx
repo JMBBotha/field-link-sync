@@ -1,5 +1,5 @@
 /** Dev-only shots of the approved role homes. Numbers here are harness rows, not Massair CT. */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { countAdminHome, type HomeInvoice, type HomePayment } from "@/lib/adminHomeCount";
 import { ADMIN_HOME_ROUTES, cashProjectionSlices } from "@/lib/roleHome";
@@ -15,6 +15,7 @@ import { todayInJohannesburg } from "@/lib/todaysJobs";
 import { ExpectedFinalPaymentField } from "@/components/invoicing/ExpectedFinalPaymentField";
 import { MaterialsDesk } from "@/components/stock/MaterialsDesk";
 import NewAdminHeader from "@/components/admin/NewAdminHeader";
+import { Map as MapIcon } from "lucide-react";
 import CompanyLogo from "@/components/shared/CompanyLogo";
 import { V8_HEADER_LOGO_CLASS, V8_HEADER_ROW_CLASS } from "@/components/shared/v8HeaderLogo";
 
@@ -202,9 +203,9 @@ const leadsYard = buildYardHome({
 });
 
 const SALES_NAV = ["Home", "Pipeline", "Quotes", "Schedule", "Clients"];
-const ADMIN_NAV = ["Home", "Jobs", "Invoices", "Stock", "Schedule"];
+const ADMIN_NAV = ["Home", "Jobs", "Invoices", "Stock", "Schedule", "Live map"];
 
-function Bar({ title, tech, dark }: { title: string; tech: boolean; dark: boolean }) {
+function Bar({ title, tech, dark, onMenu }: { title: string; tech: boolean; dark: boolean; onMenu?: () => void }) {
   const note = <p style={{ margin: 0, padding: "4px 12px", background: "#0F1B2A", color: "#fff", fontSize: 11, fontWeight: 600 }}>Demo - harness, not live Massair CT totals</p>;
   if (tech) {
     return (
@@ -220,7 +221,7 @@ function Bar({ title, tech, dark }: { title: string; tech: boolean; dark: boolea
   }
   return (
     <div>
-      <NewAdminHeader pageTitle={title} onMenu={() => undefined} onSearch={() => undefined} onCreateLead={() => undefined} resolvedTheme={dark ? "dark" : "light"} toggleTheme={() => undefined} />
+      <NewAdminHeader pageTitle={title} onMenu={onMenu || (() => undefined)} onSearch={() => undefined} onCreateLead={() => undefined} resolvedTheme={dark ? "dark" : "light"} toggleTheme={() => undefined} />
       {note}
     </div>
   );
@@ -233,7 +234,9 @@ function Side({ items }: { items: string[] }) {
       <div className="v8-mark-sync">SYNC</div>
       <nav aria-label="Main">
         {items.map((label, i) => (
-          <div key={label} className={i === 0 ? "v8-side-item is-active" : "v8-side-item"} aria-current={i === 0 ? "page" : undefined}>{label}</div>
+          <div key={label} className={i === 0 ? "v8-side-item is-active" : "v8-side-item"} aria-current={i === 0 ? "page" : undefined} data-testid={label === "Live map" ? "v8-live-map" : undefined}>
+            {label === "Live map" ? <MapIcon className="h-4 w-4" aria-hidden="true" /> : null}{label}
+          </div>
         ))}
       </nav>
     </aside>
@@ -244,10 +247,16 @@ export default function RoleHomeHarness() {
   const [sp] = useSearchParams();
   const navigate = useNavigate();
   const dark = sp.get("theme") === "dark";
+  const frostedHome = sp.get("frosted") === "1";
+  const [menuOpen, setMenuOpen] = useState(sp.get("menu") === "1");
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    return () => document.documentElement.classList.remove("dark");
-  }, [dark]);
+    document.documentElement.classList.toggle("v7-shell", frostedHome);
+    return () => {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.classList.remove("v7-shell");
+    };
+  }, [dark, frostedHome]);
   const view = sp.get("view") || "tech-home";
   const tablet = view.endsWith("tablet");
   const phone = !tablet;
@@ -397,9 +406,8 @@ export default function RoleHomeHarness() {
     const frosted = sp.get("frosted") === "1";
     const emptyJobs = sp.get("empty") === "1";
     const jobsToday = jobsTodayFromStages(home.stages, home.jobs.today);
-    body = (
-      <>
-      {frosted && <FrostedDashboard preview={{
+    const dash = frosted ? (
+      <FrostedDashboard showMapLink preview={{
         payments: [{ amount: 12500, payment_date: todayInJohannesburg(), status: "paid" }],
         quotes: [
           { id: "qs", status: "sent", total: 2000, sent_at: `${todayInJohannesburg()}T08:00:00+02:00` },
@@ -412,7 +420,9 @@ export default function RoleHomeHarness() {
           { id: "d1", label: "DEMO-D1 · Demo client A", amountLabel: "R 8 000", href: "/admin/invoices?state=unpaid" },
           { id: "f", label: "DEMO-F · Demo client C", amountLabel: "R 22 000", href: "/admin/invoices?state=unpaid" },
         ],
-      }} />}
+      }} />
+    ) : null;
+    const ops = (
       <AdminHomeScreen
         hideGreeting={frosted}
         hideJobsBeingDone={frosted}
@@ -451,16 +461,37 @@ export default function RoleHomeHarness() {
         onReview={() => navigate(ADMIN_HOME_ROUTES.reviewSend)}
         onInvoice={() => navigate(ADMIN_HOME_ROUTES.reviewSend)}
       />
-      </>
     );
+    body = frosted ? (
+      <div className="fd-stage" data-testid="fd-stage" style={{ minHeight: "100vh" }}>
+        <div className="fd-canvas" data-testid="home-dashboard" style={{ position: "relative" }}>
+          {dash}
+          <div className="fd-ops">{ops}</div>
+        </div>
+      </div>
+    ) : ops;
   }
   return (
     <div style={{ minHeight: "100vh", background: "#e9e7e4" }} data-testid={`harness-${view}`}>
-      <Bar title={title} tech={view.startsWith("tech")} dark={dark} />
+      <Bar title={title} tech={view.startsWith("tech")} dark={dark} onMenu={() => setMenuOpen(true)} />
+      {menuOpen && (
+        <div data-testid="harness-menu" style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(8,16,28,.45)" }} onClick={() => setMenuOpen(false)}>
+          <aside className="v8-richer-halo v8-drawer" data-testid="harness-drawer" aria-label="Side menu" onClick={(e) => e.stopPropagation()} style={{ position: "absolute", top: 0, left: 0, bottom: 0, width: 280, padding: 16, color: "#fff" }}>
+            <div className="v8-mark">Field Lynk</div>
+            <nav aria-label="Main" style={{ display: "grid", gap: 6, marginTop: 16 }}>
+              {(view.startsWith("admin") || frostedHome ? ADMIN_NAV : view.startsWith("tech") ? ["Today", "Schedule", "Earnings"] : SALES_NAV).map((label) => (
+                <div key={label} className={label === "Home" ? "v8-nav is-active" : "v8-nav"} data-testid={label === "Live map" ? "v8-live-map" : undefined} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40 }}>
+                  {label === "Live map" ? <MapIcon className="h-4 w-4" aria-hidden="true" /> : null}{label}
+                </div>
+              ))}
+            </nav>
+          </aside>
+        </div>
+      )}
       <div style={{ display: "flex", minHeight: "calc(100vh - 4.5rem)" }}>
-        {tablet && <Side items={view.startsWith("admin") ? ADMIN_NAV : view.startsWith("tech") ? ["Today", "Schedule", "Earnings"] : SALES_NAV} />}
-        <div style={{ flex: 1, minWidth: 0, maxWidth: phone ? 430 : undefined, margin: phone ? "0 auto" : undefined }}>
-          <RoleMapFrame map={sp.get("map") === "1"}>{body}</RoleMapFrame>
+        {tablet && <Side items={view.startsWith("admin") || frostedHome ? ADMIN_NAV : view.startsWith("tech") ? ["Today", "Schedule", "Earnings"] : SALES_NAV} />}
+        <div style={{ flex: 1, minWidth: 0, maxWidth: phone && !frostedHome ? 430 : undefined, margin: phone && !frostedHome ? "0 auto" : undefined }}>
+          {frostedHome ? body : <RoleMapFrame map={sp.get("map") === "1"}>{body}</RoleMapFrame>}
         </div>
       </div>
     </div>

@@ -131,7 +131,9 @@
 :root.v7-shell.dark .fd-greet { color: #FFFFFF; }
 :root.v7-shell.dark .fd-greet-name { background: linear-gradient(90deg, #4FB4F7 0%, #4F9EF3 50%, #4F86F0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 :root.v7-shell.dark .fd-gsub { color: #D3DEEB; }
+:root.v7-shell.dark .fd-attention:hover, :root.v7-shell.dark .fd-attention:focus-visible { color: #8FCBFB; }
 :root.v7-shell.dark .fd-pill.light { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.26); color: #F2F6FB; box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+:root.v7-shell.dark .fd-goal-edit { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.26); color: #F2F6FB; box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
 :root.v7-shell.dark .fd-pill.light:hover { background: rgba(255,255,255,.14); }
 /* + New Quote: white pill with dark text */
 :root.v7-shell.dark .fd-pill.dark { background: linear-gradient(180deg, #FFFFFF, #EEF3F9); color: #0F1B2E; border-color: rgba(255,255,255,.9); box-shadow: 0 10px 24px rgba(8,16,30,.35), inset 0 1px 0 #fff; }

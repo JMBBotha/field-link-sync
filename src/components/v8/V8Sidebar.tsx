@@ -24,6 +24,9 @@ import { span as hm } from "@/lib/leadFlow";
 import logoWhite from "@/assets/fieldlynk-logo-white.png";
 import { useInvoiceDue } from "@/hooks/useInvoiceDue";
 import { randShort } from "@/lib/invoiceDue";
+import { useUserCompanyId } from "@/hooks/useUserCompanyId";
+import { useAdminHomeFigures } from "@/components/v8/AdminHomeFigures";
+import { countsFor } from "@/components/v8/roleHome/data";
 import logoCard from "@/assets/fieldlynk-logo-card.png";
 import { v8RoleOf, v8Primary, v8More, v8Me, v8IsActive, type V8Role } from "./v8Nav";
 import { useCashHealthEnabled } from "@/hooks/useCashHealth";
@@ -88,6 +91,9 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
   const { isAdmin } = useRole();
   const primary = v8Primary(role, { salary }).filter((l) => l.label !== "Stock" || isAdmin);
   const { summary: due } = useInvoiceDue();
+  const { companyId } = useUserCompanyId();
+  const figures = useAdminHomeFigures(companyId);
+  const waitingCount = countsFor(companyId, figures.source)?.waiting.count || 0;
   const mgmt = role === "admin" || role === "owner";
   const more = v8More(role, { cashHealth: cashHealth.enabled && mgmt && isAdmin, manager: mgmt && !isAdmin });
   const me = mgmt ? v8Me(role) : [];
@@ -110,6 +116,12 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
     requestAnimationFrame(() => document.querySelector<HTMLElement>("#v8-sidebar [data-nav-toggle]")?.focus());
   };
   const overdue = !tech && due.overdue.count > 0 ? due.overdue : null;
+  const leadMenu = role === "sales" ? "Pipeline" : "Jobs";
+  const menuCount = (label: string, path: string) => {
+    if (!tech && label === leadMenu && inboxCount > 0) return { n: inboxCount, testId: "v8-jobs-leads", title: `${inboxCount} new lead${inboxCount === 1 ? "" : "s"}` };
+    if (!tech && path === "/admin/invoices" && waitingCount > 0) return { n: waitingCount, testId: "v8-invoices-waiting", title: `${waitingCount} invoice${waitingCount === 1 ? "" : "s"} to send` };
+    return null;
+  };
   const overdueText = overdue ? `${overdue.count} · ${randShort(overdue.amount)} overdue` : "";
   const leadsLabel = tone && tone.oldestMs > 0 ? `${newLeadsButtonTitle(inboxCount)}, oldest ${hm(tone.oldestMs)}` : newLeadsButtonTitle(inboxCount);
   const roleLabel = { admin: "Owner · admin", owner: "Company owner", sales: "Sales", tech: "Technician" }[role];
@@ -192,8 +204,9 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
             <div key={l.label}>
             <button type="button" onClick={() => go(l.path)} className={cn("v8-nav", active && "is-active")} style={l.path === "/admin/map" ? { fontWeight: 800 } : undefined} data-testid={l.path === "/admin/map" ? "v8-live-map" : undefined} aria-current={active ? "page" : undefined}>
               <Icon className="h-4 w-4" /><span className="v8-nav-label">{l.label}</span>
+              {(() => { const badge = menuCount(l.label, l.path); return badge ? <span className="v8-dot ml-auto" data-testid={badge.testId} title={badge.title} aria-label={badge.title}>{badge.n}</span> : null; })()}
               {l.path === "/admin/invoices" && overdue && (
-                <span className="v8-overdue ml-auto" data-testid="v8-invoices-overdue" title={overdueText} aria-label={overdueText}><span className="text-xs">{overdue.count}</span><span aria-hidden="true">·</span><span className="v8-overdue-amt">{randShort(overdue.amount)}</span><span className="v8-overdue-word">overdue</span></span>)}
+                <span className={cn("v8-overdue", waitingCount > 0 ? "" : "ml-auto")} data-testid="v8-invoices-overdue" title={overdueText} aria-label={overdueText}><span className="text-xs">{overdue.count}</span><span aria-hidden="true">·</span><span className="v8-overdue-amt">{randShort(overdue.amount)}</span><span className="v8-overdue-word">overdue</span></span>)}
             </button>
             {exp && l.path === "/admin/commissions" && !tech && <CommissionQuickView />}
             </div>
@@ -222,6 +235,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
                       <button key={g.title + l.path} type="button" onClick={() => go(l.path)} className={cn("v8-sub v8-subrow", active && "is-active")}>
                         <Icon className="h-4 w-4" />{l.label}
                         {l.path === "/admin/walda-approvals" && proposals > 0 && <span className="v8-dot ml-auto">{proposals}</span>}
+                        {(() => { const badge = menuCount(l.label, l.path); return badge ? <span className="v8-dot ml-auto" data-testid={badge.testId} title={badge.title} aria-label={badge.title}>{badge.n}</span> : null; })()}
                       </button>
                     );
                   })}
@@ -246,6 +260,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
                   return (
                     <button key={g.title + l.path} type="button" onClick={() => go(l.path)} className={cn("v8-sub v8-subrow", active && "is-active")}>
                       <Icon className="h-4 w-4" />{l.label}
+                      {(() => { const badge = menuCount(l.label, l.path); return badge ? <span className="v8-dot ml-auto" data-testid={badge.testId} title={badge.title} aria-label={badge.title}>{badge.n}</span> : null; })()}
                     </button>
                   );
                 })}
@@ -297,11 +312,12 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
           const Icon = V8_ICONS[l.icon] ?? Home;
           const active = v8IsActive(l, pathname, search);
           const showOverdue = overdue && l.path === "/admin/invoices";
+          const badge = menuCount(l.label, l.path);
           return (
             <button key={l.label} type="button" onClick={() => go(l.path)} className={cn("v8-rail-item", active && "is-active")} aria-current={active ? "page" : undefined}
-              aria-label={showOverdue ? `${l.label}, ${overdueText}` : undefined} title={showOverdue ? overdueText : l.label}
+              aria-label={showOverdue ? `${l.label}, ${overdueText}` : badge ? `${l.label}, ${badge.title}` : undefined} title={showOverdue ? overdueText : badge ? badge.title : l.label}
               data-testid={l.path === "/admin/map" ? "v8-live-map" : undefined}>
-              <span className="relative inline-flex"><Icon className="h-6 w-6" aria-hidden="true" />{showOverdue && <span className="v8-overdue v8-overdue-dot" data-testid="v8-invoices-overdue" aria-hidden="true">{overdue.count}</span>}</span>
+              <span className="relative inline-flex"><Icon className="h-6 w-6" aria-hidden="true" />{showOverdue && <span className="v8-overdue v8-overdue-dot" data-testid="v8-invoices-overdue" aria-hidden="true">{overdue.count}</span>}{!showOverdue && badge && <span className="v8-dot v8-overdue-dot" data-testid={badge.testId} aria-hidden="true">{badge.n}</span>}</span>
               <span className="v8-rail-label">{l.label}</span>
             </button>
           );
@@ -325,6 +341,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
                       <button key={g.title + l.path} type="button" onClick={() => { setFly(null); go(l.path); }} className={cn("v8-flyout-link", active && "is-active")} aria-current={active ? "page" : undefined}>
                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate">{l.label}</span>
                         {l.path === "/admin/walda-approvals" && proposals > 0 && <span className="v8-dot ml-auto">{proposals}</span>}
+                        {(() => { const badge = menuCount(l.label, l.path); return badge ? <span className="v8-dot ml-auto" data-testid={badge.testId} title={badge.title} aria-label={badge.title}>{badge.n}</span> : null; })()}
                       </button>
                     );
                   })}

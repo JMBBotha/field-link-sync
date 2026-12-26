@@ -10,6 +10,8 @@ const state = vi.hoisted(() => ({
   isMain: true,
   isPlatformOwner: true,
   overdue: 0,
+  leads: 0,
+  waiting: 0,
   mandy: (() => {}) as () => void,
 }));
 
@@ -40,7 +42,7 @@ vi.mock("@/hooks/useSignedInIdentity", () => ({
 }));
 vi.mock("@/hooks/useLeadInbox", () => ({
   useLeadInbox: () => ({ leads: [], count: 0, isLoading: false }),
-  useNewUncontactedLeads: () => ({ leads: [], count: 0, isLoading: false }),
+  useNewUncontactedLeads: () => ({ leads: [], count: state.leads, isLoading: false }),
   INBOX_ROUTE: "/admin/dispatch?inbox=1",
 }));
 vi.mock("@/hooks/useLeadSla", () => ({
@@ -64,6 +66,9 @@ vi.mock("@/hooks/useInvoiceDue", () => ({
 }));
 vi.mock("@/lib/mandy/registry", () => ({ openMandyVoice: () => state.mandy() }));
 // v7 goal mini card reads company data; its figures are covered in lib/frostedDashboard.test.ts.
+vi.mock("@/hooks/useUserCompanyId", () => ({ useUserCompanyId: () => ({ companyId: "co", loading: false }) }));
+vi.mock("@/components/v8/AdminHomeFigures", () => ({ useAdminHomeFigures: () => ({ source: undefined }) }));
+vi.mock("@/components/v8/roleHome/data", () => ({ countsFor: () => (state.waiting ? { waiting: { count: state.waiting } } : null) }));
 vi.mock("@/components/dashboard/frosted/GoalMiniCard", () => ({ default: () => null }));
 vi.mock("@/components/schedule/CommissionQuickView", () => ({ default: () => null }));
 
@@ -94,6 +99,8 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     localStorage.clear();
     state.isAdmin = true; state.isDispatcher = false; state.isFieldAgent = false; state.isSalesRep = false; state.isMain = true; state.isPlatformOwner = true;
     state.overdue = 0;
+    state.leads = 0;
+    state.waiting = 0;
     state.mandy = () => {};
   });
 
@@ -143,6 +150,34 @@ describe("v8 sidebar: expanded (Option A) and collapsed rail (Option B)", () => 
     expect(screen.queryByTestId("layout-toggle")).toBeNull();
     expect(screen.queryByText(/Layout:/)).toBeNull();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+  });
+
+  it("shows attention counts on Jobs and Invoices, and hides them at zero", () => {
+    width(1440);
+    state.leads = 4;
+    state.waiting = 2;
+    show();
+    expect(screen.getByTestId("v8-jobs-leads").textContent).toBe("4");
+    expect(screen.getByTestId("v8-invoices-waiting").textContent).toBe("2");
+    cleanup();
+    width(390);
+    state.leads = 4;
+    state.waiting = 2;
+    render(
+      <MemoryRouter initialEntries={["/admin"]}>
+        <V8Sidebar onCreateLead={() => {}} onSignOut={() => {}} mobileOpen onMobileClose={() => {}} />
+      </MemoryRouter>,
+    );
+    const drawer = document.querySelector(".v8-drawer") as HTMLElement;
+    expect(within(drawer).getByTestId("v8-jobs-leads").textContent).toBe("4");
+    expect(within(drawer).getByTestId("v8-invoices-waiting").textContent).toBe("2");
+    cleanup();
+    width(1440);
+    state.leads = 0;
+    state.waiting = 0;
+    show();
+    expect(screen.queryByTestId("v8-jobs-leads")).toBeNull();
+    expect(screen.queryByTestId("v8-invoices-waiting")).toBeNull();
   });
 
   it("overdue badge is white text on a red pill with the same words", () => {
