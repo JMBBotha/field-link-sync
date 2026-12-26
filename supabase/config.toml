@@ -146,3 +146,7 @@ verify_jwt = false
 [functions.super-admin-actions]
 verify_jwt = true
 
+# Auto-send Google review requests 2 hours after completion. Cron key or admin. Default OFF per company.
+[functions.auto-review-requests]
+verify_jwt = false
+
