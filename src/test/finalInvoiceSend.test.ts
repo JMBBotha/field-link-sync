@@ -33,6 +33,22 @@ describe("final invoice email (Johan 30 Oct 20:29)", () => {
     expect(src).toContain("Send by WhatsApp instead");
     expect(src).toContain("Emailed to ${emailed.to} at");
   });
+  it("does not offer Send final invoice while only retention is held", () => {
+    expect(src).toContain("retentionOnly");
+    expect(src).toContain("Waiting on retention");
+    const page = readFileSync("src/components/invoicing/InvoiceDetailPage.tsx", "utf8");
+    expect(page).toContain("dateControls.retentionOnly");
+    expect(page).toContain("Waiting on retention");
+  });
+  it("sales_next_steps skips retention-only invoices in rule 8", () => {
+    const sql = readFileSync("supabase/migrations/20261227120000_sales_next_steps_retention_only.sql", "utf8");
+    expect(sql).toContain("CREATE OR REPLACE FUNCTION public._inv_retention_only");
+    expect(sql).toContain("and not public._inv_retention_only(i.id)");
+    expect(sql).toContain("Does not change invoice rows");
+    const rollback = readFileSync("supabase/rollback/20261227120000_sales_next_steps_retention_only_rollback.sql", "utf8");
+    expect(rollback).toContain("DROP FUNCTION IF EXISTS public._inv_retention_only(uuid);");
+    expect(rollback).not.toContain("_inv_retention_only(i.id)");
+  });
   it("migration builds the subject and never prints Ind CC / old number", () => {
     const sql = readFileSync("supabase/migrations/20261030210000_final_invoice_email.sql", "utf8");
     expect(sql).toContain("'Final invoice ' || coalesce(inv.invoice_number,'') || ' - balance '");

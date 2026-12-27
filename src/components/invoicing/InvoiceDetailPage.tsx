@@ -516,9 +516,15 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
           {/* Mark as sent without emailing: dialog asks how (WhatsApp / handed over / other), server logs + notifies the owner. */}
           {/* No deposit in the chain → same action, labelled 'Send reminder' (Johan 1 Nov 22:06). */}
           {/* Final invoice (Johan 30 Oct): deposit paid, balance open → orange primary next step. Opens WhatsApp with the invoice PDF + balance. */}
-          {!["draft", "void", "cancelled"].includes(invoice.status) && (amountPaid > 0.005 || ["sent", "overdue", "partially_paid", "part_paid"].includes(invoice.status)) && Number(invoice.grand_total) - amountPaid > 0.005 && (
+          {dateControls.retentionOnly && outstanding > 0.005 && (
+            <p data-testid="waiting-on-retention" className="flex min-h-11 items-center justify-center rounded-xl bg-muted px-3 text-sm font-medium text-muted-foreground">
+              Waiting on retention · {formatCurrency(outstanding)}
+            </p>
+          )}
+          {!dateControls.retentionOnly && !["draft", "void", "cancelled"].includes(invoice.status) && (amountPaid > 0.005 || ["sent", "overdue", "partially_paid", "part_paid"].includes(invoice.status)) && Number(invoice.grand_total) - amountPaid > 0.005 && (
             <FinalInvoiceSendDialog reminder={!(Number((invoice as any).deposit_amount) > 0) && !(amountPaid > 0.005)} invoice={invoice} balance={Math.max(0, Number(invoice.grand_total) - amountPaid)}
               autoOpen={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("final") === "1"}
+              retentionOnly={dateControls.retentionOnly}
               onDone={() => { refreshInvoice(); onUpdate?.(); qc.invalidateQueries({ queryKey: ["invoice-reminder-state"] }); }} />
           )}
           <SendInvoiceEmailButton invoiceId={invoice.id} status={invoice.status} className={isDraft ? "w-full h-11 rounded-lg font-semibold bg-[#C2410C] text-white hover:bg-[#9A3412]" : "w-full h-11 rounded-lg font-semibold border border-input bg-background text-foreground hover:bg-muted"} onEdit={canEditDraft ? editDraft : undefined} onSent={() => { refreshInvoice(); onUpdate?.(); }} />

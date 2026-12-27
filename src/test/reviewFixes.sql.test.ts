@@ -15,6 +15,41 @@ async function dbWith(sql: string) {
   return db;
 }
 
+describe("retention-only helper", () => {
+  it("treats House 88 leftover holdback as retention and leaves a half-paid invoice open", async () => {
+    const db = new PGlite();
+    await db.exec(`
+      CREATE ROLE anon;
+      CREATE ROLE authenticated;
+      CREATE ROLE service_role;
+      CREATE TABLE public.invoices (
+        id uuid PRIMARY KEY,
+        status text,
+        grand_total numeric,
+        deposit_amount numeric,
+        notes text
+      );
+      CREATE TABLE public.payments (invoice_id uuid, amount numeric, status text);
+    `);
+    const helper = read("20261227120000_sales_next_steps_retention_only.sql").split("CREATE OR REPLACE FUNCTION public.sales_next_steps")[0];
+    await db.exec(helper);
+    await db.exec(`
+      INSERT INTO public.invoices (id, status, grand_total, deposit_amount, notes)
+      VALUES
+        ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'partially_paid', 76426.79, 38213.40, 'Retention held'),
+        ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'partially_paid', 21374, 14961.80, null);
+      INSERT INTO public.payments (invoice_id, amount, status) VALUES
+        ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 38213.40, 'paid'),
+        ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 34392.06, 'paid'),
+        ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 14961.80, 'paid');
+    `);
+    const held = await db.query<{ r: boolean }>(`SELECT public._inv_retention_only('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') AS r`);
+    const open = await db.query<{ r: boolean }>(`SELECT public._inv_retention_only('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb') AS r`);
+    expect(held.rows[0].r).toBe(true);
+    expect(open.rows[0].r).toBe(false);
+  });
+});
+
 describe("weekday hours", () => {
   it("counts 24 hours from Friday afternoon to Monday afternoon and skips the weekend", async () => {
     const db = await dbWith(read("20261111215000_accepted_unbooked_reminder.sql").split("CREATE OR REPLACE FUNCTION public.sales_next_steps")[0]);
