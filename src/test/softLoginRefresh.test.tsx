@@ -156,6 +156,11 @@ describe("Soft Login source tokens", () => {
     expect(css).toContain("@media (hover: hover) and (pointer: fine)");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(css).toContain(".fl-auth-samsung");
+    expect(css).toContain("--auth-cta-brand: #29a9e1");
+    expect(css).toContain("--auth-cta-deep: #0284c7");
+    expect(css).toContain("color: #ffffff");
+    expect(css).not.toContain("#c2410c");
+    expect(css).not.toContain("#9a3412");
   });
 
   it("does not add a public magic-link tab or OAuth providers", () => {
