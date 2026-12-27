@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2 } from "lucide-react";
 import { jhbLocalToIso } from "@/lib/jobActionBar";
+import UnitDocGateDialog from "@/components/lifecycle/UnitDocGateDialog";
+import { jobCompletionNeedsGate } from "@/lib/ensureUnitDocs";
 
 const jhb = (iso: string | null | undefined, kind: "date" | "time") => {
   const d = iso ? new Date(iso) : new Date();
@@ -28,8 +30,8 @@ function useRefresh(jobId: string) {
 }
 
 /** Admin: mark a job completed at a past date/time. Quiet (backfill rule): no client or rep alerts. Logged. */
-export function MarkCompletedDialog({ jobId, open, onOpenChange, suggestedAt }:
-  { jobId: string; open: boolean; onOpenChange: (o: boolean) => void; suggestedAt?: string | null }) {
+export function MarkCompletedDialog({ jobId, open, onOpenChange, suggestedAt, companyId, jobType, quoteId }:
+  { jobId: string; open: boolean; onOpenChange: (o: boolean) => void; suggestedAt?: string | null; companyId?: string | null; jobType?: string | null; quoteId?: string | null }) {
   const { toast } = useToast();
   const refresh = useRefresh(jobId);
   const past = suggestedAt && new Date(suggestedAt) < new Date() ? suggestedAt : null;
@@ -37,9 +39,14 @@ export function MarkCompletedDialog({ jobId, open, onOpenChange, suggestedAt }:
   const [time, setTime] = useState(jhb(past, "time"));
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [gateOpen, setGateOpen] = useState(false);
   const save = async () => {
     const at = jhbLocalToIso(date, time);
     if (!at) { toast({ title: "Pick a date and time", variant: "destructive" }); return; }
+    if (companyId) {
+      const blocked = await jobCompletionNeedsGate({ companyId, job: { id: jobId, job_type: jobType, quote_id: quoteId } });
+      if (blocked) { setGateOpen(true); return; }
+    }
     setBusy(true);
     const { error } = await (supabase.rpc as any)("admin_mark_job_completed", { p_job: jobId, p_at: at, p_note: note || null });
     setBusy(false);
@@ -66,6 +73,7 @@ export function MarkCompletedDialog({ jobId, open, onOpenChange, suggestedAt }:
           </Button>
         </DialogFooter>
       </DialogContent>
+      {companyId && <UnitDocGateDialog open={gateOpen} onOpenChange={setGateOpen} companyId={companyId} jobId={jobId} quoteId={quoteId} onCleared={() => { setGateOpen(false); void save(); }} />}
     </Dialog>
   );
 }

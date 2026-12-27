@@ -65,6 +65,8 @@ import { isCallDump } from "@/lib/callSummary";
 import JobProgressPanel from "@/components/jobs/JobProgressPanel";
 import { jobSteps, markStepAction } from "@/lib/jobProgress";
 import ReviewRequestJobActions from "@/components/jobs/ReviewRequestJobActions";
+import UnitDocGateDialog from "@/components/lifecycle/UnitDocGateDialog";
+import { jobCompletionNeedsGate } from "@/lib/ensureUnitDocs";
 
 const STATUS_COLORS: Record<string, string> = {
   scheduled: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
@@ -175,8 +177,13 @@ const AdminJobDetailPage = () => {
     },
   });
 
+  const [gateOpen, setGateOpen] = useState(false);
   const changeStatus = async (nextStatus: "in_progress" | "completed") => {
     if (!id || !job) return;
+    if (nextStatus === "completed" && job.company_id) {
+      const blocked = await jobCompletionNeedsGate({ companyId: job.company_id, job: { id: job.id, job_type: (job as any).job_type, quote_id: (job as any).quote_id } });
+      if (blocked) { setGateOpen(true); return; }
+    }
     setPendingStatus(nextStatus);
     const prevStatus = (job.status as string) ?? null;
 
@@ -609,7 +616,8 @@ const AdminJobDetailPage = () => {
           </div>
         </div>
       )}
-      <MarkCompletedDialog key={`mc-${markOpen}`} jobId={j.id} open={markOpen} onOpenChange={setMarkOpen} suggestedAt={(j as any).scheduled_for} />
+      <MarkCompletedDialog key={`mc-${markOpen}`} jobId={j.id} open={markOpen} onOpenChange={setMarkOpen} suggestedAt={(j as any).scheduled_for} companyId={j.company_id} jobType={(j as any).job_type} quoteId={(j as any).quote_id} />
+      {j.company_id && <UnitDocGateDialog open={gateOpen} onOpenChange={setGateOpen} companyId={j.company_id} jobId={j.id} quoteId={(j as any).quote_id} onCleared={() => { setGateOpen(false); void changeStatus("completed"); }} />}
       {editableJobFields(jobPerms).any && (
         <EditJobDetailsSheet key={`ej-${editOpen}`} open={editOpen} onOpenChange={setEditOpen} jobId={j.id} companyId={j.company_id}
           scheduledFor={j.scheduled_for ?? null} techId={assignedTech?.profileId ?? null} perms={{ admin: !!jobPerms?.admin, rep: !!jobPerms?.rep }} hasLead={!!j.lead_id} />

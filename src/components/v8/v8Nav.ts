@@ -112,6 +112,7 @@ export function v8More(role: V8Role, opts: V8NavOpts = {}): V8Group[] {
       cash ? { path: "/admin/cash-health", label: "Cash-flow health", icon: "chart", match: ["/admin/cashflow"] }
            : { path: "/admin/cashflow", label: "Cash flow & profit", icon: "chart" },
       { path: "/admin/payment-followups", label: "Payment follow-ups", icon: "wallet" },
+      { path: "/admin/housekeeping", label: "No Open Holes", icon: "chart" },
       { path: "/admin/expenses", label: "Expenses", icon: "wallet" },
       { path: "/admin/bank", label: "Bank (FNB)", icon: "wallet", match: ["/admin/billing"] },
       { path: "/admin/walda-approvals", label: "WALDA approvals", icon: "file" },

@@ -18,6 +18,9 @@ import { houseStatus, houseReminders, primaryInvoice, phaseLabel, stageLabel, ST
 import LoggedWorkPanel from "@/components/jobs/LoggedWorkPanel";
 import FirstFitLive from "@/components/projects/FirstFitLive";
 import { HouseExpectedDates } from "@/components/projects/HouseExpectedDates";
+import UnitDocGateDialog from "@/components/lifecycle/UnitDocGateDialog";
+import { houseStepNeedsGate } from "@/lib/ensureUnitDocs";
+import { UNITS_STEP, COMMISSIONING_STEP } from "@/lib/projectTracker";
 
 type Form = Pick<ProjectHouse, "house_no" | "phase_id" | "po_number" | "make" | "unit_sizes" | "units_ordered" | "units_received" | "ready_for_aircon" | "ready_for_aircon_at" | "status_override" | "notes">;
 /** Form values straight from the house row, so the drawer opens on the first tap (no wait for an effect). */
@@ -32,6 +35,7 @@ function HouseDrawerInner({ house, money, photos, docs, showDocs, phases, onClos
   const f = f0 ?? (house ? formFromHouse(house) : null);
   const [steps, setSteps] = useState(house?.steps || []);
   const [saving, setSaving] = useState(false);
+  const [gateStep, setGateStep] = useState<string | null>(null);
   useEffect(() => {
     if (!house) return;
     setF(formFromHouse(house));
@@ -45,6 +49,18 @@ function HouseDrawerInner({ house, money, photos, docs, showDocs, phases, onClos
   const shown = houseStatus({ ...house, ...f, steps }, money);
 
   const save = async () => {
+    if (companyId) {
+      for (const s of steps) {
+        const o = house.steps.find((x) => x.id === s.id);
+        const turningOn = s.done && (!o || !o.done);
+        if (turningOn && (s.step_key === UNITS_STEP || s.step_key === COMMISSIONING_STEP)) {
+          if (await houseStepNeedsGate({ companyId, houseId: house.id, stepKey: s.step_key })) {
+            setGateStep(s.step_key);
+            return;
+          }
+        }
+      }
+    }
     setSaving(true);
     const { error } = await db.from("project_houses").update(f).eq("id", house.id);
     let err = error;
@@ -152,6 +168,10 @@ function HouseDrawerInner({ house, money, photos, docs, showDocs, phases, onClos
         </div>
         </PanelErrorBoundary>
       </SheetContent>
+      {companyId && gateStep && (
+        <UnitDocGateDialog open={!!gateStep} onOpenChange={(o) => { if (!o) setGateStep(null); }} companyId={companyId} houseId={house.id} stepKey={gateStep}
+          onCleared={() => { setGateStep(null); void save(); }} />
+      )}
     </Sheet>
   );
 }

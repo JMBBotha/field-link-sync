@@ -26,6 +26,7 @@ import { WelcomeTourDialog } from "@/components/admin/WelcomeTourDialog";
 import RoleAccentStrip from "@/components/RoleAccentStrip";
 import HotLeadBanner from "@/components/heartbeat/HotLeadBanner";
 import InvoiceDueBanner from "@/components/invoiceDue/InvoiceDueBanner";
+import PaidInFullReviewHost from "@/components/lifecycle/PaidInFullReviewHost";
 import ArchivedCompanyBanner from "@/components/company/ArchivedCompanyBanner";
 import { useUserCompanyId } from "@/hooks/useUserCompanyId";
 import { useEventSounds } from "@/hooks/useEventSounds";
@@ -237,6 +238,7 @@ const AdminLayout = () => {
         <RoleAccentStrip />
         <HotLeadBanner />
         <InvoiceDueBanner />
+        <PaidInFullReviewHost />
         <ArchivedCompanyBanner status={myCompanyStatus} />
 
 
