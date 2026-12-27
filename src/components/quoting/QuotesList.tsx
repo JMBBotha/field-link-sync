@@ -92,6 +92,25 @@ interface QuotesListProps {
   onEditQuote: (id: string) => void;
 }
 
+/** Customer columns the Quotes list search, names and phones actually read. */
+export const QUOTES_LIST_CUSTOMER_SELECT =
+  "name, phone, email, company_name, first_name, last_name, address, primary_address_line1, city, search_aliases";
+
+/**
+ * Quotes list columns only. Heavy blobs (terms_text, accepted_signature, visual_sections)
+ * stay off this query — the list never displays or searches them.
+ */
+export const QUOTES_LIST_SELECT =
+  `id, company_id, customer_id, customer_name, quote_number, status, total, created_at, updated_at, archived_at, public_token, notes, reference_text, client_summary, valid_until, sent_at, viewed_at, accepted_at, accepted_by, declined_at, sales_engineer_id, created_by, owner_id, option_group_id, sent_method, sent_channel, variation_job_id, customers(${QUOTES_LIST_CUSTOMER_SELECT})`;
+
+/** Proposal customer columns the list search, names and phones actually read. */
+export const VISUAL_PROPOSALS_LIST_CUSTOMER_SELECT =
+  "name, phone, email, company_name, address, primary_address_line1, city";
+
+/** visual_proposals columns the list opens, searches, filters and renders. sections/style stay off. */
+export const VISUAL_PROPOSALS_LIST_SELECT =
+  `id, client_id, title, status, total, created_at, updated_at, created_by, public_token, proposal_number, reference, sent_at, viewed_at, accepted_at, customers:client_id(${VISUAL_PROPOSALS_LIST_CUSTOMER_SELECT})`;
+
 /** Fields the Quotes list search looks at (Johan 15 Dec 2026: company name too, plus fuzzy). */
 export function quoteDocSearchFields(doc: any): (string | null | undefined)[] {
   const c = doc.raw?.customers || {};
@@ -198,7 +217,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
       const { data, error } = await fetchAllPages<any>((from, to) => {
         let query = supabase
           .from("quotes")
-          .select("*, customers(name, phone, email, company_name, first_name, last_name, address, primary_address_line1, city, search_aliases)")
+          .select(QUOTES_LIST_SELECT)
           .neq("status", "superseded")
           .order("created_at", { ascending: false })
           .order("id", { ascending: true })
@@ -240,7 +259,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
     queryFn: async () => {
       let query = (supabase as any)
         .from("visual_proposals")
-        .select("*, customers:client_id(name, phone, email, company_name, address, primary_address_line1, city)")
+        .select(VISUAL_PROPOSALS_LIST_SELECT)
         .order("created_at", { ascending: false });
       const { data, error } = await query;
       if (error) throw error;
