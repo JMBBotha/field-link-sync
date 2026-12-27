@@ -10,7 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useLaneStaff } from "@/hooks/useLaneStaff";
 import { ensureDepositInvoiceForQuote, fetchQuoteInvoice, depositPercentOf } from "@/lib/depositInvoice";
-import DepositPaymentChip, { isDepositCleared } from "@/components/shared/DepositPaymentChip";
+import DepositPaymentChip, { isDepositCleared, isInvoicePaidInFull } from "@/components/shared/DepositPaymentChip";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -32,6 +32,7 @@ import { TimeInput24 } from "@/components/ui/time-input-24";
 import AvailabilityPicker from "@/components/scheduling/AvailabilityPicker";
 import { isValidPlan, stageOf, type PaymentPlan } from "@/lib/paymentPlans";
 import { defaultModeFor, handoffModesFor, handoffStatusText, type HandoffMode, type HandoffStatus } from "@/lib/installHandoff";
+import { isInstallJobCompleted } from "@/lib/quoteSettledActions";
 
 interface Props {
   quoteId: string;
@@ -156,7 +157,7 @@ const AcceptedWorkSection = ({ quoteId }: Props) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("jobs")
-        .select("id, title, status, scheduled_for")
+        .select("id, title, status, scheduled_for, completed_at")
         .eq("quote_id", quoteId)
         .eq("job_type", "installation")
         .limit(1)
@@ -320,6 +321,8 @@ const AcceptedWorkSection = ({ quoteId }: Props) => {
   // Unpaid/draft still allows Pass, with an amber warning.
   // Same allocation math as the chip — status/paid_date never clear a deposit.
   const depositCleared = isDepositCleared(invoice);
+  const paidInFull = isInvoicePaidInFull(invoice);
+  const jobDone = isInstallJobCompleted(installJob);
   const showDepositDueWarning = hasDeposit && !depositCleared;
 
   return (
@@ -336,8 +339,17 @@ const AcceptedWorkSection = ({ quoteId }: Props) => {
             <span className="text-muted-foreground">Checking deposit invoice…</span>
           ) : hasDeposit ? (
             <span>
-              Deposit invoice <span className="font-semibold">{invoice?.invoice_number}</span>{" "}
-              <DepositPaymentChip invoice={invoice} accepted className="ml-1 align-middle" />
+              {paidInFull ? "Invoice" : "Deposit invoice"} <span className="font-semibold">{invoice?.invoice_number}</span>{" "}
+              {paidInFull ? (
+                <Badge
+                  data-testid="invoice-paid-in-full"
+                  className="ml-1 align-middle rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0 leading-5 border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                >
+                  Paid in full
+                </Badge>
+              ) : (
+                <DepositPaymentChip invoice={invoice} accepted className="ml-1 align-middle" />
+              )}
             </span>
           ) : (
             <span className="inline-flex items-center gap-2 text-muted-foreground">
@@ -347,15 +359,19 @@ const AcceptedWorkSection = ({ quoteId }: Props) => {
         </div>
         {hasDeposit ? (
           <div className="flex flex-wrap items-center gap-1.5">
-            <Button variant="outline" size="icon" onClick={() => void sendDepositEmail()} disabled={!clientLink || !customer?.email || busy === "deposit-email"} title="Email deposit request">
-              {busy === "deposit-email" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}
-            </Button>
-            <Button variant="outline" size="icon" onClick={sendDepositWhatsApp} disabled={!clientLink} title="WhatsApp deposit request">
-              <MessageCircle className="h-3.5 w-3.5" />
-            </Button>
-            <Button variant="outline" size="icon" onClick={copyDepositLink} disabled={!clientLink} title="Copy deposit link">
-              <Copy className="h-3.5 w-3.5" />
-            </Button>
+            {!paidInFull && (
+              <>
+                <Button variant="outline" size="icon" onClick={() => void sendDepositEmail()} disabled={!clientLink || !customer?.email || busy === "deposit-email"} title="Email deposit request">
+                  {busy === "deposit-email" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}
+                </Button>
+                <Button variant="outline" size="icon" onClick={sendDepositWhatsApp} disabled={!clientLink} title="WhatsApp deposit request">
+                  <MessageCircle className="h-3.5 w-3.5" />
+                </Button>
+                <Button variant="outline" size="icon" onClick={copyDepositLink} disabled={!clientLink} title="Copy deposit link">
+                  <Copy className="h-3.5 w-3.5" />
+                </Button>
+              </>
+            )}
             <Button variant="outline" size="sm" onClick={() => navigate(`/admin/invoices?highlight=${invoice?.id}`)}>
               View invoice <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
             </Button>
@@ -413,13 +429,15 @@ const AcceptedWorkSection = ({ quoteId }: Props) => {
                 <span className="mt-0.5 block text-xs text-muted-foreground" data-testid="handoff-status">{handoffStatusText(handoff)}</span>
               )}
             </span>
+          ) : paidInFull ? (
+            <span className="text-muted-foreground" data-testid="settled-no-install-job">Paid in full — no installation job recorded</span>
           ) : (
             <span className="text-muted-foreground">Hand the job over to the installation team.</span>
           )}
         </div>
         {installJob ? (
           <div className="flex flex-wrap items-center gap-1.5">
-            {handoff && !handoff.technician && !handoff.pending && (modes.includes("pick") || !handoff.unclaimed) && (
+            {handoff && !jobDone && !handoff.technician && !handoff.pending && (modes.includes("pick") || !handoff.unclaimed) && (
               <Button size="sm" variant="brand" onClick={() => openHandoff(handoff.unclaimed ? "pick" : undefined)} data-testid="handoff-again">
                 {modes.includes("pick") ? "Pick technician" : "Offer again"}
               </Button>
@@ -428,7 +446,7 @@ const AcceptedWorkSection = ({ quoteId }: Props) => {
               Open job <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
             </Button>
           </div>
-        ) : (
+        ) : paidInFull ? null : (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>

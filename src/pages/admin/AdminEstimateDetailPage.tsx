@@ -45,6 +45,7 @@ import PaymentPlanPicker from "@/components/quoting/PaymentPlanPicker";
 import QuoteUnitCardsToggle from "@/components/quoting/QuoteUnitCardsToggle";
 import DepositPaymentChip from "@/components/shared/DepositPaymentChip";
 import { fetchQuoteInvoice } from "@/lib/depositInvoice";
+import { quoteShowsProminentFullBuilder } from "@/lib/quoteSettledActions";
 import QuoteActionBar from "@/components/quoting/QuoteActionBar";
 import { useQuoteDocumentActions } from "@/hooks/useQuoteDocumentActions";
 import { QuoteProvider, usePendingQuoteWrites, useQuoteLoadBlocked, waitForQuoteWrites } from "@/contexts/QuoteContext";
@@ -161,6 +162,11 @@ const AdminEstimateDetailPage = () => {
     enabled: !!id && canConvert,
     queryFn: () => fetchQuoteInvoice(id),
   });
+  const showFullBuilder = quoteShowsProminentFullBuilder({
+    canEdit: canEditQuote,
+    quoteStatus: quote?.status,
+    invoice: depositInvoice,
+  });
 
   /** Re-read the document + line items after an inline edit (DB trigger recalcs totals). */
   const refreshDocument = () => {
@@ -241,7 +247,7 @@ const AdminEstimateDetailPage = () => {
         {deleteArchive.dialogs}
       </div>
 
-      {canEditQuote && (
+      {showFullBuilder && (
         <div className="print:hidden" data-testid="quote-top-actions">
           <Button type="button" data-testid="quote-edit-top" className="h-11 w-full rounded-lg bg-[#C2410C] font-semibold text-white hover:bg-[#9A3412] sm:w-auto" onClick={() => navigate(withReturnTo(`/admin/quote-builder?quoteId=${quote.id}`, returnToFromSearch(window.location.search)))}>
             <Pencil className="mr-2 h-4 w-4" /> Full builder
@@ -314,7 +320,7 @@ const AdminEstimateDetailPage = () => {
       {/* Actions */}
       <QuoteActionBar busy={docActions.busy} onSave={docActions.handleSave} hideSave={readOnly} onPdf={() => void handlePdf()} onSend={docActions.handleSend} sendSecondary={canConvert} onPrint={docActions.handlePrint} className="pt-2" />
       <div className="flex flex-wrap justify-end gap-2 pt-2 print:hidden">
-        {canEditQuote && <Button variant="outline" onClick={() => navigate(withReturnTo(`/admin/quote-builder?quoteId=${quote.id}`, returnToFromSearch(window.location.search)))}>
+        {showFullBuilder && <Button variant="outline" onClick={() => navigate(withReturnTo(`/admin/quote-builder?quoteId=${quote.id}`, returnToFromSearch(window.location.search)))}>
           <Pencil className="mr-2 h-4 w-4" /> Full builder / Visual PDF
         </Button>}
         {/* p113: Convert is the primary step only once accepted; before that it was a disabled brand button (dead tap). */}
