@@ -10,6 +10,9 @@ import { LANE_META } from "@/lib/leadLane";
 import { overdueLabel, type CardJob } from "@/lib/cardModel";
 import { cn } from "@/lib/utils";
 import { hhmm, sastParts } from "@/lib/schedulingDefaults";
+import ProportionalDataBar from "@/components/shared/ProportionalDataBar";
+import { cardAccent, jobStatusProgress } from "@/lib/proportionalData";
+import "@/styles/dataBars.css";
 
 /** One node at a time so single-child elements (Radix Slot / asChild buttons) keep working. */
 const techNode = (node: ReactNode): ReactNode => {
@@ -50,6 +53,11 @@ export default function JobCard({ item, density, audience, actions, menuItems = 
   const scheduled = item.scheduledFor ? new Date(item.scheduledFor) : null;
   const time = scheduled && !isNaN(scheduled.getTime()) && !/^\d{4}-\d{2}-\d{2}$/.test(item.scheduledFor || "") ? (tech || item.kind === "visit" ? hhmm(sastParts(scheduled.toISOString()).time) : format(scheduled, "HH:mm")) : "--:--";
   const next = NEXT_STATUS[item.statusKey];
+  const progress = jobStatusProgress(item.statusKey);
+  const accent = cardAccent({
+    inProgress: ["in_progress", "on_site", "dispatched", "en_route"].includes(item.statusKey),
+    urgent: key === "late" || unassigned,
+  });
   const secondary: RowMenuItem[] = density === "compact" ? [
     ...(onAuto && unassigned ? [{ label: "Auto", onSelect: onAuto }] : []),
     ...(item.assigneePhone && !closed ? [{ label: "Call tech", onSelect: () => { window.location.href = `tel:${item.assigneePhone}`; } }] : []),
@@ -60,9 +68,8 @@ export default function JobCard({ item, density, audience, actions, menuItems = 
   const assign = !tech && unassigned && onAssign ? <Button size="sm" variant="destructive" className="h-7 gap-1 px-2 text-xs" onClick={onAssign}><Users className="h-3.5 w-3.5" />{density === "full" ? "Assign tech" : "Assign"}</Button> : null;
   return (
     <div role="link" tabIndex={0} aria-label={`Open ${item.kind === "job" ? "job" : "booked lead"} ${text(item.title)}`}
-      data-dispatch-card={item.id} onClick={onOpen} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
-      className={cn("min-w-0 cursor-pointer space-y-1.5 rounded-xl border border-l-4 bg-card p-3 shadow-sm hover:shadow-md", pill.bar,
-        (key === "late" || unassigned) && "border-dashed border-destructive/60 bg-destructive/5", className)} {...rest}>
+      data-dispatch-card={item.id} data-accent={accent || undefined} onClick={onOpen} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
+      className={cn("fl-data-card min-w-0 cursor-pointer space-y-1.5 p-3", className)} {...rest}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xl font-bold tabular-nums">{time}</span>
         <span className={cn("rounded px-1.5 py-0.5 text-xs font-bold", unassigned ? "border border-destructive text-destructive" : pill.className)}>{pill.label}</span>
@@ -76,6 +83,7 @@ export default function JobCard({ item, density, audience, actions, menuItems = 
         </span>
       </div>
       <div className="truncate text-sm font-semibold">{text(item.title)}</div>
+      <ProportionalDataBar percent={progress.percent} label={progress.label} ariaLabel={progress.ariaLabel} accent={accent} />
       <div className="flex items-center gap-1 truncate text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{[text(item.place), text(item.clientName)].filter(Boolean).join(" · ") || "No address"}</span></div>
       {item.assigneeName && <div className="flex min-w-0 items-center gap-1 text-xs"><HardHat className="h-3.5 w-3.5 shrink-0 text-warning" /><span className="truncate">{text(item.assigneeName)}</span></div>}
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">

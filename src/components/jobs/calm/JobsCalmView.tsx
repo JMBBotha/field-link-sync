@@ -5,6 +5,7 @@ import type { JobCardModel } from "@/lib/jobCards";
 import { BLOCK_STYLE, DAY_START, DAY_END, blockPos, dayProgress, needsYou, ageTone, snapStart, type BlockKind, type ChipKey } from "@/lib/jobsCalm";
 import InitialsAvatar from "@/components/shared/InitialsAvatar";
 import type { AvatarStatus } from "@/lib/initialsAvatar";
+import "@/styles/dataBars.css";
 
 /** Presentational only (no queries) so it can be rendered from sample data. Calm Jobs page, Johan 20 Oct. No WhatsApp. */
 export type CalmTab = "today" | "week" | "month" | "pipeline";
@@ -52,7 +53,6 @@ const readView = (): "cards" | "timeline" => { try { return localStorage.getItem
 
 const DOT_STATUS: Record<CalmPerson["dot"], AvatarStatus> = { green: "online", orange: "away", grey: "offline", blue: "active" };
 const TONE = { green: "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300", amber: "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300", red: "bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-300" };
-const STRIPE = { green: "bg-emerald-500", amber: "bg-amber-400", red: "bg-red-500" };
 const fmtAge = (m: number) => (m >= 1440 ? `${Math.floor(m / 1440)}d` : m >= 60 ? `${Math.floor(m / 60)}h` : `${m}m`);
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 const LaneTag = ({ lane, children }: { lane: "sales" | "service"; children?: ReactNode }) => (
@@ -64,8 +64,7 @@ const LaneTag = ({ lane, children }: { lane: "sales" | "service"; children?: Rea
 function LeadCard({ l, now, onCall, onAssign, onOpen }: { l: CalmLead; now?: Date; onCall: () => void; onAssign: () => void; onOpen: () => void }) {
   const a = ageTone(l.createdAt, now);
   return (
-    <div className="relative cursor-pointer overflow-hidden rounded-2xl bg-white dark:bg-card p-3 pl-4 shadow-sm ring-1 ring-slate-200/70 dark:ring-white/10" onClick={onOpen} data-calm-lead>
-      <span className={cn("absolute inset-y-0 left-0 w-1", STRIPE[a.tone])} />
+    <div className="fl-data-card relative cursor-pointer overflow-hidden p-3" onClick={onOpen} data-calm-lead data-accent={a.tone === "red" ? "urgent" : undefined}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="truncate text-base font-semibold text-slate-900 dark:text-slate-100">{l.name}</div>

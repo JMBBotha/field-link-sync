@@ -1,6 +1,8 @@
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { CardAccent } from "@/lib/proportionalData";
+import "@/styles/dataBars.css";
 
 /**
  * R2 one list card: title, one subject line (chip · amount · date), chevron opens the record.
@@ -16,13 +18,18 @@ export type ListCardProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "onCl
   onOpen: () => void;
   /** Title + amount on line 1, chips wrapping underneath (no clipping at 390px). */
   stacked?: boolean;
+  /** Real-data proportional bar rendered under the subject line. */
+  bar?: ReactNode;
+  /** Single accent drop: active cyan or urgent yellow. Resting cards stay unmarked. */
+  accent?: CardAccent;
 };
 
-export default function ListCard({ title, chip, amount, date, leading, trailing, onOpen, className, stacked, ...rest }: ListCardProps) {
+export default function ListCard({ title, chip, amount, date, leading, trailing, onOpen, className, stacked, bar, accent, ...rest }: ListCardProps) {
   const key = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } };
   return (
-    <div role="link" tabIndex={0} data-list-card onClick={onOpen} onKeyDown={key} {...rest}
-      className={cn("flex min-h-[56px] cursor-pointer items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-2.5 shadow-sm transition-colors hover:bg-muted/40 active:bg-muted/60", className)}>
+    <div role="link" tabIndex={0} data-list-card data-accent={accent || undefined} onClick={onOpen} onKeyDown={key} {...rest}
+      className={cn("fl-data-card flex min-h-[56px] cursor-pointer flex-col gap-2 px-3 py-2.5", className)}>
+      <div className="flex min-w-0 items-center gap-3">
       {leading && <div className="shrink-0" onClick={(e) => e.stopPropagation()}>{leading}</div>}
       {stacked ? (
       <div className="min-w-0 flex-1">
@@ -45,6 +52,8 @@ export default function ListCard({ title, chip, amount, date, leading, trailing,
       )}
       {trailing && <div className={cn("shrink-0", stacked && "self-start")} onClick={(e) => e.stopPropagation()}>{trailing}</div>}
       <ChevronRight className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden />
+      </div>
+      {bar}
     </div>
   );
 }
