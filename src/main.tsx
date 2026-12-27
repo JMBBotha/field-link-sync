@@ -31,7 +31,7 @@ import { installClientErrorReporting } from "@/lib/clientErrorLog";
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       const auth = root.classList.contains("fl-auth-page");
-      meta.setAttribute("content", auth ? (theme === "dark" ? "#05080C" : "#EEF3F8") : (theme === "dark" ? "#2B3138" : "#136386"));
+      meta.setAttribute("content", auth ? (theme === "dark" ? "#293A50" : "#EEF3F8") : (theme === "dark" ? "#2B3138" : "#136386"));
     }
   } catch {
     /* ignore */

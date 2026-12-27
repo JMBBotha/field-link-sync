@@ -7,7 +7,7 @@ export const STATUS_BAR = {
   dark: "#2B3138",
   v7Dark: "#2A3B52",
   authLight: "#EEF3F8",
-  authDark: "#05080C",
+  authDark: "#293A50",
 } as const;
 
 export type StatusBarKind = "app" | "auth" | "page";

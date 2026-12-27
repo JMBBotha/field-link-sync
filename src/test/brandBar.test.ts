@@ -72,7 +72,7 @@ describe("brand-bar chrome tokens", () => {
     expect(css).not.toContain("background:#29A9E1;z-index:2147483000");
     expect(html).toContain('id="fl-status-fill"');
     expect(html).toContain('<meta name="theme-color" content="#136386"');
-    expect(html).toContain('dark ? "#05080C" : "#EEF3F8"');
+    expect(html).toContain('dark ? "#293A50" : "#EEF3F8"');
     expect(theme).toContain("syncThemeColor");
     expect(theme).toContain("applyStatusBarChrome");
   });

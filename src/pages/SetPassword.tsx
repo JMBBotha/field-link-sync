@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Lock } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import FlAuthFrame, { PwBars } from "@/components/auth/FlAuthFrame";
 import { useToast } from "@/hooks/use-toast";
 import { resolvePostLoginPath } from "@/lib/postLoginRedirect";
@@ -12,6 +12,7 @@ import { withTimeout } from "@/lib/withTimeout";
 export default function SetPassword() {
   const { session, loading } = useAuth();
   const [pw, setPw] = useState("");
+  const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -50,7 +51,13 @@ export default function SetPassword() {
           <>
             <p className="sub">{session.user.email}</p>
             <label className="lab" htmlFor="new-password">New password <span>8+ characters</span></label>
-            <div className="f"><Lock size={18} /><input id="new-password" type="password" autoComplete="new-password" placeholder="Create a password" minLength={8} required value={pw} onChange={(e) => setPw(e.target.value)} /></div>
+            <div className="f">
+              <Lock size={18} />
+              <input id="new-password" type={showPw ? "text" : "password"} autoComplete="new-password" placeholder="Create a password" minLength={8} required value={pw} onChange={(e) => setPw(e.target.value)} />
+              <button type="button" className="eye" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? "Hide password" : "Show password"}>
+                {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
             <PwBars value={pw} />
             <div className="trk"><button type="submit" disabled={busy} className="pill">{busy ? "Saving…" : "Save password"}</button></div>
           </>

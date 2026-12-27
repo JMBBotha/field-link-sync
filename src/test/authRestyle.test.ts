@@ -12,6 +12,8 @@ describe("Sign-in restyle (19 Oct)", () => {
     expect(frame).toContain('"Field Lynk Sync"');
     expect(frame).toContain("fieldlynk-logo-card.png");
     expect(auth).not.toContain("fieldlynk-logo-white.png");
+    expect(frame).toContain("samsung-logo.png");
+    expect(frame).toContain("auth-samsung-footer");
   });
   it("adds no new auth providers", () => {
     expect(auth).not.toMatch(/signInWithOAuth|signInWithIdToken/);
