@@ -19,6 +19,7 @@ describe("iPhone status-bar chrome", () => {
     expect(statusBarColor("app", { dark: true, v7Shell: true })).toBe(STATUS_BAR.v7Dark);
     expect(statusBarColor("auth", { dark: false, v7Shell: false })).toBe(STATUS_BAR.authLight);
     expect(statusBarColor("auth", { dark: true, v7Shell: false })).toBe(STATUS_BAR.authDark);
+    expect(STATUS_BAR.authDark).toBe("#293A50");
     expect(STATUS_BAR.light).toBe("#136386");
   });
 
