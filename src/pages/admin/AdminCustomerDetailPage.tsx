@@ -230,7 +230,7 @@ const AdminCustomerDetailPage = () => {
       if (customer?.name) orParts.push(`customer_name.ilike.${customer.name}`);
       const { data, error } = await supabase
         .from("invoices")
-        .select(`id, invoice_number, notes, line_items, issue_date, due_date, grand_total, status, sent_at, final_sent_at, final_sent_channel, created_at, archived_at, customer_id, customer_name, location_id, payment_terms_basis, payment_terms_days, deposit_amount, deposit_type, ${HOUSE_EMBED}`)
+        .select(`id, invoice_number, notes, line_items, issue_date, due_date, grand_total, status, sent_at, final_sent_at, final_sent_channel, created_at, archived_at, customer_id, customer_name, location_id, payment_terms_basis, payment_terms_days, deposit_amount, deposit_type, quote_id, project_house_id, ${HOUSE_EMBED}`)
         .or(orParts.join(","))
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -299,7 +299,7 @@ const AdminCustomerDetailPage = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("jobs")
-        .select("id, title, description, status, scheduled_for, created_at, completed_at, invoice_id, lead_id, location_id")
+        .select("id, title, description, status, scheduled_for, created_at, completed_at, invoice_id, quote_id, lead_id, location_id")
         .eq("customer_id", id!)
         .order("created_at", { ascending: false });
       if (error) throw error;

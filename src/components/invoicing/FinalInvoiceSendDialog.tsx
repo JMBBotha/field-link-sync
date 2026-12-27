@@ -37,10 +37,12 @@ export function paymentReminderWhatsAppUrl(inv: { invoice_number?: string | null
  * Email (Johan 30 Oct 20:29, the default): preview the email, press Send → server emails via
  * send-transactional-email (0800becool.co.za), logs who/when/where and shows "Emailed to … at …".
  */
-export default function FinalInvoiceSendDialog({ invoice, balance, autoOpen, onDone, reminder, open: openCtl, onOpenChange, hideTrigger }: {
+export default function FinalInvoiceSendDialog({ invoice, balance, autoOpen, onDone, reminder, open: openCtl, onOpenChange, hideTrigger, retentionOnly }: {
   reminder?: boolean;
   /** Controlled use from the balance block / client tiles (Johan 2 Nov 17:00). */
   open?: boolean; onOpenChange?: (o: boolean) => void; hideTrigger?: boolean;
+  /** Held retention is not a final-invoice send. */
+  retentionOnly?: boolean;
   invoice: { id: string; invoice_number?: string | null; customer_name?: string | null; customer_phone?: string | null; customer_email?: string | null; due_date?: string | null; pdf_url?: string | null; final_sent_at?: string | null; final_sent_channel?: string | null; sent_channel?: string | null };
   balance: number; autoOpen?: boolean; onDone?: () => void;
 }) {
@@ -66,7 +68,7 @@ export default function FinalInvoiceSendDialog({ invoice, balance, autoOpen, onD
     : finalInvoiceWhatsAppUrl(invoice, balance);
   const waFirst = !!reminder && !!wa && (sentOnWhatsApp || !to.trim());
   // ?final=1 never pops the reminder open by itself when no reminder is due yet.
-  useEffect(() => { if (autoOpen && !reminderNotDue && !reminderChecking) setOpen(true); }, [autoOpen, reminderNotDue, reminderChecking]);
+  useEffect(() => { if (autoOpen && !retentionOnly && !reminderNotDue && !reminderChecking) setOpen(true); }, [autoOpen, retentionOnly, reminderNotDue, reminderChecking]);
   const sentLabel = finalSentLabel(invoice);
   const reset = () => { setStep("choose"); setPreview(null); setEmailed(null); };
 
@@ -109,12 +111,17 @@ export default function FinalInvoiceSendDialog({ invoice, balance, autoOpen, onD
 
   return (
     <>
-      {!hideTrigger && reminderNotDue && (
+      {!hideTrigger && retentionOnly && (
+        <p data-testid="waiting-on-retention" className="flex min-h-11 items-center justify-center rounded-xl bg-muted px-3 text-sm font-medium text-muted-foreground">
+          Waiting on retention · R {balance.toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </p>
+      )}
+      {!hideTrigger && !retentionOnly && reminderNotDue && (
         <p data-testid="reminder-not-due" className="flex min-h-11 items-center justify-center rounded-xl bg-muted px-3 text-sm font-medium text-muted-foreground">
           {rem.data?.calmLabel || "Waiting for payment"} · no reminder needed yet
         </p>
       )}
-      {!hideTrigger && !reminderNotDue && !reminderChecking && <Button data-testid="send-final-invoice" onClick={() => { reset(); setOpen(true); }}
+      {!hideTrigger && !retentionOnly && !reminderNotDue && !reminderChecking && <Button data-testid="send-final-invoice" onClick={() => { reset(); setOpen(true); }}
         className="w-full h-12 rounded-xl text-base font-semibold bg-orange-500 hover:bg-orange-600 text-white">
         <Send className="h-4 w-4 mr-2" /> {reminder ? "Send reminder" : sentLabel ? "Send final invoice again" : "Send final invoice"} · R {Math.round(balance).toLocaleString("en-ZA").replace(/,/g, " ")}
       </Button>}

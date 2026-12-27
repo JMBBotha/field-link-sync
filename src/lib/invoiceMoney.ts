@@ -1,4 +1,5 @@
 import { sumSettled } from "@/lib/payments";
+import { invoiceRetentionOnly } from "@/lib/expectedDateEdit";
 // Shared invoice money maths (paid via sumSettled, same as moneySummary.invoiceMoney). Mirrors DB public._pf_amount_due:
 // balance = max(0, grand_total - sum(payments with status paid/succeeded/completed)).
 export const PAID_PAYMENT_STATUSES = ["paid", "succeeded", "completed"];
@@ -42,26 +43,78 @@ export function summarizeInvoices(invoices: MoneyInvoice[], payments: MoneyPayme
 }
 
 const JOB_DONE = ["completed", "done", "installed", "complete"];
-export type FinalStepJob = { id?: string; status?: string | null; completed_at?: string | null; invoice_id?: string | null };
-export type FinalStep = { invoiceId: string; invoiceNumber?: string | null; balance: number; kind: "send_draft" | "send_balance"; jobDone?: boolean; sentLabel?: string | null };
+export type FinalStepJob = { id?: string; status?: string | null; completed_at?: string | null; invoice_id?: string | null; quote_id?: string | null; project_house_id?: string | null };
+export type FinalStep = { invoiceId: string; invoiceNumber?: string | null; balance: number; kind: "send_draft" | "send_balance" | "waiting_retention"; jobDone?: boolean; sentLabel?: string | null };
+
+function invoiceHouseId(inv: { project_house_id?: string | null; project_house?: { id?: string | null } | null }): string | null {
+  return inv.project_house_id || inv.project_house?.id || null;
+}
+
+function jobHasInvoiceScope(job: FinalStepJob): boolean {
+  return !!(job.invoice_id || job.quote_id || job.project_house_id);
+}
+
+/** True when the invoice is the job's own invoice, quote, or project house. */
+export function invoiceBelongsToJob(inv: { id?: string; quote_id?: string | null; project_house_id?: string | null; project_house?: { id?: string | null } | null }, job: FinalStepJob): boolean {
+  if (job.invoice_id && inv.id === job.invoice_id) return true;
+  if (job.quote_id && inv.quote_id && inv.quote_id === job.quote_id) return true;
+  const house = invoiceHouseId(inv);
+  if (job.project_house_id && house && house === job.project_house_id) return true;
+  return false;
+}
+
+function invoiceIsRetentionOnly(inv: any, paid: Map<string, number>): boolean {
+  const paidAmt = paid.get(inv.id) || 0;
+  const total = Number(inv.grand_total) || 0;
+  return invoiceRetentionOnly({
+    status: inv.status,
+    paid: paidAmt,
+    total,
+    balance: invoiceBalance(inv, paid),
+    depositAmount: inv.deposit_amount,
+    notes: inv.notes,
+  });
+}
+
+function jobDone(job: FinalStepJob): boolean {
+  return JOB_DONE.includes((job.status || "").toLowerCase()) || !!job.completed_at;
+}
+
+/** Next step for one already-scoped invoice list. Retention-only never becomes Send final invoice. */
+function finalInvoiceStepForLive(live: any[], paid: Map<string, number>, jobs: FinalStepJob[]): FinalStep | null {
+  const done = (jobs || []).filter(jobDone);
+  // Johan 19:39: final invoice is "ready" once the deposit is paid and a balance is open, even if the job is not marked done yet.
+  const depositPaid = live.some((i) => (paid.get(i.id) || 0) > 0);
+  if (!depositPaid) return null;
+  const sendable = live.filter((i) => !invoiceIsRetentionOnly(i, paid));
+  const draft = sendable.find((i) => (i.status || "draft").toLowerCase() === "draft" && !i.sent_at && (Number(i.grand_total) || 0) > 0);
+  if (draft) return { invoiceId: draft.id, invoiceNumber: draft.invoice_number, balance: invoiceBalance(draft, paid), kind: "send_draft", jobDone: done.length > 0 };
+  const open = sendable
+    .filter((i) => (paid.get(i.id) || 0) > 0 && invoiceBalance(i, paid) > 0)
+    .sort((a, b) => (done.some((j) => j.invoice_id === b.id) ? 1 : 0) - (done.some((j) => j.invoice_id === a.id) ? 1 : 0))[0];
+  if (open) return { invoiceId: open.id, invoiceNumber: open.invoice_number, balance: invoiceBalance(open, paid), kind: "send_balance", jobDone: done.length > 0, sentLabel: finalSentLabel(open) };
+  const held = live.find((i) => invoiceIsRetentionOnly(i, paid));
+  if (held && done.length > 0) {
+    return { invoiceId: held.id, invoiceNumber: held.invoice_number, balance: invoiceBalance(held, paid), kind: "waiting_retention", jobDone: true };
+  }
+  return null;
+}
 
 /**
  * Next step "Send final invoice" (Johan 30 Oct): deposit paid + job completed/installed.
  * Prefers an unsent draft balance invoice; otherwise the deposit invoice whose balance is still open.
+ * When jobs carry invoice/quote/house ids, only those invoices are considered, so another house's draft cannot hijack the card.
+ * A completed job whose remaining balance is retention returns waiting_retention instead of Send final invoice.
  */
 export function finalInvoiceStep(invoices: any[], payments: MoneyPayment[], jobs: FinalStepJob[]): FinalStep | null {
-  const done = (jobs || []).filter((j) => JOB_DONE.includes((j.status || "").toLowerCase()) || !!j.completed_at);
-  // Johan 19:39: final invoice is "ready" once the deposit is paid and a balance is open, even if the job is not marked done yet.
   const paid = paidByInvoice(payments);
   const live = (invoices || []).filter((i) => !i.archived_at && !["void", "cancelled"].includes((i.status || "").toLowerCase()));
-  const depositPaid = live.some((i) => (paid.get(i.id) || 0) > 0);
-  if (!depositPaid) return null;
-  const draft = live.find((i) => (i.status || "draft").toLowerCase() === "draft" && !i.sent_at && (Number(i.grand_total) || 0) > 0);
-  if (draft) return { invoiceId: draft.id, invoiceNumber: draft.invoice_number, balance: invoiceBalance(draft, paid), kind: "send_draft", jobDone: done.length > 0 };
-  const open = live
-    .filter((i) => (paid.get(i.id) || 0) > 0 && invoiceBalance(i, paid) > 0)
-    .sort((a, b) => (done.some((j) => j.invoice_id === b.id) ? 1 : 0) - (done.some((j) => j.invoice_id === a.id) ? 1 : 0))[0];
-  return open ? { invoiceId: open.id, invoiceNumber: open.invoice_number, balance: invoiceBalance(open, paid), kind: "send_balance", jobDone: done.length > 0, sentLabel: finalSentLabel(open) } : null;
+  const scopedJobs = (jobs || []).filter(jobHasInvoiceScope);
+  if (scopedJobs.length === 0) return finalInvoiceStepForLive(live, paid, jobs || []);
+  const steps = scopedJobs
+    .map((job) => finalInvoiceStepForLive(live.filter((inv) => invoiceBelongsToJob(inv, job)), paid, [job]))
+    .filter((s): s is FinalStep => !!s);
+  return steps.find((s) => s.kind !== "waiting_retention") || steps.find((s) => s.kind === "waiting_retention") || null;
 }
 
 /** "Final invoice sent 30 Oct 19:52 via WhatsApp" (SAST), or null. */
