@@ -156,6 +156,9 @@ describe("Soft Login source tokens", () => {
     expect(css).toContain("@media (hover: hover) and (pointer: fine)");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(css).toContain(".fl-auth-samsung");
+    expect(css).toContain("width: 157px");
+    expect(css).toContain("height: 97px");
+    expect(css).toContain("object-fit: contain");
     expect(css).toContain("--auth-cta-brand: #29a9e1");
     expect(css).toContain("--auth-cta-deep: #0284c7");
     expect(css).toContain("color: #ffffff");
