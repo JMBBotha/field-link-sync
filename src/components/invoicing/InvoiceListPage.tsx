@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { invoiceMoney, matchesMoneyFilter, type MoneyFilter } from "@/lib/moneySummary";
 import ListCard from "@/components/cards/ListCard";
+import ProportionalDataBar from "@/components/shared/ProportionalDataBar";
+import { cardAccent, invoicePaymentProgress } from "@/lib/proportionalData";
 import { FileText, Filter, ChevronRight, Loader2, Search, Plus, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -439,9 +441,11 @@ const InvoiceListPage = ({ agentId, onSelectInvoice, onCreateInvoice }: InvoiceL
             <p className="text-sm" data-testid="invoices-empty">{search.trim() ? noResultsText(search) : "No invoices found"}</p>
           </div>
         ) : (
-          rankedInvoices.map((invoice) => { const due = dueBy.get(invoice.id); return (
+          rankedInvoices.map((invoice) => { const due = dueBy.get(invoice.id); const money = invoiceMoney(invoice as any, payRows, creditRows); const pay = invoicePaymentProgress(money.paid, Number(invoice.grand_total) || 0); const accent = cardAccent({ selected: selected.includes(invoice.id), urgent: invoice.status === "overdue" || unpaidBucket(invoice.status, due as any) === "overdue" }); return (
             <div key={invoice.id}>
             <ListCard
+              accent={accent}
+              bar={<ProportionalDataBar percent={pay.percent} label={pay.label} ariaLabel={pay.ariaLabel} accent={accent} />}
               onOpen={() => (selectMode ? setSelected((s) => (s.includes(invoice.id) ? s.filter((x) => x !== invoice.id) : [...s, invoice.id])) : onSelectInvoice(invoice))}
               leading={selectMode ? <Checkbox checked={selected.includes(invoice.id)} aria-label={`Select ${invoice.invoice_number}`}
                 onCheckedChange={() => setSelected((s) => (s.includes(invoice.id) ? s.filter((x) => x !== invoice.id) : [...s, invoice.id]))} /> : undefined}
