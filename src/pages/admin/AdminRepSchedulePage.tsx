@@ -24,6 +24,9 @@ import VisitEditPopover from "@/components/schedule/VisitEditPopover";
 import VisitEditSheet from "@/components/schedule/VisitEditSheet";
 import "@/components/schedule/repSchedule.css";
 import InitialsAvatar from "@/components/shared/InitialsAvatar";
+import ProportionalDataBar from "@/components/shared/ProportionalDataBar";
+import { cardAccent, scheduleDurationProgress } from "@/lib/proportionalData";
+import "@/styles/dataBars.css";
 
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 const HOUR_PX = 58;
@@ -188,24 +191,35 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
           {dayVisits.map((v) => {
             const current = !isClosedStatus(v.status) && (isInProgress(v.status) || v.key === selectedKey);
             const maps = mapsLink({ lat: null, lng: null, address: v.address });
+            const duration = scheduleDurationProgress(v.start, v.end);
+            const accent = cardAccent({ selected: v.key === selectedKey, inProgress: isInProgress(v.status) });
             return (
               <div key={v.key} className="mb-2 grid grid-cols-[50px_1fr] gap-2">
-                <div className="pt-3 text-right text-xs font-bold">{v.start}<small className="mt-0.5 block text-[10.5px] text-slate-400">{v.end}</small></div>
-                <button type="button" onClick={() => setSelectedKey(v.key)} className={`relative overflow-hidden rounded-[18px] border bg-white p-3 pl-4 text-left dark:bg-[#122238] ${current ? "border-[#136386] shadow-[0_0_0_3px_rgba(61,155,235,.16)]" : "border-[#E3EAF6]"}`}>
-                  <span className={`absolute inset-y-0 left-0 w-[5px] ${v.kind === "install" ? "bg-[#9B7BEA]" : v.kind === "service" ? "bg-[#3DBB84]" : "bg-[#3D9BEB]"}`} />
+                <div className="pt-3 text-right text-xs font-bold tabular-nums">{v.start}<small className="mt-0.5 block text-[10.5px] text-slate-400">{v.end}</small></div>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedKey(v.key)}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedKey(v.key); } }}
+                  data-accent={accent || undefined}
+                  className="fl-data-card relative min-h-[44px] cursor-pointer overflow-hidden p-3 text-left"
+                >
                   <div className="mb-1 flex items-center gap-2">
-                    <span className="rounded-full bg-[#D9F0FB] px-2 py-0.5 text-[10.5px] font-bold text-[#11658F]">{kindLabel(v.kind)}</span>
-                    {isInProgress(v.status) && <span className="ml-auto rounded-full bg-[#F5C400] px-2 py-0.5 text-[10.5px] font-bold">Now</span>}
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10.5px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">{kindLabel(v.kind)}</span>
+                    {isInProgress(v.status) && <span className="ml-auto rounded-full bg-[#29A9E1] px-2 py-0.5 text-[10.5px] font-bold text-white">Now</span>}
                     {String(v.status).toLowerCase() === "completed" && <span className="ml-auto text-xs text-slate-500">Done</span>}
                   </div>
                   <b className="block text-sm">{v.customerName}</b>
                   <p className="mt-1 text-xs text-slate-500">{v.suburb || v.address}</p>
+                  <div className="mt-2">
+                    <ProportionalDataBar percent={duration.percent} label={duration.label} ariaLabel={duration.ariaLabel} accent={accent} />
+                  </div>
                   {current && String(v.status).toLowerCase() !== "completed" && (
                     <div className="mt-2 flex gap-2">
-                      {maps && <a href={maps} target="_blank" rel="noreferrer" className="frs-tap inline-flex items-center rounded-full border border-[#BFE3F6] bg-[#E8F5FC] px-3 text-xs font-semibold text-[#11658F]" onClick={(e) => e.stopPropagation()}>Navigate</a>}
+                      {maps && <a href={maps} target="_blank" rel="noreferrer" className="frs-tap inline-flex min-h-11 items-center rounded-full border border-[#BFE3F6] bg-[#E8F5FC] px-3 text-xs font-semibold text-[#11658F]" onClick={(e) => e.stopPropagation()}>Navigate</a>}
                       <button
                         type="button"
-                        className="frs-tap inline-flex items-center rounded-full bg-[#C2410C] px-3 text-xs font-semibold text-white"
+                        className="frs-tap inline-flex min-h-11 items-center rounded-full bg-[#C2410C] px-3 text-xs font-semibold text-white"
                         onClick={async (e) => {
                           e.stopPropagation();
                           if (fixture) return;
@@ -217,7 +231,7 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
                       </button>
                     </div>
                   )}
-                </button>
+                </div>
               </div>
             );
           })}
@@ -345,12 +359,17 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
           </div>
           {layoutList ? (
             <div className="space-y-2 p-4">
-              {shown.map((v) => (
-                <button key={v.key} type="button" className="frs-card flex w-full items-center justify-between p-3 text-left" onClick={() => setSelectedKey(v.key)}>
-                  <span><b>{visitTitle(v.kind, v.customerName)}</b><span className="ml-2 text-xs text-slate-500">{v.date} {v.start}–{v.end}</span></span>
+              {shown.map((v) => {
+                const duration = scheduleDurationProgress(v.start, v.end);
+                const accent = cardAccent({ selected: v.key === selectedKey, inProgress: isInProgress(v.status) });
+                return (
+                <button key={v.key} type="button" data-accent={accent || undefined} className="fl-data-card flex w-full flex-col gap-2 p-3 text-left" onClick={() => setSelectedKey(v.key)}>
+                  <span className="flex w-full items-center justify-between gap-2"><b>{visitTitle(v.kind, v.customerName)}</b><span className="text-xs tabular-nums text-slate-500">{v.date} {v.start}–{v.end}</span></span>
+                  <ProportionalDataBar percent={duration.percent} label={duration.label} ariaLabel={duration.ariaLabel} accent={accent} />
                   <span className="text-xs">{v.suburb}</span>
                 </button>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <>
@@ -384,18 +403,24 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
                   const left = `calc(58px + ${dayIdx} * ((100% - 58px) / 7) + 4px)`;
                   const width = `calc((100% - 58px) / 7 - 8px)`;
                   const compact = height <= 58;
+                  const duration = scheduleDurationProgress(v.start, v.end);
+                  const accent = cardAccent({ selected: selectedKey === v.key, inProgress: isInProgress(v.status) });
                   return (
                     <button
                       key={v.key}
                       type="button"
                       data-testid={`visit-${v.key}`}
+                      data-accent={accent || undefined}
                       className={`frs-ev ${v.kind} ${compact ? "compact" : ""} ${selectedKey === v.key ? "sel" : ""}`}
                       style={{ top, height, left, width }}
                       onClick={() => setSelectedKey(v.key)}
                     >
                       <b className="block text-[12.4px] leading-tight">{v.title}</b>
-                      <span className="frs-ev-time mt-0.5 block text-[11.4px]">{v.start} – {v.end}</span>
+                      <span className="frs-ev-time mt-0.5 block text-[11.4px] tabular-nums">{v.start} – {v.end}</span>
                       {!compact && height > 70 && v.suburb && <span className="mt-0.5 block text-[11.2px]">{v.suburb}</span>}
+                      {height > 42 && (
+                        <ProportionalDataBar percent={duration.percent} label={duration.label} ariaLabel={duration.ariaLabel} accent={accent} ticks={false} />
+                      )}
                     </button>
                   );
                 })}

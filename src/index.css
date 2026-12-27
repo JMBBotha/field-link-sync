@@ -1,4 +1,5 @@
 @import "./styles/uiPolish.css";
+@import "./styles/dataBars.css";
 
 @tailwind base;
 @tailwind components;
