@@ -33,7 +33,9 @@ export function MandyDial({ phase, level }: { phase: MandyPhase; level: number }
         })}
       </svg>
       <div className="mandy-dial-well">
-        <div className="mandy-dial-orb" style={{ transform: `scale(${scale})` }} />
+        <div className="mandy-dial-orb-wrap">
+          <div className="mandy-dial-orb" style={{ transform: `scale(${scale})` }} />
+        </div>
       </div>
     </div>
   );
