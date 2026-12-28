@@ -33,6 +33,7 @@ export function ExpectedDateTap({
   preview = false,
   disabled = false,
   className,
+  toneClass,
   onSaved,
 }: {
   invoiceId: string;
@@ -42,6 +43,8 @@ export function ExpectedDateTap({
   preview?: boolean;
   disabled?: boolean;
   className?: string;
+  /** Optional colour for the date text, used by the compact payment lines. */
+  toneClass?: string;
   onSaved?: (date: string) => void;
 }) {
   const initial = date ? String(date).slice(0, 10) : "";
@@ -108,7 +111,7 @@ export function ExpectedDateTap({
           setPicked(partsOf(shown || ""));
           setOpen(true);
         }}
-        className="inline-flex min-h-11 max-w-full items-center rounded-lg px-1 text-left text-sm font-semibold leading-tight text-[#157098] underline decoration-dotted underline-offset-2 hover:bg-[#E8F6FE] dark:text-sky-300 dark:hover:bg-sky-500/15"
+        className={cn("inline-flex min-h-11 max-w-full items-center rounded-lg px-1 text-left text-sm font-semibold leading-tight underline decoration-dotted underline-offset-2 hover:bg-[#E8F6FE] dark:hover:bg-sky-500/15", toneClass || "text-[#157098] dark:text-sky-300")}
       >
         {label} {pretty}
       </button>
