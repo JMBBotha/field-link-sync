@@ -3311,6 +3311,73 @@ export type Database = {
           },
         ]
       }
+      contractor_applications: {
+        Row: {
+          bottleneck: string
+          company_name: string
+          created_at: string
+          current_quoting_setup: string | null
+          email: string
+          full_name: string
+          id: string
+          mobile: string
+          monthly_volume: string
+          owner_involvement: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          saracca_status: string | null
+          service_areas: string
+          status: string
+          team_count: string | null
+          website_or_facebook_url: string | null
+          work_focus: string[] | null
+          years_in_business: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bottleneck: string
+          company_name: string
+          created_at?: string
+          current_quoting_setup?: string | null
+          email: string
+          full_name: string
+          id?: string
+          mobile: string
+          monthly_volume: string
+          owner_involvement?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          saracca_status?: string | null
+          service_areas: string
+          status?: string
+          team_count?: string | null
+          website_or_facebook_url?: string | null
+          work_focus?: string[] | null
+          years_in_business?: string | null
+        }
+        Update: {
+          bottleneck?: string
+          company_name?: string
+          created_at?: string
+          current_quoting_setup?: string | null
+          email?: string
+          full_name?: string
+          id?: string
+          mobile?: string
+          monthly_volume?: string
+          owner_involvement?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          saracca_status?: string | null
+          service_areas?: string
+          status?: string
+          team_count?: string | null
+          website_or_facebook_url?: string | null
+          work_focus?: string[] | null
+          years_in_business?: string | null
+        }
+        Relationships: []
+      }
       credit_notes: {
         Row: {
           company_id: string
@@ -4832,6 +4899,49 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "project_houses"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      housekeeping_snapshots: {
+        Row: {
+          company_id: string
+          counts: NonNullable<Json>
+          created_at: string
+          id: string
+          snapshot_date: string
+          total_open: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          counts?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          snapshot_date: string
+          total_open?: number
+        }
+        Update: {
+          company_id?: string
+          counts?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          snapshot_date?: string
+          total_open?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "housekeeping_snapshots_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "housekeeping_snapshots_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_stats"
+            referencedColumns: ["company_id"]
           },
         ]
       }
@@ -8327,6 +8437,7 @@ export type Database = {
           dedupe_key: string | null
           entity_ids: NonNullable<Json>
           id: string
+          kind: string
           page: string | null
           role: string | null
           status: string
@@ -8345,6 +8456,7 @@ export type Database = {
           dedupe_key?: string | null
           entity_ids?: NonNullable<Json>
           id?: string
+          kind?: string
           page?: string | null
           role?: string | null
           status?: string
@@ -8362,6 +8474,7 @@ export type Database = {
           dedupe_key?: string | null
           entity_ids?: NonNullable<Json>
           id?: string
+          kind?: string
           page?: string | null
           role?: string | null
           status?: string
@@ -9279,6 +9392,80 @@ export type Database = {
           supplier_name?: string | null
         }
         Relationships: []
+      }
+      paid_in_full_reviews: {
+        Row: {
+          action: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          invoice_id: string
+          snoozed_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_id: string
+          snoozed_until?: string | null
+        }
+        Update: {
+          action?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_id?: string
+          snoozed_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paid_in_full_reviews_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "paid_in_full_reviews_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_stats"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "paid_in_full_reviews_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "paid_in_full_reviews_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "lead_invoice_status"
+            referencedColumns: ["invoice_id"]
+          },
+          {
+            foreignKeyName: "paid_in_full_reviews_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "v_accounts_aging"
+            referencedColumns: ["invoice_id"]
+          },
+          {
+            foreignKeyName: "paid_in_full_reviews_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "v_sales_by_product_detail"
+            referencedColumns: ["invoice_id"]
+          },
+        ]
       }
       parent_mandy_users: {
         Row: {
@@ -14429,6 +14616,109 @@ export type Database = {
         }
         Relationships: []
       }
+      step_doc_exceptions: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          job_id: string | null
+          note: string | null
+          project_house_id: string | null
+          quote_id: string | null
+          reason: string
+          resolved_at: string | null
+          resolved_document_id: string | null
+          step_key: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          job_id?: string | null
+          note?: string | null
+          project_house_id?: string | null
+          quote_id?: string | null
+          reason: string
+          resolved_at?: string | null
+          resolved_document_id?: string | null
+          step_key?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          job_id?: string | null
+          note?: string | null
+          project_house_id?: string | null
+          quote_id?: string | null
+          reason?: string
+          resolved_at?: string | null
+          resolved_document_id?: string | null
+          step_key?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "step_doc_exceptions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "step_doc_exceptions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_stats"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "step_doc_exceptions_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "step_doc_exceptions_project_house_id_fkey"
+            columns: ["project_house_id"]
+            isOneToOne: false
+            referencedRelation: "first_fit_issue_schedule"
+            referencedColumns: ["house_id"]
+          },
+          {
+            foreignKeyName: "step_doc_exceptions_project_house_id_fkey"
+            columns: ["project_house_id"]
+            isOneToOne: false
+            referencedRelation: "project_houses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "step_doc_exceptions_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "lead_invoice_status"
+            referencedColumns: ["quote_id"]
+          },
+          {
+            foreignKeyName: "step_doc_exceptions_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "step_doc_exceptions_resolved_document_id_fkey"
+            columns: ["resolved_document_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_job_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stock_count_lines: {
         Row: {
           bucket: string
@@ -15704,6 +15994,7 @@ export type Database = {
           job_id: string | null
           line_id: string | null
           note: string | null
+          project_house_id: string | null
           quote_id: string | null
           reason: string | null
           status: string
@@ -15722,6 +16013,7 @@ export type Database = {
           job_id?: string | null
           line_id?: string | null
           note?: string | null
+          project_house_id?: string | null
           quote_id?: string | null
           reason?: string | null
           status?: string
@@ -15739,6 +16031,7 @@ export type Database = {
           job_id?: string | null
           line_id?: string | null
           note?: string | null
+          project_house_id?: string | null
           quote_id?: string | null
           reason?: string | null
           status?: string
@@ -15774,6 +16067,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "supplier_job_document_links_project_house_id_fkey"
+            columns: ["project_house_id"]
+            isOneToOne: false
+            referencedRelation: "first_fit_issue_schedule"
+            referencedColumns: ["house_id"]
+          },
+          {
+            foreignKeyName: "supplier_job_document_links_project_house_id_fkey"
+            columns: ["project_house_id"]
+            isOneToOne: false
+            referencedRelation: "project_houses"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "supplier_job_document_links_quote_id_fkey"
             columns: ["quote_id"]
             isOneToOne: false
@@ -15801,6 +16108,7 @@ export type Database = {
           id: string
           mime_type: string | null
           notes: string | null
+          paired_document_id: string | null
           po_number: string | null
           source: string
           source_ref: string | null
@@ -15821,6 +16129,7 @@ export type Database = {
           id?: string
           mime_type?: string | null
           notes?: string | null
+          paired_document_id?: string | null
           po_number?: string | null
           source?: string
           source_ref?: string | null
@@ -15840,6 +16149,7 @@ export type Database = {
           id?: string
           mime_type?: string | null
           notes?: string | null
+          paired_document_id?: string | null
           po_number?: string | null
           source?: string
           source_ref?: string | null
@@ -15862,6 +16172,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "company_stats"
             referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "supplier_job_documents_paired_document_id_fkey"
+            columns: ["paired_document_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_job_documents"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_job_documents_supplier_id_fkey"
@@ -18534,6 +18851,8 @@ export type Database = {
         }[]
       }
       _inv_rep: { Args: { p_invoice: string }; Returns: string }
+      _inv_retention_only: { Args: { p_invoice: string }; Returns: boolean }
+      _inv_settled_paid: { Args: { p_invoice: string }; Returns: number }
       _inv_step: {
         Args: { p_company: string; p_days: number }
         Returns: string
@@ -19042,6 +19361,14 @@ export type Database = {
         }
         Returns: string
       }
+      _review_request_body: {
+        Args: { p_company: string; p_first: string; p_url: string }
+        Returns: string
+      }
+      _review_request_html: {
+        Args: { p_company: string; p_first: string; p_url: string }
+        Returns: string
+      }
       _same_client_booked: { Args: { p_lead: string }; Returns: boolean }
       _save_first_fit_point: {
         Args: {
@@ -19361,6 +19688,7 @@ export type Database = {
         Returns: undefined
       }
       _tools_admin: { Args: { p_company: string }; Returns: boolean }
+      _unit_doc_type_ok: { Args: { p_type: string }; Returns: boolean }
       _walda_attachment: {
         Args: { p_company: string; p_path: string }
         Returns: string
@@ -19543,6 +19871,14 @@ export type Database = {
       }
       admin_create_quote_variation: {
         Args: { p_quote_id: string; p_reason: string }
+        Returns: Json
+      }
+      admin_housekeeping_snapshot: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      admin_housekeeping_summary: {
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
       admin_mark_job_completed: {
@@ -21158,6 +21494,7 @@ export type Database = {
         Returns: Json
       }
       job_materials_plan: { Args: { p_job: string }; Returns: Json }
+      job_needs_unit_docs: { Args: { p_job: string }; Returns: boolean }
       job_photo_path_company_ok: { Args: { _name: string }; Returns: boolean }
       job_profit: {
         Args: { p_company: string; p_from: string; p_to: string }
@@ -21367,6 +21704,17 @@ export type Database = {
           p_note?: string
           p_quote: string
           p_result: string
+        }
+        Returns: string
+      }
+      log_step_doc_exception: {
+        Args: {
+          p_house?: string
+          p_job?: string
+          p_note?: string
+          p_quote?: string
+          p_reason: string
+          p_step?: string
         }
         Returns: string
       }
@@ -22024,6 +22372,10 @@ export type Database = {
         Args: { p_lat: number; p_lng: number }
         Returns: Json
       }
+      record_paid_in_full_review: {
+        Args: { p_action: string; p_invoice: string; p_snooze_hours?: number }
+        Returns: undefined
+      }
       record_pool_used: {
         Args: { p_label: string; p_note?: string; p_qty: number }
         Returns: Json
@@ -22162,6 +22514,10 @@ export type Database = {
         Returns: Json
       }
       resolve_public_link: { Args: { p_id: string }; Returns: string }
+      resolve_step_doc_exception: {
+        Args: { p_document?: string; p_id: string }
+        Returns: undefined
+      }
       respond_job_variation: {
         Args: { p_approve: boolean; p_name?: string; p_token: string }
         Returns: Json
@@ -22652,8 +23008,16 @@ export type Database = {
         }
         Returns: string
       }
+      sjd_link_house: {
+        Args: { p_document_id: string; p_house_id: string; p_note?: string }
+        Returns: string
+      }
       sjd_match_units: { Args: { _doc: string }; Returns: number }
       sjd_ok: { Args: { _company: string }; Returns: boolean }
+      sjd_pair_documents: {
+        Args: { p_a: string; p_b: string }
+        Returns: undefined
+      }
       sjd_receive: {
         Args: { p_document: string; p_lines: Json }
         Returns: Json
@@ -23379,6 +23743,25 @@ export type Database = {
         }
         Returns: Json
       }
+      submit_contractor_application: {
+        Args: {
+          p_bottleneck: string
+          p_company_name: string
+          p_current_quoting_setup?: string
+          p_email: string
+          p_full_name: string
+          p_mobile: string
+          p_monthly_volume: string
+          p_owner_involvement?: string
+          p_saracca_status?: string
+          p_service_areas: string
+          p_team_count?: string
+          p_website_or_facebook_url?: string
+          p_work_focus?: string[]
+          p_years_in_business?: string
+        }
+        Returns: Json
+      }
       submit_invoice_request: {
         Args: {
           p_extra_hours?: number
@@ -23432,6 +23815,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      super_admin_list_contractor_applications: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       super_admin_list_error_logs: {
         Args: { p_limit?: number; p_query?: string; p_source?: string }
         Returns: Json
@@ -23466,6 +23853,10 @@ export type Database = {
       }
       super_admin_set_company_status: {
         Args: { p_company: string; p_status: string }
+        Returns: Json
+      }
+      super_admin_set_contractor_application_status: {
+        Args: { p_id: string; p_status: string }
         Returns: Json
       }
       super_admin_set_feature_flag: {
@@ -23559,6 +23950,16 @@ export type Database = {
       unconvert_lead: { Args: { p_lead_id: string }; Returns: undefined }
       undo_first_fit_complete: { Args: { p_house: string }; Returns: Json }
       ungroup_quote_option: { Args: { p_quote: string }; Returns: boolean }
+      unit_docs_on_file: {
+        Args: {
+          p_company: string
+          p_house?: string
+          p_job?: string
+          p_quote?: string
+          p_step?: string
+        }
+        Returns: boolean
+      }
       unlink_quote_option: { Args: { p_quote_id: string }; Returns: boolean }
       unlock_quote: {
         Args: { p_quote_id: string; p_reason: string }
