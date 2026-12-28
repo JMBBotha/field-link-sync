@@ -44,6 +44,11 @@ export function useSignedInIdentity(): SignedInIdentity | null {
 
   useEffect(() => {
     let mounted = true;
+    // Dev harness only: ?previewWho=admin paints the Johan Admin pill without a live session.
+    if (import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("previewWho") === "admin") {
+      setInfo({ name: "Johan Botha", role: "Admin" });
+      return;
+    }
     const applySession = (session: { user?: { id: string; email?: string | null } } | null) => {
       const user = session?.user;
       if (!user) {

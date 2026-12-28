@@ -206,7 +206,7 @@ const leadsYard = buildYardHome({
 const SALES_NAV = ["Home", "Pipeline", "Quotes", "Schedule", "Clients"];
 const ADMIN_NAV = ["Home", "Jobs", "Invoices", "Stock", "Schedule", "Live map"];
 
-function Bar({ title, tech, dark, onMenu }: { title: string; tech: boolean; dark: boolean; onMenu?: () => void }) {
+function Bar({ title, tech, dark }: { title: string; tech: boolean; dark: boolean }) {
   const note = <p style={{ margin: 0, padding: "4px 12px", background: "#0F1B2A", color: "#fff", fontSize: 11, fontWeight: 600 }}>Demo - harness, not live Massair CT totals</p>;
   if (tech) {
     return (
@@ -224,7 +224,7 @@ function Bar({ title, tech, dark, onMenu }: { title: string; tech: boolean; dark
   }
   return (
     <div>
-      <NewAdminHeader pageTitle={title} onMenu={onMenu || (() => undefined)} onSearch={() => undefined} onCreateLead={() => undefined} resolvedTheme={dark ? "dark" : "light"} toggleTheme={() => undefined} />
+      <NewAdminHeader pageTitle={title} onSearch={() => undefined} onCreateLead={() => undefined} resolvedTheme={dark ? "dark" : "light"} toggleTheme={() => undefined} />
       {note}
     </div>
   );
@@ -477,7 +477,7 @@ export default function RoleHomeHarness() {
   }
   return (
     <div style={{ minHeight: "100vh", background: "#e9e7e4" }} data-testid={`harness-${view}`}>
-      <Bar title={title} tech={view.startsWith("tech")} dark={dark} onMenu={() => setMenuOpen(true)} />
+      <Bar title={title} tech={view.startsWith("tech")} dark={dark} />
       {menuOpen && (
         <div data-testid="harness-menu" style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(8,16,28,.45)" }} onClick={() => setMenuOpen(false)}>
           <aside className="v8-richer-halo v8-drawer" data-testid="harness-drawer" aria-label="Side menu" onClick={(e) => e.stopPropagation()} style={{ position: "absolute", top: 0, left: 0, bottom: 0, width: 280, padding: 16, color: "#fff" }}>

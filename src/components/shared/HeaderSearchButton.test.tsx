@@ -47,9 +47,10 @@ describe("header search is wired into both top bars", () => {
     expect(src("src/components/admin/NewAdminHeader.tsx")).toContain("HeaderSearchButton");
   });
 
-  it("hides the header Search button on phones and keeps a Search row in the hamburger drawer", () => {
+  it("hides the header Search button on phones and keeps a Search row in the More drawer", () => {
     const header = src("src/components/admin/NewAdminHeader.tsx");
     expect(header).toContain('className={cn("max-md:hidden", lg)}');
+    expect(header).not.toContain('data-testid="header-menu"');
     const sidebar = src("src/components/v8/V8Sidebar.tsx");
     expect(sidebar).toContain('data-testid="v8-drawer-search"');
     expect(sidebar).toContain("onSearch(); onMobileClose?.();");

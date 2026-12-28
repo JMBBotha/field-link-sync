@@ -41,6 +41,7 @@ export function StatusUndoButton() {
   }, []);
 
   const label = last ? describeEntry(last) : "Undo last status change";
+  if (!last) return null;
   return (
     <>
       <TooltipProvider>

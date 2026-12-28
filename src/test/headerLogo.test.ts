@@ -5,26 +5,30 @@ import { V8_HEADER_LOGO_CLASS, V8_HEADER_ROW_CLASS } from "@/components/shared/v
 const src = (p: string) => readFileSync(p, "utf8");
 
 describe("V8 top bar company logo", () => {
-  it("shows a large object-contain mark at every width, including desktop", () => {
+  it("shows an object-contain mark at every width, sized to leave the phone controls on screen", () => {
     expect(V8_HEADER_LOGO_CLASS).toContain("object-contain");
     expect(V8_HEADER_LOGO_CLASS).not.toContain("object-cover");
     expect(V8_HEADER_LOGO_CLASS).not.toContain("lg:hidden");
     expect(V8_HEADER_LOGO_CLASS).toContain("h-16");
-    expect(V8_HEADER_LOGO_CLASS).toContain("max-md:h-[4.25rem]");
-    expect(V8_HEADER_LOGO_CLASS).toContain("max-md:max-w-[13.75rem]");
+    expect(V8_HEADER_LOGO_CLASS).toContain("max-md:h-11");
+    expect(V8_HEADER_LOGO_CLASS).toContain("max-md:min-w-[7rem]");
+    expect(V8_HEADER_LOGO_CLASS).toContain("max-md:max-w-[9.5rem]");
+    expect(V8_HEADER_LOGO_CLASS).not.toContain("max-md:h-[4.25rem]");
+    expect(V8_HEADER_LOGO_CLASS).not.toContain("max-md:max-w-[13.75rem]");
     expect(V8_HEADER_LOGO_CLASS).not.toMatch(/\bh-9\b/);
     expect(V8_HEADER_ROW_CLASS).toContain("h-[4.5rem]");
     expect(V8_HEADER_ROW_CLASS).toContain("lg:h-16");
+    expect(V8_HEADER_ROW_CLASS).toContain("min-w-0");
 
     const header = src("src/components/admin/NewAdminHeader.tsx");
     expect(header).toContain('data-testid="header-logo"');
     expect(header).toContain("HomeLogoLink");
     expect(header).toContain("V8_HEADER_LOGO_CLASS");
     expect(header).not.toMatch(/header-logo" className="[^"]*lg:hidden/);
-    // Phone header: logo on the far left, hamburger immediately to its right (Johan 26 Dec 2026).
-    expect(header.indexOf('data-testid="header-logo"')).toBeLessThan(header.indexOf('data-testid="header-menu"'));
-    expect(header.indexOf('data-testid="header-menu"')).toBeLessThan(header.indexOf("<BackButton"));
-    expect(header.indexOf('aria-label="Menu"')).toBeGreaterThan(header.indexOf('data-testid="header-logo"'));
+    // Phone header: logo on the far left, then Back on sub-pages. Bottom More opens the drawer.
+    expect(header).not.toContain('data-testid="header-menu"');
+    expect(header).not.toContain('aria-label="Menu"');
+    expect(header.indexOf('data-testid="header-logo"')).toBeLessThan(header.indexOf("<BackButton"));
 
     const shell = src("src/components/v8/V8FieldShell.tsx");
     expect(shell).toContain('data-testid="header-logo"');

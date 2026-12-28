@@ -72,7 +72,7 @@ interface Props {
 
 /** Field Lynk v8 Simple sidebar ("New" layout). Classic stays one click away via the layout toggle. */
 // Desktop/tablet sidebar search stays off (Johan 14 Dec 06:56). Header Search and Ctrl/Cmd+K stay from md up.
-// Phones hide the header Search button (Johan 21 Dec 2026); the drawer keeps a Search row so the phone still has a way in.
+// Phones hide the header Search button (Johan 21 Dec 2026); the More drawer keeps a Search row so the phone still has a way in.
 export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpen, onMobileClose }: Props) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();

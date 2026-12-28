@@ -1,4 +1,4 @@
-import { Menu, Sun, Moon, Sparkle, Sparkles, Plus, MoreVertical, Search } from "lucide-react";
+import { Sun, Moon, Sparkle, Sparkles, Plus, MoreVertical, Search } from "lucide-react";
 import HeaderSearchButton, { headerSearchShortcut } from "@/components/shared/HeaderSearchButton";
 import { useSignedInIdentity } from "@/hooks/useSignedInIdentity";
 import { Button } from "@/components/ui/button";
@@ -21,11 +21,12 @@ import { LocationShareButton } from "@/components/availability/LocationShareCard
 
 /** v7 header (NEW layout only; Classic keeps its own header in AdminLayout). Same actions, new arrangement:
  *  title · search (⌘K) · Ask Mandy · undo · bell · theme · who chip. "+ New" left the bar (Create lead "+" stays in the sidebar);
- *  the phone "More" menu below keeps Ask Mandy and New lead for small screens. */
-export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLead, resolvedTheme, toggleTheme, v7 = false, isHome = false, onHome }: {
-  pageTitle: string; onMenu: () => void; onSearch: () => void; onCreateLead: () => void; resolvedTheme: string; toggleTheme: () => void;
+ *  the phone "More" menu below keeps Ask Mandy and New lead for small screens.
+ *  Phones open the nav drawer from the bottom More tab, so the top bar has no hamburger. */
+export default function NewAdminHeader({ pageTitle, onSearch, onCreateLead, resolvedTheme, toggleTheme, v7 = false, onHome }: {
+  pageTitle: string; onSearch: () => void; onCreateLead: () => void; resolvedTheme: string; toggleTheme: () => void;
   /** v7 frosted shell (admin, owner, sales): from lg up a compact pill search (normal size, Johan 17 Dec 23:41), round icon buttons and a profile pill. Phones keep the compact bar. */
-  v7?: boolean; isHome?: boolean;
+  v7?: boolean;
   /** Close the phone drawer when the logo returns to Home. */
   onHome?: () => void;
 }) {
@@ -41,10 +42,9 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
     <header data-testid="v7-header" className="v8-bar-over-halo shrink-0 border-b z-20 v8-bar-hdr bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
       <div className={V8_HEADER_ROW_CLASS}>
       {/* From lg up the logo lives in the sidebar band; the header only shows it when the sidebar is collapsed to the rail. */}
-      <HomeLogoLink data-testid="header-logo" className={cn(!navCollapsed && "lg:hidden")} onNavigate={onHome}>
-        <CompanyLogo className={V8_HEADER_LOGO_CLASS} />
+      <HomeLogoLink data-testid="header-logo" className={cn("min-w-0 max-lg:shrink max-md:min-w-[7rem]", !navCollapsed && "lg:hidden")} onNavigate={onHome}>
+        <CompanyLogo className={cn(V8_HEADER_LOGO_CLASS, "max-w-full")} />
       </HomeLogoLink>
-      <Button variant="ghost" size="icon" onClick={onMenu} className={`lg:hidden shrink-0 h-9 w-9 ${ghost}`} aria-label="Menu" data-testid="header-menu"><Menu className="h-5 w-5" /></Button>
       <BackButton />
       <h1 className={cn("hidden min-[400px]:block min-w-0 truncate text-base sm:text-lg font-bold text-white")} title={typeof pageTitle === "string" ? pageTitle : undefined}>{pageTitle}</h1>
 
@@ -55,7 +55,7 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate">Search…</span><kbd>{headerSearchShortcut()}</kbd>
           </button>
         )}
-        {/* Phones open Search from the hamburger drawer; tablet and desktop keep this header button. */}
+        {/* Phones open Search from the bottom More drawer; tablet and desktop keep this header button. */}
         <HeaderSearchButton onSearch={onSearch} className={cn("max-md:hidden", lg)} />
         {v7 && <button type="button" onClick={() => openMandyVoice()} className="fd-ipill ai hidden lg:inline-flex" title="Ask Mandy" aria-label="Ask Mandy" data-testid="fd-ask-mandy"><Sparkles className="h-5 w-5" aria-hidden="true" /></button>}
         <Button variant="ghost" size="sm" onClick={() => openMandyVoice()} className={`hidden sm:inline-flex gap-1.5 ${ghost} ${lg}`} title="Talk to the operations assistant">
@@ -76,7 +76,7 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
         )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="More" data-testid="header-more" className={`sm:hidden h-9 w-8 ${ghost}`}><MoreVertical className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" aria-label="More" data-testid="header-more" className={`sm:hidden h-10 w-9 ${ghost}`}><MoreVertical className="h-4 w-4" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {!techOnly && <DropdownMenuItem onClick={onCreateLead}><Plus className="mr-2 h-4 w-4" />New lead</DropdownMenuItem>}
@@ -90,7 +90,7 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
       </div>
       </div>
       {twoRow && (
-        /* Phones only: second slim strip so row 1 (logo, menu, bell, avatar) never clips. */
+        /* Phones only: second slim strip so row 1 (logo, bell, avatar) never clips. */
         <div data-testid="v7-mobile-strip" className="md:hidden flex min-h-12 items-center gap-1.5 border-t border-white/15 px-2">
           <MyAvailabilitySwitch labelled className="flex-1 max-w-[260px]" />
           <LocationShareButton />
