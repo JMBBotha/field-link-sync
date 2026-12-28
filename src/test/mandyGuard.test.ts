@@ -50,7 +50,9 @@ function memoryDb(rows: Record<string, Record<string, unknown>[]>) {
           return api;
         },
         eq(col: string, val: unknown) { filters.push((row) => row[col] === val); return api; },
+        neq() { return api; },
         is() { return api; },
+        not() { return api; },
         in() { return api; },
         ilike() { return api; },
         or() { return api; },

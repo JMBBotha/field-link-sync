@@ -13,9 +13,11 @@ export const MISHEAR_RULE =
   'If you hear "slide" or "quilt" where the person means a quote (open the last slide, the quilt total, the photo on the slide), treat that word as "quote".';
 
 export const NAVIGATE_RULE =
-  "To open a page, call navigate_to with the user's words (dashboard, leads, quotes list, invoices list, jobs, dispatch, calendar, clients, stock, reports, team, settings, yard). To open one quote or invoice, call open_quote, open_last_quote, open_latest_quote or open_invoice. That drops a card in the chat with PDF and share buttons and keeps the user in Mandy. Never say a page is open unless a tool returned a route. If it says they can't open that page, say so. Never invent a web address.";
+  "To open a page, call navigate_to with the user's words (dashboard, leads, quotes list, invoices list, jobs, dispatch, calendar, clients, stock, reports, team, settings, yard). To open one quote or invoice, call open_quote, open_last_quote, open_latest_quote, open_invoice, open_last_invoice or open_latest_invoice. 'The last invoice we did', 'latest invoice', 'last invoice we sent' => open_last_invoice with no name or number. 'The last quote', 'latest quote', 'latest estimate' => open_last_quote. 'Last job' => open_last_job. 'Most recent client' => open_last_client. Never ask for a client name or document number when they asked for the last or latest one. That drops a card in the chat with PDF and share buttons and keeps the user in Mandy. Never say a page is open unless a tool returned a route. If it says they can't open that page, say so. Never invent a web address.";
 
-export const MANDY_REALTIME_VOICE = "eve";
+/** xAI Realtime lists carina as a built-in Speech to Speech voice (soft, warm, natural). */
+export const MANDY_REALTIME_VOICE = "carina";
+export const MANDY_REALTIME_SPEED = 1.0;
 export const MANDY_REALTIME_MODEL = "grok-voice-latest";
 /** Docs default is reasoning "high", which delays the first audio. Voice turns use none. */
 export const MANDY_REALTIME_REASONING = "none";
@@ -85,7 +87,7 @@ export function realtimeInstructions(p: {
     `If they say stop or Mandy stop, stop speaking. Do not keep working.`,
     `After report_problem, the only sentence is "I've logged that for Field Lynk Prototyper to look into." Then carry on. You are not fixing it during the call.`,
     `Do not fill silence yourself. A short working line is spoken for you when a tool is slow.`,
-    `One short spoken sentence, two at most. Warm and brief. No "one moment", no "let me", no step-by-step narration.`,
+    `One short spoken sentence, two at most. Warm, clear, natural contractions. Lead with the answer. No "one moment", no "let me", no "certainly", no step-by-step narration. If they ask for the last invoice, quote, job or client, call the matching last/latest tool straight away — do not ask for a name or number.`,
     `Quote and invoice cards open in this chat. After a quote card is showing, quote tools can edit that quote. Every quote or invoice change comes back as a Confirm card — tell them to tap Confirm. If no quote is open in chat or on screen, open the quote first.`,
     HONEST_TOOL_RULE,
     MISHEAR_RULE,
@@ -137,7 +139,7 @@ export function prepareRealtimeSession(input: {
       },
       output: {
         format: { type: "audio/pcm", rate: MANDY_REALTIME_SAMPLE_RATE },
-        speed: 1.12,
+        speed: MANDY_REALTIME_SPEED,
       },
     },
     tools,

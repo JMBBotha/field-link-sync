@@ -23,6 +23,9 @@ import { useIsParentOwner } from "@/hooks/useIsParentOwner";
 import { recordInvoicePayment } from "@/lib/payments";
 import { ensureQuoteReadyToSend } from "@/lib/quoteSend";
 import { publicQuoteUrl } from "@/lib/publicAppUrl";
+import { isRecencyRef } from "@/lib/mandy/recencyIntent";
+import { latestClientQuery, latestInvoiceQuery, latestJobQuery } from "@/lib/mandy/latestInvoice";
+import { openInvoiceInChat } from "@/lib/mandy/chatDocument";
 
 const QUOTE_COLS = "id, quote_number, status, total, customer_name";
 
@@ -90,16 +93,37 @@ export function useWorkflowMandyActions() {
     ...(work as Record<string, (a: Record<string, unknown>) => Promise<MandyResult>>),
     ...(day as Record<string, (a: Record<string, unknown>) => Promise<MandyResult>>),
     ...(parent as Record<string, (a: Record<string, unknown>) => Promise<MandyResult>>),
-    open_invoice: async ({ ref, client, invoice_id }): Promise<MandyResult> => {
-      const open = async (inv: any): Promise<MandyResult> => {
-        const { openInvoiceInChat } = await import("@/lib/mandy/chatDocument");
-        return openInvoiceInChat({ id: inv.id });
-      };
-      let q = supabase.from("invoices").select("id, invoice_number, customer_name, created_at").order("created_at", { ascending: false }).limit(6);
+    open_last_invoice: async ({ sent }): Promise<MandyResult> => {
+      const { data, error } = await latestInvoiceQuery({ sent: sent === true });
+      if (error) return { ok: false, message: `Could not load invoices: ${error.message}` };
+      if (!data?.length && sent === true) {
+        const fallback = await latestInvoiceQuery();
+        if (fallback.error) return { ok: false, message: `Could not load invoices: ${fallback.error.message}` };
+        if (!fallback.data?.length) return { ok: false, message: "No invoices found." };
+        return openInvoiceInChat({ id: fallback.data[0].id });
+      }
+      if (!data?.length) return { ok: false, message: "No invoices found." };
+      return openInvoiceInChat({ id: data[0].id });
+    },
+    open_latest_invoice: async (): Promise<MandyResult> => {
+      const { data, error } = await latestInvoiceQuery();
+      if (error) return { ok: false, message: `Could not load invoices: ${error.message}` };
+      if (!data?.length) return { ok: false, message: "No invoices found." };
+      return openInvoiceInChat({ id: data[0].id });
+    },
+    open_invoice: async ({ ref, client, invoice_id, sent }): Promise<MandyResult> => {
+      const open = async (inv: any): Promise<MandyResult> => openInvoiceInChat({ id: inv.id });
+      const wantsLatest = !invoice_id && ((!ref && !client) || isRecencyRef(ref) || isRecencyRef(client));
+      if (wantsLatest) {
+        const { data, error } = await latestInvoiceQuery({ sent: sent === true || /\bsent\b/i.test(String(ref || client || "")) });
+        if (error) return { ok: false, message: `Could not load invoices: ${error.message}` };
+        if (!data?.length) return { ok: false, message: "No invoices found." };
+        return open(data[0]);
+      }
+      let q = supabase.from("invoices").select("id, invoice_number, customer_name, created_at").is("archived_at", null).order("created_at", { ascending: false }).limit(6);
       if (invoice_id) q = q.eq("id", invoice_id);
       else if (ref) q = q.ilike("invoice_number", `%${String(ref).trim()}%`);
       else if (client) q = q.ilike("customer_name", `%${String(client).trim()}%`);
-      else return { ok: false, message: "Say the invoice number or the client's name." };
       const { data, error } = await q;
       if (error) return { ok: false, message: `Could not load invoices: ${error.message}` };
       if (!data?.length) return { ok: false, message: `No invoice matching “${ref || client}”.` };
@@ -109,6 +133,24 @@ export function useWorkflowMandyActions() {
         message: "Several invoices match. Waiting for the user to tap one.",
         choices: data.map((i: any) => ({ label: `${i.invoice_number} · ${i.customer_name}`, action: "open_invoice", args: { invoice_id: i.id } })),
       };
+    },
+    open_last_job: async (): Promise<MandyResult> => {
+      const { data, error } = await latestJobQuery();
+      if (error) return { ok: false, message: `Could not load jobs: ${error.message}` };
+      if (!data?.length) return { ok: false, message: "No jobs found." };
+      const job = data[0];
+      const route = fieldOnly ? `/field/jobs/${job.id}` : `/admin/jobs/${job.id}`;
+      navigate(route);
+      return { ok: true, message: `Opened ${job.title || "the last job"}.`, data: { job_id: job.id, route } };
+    },
+    open_last_client: async (): Promise<MandyResult> => {
+      const { data, error } = await latestClientQuery();
+      if (error) return { ok: false, message: `Could not load clients: ${error.message}` };
+      if (!data?.length) return { ok: false, message: "No clients found." };
+      const client = data[0];
+      const name = String(client.name || client.company_name || "Client");
+      navigate(`/admin/customers/${client.id}`);
+      return { ok: true, message: `Opened ${name}.`, data: { client_id: client.id, name, route: `/admin/customers/${client.id}` } };
     },
 
     show_deposit_due: deposit.show_deposit_due,

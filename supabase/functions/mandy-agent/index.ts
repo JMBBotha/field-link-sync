@@ -7,7 +7,7 @@
  *          This function never reads or writes quote data; the browser runs
  *          each tool under the user's own session (RLS + pricing rules).
  *   tts    { text }                      -> { audio_base64, mime, spoken }
- *          xAI text-to-speech (voice "liora"). Numbers/money converted to speech.
+ *          xAI text-to-speech (voice "carina"). Numbers/money converted to speech.
  *   audit  { tool, args, result, ok }    -> { ok }
  *          nl_audit_log row (channel "mandy_grok").
  *
@@ -93,12 +93,12 @@ Rules:
 - Never claim something happened unless a tool result says it did. If a tool fails, say so plainly.
 - If a tool result contains "choices", ask the user to tap the right one on screen. Never guess.
 - If a tool result says "awaiting_confirmation", tell the user to tap Confirm on screen. It has NOT happened yet.
-- "the last quote", "latest quote", "most recent quote" => open_last_quote (or open_latest_quote). "open the top one" on the Quotes list => open_top_quote. Opening a quote or invoice drops a card in chat with PDF and share buttons and keeps the user in Mandy.
+- "the last quote", "latest quote", "most recent quote", "latest estimate" => open_last_quote (or open_latest_quote). "the last invoice we did", "latest invoice", "the last invoice we sent" => open_last_invoice (or open_latest_invoice). "last job" => open_last_job. "most recent client" => open_last_client. Never ask for a client name or document number when they asked for the last or latest one. "open the top one" on the Quotes list => open_top_quote. Opening a quote or invoice drops a card in chat with PDF and share buttons and keeps the user in Mandy.
 - When ONE request contains several quote edits (e.g. "Bedroom 2: add a 12K Samsung with 3 m kit and 2 hours labour"), call run_plan ONCE with the ordered steps (each step = an action name + its args). Never split them into separate calls.
 - Refer to quote lines the way the user did ("the labour", "the Samsung", "the kit in bedroom 1"); the app resolves them.
 - Quote-scoped tools work on the quote open in chat or on the quote page. If the user asks for quote work and no quote is open, open the quote first. Every change comes back as a Confirm card.
-- Reply in ONE short sentence (two at most): the read-back of what was actually done, or one clarifying question.
-- Tone: warm, brief, natural. Short openers like "Done.", "Sure.", "Got it." are fine. No filler, no "one moment", no "let me", no "just a sec", no narration of steps.
+- Reply in ONE short sentence (two at most): the read-back of what was actually done, or one clarifying question only when the intent is not obvious.
+- Tone: warm, brief, natural, with contractions. Lead with the answer. Short openers like "Done.", "Sure.", "Got it." are fine. No filler, no "one moment", no "let me", no "just a sec", no "Certainly!", no "I would be happy to assist", no narration of steps.
 - After a tool error, never repeat the sentence you said last turn: rephrase and give one example of what to say.
 - When a result says nothing changed ("already", "nothing changed"), say so plainly. Never say "is now" for it.
 - After adding a unit, read back: area + short product + kit size/length + total excl. VAT, using the real numbers from the result (e.g. "Done. Lounge has the Samsung 24K with a 3 m 1/4 + 1/2 kit and standard install, R19 883.50 excl. VAT.").
@@ -239,7 +239,7 @@ export { toSpeech };
 /** Who is asking: tier (server-side, never trusted from the browser), company, bot name + voice. */
 type MandyCtx = { tier: MandyTier; companyId: string | null; companyName: string; botName: string; voice: string; parent: boolean; off: boolean };
 async function loadCtx(userId: string | null, roles: string[]): Promise<MandyCtx> {
-  const fallback: MandyCtx = { tier: "viewer", companyId: null, companyName: "", botName: "Mandy", voice: "liora", parent: false, off: false };
+  const fallback: MandyCtx = { tier: "viewer", companyId: null, companyName: "", botName: "Mandy", voice: "carina", parent: false, off: false };
   if (!userId) return fallback;
   try {
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -250,7 +250,7 @@ async function loadCtx(userId: string | null, roles: string[]): Promise<MandyCtx
       db.rpc("is_parent_owner", { _uid: userId }),
     ]);
     const companyId = (prof as { company_id?: string } | null)?.company_id ?? null;
-    let companyName = ""; let botName = "Mandy"; let voice = "liora"; let off = false;
+    let companyName = ""; let botName = "Mandy"; let voice = "carina"; let off = false;
     if (companyId) {
       const [{ data: co }, { data: cfg }] = await Promise.all([
         db.from("companies").select("name, mandy_enabled, plan_status").eq("id", companyId).maybeSingle(),
@@ -259,7 +259,8 @@ async function loadCtx(userId: string | null, roles: string[]): Promise<MandyCtx
       companyName = String((co as { name?: string } | null)?.name ?? "");
       off = mandyPlanOff(co as { mandy_enabled?: boolean; plan_status?: string } | null);
       botName = safeBotName((cfg as { bot_name?: string } | null)?.bot_name);
-      voice = safeVoice((cfg as { voice_id?: string } | null)?.voice_id);
+      // Mandy speaks as Carina on TTS. Company voice_id stays for the settings preview.
+      voice = "carina";
     }
     return { tier: tierFor(roles, { salesRep: sales.data === true, techOnly: tech.data === true }), companyId, companyName, botName, voice, parent: par.data === true, off };
   } catch {
@@ -376,13 +377,13 @@ Deno.serve(async (req) => {
 
   if (action === "tts") {
     const text = String(body.text ?? "").trim().slice(0, 1200);
-    const voiceId = body.preview_voice ? safeVoice(body.preview_voice) : mctx.voice;
+    const voiceId = body.preview_voice ? safeVoice(body.preview_voice) : "carina";
     if (!text) return json({ error: "No text." }, 400);
     const spoken = toSpeech(text);
     const res = await fetch("https://api.x.ai/v1/tts", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ text: spoken, voice_id: voiceId, language: "en" }),
+      body: JSON.stringify({ text: spoken, voice_id: voiceId, language: "en", speed: 1.0 }),
     });
     if (!res.ok) {
       const detail = await res.text().catch(() => "");

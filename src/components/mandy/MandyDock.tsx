@@ -1,7 +1,7 @@
 /**
  * Mandy dock — dashboard voice assistant.
  *
- * Realtime (default): speech-to-speech on wss://api.x.ai/v1/realtime, voice eve,
+ * Realtime (default): speech-to-speech on wss://api.x.ai/v1/realtime, voice carina,
  * server VAD. The browser holds only an ephemeral token from mandy-realtime.
  * A tool result that already has a sentence is spoken with force_message.
  *
@@ -45,6 +45,8 @@ import { createDraftQuoteForCustomer } from "@/lib/createDraftQuote";
 import { ADD_NEW_CLIENT_CHOICE, buildFindClientResult } from "@/lib/mandy/clientChoices";
 import { searchClientsForVoice } from "@/lib/mandy/clientLookup";
 import { latestQuoteQuery } from "@/lib/mandy/latestQuote";
+import { parseRecencyIntent, recencyAction, isRecencyRef } from "@/lib/mandy/recencyIntent";
+import { pickWarmFemaleVoice } from "@/lib/mandy/synthVoice";
 import { MandyRealtimeSession, type RealtimeGrant } from "@/lib/mandy/realtimeClient";
 import { mandyRealtimeEnabled, modelChoiceLabels, sayInChatPanel, spokenPanelLine, type MandyPhase } from "@/lib/mandy/realtimeTurn";
 import { MandyDockView, MandyFab } from "@/components/mandy/MandyDockView";
@@ -107,10 +109,10 @@ function useGlobalMandyActions() {
         const { data } = await supabase.from("quotes").select("id, quote_number, customer_name").eq("id", quote_id).maybeSingle();
         return data ? openQuote(data) : { ok: false, message: "That quote is no longer available." };
       }
+      if ((!ref && !client) || isRecencyRef(ref) || isRecencyRef(client)) return openLatest();
       let q = supabase.from("quotes").select("id, quote_number, customer_name, created_at").order("created_at", { ascending: false }).limit(6);
       if (ref) q = q.ilike("quote_number", `%${String(ref).replace(/\s+/g, "").replace(/[%_]/g, "")}%`);
       else if (client) q = q.ilike("customer_name", `%${String(client).trim().replace(/[%_]/g, "")}%`);
-      else return { ok: false, message: "Which quote? Give a number or a client name." };
       const { data, error } = await q;
       if (error) return { ok: false, message: error.message };
       if (!data?.length) return { ok: false, message: `No quote matching ${ref || client}.` };
@@ -244,8 +246,9 @@ function useSpeaker(muted: boolean) {
       const said = d?.spoken || t;
       const u = new SpeechSynthesisUtterance(said);
       const voices = window.speechSynthesis.getVoices();
-      u.rate = 1.1;
-      u.voice = voices.find((v) => /en-ZA/i.test(v.lang)) || voices.find((v) => /en-GB/i.test(v.lang)) || null;
+      u.rate = 1.0;
+      const picked = pickWarmFemaleVoice(voices);
+      u.voice = (picked ? voices.find((v) => v.name === picked.name && v.lang === picked.lang) : null) || null;
       armUtteranceEnd(u, said.length, end);
       window.speechSynthesis.speak(u);
     } else {
@@ -488,7 +491,17 @@ export default function MandyDock() {
       if (!import.meta.env.DEV) await checkForNewBuild();
       // Deterministic multi-edit pre-parse: 2+ clauses → ONE local plan card, no model needed.
       // Quote mode: the whole utterance → Grok plan → breakdown card on the page (nothing written until Confirm).
-      const navHit = !!parseNavigateUtterance(t);
+      const recency = parseRecencyIntent(t);
+      if (recency) {
+        const action = recencyAction(recency);
+        const r = await execute(action, recency.sent ? { sent: true } : {});
+        if (r.choices?.length) setChoices(r.choices);
+        if (r.cards?.length) setCards(r.cards);
+        results.push(r);
+        writes.push(false);
+        final = finalReplyFrom(results, "");
+      }
+      const navHit = !recency && !!parseNavigateUtterance(t);
       if (navHit) {
         const r = await execute("navigate_to", { utterance: t });
         if (r.ok && typeof (r.data as { route?: string } | undefined)?.route === "string") useMandyDock.getState().setMode("default");
@@ -808,6 +821,22 @@ export default function MandyDock() {
           const voice = applyVoiceConfirm(true, text);
           if (voice === "run") { void runConfirmRef.current(); return; }
           if (voice === "cancel") { setConfirm(null); setReply("Cancelled — nothing was changed."); return; }
+        }
+        const recency = parseRecencyIntent(text);
+        if (recency) {
+          realtimeRef.current?.interrupt();
+          void executeRef.current(recencyAction(recency), recency.sent ? { sent: true } : {}).then((r) => {
+            if (r.choices?.length) setChoices(r.choices);
+            if (r.cards?.length) {
+              pendingCardsRef.current = r.cards;
+              setCards(r.cards);
+            }
+            const line = r.message || "Done.";
+            setReply(line);
+            setTurns((cur) => attachAssistantCards(cur, line, r.cards));
+            realtimeRef.current?.speakLine(line);
+          });
+          return;
         }
         const pending = choicesRef.current;
         if (pending.length) {
@@ -1235,6 +1264,19 @@ export default function MandyDock() {
           setTyped("");
           setTurns((cur) => commitUserTurn(cur, v));
           setPhase("thinking");
+          const recency = parseRecencyIntent(v);
+          if (recency) {
+            void executeRef.current(recencyAction(recency), recency.sent ? { sent: true } : {}).then((r) => {
+              if (r.choices?.length) setChoices(r.choices);
+              if (r.cards?.length) setCards(r.cards);
+              const line = r.message || "Done.";
+              setReply(line);
+              setTurns((cur) => [...cur, { role: "assistant", text: line, cards: r.cards }]);
+              realtimeRef.current?.speakLine(line);
+              setPhase("speaking");
+            });
+            return;
+          }
           realtimeRef.current.sendUserText(v);
           return;
         }

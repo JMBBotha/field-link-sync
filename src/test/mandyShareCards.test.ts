@@ -32,8 +32,11 @@ function db(): UserDb & { writes: string[] } {
         insert() { writes.push(`insert:${table}`); return api; },
         update() { writes.push(`update:${table}`); return api; },
         eq(col: string, val: unknown) { filters.push((row) => row[col] === val); return api; },
+        neq() { return api; },
         is() { return api; },
+        not() { return api; },
         or() { return api; },
+        order() { return api; },
         limit() { return api; },
         maybeSingle: async () => ({ data: (rows[table] || []).find((row) => filters.every((f) => f(row))) ?? null, error: null }),
         then(resolve: (v: unknown) => unknown) {

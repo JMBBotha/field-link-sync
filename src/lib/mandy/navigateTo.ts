@@ -227,7 +227,8 @@ export function parseNavigateUtterance(text: string): ParsedNav | null {
   norm = norm.replace(/^(?:the|my|our|a)\s+/, "").trim();
   if (!norm) return null;
   if (/\b(photos?|pictures?|images?|brochures?|overdue|unpaid)\b/i.test(norm)) return null;
-  if (/^(last|latest|top|recent|newest)(?:\s+(?:quote|estimate|one))?$/.test(norm)) return null;
+  if (/^(last|latest|top|recent|newest)(?:\s+(?:quote|estimate|invoice|job|client|customer|one))?$/.test(norm)) return null;
+  if (/^(?:the\s+)?(?:last|latest|most recent|newest)\s+(?:quote|estimate|invoice|job|client|customer)s?(?:\s+we\s+(?:did|sent|made))?$/.test(norm)) return null;
   if (/^today'?s?\s+jobs?$/.test(norm)) return null;
 
   const page = matchPage(norm) || matchPage(norm.replace(/\b(page|screen|tab|section)\b/g, " ").replace(/\s+/g, " ").trim());
@@ -346,10 +347,30 @@ function chooseHits(hits: NavHit[], query: string, entity: NavEntity): NavHit[] 
   return (exact.length ? exact : hits).slice(0, 6);
 }
 
+const RECENCY_QUERY = /^(?:the\s+)?(?:last|latest|most recent|newest|recent)(?:\s+(?:one|quote|estimate|invoice|job|client|customer))?(?:\s+we\s+(?:did|sent|made))?$/i;
+
 async function openSearch(entity: NavEntity, query: string, ctx: NavCtx): Promise<NavOutcome> {
   const q = query.trim();
   const word = WORD[entity];
-  if (!q) return { kind: "ask", say: `Which ${word}? Say a number or a name.` };
+  if (!q || RECENCY_QUERY.test(q)) {
+    let hits: NavHit[] = [];
+    try {
+      hits = await ctx.search.search(entity, "latest");
+    } catch {
+      return { kind: "miss", say: "I couldn't look that up." };
+    }
+    if (!hits.length) return { kind: "miss", say: `I couldn't find a ${word}.` };
+    const hit = hits[0];
+    const opened = permitRecord(entity, hit.id, ctx.actor, ctx.routes);
+    if (opened.kind !== "go") return opened;
+    const ref = hit.reference;
+    return {
+      ...opened,
+      reference: ref,
+      label: ref || opened.label,
+      say: ref ? `Opening ${word} ${ref}.` : `Opening that ${word}.`,
+    };
+  }
   let hits: NavHit[] = [];
   try {
     hits = await ctx.search.search(entity, q);
@@ -402,7 +423,7 @@ export async function resolveNavigation(args: Record<string, unknown>, ctx: NavC
   if (pageTok) return resolvePage(pageTok, ctx.actor, ctx.routes);
   const query = [args.query, args.ref, args.client].find((v) => typeof v === "string" && String(v).trim()) as string | undefined;
   if (entityArg && query) return openSearch(entityArg, query, ctx);
-  if (entityArg) return { kind: "ask", say: `Which ${WORD[entityArg]}? Say a number or a name.` };
+  if (entityArg) return openSearch(entityArg, "latest", ctx);
   return { kind: "ask", say: "Where should I open? Say a page, or a quote or invoice number." };
 }
 
