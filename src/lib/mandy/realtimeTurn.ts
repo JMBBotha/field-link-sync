@@ -425,7 +425,7 @@ export function closeTrace(
 export function historySeedMessages(turns: Array<{ role: "user" | "assistant"; text: string }>) {
   return turns
     .filter((t) => t.text && t.text.trim())
-    .slice(-8)
+    .slice(-16)
     .map((t) => t.role === "user"
       ? userTextMessage(t.text.trim())
       : {

@@ -114,4 +114,11 @@ describe("Mandy live captions and mute controls", () => {
     expect(screen.getByTestId("mandy-status")).toHaveTextContent("SPEAKING");
     expect(screen.getByTestId("mandy-mic")).toHaveAttribute("aria-label", "Microphone");
   });
+
+  it("offers New chat in the header", () => {
+    const onNewChat = vi.fn();
+    renderDock({ onNewChat, home: false, turns: [{ role: "user", text: "Hi" }] });
+    fireEvent.click(screen.getByTestId("mandy-new-chat"));
+    expect(onNewChat).toHaveBeenCalledTimes(1);
+  });
 });

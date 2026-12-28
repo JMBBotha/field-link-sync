@@ -218,6 +218,13 @@ export default function MandyDockHarness() {
       home={interactive ? home && turns.length === 0 : row.home}
       onTyped={interactive ? setTyped : noop}
       onClose={noop}
+      onNewChat={() => {
+        setTurns([]);
+        setReply("");
+        setHeard("");
+        setHome(true);
+        setPhase("idle");
+      }}
       onToggleMute={() => setMuted((m) => !m)}
       onMic={() => {
         if (!interactive) return;

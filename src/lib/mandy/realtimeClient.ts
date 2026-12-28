@@ -128,7 +128,7 @@ export class MandyRealtimeSession {
     this.toolTimeoutMs = opts.toolTimeoutMs ?? TOOL_TIMEOUT_MS;
   }
 
-  async start(opts: { greeting?: string | null }) {
+  async start(opts: { greeting?: string | null; history?: Array<{ role: "user" | "assistant"; text: string }> }) {
     this.stopped = false;
     this.starting = true;
     this.connecting = true;
@@ -145,6 +145,10 @@ export class MandyRealtimeSession {
       await this.waitForSession();
       if (this.stopped) return;
       this.h.onConnection?.("live");
+      if (opts.history?.length) {
+        for (const turn of opts.history) this.remember(turn.role, turn.text);
+        for (const msg of historySeedMessages(this.memory)) this.send(msg);
+      }
       if (opts.greeting) {
         this.reply = opts.greeting;
         this.remember("assistant", opts.greeting);
@@ -260,7 +264,7 @@ export class MandyRealtimeSession {
     const last = this.memory[this.memory.length - 1];
     if (last && last.role === role && last.text === t) return;
     this.memory.push({ role, text: t });
-    while (this.memory.length > 8) this.memory.shift();
+    while (this.memory.length > 16) this.memory.shift();
   }
 
   private rememberTools(session: { tools?: Array<{ name?: string }> }) {

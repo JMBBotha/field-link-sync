@@ -19,6 +19,7 @@ import { WavRecorder } from "@/lib/wavRecorder";
 import { getAssistantContext, setAssistantContext } from "@/stores/assistantContextStore";
 import { armUtteranceEnd, getMandyAudioContext, getMandyMicStream, playOnSharedAudio, releaseMandyMic, stopSharedAudio, unlockMandyVoiceFromTap, type SharedPlayback } from "@/lib/mandy/voiceUnlock";
 import { openMandyVoice, useMandyDock, useMandyRegistry, useRegisterMandyActions } from "@/lib/mandy/registry";
+import { clearMandyConversation, loadMandyConversation, saveMandyConversation, shouldSkipMandyGreeting } from "@/lib/mandy/conversationMemory";
 import { CONFIRM_REQUIRED, toolsFor, type MandyChoice, type MandyResult } from "@/lib/mandy/actions";
 import { routeVoiceCommand, gateRoute } from "@/lib/mandy/router";
 import { gateDecision, gatePlan, getMandyQuoteStatus } from "@/lib/mandy/gate";
@@ -266,7 +267,7 @@ export default function MandyDock() {
   const { open, setOpen } = useMandyDock();
   const go = useMandyGo();
   const registry = useMandyRegistry();
-  const { cfg: assistantCfg } = useAssistantConfig();
+  const { companyId, cfg: assistantCfg } = useAssistantConfig();
   useGlobalMandyActions();
   useWorkflowMandyActions();
 
@@ -291,6 +292,10 @@ export default function MandyDock() {
   const [homeReady, setHomeReady] = useState(false);
   const turnsRef = useRef<MandyChatTurn[]>([]);
   turnsRef.current = turns;
+  const greetedOnceRef = useRef(false);
+  const hydratedRef = useRef(false);
+  const companyIdRef = useRef(companyId);
+  companyIdRef.current = companyId;
   const confirmRef = useRef<typeof confirm>(null);
   const choicesRef = useRef<MandyChoice[]>([]);
   confirmRef.current = confirm;
@@ -813,8 +818,15 @@ export default function MandyDock() {
     session.setSpeakerMuted(mutedRef.current);
     session.setMicMuted(micMutedRef.current);
     try {
-      const greeting = muted ? null : (await resolveGreeting()).text;
-      await session.start({ greeting });
+      const saved = user?.id ? loadMandyConversation(user.id, companyIdRef.current) : { turns: [], greeted: false, updatedAt: 0 };
+      const history = (turnsRef.current.length ? turnsRef.current : saved.turns).map((t) => ({ role: t.role, text: t.text }));
+      const skipGreeting = shouldSkipMandyGreeting({ turns: history.map((t) => ({ role: t.role, text: t.text })), greeted: saved.greeted || greetedOnceRef.current });
+      const greeting = muted || skipGreeting ? null : (await resolveGreeting()).text;
+      await session.start({ greeting, history });
+      if (greeting) {
+        greetedOnceRef.current = true;
+        if (user?.id) saveMandyConversation(user.id, companyIdRef.current, { turns: turnsRef.current, greeted: true });
+      }
       if (!openRef.current) { session.stop(); realtimeRef.current = null; return true; }
       setLive(true);
       voiceModeRef.current = true;
@@ -920,7 +932,7 @@ export default function MandyDock() {
     cancel(); setPhase("idle"); setLive(false); setLevel(0); setMicMuted(false); setHeard("");
     stopSharedAudio();
     releaseMandyMic();
-    greetedRef.current = false; voiceModeRef.current = false;
+    voiceModeRef.current = false;
     autoSpokeRef.current = false;
     setHomeReady(false);
   }, [open, cancel]);
@@ -1021,20 +1033,35 @@ export default function MandyDock() {
 
   useEffect(() => {
     if (open && user) void loadHome();
+    if (open && user) {
+      const saved = loadMandyConversation(user.id, companyId);
+      greetedOnceRef.current = saved.greeted;
+      if (saved.turns.length) {
+        setTurns(saved.turns);
+        const lastAssistant = [...saved.turns].reverse().find((t) => t.role === "assistant");
+        if (lastAssistant) setReply(lastAssistant.text);
+      }
+      hydratedRef.current = true;
+    }
     if (!open) {
-      setTurns([]);
       setCards([]);
       setPending(null);
       setStatusLine(null);
       setHomeReady(false);
     }
-  }, [open, user]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, user, companyId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!user?.id || !hydratedRef.current) return;
+    saveMandyConversation(user.id, companyId, { turns, greeted: greetedOnceRef.current || turns.length > 0 });
+  }, [turns, user, companyId]);
 
   useEffect(() => {
     if (!open || !homeReady || muted || autoSpokeRef.current) return;
     if (mode === "quote" || listenRequest) return;
     if (mandyRealtimeEnabled(import.meta.env.VITE_MANDY_REALTIME)) return; // realtime session greets and listens
     if (turnsRef.current.length) return;
+    if (user?.id && shouldSkipMandyGreeting(loadMandyConversation(user.id, companyId))) return;
     autoSpokeRef.current = true;
     void (async () => {
       const resolved = await resolveGreeting();
@@ -1047,6 +1074,8 @@ export default function MandyDock() {
       if (!openRef.current || mutedRef.current) return;
       setPhase("greeting");
       await speak(text);
+      greetedOnceRef.current = true;
+      if (user?.id) saveMandyConversation(user.id, companyId, { turns: turnsRef.current, greeted: true });
       if (openRef.current) setPhase((p) => (p === "greeting" || p === "speaking" ? "idle" : p));
     })();
   }, [open, homeReady, muted, mode, listenRequest, speak]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1079,6 +1108,20 @@ export default function MandyDock() {
       home={turns.length === 0 && mode !== "quote"}
       onTyped={setTyped}
       onClose={() => setOpen(false)}
+      onNewChat={() => {
+        if (user?.id) clearMandyConversation(user.id, companyId);
+        greetedOnceRef.current = false;
+        setTurns([]);
+        setReply("");
+        setHeard("");
+        setCards([]);
+        setPending(null);
+        setChoices([]);
+        setConfirm(null);
+        realtimeRef.current?.stop();
+        realtimeRef.current = null;
+        void beginSession();
+      }}
       onToggleMute={() => {
         setMuted((m) => {
           const next = !m;

@@ -49,4 +49,11 @@ describe("Mandy overlay orb motion", () => {
     expect(css).toContain("@keyframes mandy-aurora-swirl");
     expect(css).toContain("transition: opacity 0.5s ease");
   });
+
+  it("keeps READY breathing slow and calm", () => {
+    const css = readFileSync("src/components/mandy/mandyOverlay.css", "utf8");
+    expect(css).toContain('.mandy-dial[data-mood="ready"] .mandy-dial-orb-wrap { animation-duration: 9s; }');
+    expect(css).toContain('.mandy-dial[data-mood="ready"] .mandy-dial-halo { animation-duration: 9s; }');
+    expect(css).toContain("scale(1.028)");
+  });
 });

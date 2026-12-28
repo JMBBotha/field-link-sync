@@ -3,7 +3,7 @@
  * so Home, chat cards, confirm and toast are the real states.
  */
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { Check, Loader2, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-react";
+import { Check, Loader2, MessageSquarePlus, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-react";
 import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
 import { isMandyBusy, mandyStatusLabel, type MandyPhase } from "@/lib/mandy/realtimeTurn";
 import { MANDY_CHIPS, type MandyCard, type MandyChatTurn, type MandyNudge, type MandyPending, type MandyShare, type MandyToday } from "@/lib/mandy/assistantUi";
@@ -46,7 +46,7 @@ function SweepButton({
 export function MandyDockView({
   botName, mode, phase, level, heard, reply, choices, confirm, typed, muted, micMuted = false, live, embedded, step,
   today, nudge, turns, cards, pending, toast, statusLine, home,
-  onTyped, onClose, onToggleMute, onMic, onSend, onChoice, onConfirm, onCancelConfirm, onStop, onReconnect,
+  onTyped, onClose, onNewChat, onToggleMute, onMic, onSend, onChoice, onConfirm, onCancelConfirm, onStop, onReconnect,
   onChip, onNudge, onDismissNudge, onTodayStat, onPendingConfirm, onPendingCancel, onOpenCard,
 }: {
   botName: string;
@@ -73,6 +73,7 @@ export function MandyDockView({
   home?: boolean;
   onTyped: (v: string) => void;
   onClose: () => void;
+  onNewChat?: () => void;
   onToggleMute: () => void;
   onMic: () => void;
   onSend: () => void;
@@ -124,6 +125,11 @@ export function MandyDockView({
             <span className="mandy-status-dot" />
             {pill}
           </span>
+          {onNewChat && (
+            <button type="button" className="mandy-icon-btn" onClick={onNewChat} aria-label="New chat" data-testid="mandy-new-chat">
+              <MessageSquarePlus className="h-4 w-4" />
+            </button>
+          )}
           <button
             type="button"
             className={`mandy-icon-btn ${muted ? "is-muted" : "is-on"}`}
