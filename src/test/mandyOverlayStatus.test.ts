@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mandyOverlayStatus } from "@/lib/mandy/overlayStatus";
+import { mandyDialMood, mandyOverlayStatus } from "@/lib/mandy/overlayStatus";
 
 describe("mandy overlay status pill", () => {
   it("maps live overlay phases to the short pill labels", () => {
@@ -25,5 +25,14 @@ describe("mandy overlay status pill", () => {
     expect(mandyOverlayStatus("idle", { micMuted: true })).toBe("MUTED");
     expect(mandyOverlayStatus("listening", { live: false })).toBe("READY");
     expect(mandyOverlayStatus("thinking", { micMuted: true })).toBe("THINKING");
+  });
+
+  it("gives the dial a distinct mood for ready, listening, thinking, speaking, and muted", () => {
+    expect(mandyDialMood("idle")).toBe("ready");
+    expect(mandyDialMood("listening", { live: true })).toBe("listening");
+    expect(mandyDialMood("thinking")).toBe("thinking");
+    expect(mandyDialMood("speaking")).toBe("speaking");
+    expect(mandyDialMood("listening", { micMuted: true, live: true })).toBe("muted");
+    expect(mandyDialMood("thinking", { micMuted: true })).toBe("thinking");
   });
 });

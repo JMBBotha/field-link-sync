@@ -141,7 +141,7 @@ export function MandyDockView({
       </div>
 
       <div className="mandy-body">
-        <MandyDial phase={phase} level={level} />
+        <MandyDial phase={phase} level={level} micMuted={micMuted} live={live} />
         {mode === "quote" && <p className="mandy-quote-mode">Quote mode</p>}
 
         {showHome && (

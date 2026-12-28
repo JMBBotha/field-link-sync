@@ -23,3 +23,16 @@ export function liveInputValue(typed: string, heard: string, listening: boolean)
   if (listening && heard.trim()) return heard;
   return typed;
 }
+
+export type MandyDialMood = "ready" | "listening" | "thinking" | "speaking" | "muted";
+
+/** Dial mood follows the same pill states, so the orb, aurora, and halo change with her. */
+export function mandyDialMood(phase: MandyPhase, input?: { micMuted?: boolean; live?: boolean }): MandyDialMood {
+  if (input?.micMuted && phase !== "thinking" && phase !== "working" && phase !== "hearing" && phase !== "starting" && phase !== "speaking" && phase !== "greeting") {
+    return "muted";
+  }
+  if (phase === "listening" && input?.live !== false) return "listening";
+  if (phase === "speaking" || phase === "greeting") return "speaking";
+  if (phase === "thinking" || phase === "working" || phase === "hearing" || phase === "starting") return "thinking";
+  return "ready";
+}
