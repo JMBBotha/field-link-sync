@@ -285,6 +285,8 @@ describe("handoff function and migration", () => {
     expect(fn).toContain("scheduleAfterReply(");
     expect(fn).toContain("currentWaitUntil()");
     expect(fn).toContain("save_mandy_handoff");
+    expect(fn).toContain("canDispatchCodeHandoff");
+    expect(fn).toContain("dispatchCode");
     expect(fn).not.toContain("await fetch");
     expect(fn).not.toContain("await deliverStoredHandoff");
     expect(fn).not.toMatch(/https:\/\/hooks\./);

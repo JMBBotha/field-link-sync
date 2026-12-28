@@ -40,7 +40,7 @@ export const TIER_TOOLS: Record<MandyTier, ReadonlySet<string>> = {
 };
 
 /** Hard deny, whatever tier or future tool list says. */
-const SYSTEM_DENY = /(setting|pricing|price_rule|markup|margin|catalog|template|(^|_)users?($|_)|(^|_)roles?($|_)|permission|notification|labour_rate|subscription|plan_limit|migration|rls|signup|company_detail|edit_company)/i;
+const SYSTEM_DENY = /(setting|pricing|price_rule|markup|margin|catalog|template|(^|_)users?($|_)|(^|_)roles?($|_)|permission|notification|labour_rate|subscription|plan_limit|migration|rls|signup|company_detail|edit_company|github|deploy|lovable|execute_sql|raw_sql|(^|_)sql($|_))/i;
 export const isSystemTool = (name: string) => SYSTEM_DENY.test(name);
 
 export function tierFor(roles: string[], flags: { salesRep?: boolean; techOnly?: boolean }): MandyTier {

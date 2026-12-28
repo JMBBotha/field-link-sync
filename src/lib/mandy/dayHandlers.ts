@@ -280,7 +280,8 @@ export function makeDayHandlers(d: DayDeps) {
         body: { summary: text, page: d.page?.() || null, transcript: recentMandyTurns(), entity_ids: {} },
       });
       if (error) return { ok: false, message: "I couldn't log that just now. Please try again." };
-      return { ok: true, message: HANDOFF_LOGGED, data: { handoff_id: (data as any)?.id || null } };
+      const logged = String((data as { message?: string } | null)?.message || HANDOFF_LOGGED);
+      return { ok: true, message: logged, data: { handoff_id: (data as any)?.id || null, kind: (data as any)?.kind || null } };
     },
   };
 }

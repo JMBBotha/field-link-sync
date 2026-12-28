@@ -12,6 +12,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireUser, authCorsHeaders } from "../_shared/auth.ts";
 import { tierFor } from "../_shared/mandyPolicy.ts";
+import { CODE_HANDOFF_LOGGED, FEATURE_REQUEST_LOGGED, canDispatchCodeHandoff } from "../_shared/mandyGuard.ts";
 import {
   RESEND_UNDELIVERED_LIMIT,
   asSavedHandoff,
@@ -81,8 +82,9 @@ async function deliverStoredHandoff(db: Db, row: HandoffSendRow): Promise<Delive
 
 async function runResendUndelivered(db: Db) {
   const { data, error } = await db.from("mandy_handoffs")
-    .select("id, company_id, user_id, role, summary, transcript, created_at, status, webhook_status, webhook_attempts")
+    .select("id, company_id, user_id, role, summary, transcript, created_at, status, webhook_status, webhook_attempts, kind")
     .eq("status", "open")
+    .eq("kind", "code")
     .in("webhook_status", ["pending", "failed", "skipped"])
     .order("created_at", { ascending: true })
     .limit(RESEND_UNDELIVERED_LIMIT);
@@ -127,6 +129,19 @@ Deno.serve(async (req) => {
   const sales = auth.userId ? await db.rpc("is_sales_rep", { _uid: auth.userId }) : { data: false };
   const tech = auth.userId ? await db.rpc("is_field_tech_only", { _uid: auth.userId }) : { data: false };
   const role = tierFor(auth.roles, { salesRep: sales.data === true, techOnly: tech.data === true });
+
+  // Code / Grok Bot webhook: verified platform owner only. Tenant users get a feedback row.
+  let isPlatformOwner = false;
+  if (auth.userId) {
+    const userDb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+      auth: { persistSession: false },
+    });
+    const owner = await userDb.rpc("is_platform_owner");
+    isPlatformOwner = owner.data === true;
+  }
+  const dispatchCode = canDispatchCodeHandoff({ roles: auth.roles, isPlatformOwner });
+  const kind = dispatchCode ? "code" : "feature_request";
   const page = typeof body.page === "string" ? body.page.slice(0, 300) : null;
   const transcript = typeof body.transcript === "string" ? body.transcript.slice(0, 4000) : null;
   const entityIds = body.entity_ids && typeof body.entity_ids === "object" ? body.entity_ids : {};
@@ -141,6 +156,9 @@ Deno.serve(async (req) => {
     p_summary: summary,
   });
   const saved = asSavedHandoff(savedRpc.data);
+  const stampKind = async (id: string) => {
+    try { await db.from("mandy_handoffs").update({ kind }).eq("id", id); } catch { /* column lands with the migration */ }
+  };
   if (savedRpc.error || !saved) {
     const missing = /save_mandy_handoff/i.test(savedRpc.error?.message ?? "") && /does not exist/i.test(savedRpc.error?.message ?? "");
     if (!missing) return json({ error: "Could not store the hand-off." }, 500);
@@ -155,10 +173,33 @@ Deno.serve(async (req) => {
       status: "open",
     }).select("id").maybeSingle();
     if (error || !data?.id) return json({ error: "Could not store the hand-off." }, 500);
-    return json({ ok: true, id: data.id, deduped: false });
+    await stampKind(data.id);
+    if (dispatchCode) {
+      scheduleAfterReply(deliverStoredHandoff(db, {
+        id: data.id,
+        company_id: companyId,
+        user_id: auth.userId,
+        role,
+        summary,
+        transcript,
+        created_at: new Date().toISOString(),
+        user_name: userName,
+        webhook_attempts: 0,
+      }), currentWaitUntil());
+    }
+    return json({
+      ok: true,
+      id: data.id,
+      deduped: false,
+      kind,
+      webhook: dispatchCode,
+      message: dispatchCode ? CODE_HANDOFF_LOGGED : FEATURE_REQUEST_LOGGED,
+    });
   }
 
-  if (!saved.deduped) {
+  if (!saved.deduped) await stampKind(saved.id);
+
+  if (!saved.deduped && dispatchCode) {
     scheduleAfterReply(deliverStoredHandoff(db, {
       id: saved.id,
       company_id: companyId,
@@ -171,5 +212,12 @@ Deno.serve(async (req) => {
       webhook_attempts: 0,
     }), currentWaitUntil());
   }
-  return json({ ok: true, id: saved.id, deduped: saved.deduped });
+  return json({
+    ok: true,
+    id: saved.id,
+    deduped: saved.deduped,
+    kind,
+    webhook: dispatchCode && !saved.deduped,
+    message: dispatchCode ? CODE_HANDOFF_LOGGED : FEATURE_REQUEST_LOGGED,
+  });
 });

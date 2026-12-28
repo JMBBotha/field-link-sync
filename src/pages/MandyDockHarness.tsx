@@ -1,8 +1,9 @@
-/** Screenshot harness for Mandy's turn states. Dummy copy only — not a live session. */
+/** Screenshot harness for Mandy's overlay states. Dummy copy only — not a live session. */
 import { useSearchParams } from "react-router-dom";
 import { MandyDockView } from "@/components/mandy/MandyDockView";
 import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
 import type { MandyPhase } from "@/lib/mandy/realtimeTurn";
+import type { MandyCard, MandyChatTurn, MandyNudge, MandyPending, MandyToday } from "@/lib/mandy/assistantUi";
 
 type Shot = {
   phase: MandyPhase;
@@ -12,37 +13,129 @@ type Shot = {
   step?: string | null;
   choices?: MandyChoice[];
   confirm?: NonNullable<MandyResult["confirm"]> | null;
+  home?: boolean;
+  today?: MandyToday | null;
+  nudge?: MandyNudge | null;
+  turns?: MandyChatTurn[];
+  cards?: MandyCard[];
+  pending?: MandyPending | null;
+  toast?: string | null;
+  statusLine?: string | null;
 };
 
-const COBUS: MandyChoice[] = [
-  { label: "Cobus de Jager", action: "why_lead_waiting", args: { lead: "Cobus de Jager" } },
-  { label: "Add new client", action: "add_new_client", args: {} },
+const TODAY: MandyToday = {
+  pending_leads: 3,
+  overdue_followups: 1,
+  jobs_today: 4,
+  paid_awaiting_review: 2,
+  open_holes: 5,
+};
+
+const NUDGE: MandyNudge = {
+  kind: "followup",
+  title: "Overdue follow-up",
+  body: "Yaseen Patel · Q-2026-0063",
+  action: "Review",
+  href: "/admin/estimates/demo",
+};
+
+const QUOTE_CARDS: MandyCard[] = [
+  {
+    kind: "quote", id: "q1", title: "Q-2026-0063", subtitle: "Yaseen Patel", amount: "R19 883", status: "sent", href: "/admin/estimates/demo",
+    share: { kind: "quote", quoteId: "q1", publicToken: "demo-token", previewHref: "/admin/estimates/demo", email: "yaseen@example.com", phone: "0825550101", recipient: "Yaseen Patel", subject: "Your quote Q-2026-0063", body: "Hi Yaseen, your quote is ready.", emailReady: false, whatsappReady: false, emailSetupHint: "Email settings need setup.", whatsappSetupHint: "WhatsApp settings need setup." },
+  },
+  {
+    kind: "invoice", id: "i1", title: "INV-045", subtitle: "Yaseen Patel", amount: "R9 800", status: "sent", href: "/admin/invoices/demo",
+    share: { kind: "invoice", invoiceId: "i1", previewHref: "/admin/invoices/demo", email: "yaseen@example.com", phone: "0825550101", recipient: "Yaseen Patel", subject: "Invoice INV-045", body: "Hi Yaseen, invoice INV-045 is ready.", emailReady: true, whatsappReady: true },
+  },
 ];
 
 const SHOTS: Record<string, Shot> = {
-  listening: { phase: "listening", level: 0.72, heard: "", reply: "" },
+  home: { phase: "idle", level: 0, heard: "", reply: "", home: true, today: TODAY, nudge: NUDGE },
+  listening: { phase: "listening", level: 0.72, heard: "", reply: "", home: true, today: TODAY, nudge: NUDGE },
   hearing: { phase: "hearing", level: 0, heard: "", reply: "" },
   thinking: {
     phase: "thinking",
     level: 0,
-    heard: "Why is the new lead Quibus de Jager waiting",
-    reply: "Looking up Cobus now…",
-    step: "Looking up client…",
+    heard: "Find Yaseen's quotes",
+    reply: "",
+    home: false,
+    statusLine: "Checking Massair CT quotes and invoices…",
+    turns: [{ role: "user", text: "Find Yaseen's quotes" }],
   },
-  speaking: { phase: "speaking", level: 0, heard: "Open the last quote", reply: "Opened Q-2026-0056 for Smith." },
-  confirm: { phase: "speaking", level: 0, heard: "Move Yaseen's lead from Johan to Almari", reply: "Move Yaseen's lead from Johan to Almari, yes? Tap the Confirm button in my chat panel." },
+  search: {
+    phase: "thinking",
+    level: 0,
+    heard: "Find Yaseen's quotes",
+    reply: "",
+    home: false,
+    statusLine: "Checking Massair CT quotes and invoices…",
+    turns: [{ role: "user", text: "Find Yaseen's quotes" }],
+  },
+  speaking: { phase: "speaking", level: 0, heard: "Open the last quote", reply: "Opened Q-2026-0056 for Smith.", home: false, turns: [{ role: "user", text: "Open the last quote" }, { role: "assistant", text: "Opened Q-2026-0056 for Smith." }] },
+  cards: {
+    phase: "idle",
+    level: 0,
+    heard: "",
+    reply: "Here are the quote and invoice cards. Nothing is sent until you tap.",
+    home: false,
+    turns: [
+      { role: "user", text: "Find Yaseen's quotes" },
+      { role: "assistant", text: "Here are the quote and invoice cards. Nothing is sent until you tap.", cards: QUOTE_CARDS },
+    ],
+  },
+  draft: {
+    phase: "idle",
+    level: 0,
+    heard: "",
+    reply: "Draft ready. Review it, then tap Copy, Email or WhatsApp.",
+    home: false,
+    turns: [{
+      role: "assistant",
+      text: "Draft ready. Nothing has been sent.",
+      cards: [{
+        kind: "draft",
+        title: "Follow-up for Yaseen",
+        subtitle: "Yaseen Patel",
+        share: { kind: "draft", email: "yaseen@example.com", phone: "0825550101", recipient: "Yaseen Patel", subject: "Your quote Q-2026-0063", body: "Hi Yaseen, just checking you received the quote.", emailReady: false, whatsappReady: false, emailSetupHint: "Email settings need setup.", whatsappSetupHint: "WhatsApp settings need setup." },
+      }],
+    }],
+  },
+  confirm: {
+    phase: "idle",
+    level: 0,
+    heard: "",
+    reply: "Archive this quote? Reason: Client went elsewhere",
+    home: false,
+    turns: [{ role: "user", text: "Archive Yaseen's quote" }, { role: "assistant", text: "Archive this quote? Reason: Client went elsewhere" }],
+    pending: { token: "demo", tool: "archive_quote", summary: "Archive this quote? Reason: Client went elsewhere", args: {} },
+  },
+  toast: {
+    phase: "idle",
+    level: 0,
+    heard: "",
+    reply: "Quote archived.",
+    home: false,
+    toast: "Quote archived",
+    turns: [{ role: "assistant", text: "Quote archived." }],
+  },
   choices: {
     phase: "speaking",
     level: 0,
     heard: "Why is the new lead Quibus de Jager waiting",
     reply: "The closest lead is Cobus de Jager. Tap the buttons in my chat panel, or say yes.",
-    choices: COBUS,
+    home: false,
+    choices: [
+      { label: "Cobus de Jager", action: "why_lead_waiting", args: { lead: "Cobus de Jager" } },
+      { label: "Add new client", action: "add_new_client", args: {} },
+    ],
   },
   disconnected: {
     phase: "disconnected",
     level: 0,
     heard: "Pass that on",
-    reply: "I've logged that for Field Lynk Prototyper to look into.",
+    reply: "I've logged that as a feedback request for the platform owner to review.",
+    home: false,
   },
 };
 
@@ -50,10 +143,11 @@ const noop = () => undefined;
 
 export default function MandyDockHarness() {
   const [params] = useSearchParams();
-  const shot = params.get("shot") || "listening";
-  const row = SHOTS[shot] ?? SHOTS.listening;
+  const shot = params.get("shot") || "home";
+  const theme = params.get("theme") || "light";
+  const row = SHOTS[shot] ?? SHOTS.home;
   return (
-    <div className="flex min-h-screen items-end justify-end bg-[#eef6fb] p-6" data-testid="mandy-dock-harness">
+    <div className={`${theme === "dark" ? "dark" : ""} flex min-h-screen items-center justify-center bg-[#d7eef8] p-6 dark:bg-[#071018]`} data-testid="mandy-dock-harness">
       <MandyDockView
         embedded
         botName="Mandy"
@@ -63,11 +157,19 @@ export default function MandyDockHarness() {
         heard={row.heard}
         reply={row.reply}
         choices={row.choices || []}
-        confirm={shot === "confirm" ? { summary: "Move Yaseen's lead from Johan to Almari, yes? Tap the Confirm button in my chat panel.", run: async () => ({ ok: true, message: "Moved." }) } : row.confirm || null}
+        confirm={row.confirm || null}
         typed=""
         muted={false}
         live={row.phase === "listening" || row.phase === "speaking" || row.phase === "thinking"}
         step={row.step}
+        today={row.today}
+        nudge={row.nudge}
+        turns={row.turns}
+        cards={row.cards}
+        pending={row.pending}
+        toast={row.toast}
+        statusLine={row.statusLine}
+        home={row.home}
         onTyped={noop}
         onClose={noop}
         onToggleMute={noop}

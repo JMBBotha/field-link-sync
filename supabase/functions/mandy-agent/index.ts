@@ -18,12 +18,73 @@ import { requireUser, authCorsHeaders } from "../_shared/auth.ts";
 import { toSpeech } from "../_shared/toSpeech.ts";
 import { HONEST_TOOL_RULE, MISHEAR_RULE, NAVIGATE_RULE } from "../_shared/mandyRealtime.ts";
 import { tierFor, filterTools, routedCallAllowed, safeVoice, safeBotName, toneBlock, MANDY_VOICES, mandyPlanOff, MANDY_OFF_TEXT, type MandyTier } from "../_shared/mandyPolicy.ts";
+import {
+  FEATURE_REQUEST_LOGGED,
+  canDispatchCodeHandoff,
+  takeRateLimit,
+  verifyPendingWrite,
+  type RateBucket,
+} from "../_shared/mandyGuard.ts";
+import { loadTodaySummary, runConfirmedWrite, type AssistantCtx, type UserDb } from "../_shared/mandyAssistant.ts";
+import { runAssistantChat, sanitizeChatMessages } from "../_shared/mandyAssistantRuntime.ts";
+import { isAssistantWriteTool } from "../_shared/mandyGuard.ts";
 
 const cors = authCorsHeaders;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const MODEL = Deno.env.get("XAI_CHAT_MODEL") || "grok-4.20-0309-non-reasoning";
+const assistantRate = new Map<string, RateBucket>();
+
+function userJwtClient(req: Request) {
+  const authHeader = req.headers.get("Authorization") ?? "";
+  return createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: authHeader } },
+    auth: { persistSession: false },
+  });
+}
+
+function confirmSecret(): string {
+  return Deno.env.get("MANDY_CONFIRM_SECRET") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "mandy-confirm-dev";
+}
+
+async function loadAssistantCtx(req: Request, userId: string, roles: string[]): Promise<AssistantCtx | { error: string; status: number }> {
+  const db = userJwtClient(req);
+  const [{ data: prof }, owner] = await Promise.all([
+    db.from("profiles").select("company_id").eq("id", userId).maybeSingle(),
+    db.rpc("is_platform_owner"),
+  ]);
+  const companyId = (prof as { company_id?: string } | null)?.company_id ?? null;
+  if (!companyId) return { error: "Your account is not linked to a company.", status: 403 };
+  const { data: co } = await db.from("companies").select("name, mandy_enabled, plan_status").eq("id", companyId).maybeSingle();
+  if (mandyPlanOff(co as { mandy_enabled?: boolean; plan_status?: string } | null)) {
+    return { error: MANDY_OFF_TEXT, status: 403 };
+  }
+  const sales = await db.rpc("is_sales_rep", { _uid: userId });
+  const tech = await db.rpc("is_field_tech_only", { _uid: userId });
+  return {
+    userId,
+    companyId,
+    companyName: String((co as { name?: string } | null)?.name ?? ""),
+    tier: tierFor(roles, { salesRep: sales.data === true, techOnly: tech.data === true }),
+    isPlatformOwner: canDispatchCodeHandoff({ roles, isPlatformOwner: owner.data === true }),
+  };
+}
+
+async function auditWrite(userId: string, companyId: string, tool: string, args: unknown, result: unknown, ok: boolean) {
+  try {
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    await db.from("nl_audit_log").insert({
+      user_id: userId,
+      company_id: companyId,
+      tool_name: `mandy_assistant:${tool}`,
+      args: { channel: "mandy_assistant", confirmed: true, ...(typeof args === "object" && args ? args as object : {}) },
+      result: typeof result === "object" ? result : { text: String(result ?? "").slice(0, 500) },
+      status: ok ? "success" : "error",
+      resource_type: "assistant_write",
+    });
+  } catch { /* logging must not block the reply */ }
+}
 
 const SYSTEM = `You control the in-app work assistant for this company.
 You control the app ONLY through the tools provided. The browser runs each tool and returns what actually happened.
@@ -246,6 +307,63 @@ Deno.serve(async (req) => {
       resource_type: "voice_action",
     });
     return json({ ok: true });
+  }
+
+  if (action === "assistant_home" || action === "assistant_chat" || action === "assistant_confirm") {
+    if (!auth.userId) return json({ error: "Not authenticated" }, 401);
+    const limited = takeRateLimit(assistantRate, auth.userId);
+    if (!limited.ok) return json({ error: "Mandy is busy. Try again in a moment.", retry_after_ms: limited.retryAfterMs }, 429);
+    const actx = await loadAssistantCtx(req, auth.userId, auth.roles);
+    if ("error" in actx) return json({ error: actx.error }, actx.status);
+    const sb = userJwtClient(req);
+    const db = sb as unknown as UserDb;
+
+    if (action === "assistant_home") {
+      const today = await loadTodaySummary(db, actx);
+      return json({
+        ok: today.ok,
+        today: today.data?.today ?? null,
+        nudge: today.data?.nudge ?? null,
+        cards: today.cards,
+        company_name: actx.companyName,
+        tier: actx.tier,
+      });
+    }
+
+    if (action === "assistant_chat") {
+      const messages = sanitizeChatMessages(body.messages);
+      if (!messages.length) return json({ error: "No messages." }, 400);
+      const out = await runAssistantChat({
+        db,
+        ctx: actx,
+        messages,
+        confirmSecret: confirmSecret(),
+        xaiKey: key ?? null,
+        model: MODEL,
+      });
+      if ("error" in out) return json({ error: out.error }, out.status);
+      return json({ ok: true, ...out, company_name: actx.companyName });
+    }
+
+    const token = typeof body.confirm_token === "string" ? body.confirm_token : "";
+    const verified = await verifyPendingWrite(confirmSecret(), token, { userId: actx.userId, companyId: actx.companyId });
+    if (!verified.ok) return json({ error: verified.error }, 403);
+    if (!isAssistantWriteTool(verified.pending.tool)) return json({ error: "That action is not available." }, 400);
+
+    if (verified.pending.tool === "log_feature_request") {
+      const stored = await sb.functions.invoke("mandy-handoff", {
+        body: { summary: String(verified.pending.args.summary || ""), page: typeof body.page === "string" ? body.page : null },
+      });
+      const ok = !stored.error;
+      await auditWrite(actx.userId, actx.companyId, "log_feature_request", verified.pending.args, stored.data ?? stored.error, ok);
+      if (!ok) return json({ error: "I couldn't log that just now. Please try again." }, 502);
+      return json({ ok: true, text: FEATURE_REQUEST_LOGGED, cards: [], toast: "Feedback request logged" });
+    }
+
+    const written = await runConfirmedWrite(db, actx, verified.pending.tool, verified.pending.args);
+    await auditWrite(actx.userId, actx.companyId, verified.pending.tool, verified.pending.args, { message: written.message, data: written.data ?? null }, written.ok);
+    if (!written.ok) return json({ error: written.message, ok: false }, 400);
+    return json({ ok: true, text: written.message, cards: written.cards, toast: written.message });
   }
 
   if (!key) return json({ error: "Mandy is not configured — add the secret XAI_API_KEY." }, 500);
