@@ -48,6 +48,20 @@ export function isDepositCleared(invoice: DepositInvoiceLike | null | undefined)
   return remaining <= 0;
 }
 
+/**
+ * Paid in full = remaining allocation is known and at most 0.005 (same tolerance as
+ * balanceDue "Paid in full" / invoiceMoney.balance). Deposit-only clearance is not enough:
+ * a paid deposit with a balance still due stays "Deposit paid", not paid in full.
+ * Unknown totals never count as paid in full — status and paid_date are ignored.
+ */
+export function isInvoicePaidInFull(invoice: DepositInvoiceLike | null | undefined): boolean {
+  if (!invoice?.id) return false;
+  if (["void", "cancelled"].includes(String(invoice.status || "").toLowerCase())) return false;
+  const remaining = getDepositRemaining(invoice);
+  if (remaining === undefined) return false;
+  return remaining <= 0.005;
+}
+
 /** Settled cash applied, when known. */
 export function getDepositAmountPaid(invoice: DepositInvoiceLike | null | undefined): number | undefined {
   if (!invoice) return undefined;
