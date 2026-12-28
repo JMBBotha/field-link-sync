@@ -101,7 +101,7 @@
   :root.v7-shell.dark .fd-hdr-bell > button { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
 }
 
-/* Grey "Powered by SAMSUNG" footer with the white logo on desktop. Phones put the credit in the dock. */
+/* Grey "Powered by SAMSUNG" footer with the white logo on desktop. */
 @media (min-width: 1024px) {
   :root.v7-shell.dark footer.fixed.bottom-0,
   :root.v7-shell.dark footer.fl-site-footer { background: #3A4048 !important; border-top-color: #2B3138 !important; }

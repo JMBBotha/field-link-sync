@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import { v8Tabs, v8IsActive } from "./v8Nav";
 import { useV8Role, V8_ICONS } from "./V8Sidebar";
 import { useIsSalaried } from "@/hooks/usePayType";
-import SamsungDockCredit from "@/components/shared/SamsungDockCredit";
 
 /** v8 phone tabs: max 4 role areas + More (Quotes/Invoices top of the More drawer). */
 export default function V8BottomNav({ onOpenMenu }: { onOpenMenu: () => void }) {
@@ -27,7 +26,6 @@ export default function V8BottomNav({ onOpenMenu }: { onOpenMenu: () => void }) 
         })}
         <button type="button" onClick={onOpenMenu} className="v8-tab"><MoreHorizontal className="h-5 w-5" /><span>More</span></button>
       </div>
-      <SamsungDockCredit />
     </nav>
   );
 }
