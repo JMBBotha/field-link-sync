@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { computeSidebarSpotlight, type SidebarSpotlightGeometry } from "@/lib/navMotion";
 import { useBotProposalCount } from "@/hooks/useBotProposalCount";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
@@ -128,8 +129,28 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
   const roleLabel = { admin: "Owner · admin", owner: "Company owner", sales: "Sales", tech: "Technician" }[role];
   // Subtle fade at the bottom of the nav list while more items sit below the visible cut.
   const navRef = useRef<HTMLElement | null>(null);
+  const railNavRef = useRef<HTMLElement | null>(null);
   const [navMore, setNavMore] = useState(false);
-  const checkNav = () => { const n = navRef.current; if (n) setNavMore(n.scrollHeight - n.scrollTop - n.clientHeight > 2); };
+  const [spot, setSpot] = useState<SidebarSpotlightGeometry>({ visible: false, top: 0, height: 0 });
+  const [railSpot, setRailSpot] = useState<SidebarSpotlightGeometry>({ visible: false, top: 0, height: 0 });
+  const syncSpotlight = () => {
+    const n = navRef.current;
+    if (n) {
+      const activeEl = n.querySelector<HTMLElement>(".v8-nav.is-active, .v8-sub.is-active, .v8-group.has-active");
+      const next = computeSidebarSpotlight(n.getBoundingClientRect(), activeEl ? activeEl.getBoundingClientRect() : null, n.scrollTop);
+      setSpot((prev) => (prev.visible === next.visible && prev.top === next.top && prev.height === next.height ? prev : next));
+    }
+    const r = railNavRef.current;
+    if (r) {
+      const activeRail = r.querySelector<HTMLElement>(".v8-rail-item.is-active");
+      const next = computeSidebarSpotlight(r.getBoundingClientRect(), activeRail ? activeRail.getBoundingClientRect() : null, r.scrollTop);
+      setRailSpot((prev) => (prev.visible === next.visible && prev.top === next.top && prev.height === next.height ? prev : next));
+    }
+  };
+  useLayoutEffect(() => {
+    syncSpotlight();
+  }, [pathname, search, collapsed, open, role]);
+  const checkNav = () => { const n = navRef.current; if (n) setNavMore(n.scrollHeight - n.scrollTop - n.clientHeight > 2); syncSpotlight(); };
   useEffect(() => {
     checkNav();
     const n = navRef.current; if (!n || typeof ResizeObserver === "undefined") return;
@@ -197,6 +218,9 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
       )}
 
       <nav id={exp ? "v8-sidebar-nav" : undefined} ref={exp ? navRef : undefined} onScroll={exp ? checkNav : undefined} data-more={exp && navMore ? "true" : undefined} className={cn("flex-1 overflow-y-auto px-2", exp ? "v8-navlist mt-2" : "mt-[13px]")} aria-label="Main">
+        {exp && spot.visible && (
+          <span aria-hidden="true" data-testid="v8-nav-spotlight" className="fl-nav-spotlight" style={{ transform: `translate3d(0, ${spot.top}px, 0)`, height: `${spot.height}px` }} />
+        )}
         {!exp && onSearch && (
           <button type="button" data-testid="v8-drawer-search" className="v8-nav" onClick={() => { onSearch(); onMobileClose?.(); }}>
             <Search className="h-4 w-4" /><span className="v8-nav-label">Search</span>
@@ -312,7 +336,10 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
           <PanelLeftOpen className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-      <nav id="v8-sidebar-nav" className="v8-railnav flex-1" aria-label="Main">
+      <nav id="v8-sidebar-nav" ref={railNavRef} className="v8-railnav flex-1" aria-label="Main">
+        {railSpot.visible && (
+          <span aria-hidden="true" data-testid="v8-nav-spotlight" className="fl-nav-spotlight" style={{ transform: `translate3d(0, ${railSpot.top}px, 0)`, height: `${railSpot.height}px` }} />
+        )}
         {primary.map((l) => {
           const Icon = V8_ICONS[l.icon] ?? Home;
           const active = v8IsActive(l, pathname, search);

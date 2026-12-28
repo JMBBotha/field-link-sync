@@ -4,6 +4,7 @@ import { v8OutsideHours, v8WinMinutes, v8FillTone, type Win } from "@/lib/v8Hour
 import { dayBadge, dayBadgeTitle, hoursText, type BoardDayState } from "@/lib/jobDays";
 import "./v8.css";
 import InitialsAvatar from "@/components/shared/InitialsAvatar";
+import { useFlipList } from "@/lib/motionFlip";
 
 /** v8 Schedule (New layout): pipeline-style day columns. Pure view: every drop goes back to the page's existing handlers. */
 export type V8Sched = { id: string; lead_id: string; job_id?: string | null; agent_id: string | null; scheduled_date: string; start_time: string; end_time: string;
@@ -68,7 +69,7 @@ export default function V8WeekBoard(p: Props) {
           {(["sales", "callout", "install"] as V8Kind[]).map((k) => <span key={k} className={cn("v8-key", V8_KIND[k].cls)}>{V8_KIND[k].label.replace(" R680", "")}</span>)}
         </span>
       </div>
-      <div className={cn("min-h-0 flex-1", p.month ? "grid grid-cols-7 gap-1.5 overflow-auto" : "flex gap-2 overflow-x-auto snap-x")}>
+      <div ref={useFlipList<HTMLDivElement>(cols.flatMap((d) => { const k = format(d, "yyyy-MM-dd"); return filt(p.byDate.get(k) || []).map((x) => `${k}:${x.id}`); }), !p.dragOver)} className={cn("min-h-0 flex-1", p.month ? "grid grid-cols-7 gap-1.5 overflow-auto" : "flex gap-2 overflow-x-auto snap-x")}>
         {cols.map((d) => {
           const key = format(d, "yyyy-MM-dd");
           const list = filt(p.byDate.get(key) || []).sort((a, b) => a.start_time.localeCompare(b.start_time));
@@ -99,7 +100,7 @@ export default function V8WeekBoard(p: Props) {
                   const ds = p.dayStates?.get(s.id);
                   const dsText = ds && ds.state !== "none" ? (ds.state === "done" ? `✓ ${hoursText(ds.hours)}` : DAY_CHIP[ds.state]) : null;
                   return (
-                    <div key={s.id} draggable onDragStart={(e) => p.onCardDragStart(e, s)} onDragEnd={p.onDragEnd} onClick={() => p.onOpen(s)}
+                    <div key={s.id} data-flip-id={s.id} draggable onDragStart={(e) => p.onCardDragStart(e, s)} onDragEnd={p.onDragEnd} onClick={() => p.onOpen(s)}
                       className={cn("v8-ccard", V8_KIND[k].cls, late && "late")} title={`${s.leads?.customer_name || ""} · ${name(s.agent_id)}`}>
                       <div className="flex items-center justify-between gap-1 text-xs font-bold tabular-nums">{s.start_time.slice(0, 5)}
                         <span className="flex gap-1">{dTag && <span className="v8-day whitespace-nowrap" data-testid="v8-day-badge" title={dayBadgeTitle(s.day_index, s.day_count)}>{dTag}</span>}{lateTag && <span className="v8-late">{lateTag}</span>}</span></div>

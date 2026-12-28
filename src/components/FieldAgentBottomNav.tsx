@@ -6,6 +6,7 @@ import { useOfflineContext } from "@/contexts/OfflineContext";
 import { useContext } from "react";
 import { V8BarContext } from "@/components/v8/v8BarContext";
 import { useIsSalaried } from "@/hooks/usePayType";
+import BottomNavIndicator from "@/components/shared/BottomNavIndicator";
 
 /**
  * Mobile bottom navigation for field technicians.
@@ -61,6 +62,7 @@ const FieldAgentBottomNav = () => {
         className="v8-tabs fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--brand-bar-bd)] bg-[var(--brand-bar)] text-white md:hidden"
       >
         <div className={cn("fl-dock-tabs grid", shown.length === 5 ? "grid-cols-5" : "grid-cols-4")}>
+          <BottomNavIndicator activeIndex={shown.findIndex((t) => t.match(pathname, search))} totalSlots={shown.length} />
           {shown.map((tab) => {
             const active = tab.match(pathname, search);
             return (

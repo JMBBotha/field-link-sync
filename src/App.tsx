@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/chunkReload";
 import { Toaster } from "@/components/ui/toaster";
+import LiquidGlassFilters from "@/components/shared/LiquidGlassFilters";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -169,6 +170,7 @@ if (typeof window !== "undefined") window.addEventListener("fl:payment-changed",
 
 const App = () => (
   <AuthProvider>
+    <LiquidGlassFilters />
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <OfflineProvider>

@@ -7,6 +7,7 @@ import { useRole } from "@/hooks/useRole";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { useLeadSla } from "@/hooks/useLeadSla";
 import { inboxTone } from "@/lib/leadClock";
+import BottomNavIndicator from "@/components/shared/BottomNavIndicator";
 
 interface AdminBottomNavProps {
   onOpenMenu: () => void;
@@ -41,12 +42,14 @@ const AdminBottomNav = ({ onOpenMenu }: AdminBottomNavProps) => {
 
   const isActive = (to: string, exact?: boolean) =>
     exact ? pathname === to : pathname === to || pathname.startsWith(to + "/");
+  const activeIndex = visibleTabs.findIndex((tab) => isActive(tab.to, tab.exact));
 
   return (
     <nav
       className="v8-tabs lg:hidden fixed bottom-0 inset-x-0 z-40 border-t"
     >
       <div className={cn("fl-dock-tabs grid", gridCols)}>
+        <BottomNavIndicator activeIndex={activeIndex} totalSlots={visibleTabs.length + 1} />
         {visibleTabs.map((tab) => {
           const active = isActive(tab.to, tab.exact);
           return (
