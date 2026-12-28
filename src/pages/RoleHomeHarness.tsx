@@ -17,6 +17,7 @@ import { MaterialsDesk } from "@/components/stock/MaterialsDesk";
 import NewAdminHeader from "@/components/admin/NewAdminHeader";
 import { Map as MapIcon } from "lucide-react";
 import CompanyLogo from "@/components/shared/CompanyLogo";
+import { HomeLogoLink } from "@/components/shared/HomeLogoLink";
 import { V8_HEADER_LOGO_CLASS, V8_HEADER_ROW_CLASS } from "@/components/shared/v8HeaderLogo";
 
 const DEMO = "00000000-0000-4000-8000-0000000000aa";
@@ -212,7 +213,9 @@ function Bar({ title, tech, dark, onMenu }: { title: string; tech: boolean; dark
       <div>
         <header data-testid="v8-field-top-bar" className="v8-bar-hdr v8-bar-over-halo shrink-0 border-b" style={{ background: "#136386", color: "#fff" }}>
           <div className={V8_HEADER_ROW_CLASS}>
-            <CompanyLogo data-testid="header-logo" className={V8_HEADER_LOGO_CLASS} />
+            <HomeLogoLink data-testid="header-logo">
+              <CompanyLogo className={V8_HEADER_LOGO_CLASS} />
+            </HomeLogoLink>
           </div>
         </header>
         {note}
@@ -420,6 +423,7 @@ export default function RoleHomeHarness() {
           { id: "d1", label: "DEMO-D1 · Demo client A", amountLabel: "R 8 000", href: "/admin/invoices?state=unpaid" },
           { id: "f", label: "DEMO-F · Demo client C", amountLabel: "R 22 000", href: "/admin/invoices?state=unpaid" },
         ],
+        attention: sp.get("attention") === "1" ? { waitingCount: 1, waitingHref: "/admin/invoices?state=draft", overdueCount: 1, overdueInvoiceId: "inv-late" } : undefined,
       }} />
     ) : null;
     const ops = (

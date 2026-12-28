@@ -41,15 +41,16 @@ describe("FieldShell", () => {
 
   it("uses the company logo when ready and falls back while loading or without a provider", () => {
     state.company = { name: "Test Company", logo_url: "/company-logo.png" };
-    const { rerender } = render(<MemoryRouter><FieldShell title="Schedule">Content</FieldShell></MemoryRouter>);
+    const { rerender } = render(<MemoryRouter initialEntries={["/field/schedule"]}><FieldShell title="Schedule">Content</FieldShell></MemoryRouter>);
     expect(screen.getByRole("img", { name: "Test Company" })).toHaveAttribute("src", "/company-logo.png");
+    expect(screen.getByRole("link", { name: "Go to Home" })).toHaveAttribute("href", "/field");
     state.loading = true;
-    rerender(<MemoryRouter><FieldShell title="Schedule">Content</FieldShell></MemoryRouter>);
+    rerender(<MemoryRouter initialEntries={["/field/schedule"]}><FieldShell title="Schedule">Content</FieldShell></MemoryRouter>);
     expect(screen.getByRole("img", { name: "Test Company" })).toHaveAttribute("src", logo);
     state.company = null;
     state.loading = false;
     state.isOnline = false;
-    rerender(<MemoryRouter><FieldShell title="Schedule">Content</FieldShell></MemoryRouter>);
+    rerender(<MemoryRouter initialEntries={["/field/schedule"]}><FieldShell title="Schedule">Content</FieldShell></MemoryRouter>);
     expect(screen.getByRole("img", { name: "My Company" })).toHaveAttribute("src", logo);
     expect(screen.getByRole("status")).toHaveTextContent("Offline");
     state.isOnline = true;

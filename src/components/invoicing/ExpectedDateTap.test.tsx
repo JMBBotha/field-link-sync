@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { ReactElement } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ExpectedDateTap, fmtSaDate } from "./ExpectedDateTap";
+
+const wrap = (node: ReactElement) => render(<QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>);
 
 describe("ExpectedDateTap", () => {
   it("reads dates as day then month, never month/day", () => {
@@ -9,7 +13,7 @@ describe("ExpectedDateTap", () => {
   });
 
   it("taps the date, picks a new day, and saves without a long edit flow", () => {
-    render(<ExpectedDateTap preview invoiceId="inv-1" part="retention" date="2026-12-01" label="Retention expected" />);
+    wrap(<ExpectedDateTap preview invoiceId="inv-1" part="retention" date="2026-12-01" label="Retention expected" />);
     fireEvent.click(screen.getByTestId("expected-date-tap-retention"));
     expect(screen.getByTestId("expected-date-picked-retention")).toHaveTextContent("1 Dec 2026");
     fireEvent.change(screen.getByLabelText("Retention expected day"), { target: { value: "20" } });
@@ -20,7 +24,7 @@ describe("ExpectedDateTap", () => {
   });
 
   it("keeps a chosen year when no date is set yet, then saves day, month and year", () => {
-    render(<ExpectedDateTap preview invoiceId="inv-1" part="retention" date={null} label="Retention expected" />);
+    wrap(<ExpectedDateTap preview invoiceId="inv-1" part="retention" date={null} label="Retention expected" />);
     fireEvent.click(screen.getByTestId("expected-date-tap-retention"));
     const year = screen.getByLabelText("Retention expected year") as HTMLSelectElement;
     expect([...year.options].map((option) => option.value)).toEqual(["", "2024", "2025", "2026", "2027", "2028", "2029", "2030", "2031", "2032", "2033", "2034", "2035"]);

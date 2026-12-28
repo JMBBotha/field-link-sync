@@ -19,6 +19,7 @@ import { SOUTH_AFRICA_MAP_LIMITS, clampCenterToSouthAfrica } from '@/lib/southAf
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { getMapboxToken, getMapboxTokenSync } from "@/lib/mapboxToken";
 import CompanyLogo from "@/components/shared/CompanyLogo";
+import { HomeLogoLink } from "@/components/shared/HomeLogoLink";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import LeadDetailSheet from "@/components/LeadDetailSheet";
@@ -1255,7 +1256,11 @@ const FieldAgent = () => {
           {/* Left: logo, office links (text at xl, icons at tablet, menu on phones), GPS state.
               The signed-in person is shown once, by the orange IdentityBadge on the right. */}
           <div className="flex min-w-0 items-center gap-1.5 md:gap-2 xl:gap-3">
-            {!v8Bar && <CompanyLogo className="h-14 w-auto max-w-[10rem] shrink-0 object-contain sm:max-w-[14rem] md:h-16 xl:h-[4.5rem]" />}
+            {!v8Bar && (
+              <HomeLogoLink>
+                <CompanyLogo className="h-14 w-auto max-w-[10rem] shrink-0 object-contain sm:max-w-[14rem] md:h-16 xl:h-[4.5rem]" />
+              </HomeLogoLink>
+            )}
             <h1 className="sr-only">Field Agent{userName ? ` – ${userName}` : ""}</h1>
             {!canInvoice && !salaried && (
               <Button variant="ghost" size="sm" onClick={() => navigate("/field/earnings")} aria-label="My earnings" title="My earnings" data-testid="hdr-my-earnings"

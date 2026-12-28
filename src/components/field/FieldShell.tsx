@@ -6,6 +6,7 @@ import { NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import CompanyLogo from "@/components/shared/CompanyLogo";
+import { HomeLogoLink } from "@/components/shared/HomeLogoLink";
 import IdentityBadge from "@/components/IdentityBadge";
 import RoleAccentStrip from "@/components/RoleAccentStrip";
 import FieldAgentBottomNav from "@/components/FieldAgentBottomNav";
@@ -31,7 +32,11 @@ export default function FieldShell({ title, back = false, children }: FieldShell
           {back && <Button variant="ghost" size="icon" aria-label="Back" title="Back" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>}
-          {!v8Bar && <CompanyLogo className="h-14 w-auto max-w-[11rem] shrink-0 object-contain sm:h-16 sm:max-w-[14rem]" />}
+          {!v8Bar && (
+            <HomeLogoLink>
+              <CompanyLogo className="h-14 w-auto max-w-[11rem] shrink-0 object-contain sm:h-16 sm:max-w-[14rem]" />
+            </HomeLogoLink>
+          )}
           <span className="flex-1 sm:hidden" aria-hidden />
           <h1 className="order-last w-full min-w-0 break-words text-xl font-bold text-foreground sm:order-none sm:w-auto sm:flex-1">{title}</h1>
           {/* Desktop has no bottom nav: keep Field home and My earnings one click away (Johan 09:27). */}

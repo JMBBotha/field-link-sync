@@ -31,11 +31,13 @@ export interface FrostedPreview {
   goal: number | null;
   owedTotal?: number | null;
   owedLines?: { id: string; label: string; amountLabel: string; href: string }[];
+  /** Harness only: greeting attention counts when live queries are signed out. */
+  attention?: { leads?: number; waitingCount?: number; waitingHref?: string; overdueCount?: number; overdueInvoiceId?: string };
 }
 
 interface FrostedOpen {
   title: string;
-  breakdown: HomeCardBreakdown;
+  breakdown?: HomeCardBreakdown | null;
   href: string;
   action: string;
   lines: { id: string; label: string; value: string; href: string }[];
@@ -241,15 +243,19 @@ export default function FrostedDashboard({ showMapLink, preview }: { showMapLink
   const pace = goalPace(f?.revenueMonth ?? 0, goal, now);
   const outstanding = preview ? (preview.owedTotal ?? null) : (counts ? counts.owed.total : null);
   const owedLines = preview?.owedLines || (counts?.owed.lines || []).map((line) => ({ id: line.id, label: line.label, amountLabel: formatRandWhole(line.amount), href: line.href }));
-  const leadCount = newLeads.isLoading ? 0 : newLeads.count;
-  const waitingCount = counts?.waiting.count || 0;
-  const overdueCount = due.overdue.count || 0;
+  const leadCount = preview?.attention?.leads ?? (newLeads.isLoading ? 0 : newLeads.count);
+  const waitingCount = preview?.attention?.waitingCount ?? (counts?.waiting.count || 0);
+  const overdueCount = preview?.attention?.overdueCount ?? (due.overdue.count || 0);
   const attention = leadCount + waitingCount + overdueCount;
   const overdueRows = (dueRows || []).filter((row) => !row.waiting && row.days > 0);
+  const waitingHref = preview?.attention?.waitingHref || (waitingCount === 1 && counts?.waiting.lines[0]?.href ? counts.waiting.lines[0].href : "/admin/invoices?state=draft");
+  const overdueHref = preview?.attention?.overdueInvoiceId
+    ? `/admin/invoices/${preview.attention.overdueInvoiceId}`
+    : (overdueCount === 1 && overdueRows[0] ? `/admin/invoices/${overdueRows[0].invoice_id}` : "/admin/invoices?due=overdue");
   const attentionGroups = [
     leadCount > 0 ? { id: "leads", label: leadCount === 1 ? "1 new lead" : `${leadCount} new leads`, value: String(leadCount), href: INBOX_ROUTE } : null,
-    waitingCount > 0 ? { id: "waiting", label: waitingCount === 1 ? "1 invoice to send" : `${waitingCount} invoices to send`, value: String(waitingCount), href: waitingCount === 1 && counts?.waiting.lines[0]?.href ? counts.waiting.lines[0].href : "/admin/invoices?state=draft" } : null,
-    overdueCount > 0 ? { id: "overdue", label: overdueCount === 1 ? "1 overdue invoice" : `${overdueCount} overdue invoices`, value: String(overdueCount), href: overdueCount === 1 && overdueRows[0] ? `/admin/invoices/${overdueRows[0].invoice_id}` : "/admin/invoices?due=overdue" } : null,
+    waitingCount > 0 ? { id: "waiting", label: waitingCount === 1 ? "1 invoice to send" : `${waitingCount} invoices to send`, value: String(waitingCount), href: waitingHref } : null,
+    overdueCount > 0 ? { id: "overdue", label: overdueCount === 1 ? "1 overdue invoice" : `${overdueCount} overdue invoices`, value: String(overdueCount), href: overdueHref } : null,
   ].filter((row): row is { id: string; label: string; value: string; href: string } => !!row);
   const attentionLabel = `${attention} item${attention === 1 ? "" : "s"} need${attention === 1 ? "s" : ""} your attention`;
   const openAttention = () => {
@@ -257,7 +263,6 @@ export default function FrostedDashboard({ showMapLink, preview }: { showMapLink
     if (attentionGroups.length < 2) return;
     openSheet({
       title: "Needs your attention",
-      breakdown: simpleBreakdown("Needs your attention", attentionGroups.map((group) => ({ label: group.label, value: group.value }))),
       href: attentionGroups[0].href,
       action: `Open ${attentionGroups[0].label}`,
       lines: attentionGroups.map((group) => ({ id: group.id, label: group.label, value: group.value, href: group.href })),

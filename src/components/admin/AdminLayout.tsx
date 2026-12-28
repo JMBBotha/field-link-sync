@@ -297,7 +297,7 @@ const AdminLayout = () => {
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
           {sidebarEl}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-            <NewAdminHeader v7={v7Shell} isHome={location.pathname === "/admin"} pageTitle={pageTitle} onMenu={() => setMobileMenuOpen(true)} onSearch={() => setSearchOpen(true)} onCreateLead={() => setShowCreateLead(true)} resolvedTheme={resolvedTheme} toggleTheme={toggleTheme} />
+            <NewAdminHeader v7={v7Shell} isHome={location.pathname === "/admin"} pageTitle={pageTitle} onMenu={() => setMobileMenuOpen(true)} onSearch={() => setSearchOpen(true)} onCreateLead={() => setShowCreateLead(true)} resolvedTheme={resolvedTheme} toggleTheme={toggleTheme} onHome={() => setMobileMenuOpen(false)} />
             {column}
           </div>
         </div>

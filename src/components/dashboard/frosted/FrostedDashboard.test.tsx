@@ -3,14 +3,14 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { readFileSync } from "fs";
 
-const state = vi.hoisted(() => ({ goal: 450000 as number | null, payments: [] as unknown[], quotes: [] as unknown[], leads: 2, overdue: 1 }));
+const state = vi.hoisted(() => ({ goal: 450000 as number | null, payments: [] as unknown[], quotes: [] as unknown[], leads: 2, overdue: 1, waiting: 0 }));
 
 vi.mock("@/hooks/useRole", () => ({ useRole: () => ({ isAdmin: true }) }));
 vi.mock("@/hooks/useSignedInIdentity", () => ({ useSignedInIdentity: () => ({ name: "Johan Botha", role: "Admin" }) }));
 vi.mock("@/hooks/useLeadInbox", () => ({ INBOX_ROUTE: "/admin/dispatch?inbox=1", useNewUncontactedLeads: () => ({ count: state.leads, isLoading: false, leads: [] }) }));
 vi.mock("@/hooks/useInvoiceDue", () => ({ useInvoiceDue: () => ({ summary: { overdue: { count: state.overdue, amount: 100 } }, rows: state.overdue === 1 ? [{ invoice_id: "inv-late", days: 4, waiting: false }] : [] }) }));
 vi.mock("@/components/v8/AdminHomeFigures", () => ({ useAdminHomeFigures: () => ({ source: undefined }) }));
-vi.mock("@/components/v8/roleHome/data", () => ({ countsFor: () => null }));
+vi.mock("@/components/v8/roleHome/data", () => ({ countsFor: () => (state.waiting ? { owed: { total: 0, lines: [] }, waiting: { count: state.waiting, lines: [{ href: "/admin/invoices/inv-draft" }] } } : null) }));
 vi.mock("./useFrostedData", () => ({
   useFrostedData: () => ({
     companyId: "co",
@@ -87,10 +87,12 @@ describe("FrostedDashboard", () => {
     state.goal = 450000;
     state.leads = 2;
     state.overdue = 1;
+    state.waiting = 0;
     const mixed = render(<MemoryRouter><FrostedDashboard /></MemoryRouter>);
     expect(screen.getByTestId("fd-attention").textContent).toBe("3 items need your attention");
     fireEvent.click(screen.getByTestId("fd-attention"));
     expect(screen.getByTestId("home-source-sheet")).toHaveTextContent("Needs your attention");
+    expect(screen.getByTestId("home-source-sheet").querySelector("[data-testid='home-card-peek']")).toBeNull();
     expect(screen.getByTestId("fd-source-line-leads")).toHaveAttribute("href", "/admin/dispatch?inbox=1");
     expect(screen.getByTestId("fd-source-line-overdue")).toHaveAttribute("href", "/admin/invoices/inv-late");
     mixed.unmount();
@@ -109,9 +111,41 @@ describe("FrostedDashboard", () => {
     expect(screen.getByTestId("went-inbox")).toBeTruthy();
   });
 
+  it("lists each attention item once and opens the matching invoice list", () => {
+    state.goal = 450000;
+    state.leads = 0;
+    state.waiting = 1;
+    state.overdue = 1;
+    render(
+      <MemoryRouter initialEntries={["/admin"]}>
+        <Routes>
+          <Route path="/admin" element={<FrostedDashboard />} />
+          <Route path="/admin/invoices/:id" element={<div data-testid="went-invoice">Invoice</div>} />
+          <Route path="/admin/invoices" element={<div data-testid="went-invoices">Invoices</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByTestId("fd-attention"));
+    const sheet = screen.getByTestId("home-source-sheet");
+    expect(sheet.querySelector("[data-testid='home-card-peek']")).toBeNull();
+    expect(screen.getByTestId("fd-source-lines").querySelectorAll("a")).toHaveLength(2);
+    expect(screen.getByTestId("fd-source-line-waiting")).toHaveTextContent("1 invoice to send");
+    expect(screen.getByTestId("fd-source-line-overdue")).toHaveTextContent("1 overdue invoice");
+    expect(screen.getByTestId("fd-source-line-waiting")).toHaveAttribute("href", "/admin/invoices/inv-draft");
+    expect(screen.getByTestId("fd-source-line-overdue")).toHaveAttribute("href", "/admin/invoices/inv-late");
+    expect(screen.getByTestId("home-source-sheet-go")).toHaveAttribute("href", "/admin/invoices/inv-draft");
+    expect(screen.getByTestId("home-source-sheet-go")).toHaveTextContent("Open 1 invoice to send");
+    const css = readFileSync("src/components/v8/roleHome/roleHome.css", "utf8");
+    expect(css).not.toContain("inset: 8vh 0 0");
+    expect(css).toContain("max-height: min(88dvh, 88vh)");
+    fireEvent.click(screen.getByTestId("fd-source-line-overdue"));
+    expect(screen.getByTestId("went-invoice")).toBeTruthy();
+  });
+
   it("leaves Nothing waiting as plain text", () => {
     state.leads = 0;
     state.overdue = 0;
+    state.waiting = 0;
     render(<MemoryRouter><FrostedDashboard /></MemoryRouter>);
     expect(screen.getByTestId("fd-date").textContent).toContain("Nothing waiting on you");
     expect(screen.queryByTestId("fd-attention")).toBeNull();

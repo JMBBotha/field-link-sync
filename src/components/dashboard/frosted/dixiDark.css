@@ -287,6 +287,11 @@
   box-shadow: var(--gp-top-sheen), var(--shadow-modal) !important;
   color: var(--gp-t1);
 }
+:root.v7-shell.dark .home-source-sheet {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
 
 :root.v7-shell.dark [role="tablist"] {
   background: var(--gp-well) !important;

@@ -18,6 +18,7 @@ describe("V8 top bar company logo", () => {
 
     const header = src("src/components/admin/NewAdminHeader.tsx");
     expect(header).toContain('data-testid="header-logo"');
+    expect(header).toContain("HomeLogoLink");
     expect(header).toContain("V8_HEADER_LOGO_CLASS");
     expect(header).not.toMatch(/header-logo" className="[^"]*lg:hidden/);
     // Phone header: logo on the far left, hamburger immediately to its right (Johan 26 Dec 2026).
@@ -27,6 +28,7 @@ describe("V8 top bar company logo", () => {
 
     const shell = src("src/components/v8/V8FieldShell.tsx");
     expect(shell).toContain('data-testid="header-logo"');
+    expect(shell).toContain("HomeLogoLink");
     expect(shell).toContain("V8_HEADER_LOGO_CLASS");
     expect(shell).toContain('data-testid="v8-field-top-bar"');
     expect(shell.indexOf('data-testid="header-logo"')).toBeLessThan(shell.indexOf("<BackButton"));
@@ -38,5 +40,12 @@ describe("V8 top bar company logo", () => {
     expect(css).toContain("--v8-top:var(--brand-bar)");
     expect(css).toContain(".v8-richer-halo .v8-logo-light");
     expect(css).toContain("display: none !important");
+
+    const sidebar = src("src/components/v8/V8Sidebar.tsx");
+    expect(sidebar).toContain("HomeLogoLink");
+    expect(sidebar).toContain('data-testid="v8-home-logo"');
+    const classic = src("src/components/admin/AdminSidebar.tsx");
+    expect(classic).toContain('handleNav("/admin")');
+    expect(classic).not.toContain('handleNav(isSalesRep ? "/admin" : "/admin/settings")');
   });
 });

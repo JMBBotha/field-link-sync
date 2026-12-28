@@ -126,9 +126,9 @@ a.home-jobs-today-figure.home-card-open { display: flex; width: auto; }
 .home-card-peek li b { font-weight: 700; text-align: right; flex-shrink: 0; max-width: 62%; white-space: normal; }
 .home-card-peek li.is-note { display: block; color: #4e6d86; }
 .home-card-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; text-decoration: none; }
-.home-source-sheet { position: fixed; inset: 0; z-index: 90; }
+.home-source-sheet { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: transparent; }
 .home-source-sheet-dim { position: absolute; inset: 0; border: 0; background: rgba(15, 27, 42, .45); }
-.home-source-sheet-panel { position: absolute; inset: 8vh 0 0; overflow: auto; padding: 14px 16px 24px; border-radius: 18px 18px 0 0; background: #fff; color: #0F1B2A; box-shadow: 0 -8px 24px rgba(0,0,0,.18); }
+.home-source-sheet-panel { position: relative; z-index: 1; width: 100%; max-height: min(88dvh, 88vh); overflow: auto; padding: 14px 16px max(24px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: #fff; color: #0F1B2A; box-shadow: 0 -8px 24px rgba(0,0,0,.18); }
 .home-source-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .home-source-sheet-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
 .home-source-sheet-head button { border: 1px solid #E3E8EF; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; }

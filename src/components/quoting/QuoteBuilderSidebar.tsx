@@ -34,8 +34,10 @@ export default function QuoteBuilderSidebar({ onNavigate }: { onNavigate: (path:
   });
   return (
     <aside className="fl-qb-side hidden lg:flex w-[200px] shrink-0 flex-col gap-3 p-3 print:hidden" data-testid="qb-sidebar" data-html2canvas-ignore data-pdf-hide>
-      <img src={logoWhite} alt="0800-BE-COOL! AC Super Service" className="fl-logo-dark w-full h-auto" />
-      <img src={logoCard} alt="0800-BE-COOL! AC Super Service" className="fl-logo-light w-full h-auto rounded-xl" />
+      <button type="button" aria-label="Go to Home" title="Home" data-testid="qb-home-logo" onClick={() => onNavigate("/admin")} className="cursor-pointer border-0 bg-transparent p-0 text-left">
+        <img src={logoWhite} alt="0800-BE-COOL! AC Super Service" className="fl-logo-dark w-full h-auto" />
+        <img src={logoCard} alt="0800-BE-COOL! AC Super Service" className="fl-logo-light w-full h-auto rounded-xl" />
+      </button>
       {me.data?.company && <div className="text-sm font-bold truncate">{me.data.company}</div>}
       {me.data?.name && (
         <div className="fl-qb-user flex items-center gap-2 rounded-xl p-2">

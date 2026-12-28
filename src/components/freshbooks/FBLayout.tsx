@@ -33,17 +33,20 @@ const navItems = [
   { label: "Audit Log", icon: ScrollText, path: "audit" },
 ];
 
-const SidebarNav = ({ companyId, company, onNavClick, onLogout, onBackToAdmin }: {
+const SidebarNav = ({ companyId, company, onNavClick, onLogout, onBackToAdmin, onHome }: {
   companyId: string | null;
   company: any;
   onNavClick?: () => void;
   onLogout: () => void;
   onBackToAdmin: () => void;
+  onHome: () => void;
 }) => (
   <>
     {/* Company header */}
     <div className="p-4 border-b border-primary-foreground/10 flex items-center justify-center">
-      <img src={logo} alt="Logo" className="h-[52px]" />
+      <button type="button" aria-label="Go to Home" title="Home" className="cursor-pointer border-0 bg-transparent p-0" onClick={() => { onNavClick?.(); onHome(); }}>
+        <img src={logo} alt="Logo" className="h-[52px]" />
+      </button>
     </div>
 
     {/* Navigation */}
@@ -129,6 +132,7 @@ const FBLayout = () => {
             company={company}
             onLogout={handleLogout}
             onBackToAdmin={handleBackToAdmin}
+            onHome={() => navigate(`/client/${companyId}/dashboard`)}
           />
         </aside>
       )}
@@ -146,6 +150,7 @@ const FBLayout = () => {
               onNavClick={() => setSidebarOpen(false)}
               onLogout={handleLogout}
               onBackToAdmin={handleBackToAdmin}
+              onHome={() => navigate(`/client/${companyId}/dashboard`)}
             />
           </SheetContent>
         </Sheet>
@@ -169,7 +174,9 @@ const FBLayout = () => {
                   >
                     <Menu className="h-5 w-5" />
                   </Button>
-                  <img src={logo} alt="Logo" className="h-8 cursor-pointer" onClick={() => navigate(`/client/${companyId}/dashboard`)} />
+                  <button type="button" aria-label="Go to Home" title="Home" className="cursor-pointer border-0 bg-transparent p-0" onClick={() => navigate(`/client/${companyId}/dashboard`)}>
+                    <img src={logo} alt="Logo" className="h-8" />
+                  </button>
                 </>
               )}
               <span className="text-sm font-medium text-primary-foreground">

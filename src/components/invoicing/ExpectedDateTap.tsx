@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { QueryClientContext } from "@tanstack/react-query";
 import { toast } from "@/components/ui/sonner";
-import { saveExpectedPartDate, type ExpectedDatePart } from "@/lib/expectedDateEdit";
+import { EXPECTED_DATE_QUERY_KEYS, saveExpectedPartDate, type ExpectedDatePart } from "@/lib/expectedDateEdit";
 import { cn } from "@/lib/utils";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -47,6 +48,7 @@ export function ExpectedDateTap({
   toneClass?: string;
   onSaved?: (date: string) => void;
 }) {
+  const qc = useContext(QueryClientContext);
   const initial = date ? String(date).slice(0, 10) : "";
   const [open, setOpen] = useState(false);
   const [val, setVal] = useState(initial);
@@ -82,6 +84,7 @@ export function ExpectedDateTap({
       setShown(val);
       setOpen(false);
       toast.success(`${label} ${fmtSaDate(val)}`);
+      if (qc) for (const queryKey of EXPECTED_DATE_QUERY_KEYS) void qc.invalidateQueries({ queryKey: [...queryKey] });
       onSaved?.(val);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save that date");

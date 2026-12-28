@@ -36,6 +36,7 @@ import { useIsSalaried } from "@/hooks/usePayType";
 import GoalMiniCard from "@/components/dashboard/frosted/GoalMiniCard";
 import CommissionQuickView from "@/components/schedule/CommissionQuickView";
 import InitialsAvatar from "@/components/shared/InitialsAvatar";
+import { HomeLogoLink } from "@/components/shared/HomeLogoLink";
 import { initialsFromName } from "@/lib/initialsAvatar";
 import "@/components/schedule/repSchedule.css";
 
@@ -166,7 +167,9 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
     <div className="v8-side flex h-full flex-col" data-testid="v8-sidebar" data-role={role} data-variant={variant}>
       {exp ? (
         <div className="v8-band" data-testid="v8-logo-band">
-          <img src={logoWhite} alt="0800-BE-COOL! AC Super Service" className="v8-band-logo" />
+          <HomeLogoLink data-testid="v8-home-logo" onNavigate={() => onMobileClose?.()}>
+            <img src={logoWhite} alt="0800-BE-COOL! AC Super Service" className="v8-band-logo" />
+          </HomeLogoLink>
           <button type="button" data-nav-toggle data-testid="v8-nav-collapse" onClick={() => toggleRail(true)} aria-label="Collapse menu" aria-expanded={true} aria-controls="v8-sidebar" title="Collapse menu" className="v8-rail-toggle">
             <PanelLeftClose className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -177,8 +180,10 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
           <div className="v8-mark">Field Lynk</div>
           <div className="v8-mark-sync">SYNC</div>
         </div>
-        <img src={logoWhite} alt="0800-BE-COOL! AC Super Service" className="v8-logo-dark w-full max-w-[170px] h-auto" />
-        <img src={logoCard} alt="0800-BE-COOL! AC Super Service" className="v8-logo-light w-full max-w-[170px] h-auto rounded-xl" />
+        <HomeLogoLink data-testid="v8-home-logo" className="w-full max-w-[170px]" onNavigate={() => onMobileClose?.()}>
+          <img src={logoWhite} alt="0800-BE-COOL! AC Super Service" className="v8-logo-dark w-full max-w-[170px] h-auto" />
+          <img src={logoCard} alt="0800-BE-COOL! AC Super Service" className="v8-logo-light w-full max-w-[170px] h-auto rounded-xl" />
+        </HomeLogoLink>
         <div className="mt-1.5 truncate text-sm font-bold" data-testid="v8-company">{company}</div>
         <button type="button" disabled={!mgmt} onClick={() => setMeOpen((v) => !v)} aria-expanded={mgmt ? meOpen : undefined} data-testid="v8-namecard" className="v8-user mt-1.5 flex w-full items-center gap-2 rounded-xl p-1.5 text-left">
           <InitialsAvatar name={identity?.name} size={44} status="online" className="v8-av" />

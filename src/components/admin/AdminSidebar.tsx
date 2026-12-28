@@ -441,12 +441,14 @@ const AdminSidebar = ({
         )}
       >
         <button
-          onClick={() => handleNav(isSalesRep ? "/admin" : "/admin/settings")}
+          type="button"
+          onClick={() => handleNav("/admin")}
           className={cn(
-            "flex w-full flex-col items-center gap-1 rounded-md p-0.5 transition-colors hover:bg-white/[0.07]",
+            "flex w-full flex-col items-center gap-1 rounded-md p-0.5 transition-colors hover:bg-white/[0.07] cursor-pointer",
             collapsed && "gap-0 p-1"
           )}
-          title={companyName}
+          title="Home"
+          aria-label="Go to Home"
         >
           <CompanyLogo
             className={cn(
