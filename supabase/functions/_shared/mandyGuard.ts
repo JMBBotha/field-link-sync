@@ -134,6 +134,12 @@ export function stripClientTenantClaims(input: Record<string, unknown> | null | 
 
 export type ArgCheck = { ok: true; args: Record<string, unknown> } | { ok: false; error: string };
 
+/** The project's tsconfig disables strictNullChecks, where a boolean
+ *  discriminant does not narrow a union on its own. This guard does. */
+export function isArgCheckError(check: ArgCheck): check is { ok: false; error: string } {
+  return !check.ok;
+}
+
 export function validateToolArgs(name: string, raw: unknown): ArgCheck {
   if (!isAssistantTool(name)) return { ok: false, error: "That action is not available." };
   const args = stripClientTenantClaims(raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : {});
@@ -377,7 +383,7 @@ export async function verifyPendingWrite(
   if (!pending.exp || now > pending.exp) return { ok: false, error: "That confirmation has expired. Ask again." };
   if (!isAssistantWriteTool(pending.tool)) return { ok: false, error: "That action is not available." };
   const checked = validateToolArgs(pending.tool, pending.args);
-  if (!checked.ok) return checked;
+  if (isArgCheckError(checked)) return checked;
   return { ok: true, pending: { ...pending, args: checked.args } };
 }
 
