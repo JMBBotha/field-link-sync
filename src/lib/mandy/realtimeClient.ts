@@ -67,6 +67,7 @@ export interface RealtimeHandlers {
   onLevel: (level: number) => void;
   onHeard: (text: string, final?: boolean) => void;
   onReply: (text: string) => void;
+  onCards?: (cards: NonNullable<MandyResult["cards"]>) => void;
   onChoices: (choices: MandyChoice[]) => void;
   onConfirm: (confirm: ConfirmCard | null) => void;
   onFatal: (message: string) => void;
@@ -205,6 +206,22 @@ export class MandyRealtimeSession {
     this.setPhase("listening");
   }
 
+  /**
+   * Stop button: cancel speech, drop the in-flight turn, mute the mic, clear
+   * the live caption, and settle on Ready/Muted. The socket stays up so the
+   * mic button can resume the same conversation.
+   */
+  halt() {
+    if (this.stopped) return;
+    if (this.phase !== "disconnected") this.interrupt();
+    this.heard = "";
+    this.h.onHeard("", false);
+    this.setMicMuted(true);
+    this.h.onLevel(0);
+    this.player?.stop();
+    this.setPhase("idle");
+  }
+
   /** Fresh token after a drop. Recent turns are written back into the new session. */
   reconnect() {
     this.reconnects = 0;
@@ -263,6 +280,14 @@ export class MandyRealtimeSession {
     if (!t) return;
     const last = this.memory[this.memory.length - 1];
     if (last && last.role === role && last.text === t) return;
+    if (role === "user" && last?.role === "user") {
+      const a = last.text.toLowerCase();
+      const b = t.toLowerCase();
+      if (a.startsWith(b) || b.startsWith(a)) {
+        last.text = t.length >= last.text.length ? t : last.text;
+        return;
+      }
+    }
     this.memory.push({ role, text: t });
     while (this.memory.length > 16) this.memory.shift();
   }
@@ -662,6 +687,7 @@ export class MandyRealtimeSession {
         if (call.callId) this.send(functionCallOutputMessage(call.callId, result, call.name));
         if (result.choices?.length) this.h.onChoices(result.choices);
         if (result.confirm) this.h.onConfirm(result.confirm);
+        if (result.cards?.length) this.h.onCards?.(result.cards);
         if (OPEN_QUOTE.test(call.name) && result.ok) void this.refreshToolsAfterNavigation();
       }
       if (gen !== this.generation || this.stopped) return;

@@ -54,6 +54,11 @@ import { applyVoiceConfirm, isStopUtterance, matchSpokenChoice, noteMandyTurn } 
 import { APP_ROUTES } from "@/lib/mandy/appRoutes";
 import { parseNavigateUtterance, runNavigateTo } from "@/lib/mandy/navigateTo";
 import { makeNavSearch } from "@/lib/mandy/navigateSearch";
+import { attachAssistantCards, commitUserTurn } from "@/lib/mandy/chatTurns";
+import {
+  chatAddItem, chatAddNote, chatEditNote, chatSetLinePrice, chatSetQty, chatSetQuoteFollowup, chatSetQuoteSummary, chatUpdateInvoice,
+  isQuoteOrInvoiceRoute, openInvoiceInChat, openQuoteInChat, recordIdFromRoute, shareQuoteOrInvoicePdf,
+} from "@/lib/mandy/chatDocument";
 
 const MAX_STEPS = 4;
 type Phase = MandyPhase;
@@ -84,11 +89,7 @@ function useGlobalMandyActions() {
   });
   const navSearch = useRef(makeNavSearch(supabase));
 
-  const openQuote = (q: { id: string; quote_number?: string | null; customer_name?: string | null }): MandyResult => {
-    const route = `/admin/estimates/${q.id}`;
-    go(route);
-    return { ok: true, message: `Opened ${q.quote_number || "the quote"}${q.customer_name ? ` for ${q.customer_name}` : ""}.`, data: { quote_id: q.id, route } };
-  };
+  const openQuote = (q: { id: string; quote_number?: string | null; customer_name?: string | null }): Promise<MandyResult> => openQuoteInChat(q);
 
   /** Same default sort as the Quotes list: non-superseded, newest created first. */
   const openLatest = async (): Promise<MandyResult> => {
@@ -156,25 +157,49 @@ function useGlobalMandyActions() {
       setAssistantContext({ selected_customer_id: client_id, selected_customer_name: name });
       return { ok: true, message: `Selected ${name}. Say “new quote” to start one.` };
     },
-    navigate_to: async (args) => runNavigateTo(args || {}, {
-      actor: {
-        ready: !roleLoading && !sales.loading && !platform.loading,
-        roles,
-        salesRep: sales.isSalesRep,
-        platformOwner: platform.isPlatformOwner,
-        companyOwner: ownerQ.isLoading ? null : ownerQ.data === true,
-      },
-      routes: APP_ROUTES,
-      search: navSearch.current,
-      go,
-    }),
+    navigate_to: async (args) => {
+      let landed = "";
+      const result = await runNavigateTo(args || {}, {
+        actor: {
+          ready: !roleLoading && !sales.loading && !platform.loading,
+          roles,
+          salesRep: sales.isSalesRep,
+          platformOwner: platform.isPlatformOwner,
+          companyOwner: ownerQ.isLoading ? null : ownerQ.data === true,
+        },
+        routes: APP_ROUTES,
+        search: navSearch.current,
+        go: (path) => {
+          landed = path;
+          if (!isQuoteOrInvoiceRoute(path)) go(path);
+        },
+      });
+      const rec = landed ? recordIdFromRoute(landed) : null;
+      if (result.ok && rec?.kind === "quote") return openQuoteInChat({ id: rec.id });
+      if (result.ok && rec?.kind === "invoice") return openInvoiceInChat({ id: rec.id });
+      return result;
+    },
     create_quote_for_client: async ({ client_id }) => {
       if (!user?.id) return { ok: false, message: "Not signed in." };
       const { data: c } = await supabase.from("customers").select("id, name, company_name").eq("id", client_id).maybeSingle();
       if (!c) return { ok: false, message: "That client was not found." };
       const id = await createDraftQuoteForCustomer(user.id, c.id, c.name || c.company_name);
-      navigate(`/admin/estimates/${id}`);
-      return { ok: true, message: `Created a new draft quote for ${c.name || c.company_name} and opened it.`, data: { quote_id: id, route: `/admin/estimates/${id}` } };
+      return openQuoteInChat({ id, customer_name: c.name || c.company_name });
+    },
+    set_qty: async (args) => chatSetQty(args || {}),
+    set_line_price: async (args) => chatSetLinePrice(args || {}),
+    add_note: async (args) => chatAddNote(args || {}),
+    edit_note: async (args) => chatEditNote(args || {}),
+    add_item_to_area: async (args) => chatAddItem(args || {}),
+    set_quote_followup: async (args) => chatSetQuoteFollowup(args || {}),
+    set_quote_summary: async (args) => chatSetQuoteSummary(args || {}),
+    update_invoice: async (args) => chatUpdateInvoice(args || {}),
+    generate_quote_pdf: async () => {
+      const id = getAssistantContext().open_quote_id;
+      if (!id) return { ok: false, message: "Open the quote in chat first." };
+      const card = { kind: "quote", id, title: getAssistantContext().open_quote_number || "Quote" };
+      const pdf = await shareQuoteOrInvoicePdf(card);
+      return { ok: pdf.ok, message: pdf.message };
     },
   });
 }
@@ -292,6 +317,7 @@ export default function MandyDock() {
   const [homeReady, setHomeReady] = useState(false);
   const turnsRef = useRef<MandyChatTurn[]>([]);
   turnsRef.current = turns;
+  const pendingCardsRef = useRef<MandyCard[]>([]);
   const greetedOnceRef = useRef(false);
   const hydratedRef = useRef(false);
   const companyIdRef = useRef(companyId);
@@ -354,13 +380,20 @@ export default function MandyDock() {
         return { ok: false, message: `${name} needs an on-screen confirmation and was not run.` };
       }
       const route = (r.data as any)?.route;
+      const stayInChat = (r.data as { stay_in_chat?: boolean } | undefined)?.stay_in_chat === true || (typeof route === "string" && isQuoteOrInvoiceRoute(route));
       if (r.ok && !r.choices && !r.confirm && typeof route === "string" && r.verified === undefined) {
-        await sleep(60);
-        r.verified = routeReached(route, window.location.pathname, window.location.search);
+        if (stayInChat) r.verified = true;
+        else {
+          await sleep(60);
+          r.verified = routeReached(route, window.location.pathname, window.location.search);
+        }
+      }
+      if (r.ok && !r.choices && !r.confirm && typeof route === "string" && !stayInChat) {
+        useMandyDock.getState().setOpen(false);
       }
       audit(name, args, r);
       if (r.ok && !r.choices && !r.confirm) setAssistantContext(touchedPatch(r.data));
-      if (opts?.waitForQuoteTools !== false && /^(open_quote|open_last_quote|open_latest_quote|open_top_quote|create_quote_for_client)$/.test(name) && r.ok && !r.choices) {
+      if (opts?.waitForQuoteTools !== false && /^(open_quote|open_last_quote|open_latest_quote|open_top_quote|create_quote_for_client)$/.test(name) && r.ok && !r.choices && !(r.data as { stay_in_chat?: boolean } | undefined)?.stay_in_chat) {
         // Legacy turns wait so the next model step can see quote tools. Realtime passes false
         // and only waits if a later tool in the same request still needs the page.
         for (let i = 0; i < 40 && !registry?.get(QUOTE_TOOLS_PROBE); i++) await sleep(100);
@@ -649,6 +682,12 @@ export default function MandyDock() {
     audit("confirmed", { summary: c.summary }, r);
     const msg = formatReplyText(honestMessage(r));
     setReply(msg);
+    if (r.cards?.length) {
+      setCards(r.cards);
+      setTurns((cur) => attachAssistantCards(cur, msg, r.cards));
+    } else if (msg) {
+      setTurns((cur) => attachAssistantCards(cur, msg, undefined));
+    }
     setPhase("speaking");
     await say(msg);
   };
@@ -746,20 +785,22 @@ export default function MandyDock() {
       onLevel: setLevel,
       onHeard: (text, final) => {
         utterRef.current = text;
-        setHeard(text);
-        if (!final) return;
-        if (text.trim()) {
-          setTurns((cur) => {
-            const last = cur[cur.length - 1];
-            if (last?.role === "user" && last.text === text) return cur;
-            return [...cur, { role: "user", text }];
-          });
+        if (!final) {
+          setHeard(text);
+          return;
         }
+        if (text.trim()) {
+          setTurns((cur) => commitUserTurn(cur, text));
+        }
+        setHeard("");
+        setTyped("");
         if (isStopUtterance(text)) {
-          realtimeRef.current?.interrupt();
+          realtimeRef.current?.halt();
+          setMicMuted(true);
           setConfirm(null);
           setChoices([]);
           setStep(null);
+          setPhase("idle");
           setReply("Stopped.");
           return;
         }
@@ -779,10 +820,17 @@ export default function MandyDock() {
         setReply(said);
         noteMandyTurn(utterRef.current, said);
         if (!said) return;
+        const cards = pendingCardsRef.current;
+        pendingCardsRef.current = [];
+        setTurns((cur) => attachAssistantCards(cur, said, cards.length ? cards : undefined));
+      },
+      onCards: (cards) => {
+        pendingCardsRef.current = cards;
+        setCards(cards);
         setTurns((cur) => {
           const last = cur[cur.length - 1];
-          if (last?.role === "assistant") return [...cur.slice(0, -1), { ...last, text: said }];
-          return [...cur, { role: "assistant", text: said }];
+          if (last?.role === "assistant") return [...cur.slice(0, -1), { ...last, cards }];
+          return cur;
         });
       },
       onChoices: (c) => {
@@ -1135,8 +1183,13 @@ export default function MandyDock() {
       onStop={() => {
         setStep(null);
         setConfirm(null);
+        setHeard("");
+        setTyped("");
+        setLevel(0);
         if (realtimeRef.current) {
-          realtimeRef.current.interrupt();
+          realtimeRef.current.halt();
+          setMicMuted(true);
+          setPhase("idle");
           setReply("Stopped.");
           return;
         }
@@ -1145,7 +1198,6 @@ export default function MandyDock() {
         busyRef.current = false;
         recRef.current?.cancel();
         recRef.current = null;
-        setLevel(0);
         setPhase("idle");
         setReply("Stopped.");
       }}
@@ -1179,12 +1231,9 @@ export default function MandyDock() {
         setTyped("");
         if (!v) return;
         if (realtimeRef.current) {
-          setHeard(v);
-          setTurns((cur) => {
-            const last = cur[cur.length - 1];
-            if (last?.role === "user" && last.text === v) return cur;
-            return [...cur, { role: "user", text: v }];
-          });
+          setHeard("");
+          setTyped("");
+          setTurns((cur) => commitUserTurn(cur, v));
           setPhase("thinking");
           realtimeRef.current.sendUserText(v);
           return;

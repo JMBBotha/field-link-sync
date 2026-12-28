@@ -309,6 +309,34 @@ describe("realtime session stop and timeout", () => {
     session.stop();
   });
 
+  it("Stop halts playback, clears the caption, and settles idle", async () => {
+    const onHeard = vi.fn();
+    const onPhase = vi.fn();
+    vi.stubGlobal("WebSocket", FakeSocket);
+    const session = new MandyRealtimeSession({
+      fetchGrant: async () => grant(),
+      execute: async () => ({ ok: true, message: "ok" }),
+      ensureHandler: async () => true,
+      listToolNames: () => ["why_lead_waiting"],
+      onPhase,
+      onLevel: () => undefined,
+      onHeard,
+      onReply: () => undefined,
+      onChoices: () => undefined,
+      onConfirm: () => undefined,
+      onFatal: () => undefined,
+      audioContext: audioCtx,
+      mic: async () => ({ getAudioTracks: () => [] }) as unknown as MediaStream,
+    });
+    await session.start({ greeting: null });
+    const ws = FakeSocket.sockets[0];
+    ws.onmessage?.({ data: JSON.stringify({ type: "conversation.item.input_audio_transcription.updated", transcript: "open the last quote" }) });
+    session.halt();
+    expect(onHeard).toHaveBeenCalledWith("", false);
+    expect(onPhase.mock.calls.at(-1)?.[0]).toBe("idle");
+    session.stop();
+  });
+
   it("logs the close code and reconnects with a fresh token", async () => {
     const { session, fetchGrant, onTrace, onPhase } = await boot(async () => ({ ok: true, message: "ok" }));
     expect(fetchGrant).toHaveBeenCalledTimes(1);

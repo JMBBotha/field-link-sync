@@ -3,18 +3,53 @@
   right: 16px;
   bottom: calc(var(--fl-dock-clear, 24px) + 8px);
   z-index: 60;
+  display: grid;
+  place-items: center;
   width: 56px;
   height: 56px;
-  border: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: 999px;
   color: #fff;
-  background:
-    radial-gradient(circle at 32% 28%, #d7f6ff 0 10%, transparent 18%),
-    radial-gradient(circle at 50% 48%, #7ee7ff, #29a9e1 52%, #157098);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
   box-shadow:
-    -4px -4px 10px rgba(255, 255, 255, 0.35),
-    8px 10px 22px -8px rgba(21, 112, 152, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    0 8px 22px -12px rgba(15, 39, 64, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.dark .mandy-fab {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(16, 18, 23, 0.28);
+  box-shadow:
+    0 10px 24px -14px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.mandy-fab-orb {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 26px;
+  overflow: hidden;
+  border-radius: 58% 42% 63% 37% / 48% 55% 45% 52%;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.95) 0 10%, transparent 24%),
+    radial-gradient(circle at 78% 64%, rgba(244, 114, 182, 0.62) 0 16%, transparent 38%),
+    radial-gradient(circle at 58% 72%, #157098 0 18%, transparent 44%),
+    radial-gradient(circle at 50% 48%, #b8f6ff, #38bdf8 40%, #29a9e1 66%, #157098);
+  box-shadow:
+    0 0 10px rgba(244, 114, 182, 0.28),
+    0 0 16px rgba(56, 189, 248, 0.42),
+    inset -6px -7px 10px rgba(12, 70, 98, 0.32),
+    inset 4px 5px 8px rgba(255, 255, 255, 0.28);
+  animation: mandy-breathe 9s ease-in-out infinite, mandy-morph 12s ease-in-out infinite;
+}
+.mandy-fab-orb-shine {
+  position: absolute;
+  inset: 8% 18% auto 14%;
+  height: 34%;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 30% 40%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.18) 46%, transparent 72%);
 }
 @media (min-width: 1024px) {
   .mandy-fab { bottom: 24px; right: 24px; }
@@ -170,8 +205,9 @@
 
 .mandy-body {
   flex: 1;
+  overflow-x: hidden;
   overflow-y: auto;
-  padding: 4px 16px 28px;
+  padding: 18px 16px 28px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -179,12 +215,25 @@
 }
 .mandy-body::-webkit-scrollbar { display: none; }
 
+.mandy-dial-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 10px 0 6px;
+  overflow: visible;
+}
+.mandy-sheet[data-chat="true"] .mandy-dial-stage {
+  padding: 14px 0 8px;
+}
+
 .mandy-dial {
   position: relative;
   width: 176px;
   height: 176px;
-  margin: 2px auto 0;
+  margin: 0 auto;
   flex-shrink: 0;
+  overflow: visible;
 }
 .mandy-dial-halo {
   position: absolute;
@@ -540,6 +589,13 @@
     inset 3px 3px 8px var(--mandy-lo),
     inset -2px -2px 6px var(--mandy-hi);
 }
+.mandy-card-lines {
+  margin: 8px 0 0;
+  padding: 0 0 0 16px;
+  color: var(--mandy-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
 
 .mandy-field {
   width: 100%;
@@ -882,6 +938,7 @@
   .mandy-dial-well { inset: 26px; }
   .mandy-dial-orb { width: 62px; height: 58px; }
   .mandy-dial-orb-wrap { width: 62px; height: 58px; }
+  .mandy-dial-stage { padding: 12px 0 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -893,6 +950,7 @@
   .mandy-dial-orb-wrap,
   .mandy-dial-aurora,
   .mandy-dial-aurora::after,
+  .mandy-fab-orb,
   .mandy-status-dot,
   .mandy-primary {
     animation: none;

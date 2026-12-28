@@ -56,4 +56,16 @@ describe("Mandy overlay orb motion", () => {
     expect(css).toContain('.mandy-dial[data-mood="ready"] .mandy-dial-halo { animation-duration: 9s; }');
     expect(css).toContain("scale(1.028)");
   });
+
+  it("gives the chat dial room so the halo is not clipped, and keeps the FAB a translucent mini orb", () => {
+    const css = readFileSync("src/components/mandy/mandyOverlay.css", "utf8");
+    const ui = readFileSync("src/components/mandy/MandyDockView.tsx", "utf8");
+    expect(css).toContain(".mandy-dial-stage");
+    expect(css).toContain("padding: 18px 16px 28px");
+    expect(css).toContain(".mandy-fab-orb");
+    expect(css).toContain("backdrop-filter: blur(16px)");
+    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*mandy-fab-orb/);
+    expect(ui).toContain("mandy-fab-orb");
+    expect(ui).not.toContain("mandy-dial-ring");
+  });
 });

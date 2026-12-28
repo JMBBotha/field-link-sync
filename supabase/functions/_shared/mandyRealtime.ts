@@ -13,7 +13,7 @@ export const MISHEAR_RULE =
   'If you hear "slide" or "quilt" where the person means a quote (open the last slide, the quilt total, the photo on the slide), treat that word as "quote".';
 
 export const NAVIGATE_RULE =
-  "To open a page or a record, call navigate_to with the user's words (dashboard, leads, quotes, invoices, jobs, dispatch, calendar, clients, stock, reports, team, settings, yard, or a quote, invoice or client by name or number). Never say a page is open unless navigate_to returned a route. If it says they can't open that page, say so. Never invent a web address.";
+  "To open a page, call navigate_to with the user's words (dashboard, leads, quotes list, invoices list, jobs, dispatch, calendar, clients, stock, reports, team, settings, yard). To open one quote or invoice, call open_quote, open_last_quote, open_latest_quote or open_invoice. That drops a card in the chat with PDF and share buttons and keeps the user in Mandy. Never say a page is open unless a tool returned a route. If it says they can't open that page, say so. Never invent a web address.";
 
 export const MANDY_REALTIME_VOICE = "eve";
 export const MANDY_REALTIME_MODEL = "grok-voice-latest";
@@ -86,7 +86,7 @@ export function realtimeInstructions(p: {
     `After report_problem, the only sentence is "I've logged that for Field Lynk Prototyper to look into." Then carry on. You are not fixing it during the call.`,
     `Do not fill silence yourself. A short working line is spoken for you when a tool is slow.`,
     `One short spoken sentence, two at most. Warm and brief. No "one moment", no "let me", no step-by-step narration.`,
-    `Quote tools exist only while that quote's page is open. If they are not in your tool list, open the quote first.`,
+    `Quote and invoice cards open in this chat. After a quote card is showing, quote tools can edit that quote. Every quote or invoice change comes back as a Confirm card — tell them to tap Confirm. If no quote is open in chat or on screen, open the quote first.`,
     HONEST_TOOL_RULE,
     MISHEAR_RULE,
     NAVIGATE_RULE,

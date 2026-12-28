@@ -27,6 +27,7 @@ export type MandyShare = {
   recipient?: string | null;
   subject?: string | null;
   body?: string | null;
+  pdfUrl?: string | null;
   emailReady: boolean;
   whatsappReady: boolean;
   emailSetupHint?: string | null;
@@ -43,6 +44,8 @@ export type MandyCard = {
   status?: string;
   href?: string;
   badge?: string;
+  date?: string;
+  lines?: string[];
   share?: MandyShare;
 };
 

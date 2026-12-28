@@ -1,7 +1,7 @@
 /** Screenshot harness for Mandy's overlay states. Dummy copy only — not a live session. */
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { MandyDockView } from "@/components/mandy/MandyDockView";
+import { MandyDockView, MandyFab } from "@/components/mandy/MandyDockView";
 import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
 import type { MandyPhase } from "@/lib/mandy/realtimeTurn";
 import type { MandyCard, MandyChatTurn, MandyNudge, MandyPending, MandyToday } from "@/lib/mandy/assistantUi";
@@ -74,7 +74,34 @@ const SHOTS: Record<string, Shot> = {
     statusLine: "Checking Massair CT quotes and invoices…",
     turns: [{ role: "user", text: "Find Yaseen's quotes" }],
   },
-  speaking: { phase: "speaking", level: 0, heard: "Open the last quote", reply: "Opened Q-2026-0056 for Smith.", home: false, turns: [{ role: "user", text: "Open the last quote" }, { role: "assistant", text: "Opened Q-2026-0056 for Smith." }] },
+  speaking: { phase: "speaking", level: 0, heard: "", reply: "Opened Q-2026-0056 for Smith.", home: false, turns: [{ role: "user", text: "Open the last quote" }, { role: "assistant", text: "Opened Q-2026-0056 for Smith." }] },
+  chat: {
+    phase: "listening",
+    level: 0.4,
+    heard: "",
+    reply: "Here is Q-2026-0079 for Built Construction Solutions (Pty) Ltd.",
+    home: false,
+    turns: [
+      { role: "assistant", text: "Hi Johan, what can I do for you?" },
+      { role: "user", text: "Can you open the last quote for me please?" },
+      {
+        role: "assistant",
+        text: "Here is Q-2026-0079 for Built Construction Solutions (Pty) Ltd.",
+        cards: [{
+          kind: "quote",
+          id: "q-0079",
+          title: "Q-2026-0079",
+          subtitle: "Built Construction Solutions (Pty) Ltd",
+          amount: "R19 883",
+          status: "sent",
+          date: "12 Dec 2026",
+          href: "/admin/estimates/demo",
+          lines: ["1 × Samsung 24K", "1 × 3 m piping kit", "3.5 h labour"],
+          share: { kind: "quote", quoteId: "q-0079", publicToken: "demo-token", previewHref: "/admin/estimates/demo", email: "office@built.example", phone: "0825550101", recipient: "Built Construction Solutions (Pty) Ltd", subject: "Your quote Q-2026-0079", body: "Hi, your quote Q-2026-0079 is ready.", emailReady: false, whatsappReady: false },
+        }],
+      },
+    ],
+  },
   cards: {
     phase: "idle",
     level: 0,
@@ -192,6 +219,21 @@ export default function MandyDockHarness() {
     setPhase("idle");
   };
 
+  if (shot === "fab") {
+    return (
+      <div
+        className={`${dark ? "dark" : ""} relative min-h-screen overflow-hidden ${dark ? "bg-[#1a2332]" : "bg-[#d5dde5]"}`}
+        data-testid="mandy-dock-harness"
+      >
+        <div className="p-6">
+          <p className="text-sm font-semibold">Field Lynk</p>
+          <p className="mt-2 max-w-xs text-sm opacity-80">Today’s jobs and quotes sit behind the Mandy button.</p>
+        </div>
+        <MandyFab onOpen={() => undefined} />
+      </div>
+    );
+  }
+
   const view = (
     <MandyDockView
       embedded={!desktop}
@@ -245,6 +287,7 @@ export default function MandyDockHarness() {
         const text = typed.trim() || heard.trim();
         if (!text) return;
         setTyped("");
+        setHeard("");
         showReply(text, `Heard you: ${text}`);
       }}
       onChoice={noop}

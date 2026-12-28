@@ -8,6 +8,7 @@
  */
 import { WORK_ACTION_SCHEMAS } from "./workActions";
 import { DAY_ACTION_SCHEMAS, DAY_WRITES } from "./dayVoice";
+import type { MandyCard } from "./assistantUi";
 
 export interface MandyChoice {
   label: string;
@@ -26,23 +27,25 @@ export interface MandyResult {
   confirm?: { summary: string; lines?: string[]; danger?: boolean; run: () => Promise<MandyResult> };
   /** false = the write/navigation ran but the refreshed screen didn't show it. */
   verified?: boolean;
+  /** Rich quote/invoice cards dropped into Mandy's chat. */
+  cards?: MandyCard[];
 }
 
 export type MandyHandler = (args: Record<string, any>) => Promise<MandyResult>;
 
 /** Never executed on voice alone — always an on-screen Confirm card. */
-export const CONFIRM_REQUIRED = new Set(["remove_item", "remove_note", "remove_labour", "clear_quote", "run_plan", "send_quote", "email_quote", "whatsapp_quote", "delete_quote", "accept_quote", "create_deposit_invoice", "record_payment", "whatsapp_invoice", "create_purchase_orders", "start_job", "request_payment_followup", "send_approved_followup", ...DAY_WRITES]);
+export const CONFIRM_REQUIRED = new Set(["remove_item", "remove_note", "remove_labour", "clear_quote", "run_plan", "send_quote", "email_quote", "whatsapp_quote", "delete_quote", "accept_quote", "create_deposit_invoice", "record_payment", "whatsapp_invoice", "create_purchase_orders", "start_job", "request_payment_followup", "send_approved_followup", "update_invoice", "set_quote_followup", "set_quote_summary", ...DAY_WRITES]);
 
 const str = (description: string) => ({ type: "string", description });
 const num = (description: string) => ({ type: "number", description });
 
 export const MANDY_ACTION_SCHEMAS: Record<string, { description: string; parameters: Record<string, unknown> }> = {
   open_last_quote: {
-    description: "Open the most recent quote the user can see.",
+    description: "Open the most recent quote in Mandy's chat as a card with PDF and share buttons. Stay in the chat.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
   },
   open_latest_quote: {
-    description: "Open the most recent quote, the same one that sits at the top of the Quotes list by default.",
+    description: "Open the most recent quote in Mandy's chat as a card, the same one that sits at the top of the Quotes list by default.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
   },
   open_top_quote: {
@@ -124,7 +127,7 @@ export const MANDY_ACTION_SCHEMAS: Record<string, { description: string; paramet
     },
   },
   open_quote: {
-    description: "Open a quote by quote number (e.g. Q-2026-0020) or client name.",
+    description: "Open a quote by quote number (e.g. Q-2026-0020) or client name. Drops the quote card in chat so the user can view, PDF, WhatsApp or email it. Does not leave the chat.",
     parameters: { type: "object", properties: { ref: str("Quote number"), client: str("Client name") }, additionalProperties: false },
   },
   find_client: {
@@ -181,8 +184,20 @@ export const MANDY_ACTION_SCHEMAS: Record<string, { description: string; paramet
     parameters: { type: "object", properties: {}, additionalProperties: false },
   },
   open_invoice: {
-    description: "Open an invoice by invoice number or client name.",
+    description: "Open an invoice in Mandy's chat as a card with PDF and share buttons. Stay in the chat.",
     parameters: { type: "object", properties: { ref: str("Invoice number"), client: str("Client name") }, additionalProperties: false },
+  },
+  update_invoice: {
+    description: "Change an invoice note or due date. Always shows a Confirm card first. Nothing is written until the user taps Confirm.",
+    parameters: { type: "object", properties: { invoice_id: str("Invoice uuid, or omit for the invoice open in chat"), notes: str("New invoice note"), due_date: str("Due date YYYY-MM-DD") }, additionalProperties: false },
+  },
+  set_quote_followup: {
+    description: "Set the quote follow-up date. Always shows a Confirm card first.",
+    parameters: { type: "object", properties: { quote_id: str("Quote uuid, or omit for the quote open in chat"), date: str("Follow-up date YYYY-MM-DD") }, required: ["date"], additionalProperties: false },
+  },
+  set_quote_summary: {
+    description: "Set the client-facing quote description. Always shows a Confirm card first.",
+    parameters: { type: "object", properties: { quote_id: str("Quote uuid, or omit for the quote open in chat"), text: str("Client-facing description") }, required: ["text"], additionalProperties: false },
   },
   show_deposit_due: {
     description: "Read back the deposit due / paid state for the open quote, or a named quote. Read-only.",

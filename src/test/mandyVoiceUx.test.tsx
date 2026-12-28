@@ -41,6 +41,7 @@ describe("Mandy live captions and mute controls", () => {
     renderDock({ heard: "open the last quote" });
     expect(screen.getByTestId("mandy-input")).toHaveValue("open the last quote");
     expect(screen.getByTestId("mandy-listen-bar")).toHaveTextContent("Hearing: open the last quote");
+    expect(screen.getByTestId("mandy-stop")).toHaveTextContent("Stop");
     expect(screen.getByTestId("mandy-status")).toHaveTextContent("LISTENING");
     expect(screen.getByTestId("mandy-mic")).toHaveAttribute("aria-pressed", "true");
   });
@@ -111,6 +112,8 @@ describe("Mandy live captions and mute controls", () => {
       ],
     });
     expect(screen.queryByTestId("mandy-live-heard")).toBeNull();
+    expect(screen.queryByTestId("mandy-listen-bar")).toBeNull();
+    expect(screen.getByTestId("mandy-input")).toHaveValue("");
     expect(screen.getByTestId("mandy-status")).toHaveTextContent("SPEAKING");
     expect(screen.getByTestId("mandy-mic")).toHaveAttribute("aria-label", "Microphone");
   });
@@ -120,5 +123,38 @@ describe("Mandy live captions and mute controls", () => {
     renderDock({ onNewChat, home: false, turns: [{ role: "user", text: "Hi" }] });
     fireEvent.click(screen.getByTestId("mandy-new-chat"));
     expect(onNewChat).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides the visible Stop button once Mandy is idle", () => {
+    renderDock({ phase: "idle", live: false, home: false, turns: [{ role: "assistant", text: "Ready." }] });
+    expect(screen.getByTestId("mandy-stop")).toHaveClass("sr-only");
+  });
+
+  it("renders a quote card with PDF, WhatsApp, Email and Open full page", () => {
+    renderDock({
+      phase: "idle",
+      live: false,
+      home: false,
+      turns: [{
+        role: "assistant",
+        text: "Here is Q-2026-0079.",
+        cards: [{
+          kind: "quote",
+          id: "q1",
+          title: "Q-2026-0079",
+          subtitle: "Built Construction Solutions (Pty) Ltd",
+          amount: "R19 883",
+          status: "sent",
+          href: "/admin/estimates/demo",
+          lines: ["1 × Samsung 24K"],
+          share: { kind: "quote", quoteId: "q1", previewHref: "/admin/estimates/demo", emailReady: false, whatsappReady: false },
+        }],
+      }],
+    });
+    expect(screen.getByText("Q-2026-0079")).toBeInTheDocument();
+    expect(screen.getByTestId("mandy-share-pdf")).toHaveTextContent("PDF");
+    expect(screen.getByTestId("mandy-share-open")).toHaveTextContent("Open full page");
+    expect(screen.getByTestId("mandy-share-whatsapp")).toBeInTheDocument();
+    expect(screen.getByTestId("mandy-share-email")).toBeInTheDocument();
   });
 });

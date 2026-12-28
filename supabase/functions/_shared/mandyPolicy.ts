@@ -16,9 +16,9 @@ const QUOTE_WRITE = [
   "create_quote_for_client", "add_area", "rename_area", "describe_area", "duplicate_area", "remove_area",
   "add_item_to_area", "set_qty", "set_line_price", "move_item", "edit_install", "set_kit_length",
   "set_labour_hours", "remove_labour", "remove_item", "add_note", "edit_note", "remove_note",
-  "clear_quote", "undo_last_change", "run_plan",
+  "clear_quote", "undo_last_change", "run_plan", "set_quote_followup", "set_quote_summary",
 ];
-const MONEY = ["open_invoice", "show_deposit_due", "create_deposit_invoice",
+const MONEY = ["open_invoice", "update_invoice", "show_deposit_due", "create_deposit_invoice",
   "list_overdue_invoices", "record_payment", "whatsapp_invoice", "create_purchase_orders", "list_purchase_orders",
   "list_payment_followups", "open_payment_followups", "request_payment_followup", "send_approved_followup"];
 const JOBS = ["list_my_jobs", "open_job", "start_job", "tech_day"];
