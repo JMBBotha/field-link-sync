@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import { formatRand } from "@/utils/formatRand";
 import { useToast } from "@/hooks/use-toast";
 import { useProjectDetail, useInvalidateProject, clientName, db } from "@/hooks/useProjectTracker";
+import { deriveSiteProgress } from "@/lib/siteProgress";
+import { SiteProgressBlock, siteBadgeClass } from "@/components/projects/SiteProgressBlock";
 import { houseStatus, houseReminders, primaryInvoice, phaseFor, phaseLabel, stageLabel, showNoInvoice, STATUS_META, STATUS_ORDER, STEP_SHORT, DEFAULT_STEPS, type HouseStatus, type HouseMoney, type HousePhotos, type HouseDocs, type ProjectHouse } from "@/lib/projectTracker";
 import HouseDrawer from "./HouseDrawer";
 import { loadFirstFitBoard, type HouseFitBadge } from "@/lib/firstFitApi";
@@ -26,6 +28,11 @@ export default function ProjectView({ projectId, backTo }: { projectId: string; 
   const showDocs = isAdmin || isDispatcher; // supplier docs: office only (DB enforces too via sjd_ok)
   const { data, isLoading, error } = useProjectDetail(projectId);
   const invalidate = useInvalidateProject();
+  useEffect(() => {
+    const onSaved = () => invalidate(projectId);
+    window.addEventListener("site-progress-saved", onSaved);
+    return () => window.removeEventListener("site-progress-saved", onSaved);
+  }, [projectId]); // eslint-disable-line react-hooks/exhaustive-deps
   const { toast } = useToast();
   const [tab, setTab] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
@@ -130,14 +137,19 @@ export default function ProjectView({ projectId, backTo }: { projectId: string; 
 export function HouseCard({ h, status, money, photos, docs, fit, onOpen, previewDates }: { h: ProjectHouse; status: HouseStatus; money?: HouseMoney; photos?: HousePhotos; docs?: HouseDocs; fit?: HouseFitBadge; onOpen: () => void; previewDates?: boolean }) {
   const inv = primaryInvoice(money);
   const rem = houseReminders(h, money)[0];
-  const label = stageLabel(status, money);
+  const moneyLabel = stageLabel(status, money);
+  const site = deriveSiteProgress({ steps: h.steps, total: money?.invoiced, paid: money?.paid });
+  // Site badge follows the 3-stage progress; payment wording stays beside it when it says something different.
+  const label = site.badge;
+  const showMoneyLabel = moneyLabel !== label && status !== "not_started";
   return (
     <div role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => e.key === "Enter" && onOpen()} data-status={status} title={label}
       style={{ touchAction: "manipulation" }} data-testid="house-card"
       className={cn("cursor-pointer select-none rounded-xl border-[3px] bg-card p-2.5 text-left shadow-sm transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#29A9E1]", STATUS_META[status].ring)}>
       <button type="button" data-testid="house-open" onClick={(e) => { e.stopPropagation(); onOpen(); }} className="block w-full text-left text-base font-semibold">House {h.house_no}</button>
       <div className="truncate text-xs text-muted-foreground">{[h.make, h.unit_sizes].filter(Boolean).join(" ") || "No units set"}</div>
-      <span data-testid="stage-chip" className={cn("mt-1 inline-block rounded-md px-1.5 py-0.5 text-[10px] font-bold", STATUS_META[status].chip)}>{label}</span>
+      <span data-testid="stage-chip" data-site-badge={site.badge} className={cn("mt-1 inline-block rounded-md px-1.5 py-0.5 text-[10px] font-bold", siteBadgeClass(site.tone))}>{label}</span>
+      {showMoneyLabel && <span data-testid="stage-money" className="mt-1 block truncate text-[10px] font-medium text-muted-foreground">{moneyLabel}</span>}
       <HouseExpectedDates money={money} preview={previewDates} />
       {fit?.live && <span data-testid="live-badge" className="ml-1 mt-1 inline-block rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">Live</span>}
       {fit && (fit.points > 0 || fit.areas > 0) && <div data-testid="first-fit-progress" className="mt-1 text-[11px] text-muted-foreground">{fit.areas > 0 ? `${Math.min(fit.points, fit.areas)}/${fit.areas} areas` : `${fit.points} point${fit.points === 1 ? "" : "s"}`}{fit.pipeM ? ` · ${fit.pipeM} m` : ""}</div>}
@@ -159,12 +171,7 @@ export function HouseCard({ h, status, money, photos, docs, fit, onOpen, preview
         ? <Link to={supplierDocHref(docs.docs[0].id)} onClick={(e) => e.stopPropagation()} data-testid="house-docs-count" className="block text-xs font-medium text-[#157098] hover:underline">📄 1 supplier doc</Link>
         : <button type="button" data-testid="house-docs-count" onClick={(e) => { e.stopPropagation(); onOpen(); setTimeout(() => document.getElementById("house-docs")?.scrollIntoView({ behavior: "smooth" }), 300); }} className="block text-left text-xs font-medium text-[#157098] hover:underline">📄 {docs.count} supplier docs</button>)}
       {rem && <div data-testid="house-reminder" className="mt-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-200">🔔 {rem.text}</div>}
-      <div className="mt-1.5 grid grid-cols-4 gap-1">
-        {h.steps.map((s) => (
-          <span key={s.id} className={cn("rounded-md py-0.5 text-center text-[10px] font-medium", s.done ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground")}>
-            {STEP_SHORT[s.step_key] || s.label.slice(0, 5)}
-          </span>))}
-      </div>
+      <SiteProgressBlock compact className="mt-1.5" houseId={h.id} steps={h.steps} total={money?.invoiced} paid={money?.paid} preview={previewDates} />
     </div>
   );
 }

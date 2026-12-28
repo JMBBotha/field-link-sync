@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/sonner";
 import { AlertTriangle, CalendarClock, Pencil } from "lucide-react";
@@ -12,6 +12,8 @@ import { shortDueLabel } from "@/lib/invoiceDue";
 import { useInvoiceReminderState } from "@/hooks/useInvoiceReminderState";
 import { ExpectedDateTap } from "@/components/invoicing/ExpectedDateTap";
 import { remainingIsRetention, shownDepositDate, shownFinalDate, shownRetentionDate } from "@/lib/expectedDateEdit";
+import { SiteProgressBlock } from "@/components/projects/SiteProgressBlock";
+import { deriveSiteProgress, visibleSteps } from "@/lib/siteProgress";
 import { buildPaymentLines, correctRetentionExpectedYear, fmtDayYear, johannesburgToday, type PaymentLine, type PaymentRecord } from "@/lib/projectPaymentLines";
 
 const LINE_TONE = {
@@ -36,7 +38,7 @@ type BalanceExtras = {
   issue_date?: string | null;
   notes?: string | null;
   payments?: PaymentRecord[];
-  project_house?: { steps?: { step_key: string; done: boolean }[] } | null;
+  project_house?: { id?: string; company_id?: string | null; steps?: { id?: string; step_key: string; label?: string | null; done: boolean; done_at?: string | null }[] } | null;
 };
 
 /** Read-only extras the balance RPC does not return: expected dates, the issue date, payment dates, and house step ticks. */
@@ -44,7 +46,7 @@ function useBalanceExtras(invoiceId?: string | null) {
   return useQuery({
     queryKey: ["invoice-balance-extras", invoiceId], enabled: !!invoiceId,
     queryFn: async () => {
-      const cols = "due_date, due_date_source, expected_deposit_date, expected_final_date, issue_date, notes, project_house:project_houses(steps:project_house_steps(step_key, done))";
+      const cols = "due_date, due_date_source, expected_deposit_date, expected_final_date, issue_date, notes, project_house:project_houses(id, company_id, steps:project_house_steps(id, step_key, label, done, done_at))";
       let { data, error } = await (supabase as any).from("invoices").select(`${cols}, expected_retention_date`).eq("id", invoiceId).maybeSingle();
       if (error && /expected_retention_date/i.test(`${error.message || ""} ${error.details || ""}`)) {
         ({ data } = await (supabase as any).from("invoices").select(cols).eq("id", invoiceId).maybeSingle());
@@ -77,6 +79,11 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
   const house = useInvoiceHouseLabel(invoiceId);
   const { data: extras } = useBalanceExtras(invoiceId);
   const reminderState = useInvoiceReminderState(invoiceId, b?.balance ?? null);
+  useEffect(() => {
+    const onSaved = () => { qc.invalidateQueries({ queryKey: ["invoice-balance-extras"] }); qc.invalidateQueries({ queryKey: ["invoice-balance"] }); };
+    window.addEventListener("site-progress-saved", onSaved);
+    return () => window.removeEventListener("site-progress-saved", onSaved);
+  }, [qc]);
   const [edit, setEdit] = useState<"install" | "due" | null>(null);
   const [val, setVal] = useState(""); const [busy, setBusy] = useState(false); const [preview, setPreview] = useState(false); const [remind, setRemind] = useState(false);
   if (!b) return null;
@@ -90,7 +97,12 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
   const depositWhen = shownDepositDate(extras);
   const laterPaid = laterPaidAmount(b);
   const retention = retentionHeld(b, extras?.notes);
-  const stage = installStage(b, extras?.project_house?.steps, extras?.notes);
+  const houseLinked = !!extras?.project_house?.id;
+  const site = houseLinked ? deriveSiteProgress({
+    steps: extras?.project_house?.steps, total: b.total, paid: b.paid_total, balance: b.balance,
+    jobDone: b.job_done, installAt: b.install_at, status: b.status,
+  }) : null;
+  const stage = installStage(b, visibleSteps(extras?.project_house?.steps), extras?.notes);
   const stageWhen = stage?.key === "installed"
     ? (retentionWhen || extras?.expected_final_date || expected || (!b.waiting && b.due) || null)
     : stage?.key === "due" ? (extras?.expected_deposit_date || null) : null;
@@ -150,13 +162,26 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
       </div>)}
     <div data-testid="balance-due-block" data-stage={stage?.key} className={cn("rounded-2xl border border-[#BFE3F8] bg-[#F3FAFE] p-3 dark:border-white/10 dark:bg-[linear-gradient(180deg,#121A2A_0%,#0B111C_100%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,.08)]", stage && cn("border-l-4", stage.edge), className)}>
       {!compact && <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#157098] dark:text-sky-300"><CalendarClock className="h-4 w-4" />{house && <><span data-testid="balance-house" className="font-bold text-foreground">{house}</span> · </>}Payment &amp; installation · {b.invoice_number}</div>}
-      {stage && <div className="mb-2"><span data-testid="install-stage-tag" className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", stage.chip)}>{stageText}</span></div>}
+      {stage && !site && <div className="mb-2"><span data-testid="install-stage-tag" className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", stage.chip)}>{stageText}</span></div>}
+      {site && (stage || site.doneCount > 0) && <div className="mb-2"><span data-testid="install-stage-tag" data-site-badge={site.badge} className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", site.tone === "done" ? "bg-emerald-600 text-white" : site.tone === "active" ? "bg-[#29A9E1] text-white" : (stage?.chip || "bg-slate-400 text-white"))}>{site.badge}</span></div>}
       <div className="rounded-xl border border-black/5 bg-white/80 px-3 py-2 dark:border-white/10 dark:bg-[#080D16]/80" data-testid="payment-summary">
+        {site ? (
+          <SiteProgressBlock
+            className="mb-2"
+            houseId={extras?.project_house?.id}
+            companyId={extras?.project_house?.company_id}
+            steps={extras?.project_house?.steps}
+            total={b.total} paid={b.paid_total} balance={b.balance} jobDone={b.job_done} installAt={b.install_at} status={b.status}
+            preview={previewDates}
+            onBookSlot={() => { if (b.can_edit_install && b.job_id && !b.job_done) { setEdit("install"); setVal(toLocalInput(b.install_at)); } else window.location.assign("/admin/schedule"); }}
+          />
+        ) : (
         <div className="flex items-baseline justify-between gap-2 text-sm">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Installation</span>
           <span className="text-right font-semibold text-foreground">{b.job_done ? `Completed ${fmtDay(b.job_done)}` : b.install_at ? fmtDayTime(b.install_at) : "Not booked"}
             {b.can_edit_install && b.job_id && !b.job_done && editBtn("install", toLocalInput(b.install_at))}</span>
         </div>
+        )}
         <ul className="mt-2 space-y-1.5" data-testid="payment-lines">
           {lines.map((line) => (
             <li key={line.key} data-testid={`payment-line-${line.kind}`} data-tone={line.tone} className={cn("flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm font-semibold", LINE_TONE[line.tone])}>
