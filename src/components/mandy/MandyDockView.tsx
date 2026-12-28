@@ -1,26 +1,35 @@
 /**
- * Mandy dock chrome. The live dock and the screenshot harness share this
- * so the turn states (listening / thinking / speaking) are the real ones.
+ * Mandy overlay chrome. The live dock and the screenshot harness share this
+ * so Home, chat cards, confirm and toast are the real states.
  */
-import { useEffect, useRef } from "react";
-import { Loader2, Mic, MicOff, Send, Volume2, VolumeX, X, Check } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Loader2, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
 import { isMandyBusy, mandyStatusLabel, type MandyPhase } from "@/lib/mandy/realtimeTurn";
+import { MANDY_CHIPS, type MandyCard, type MandyChatTurn, type MandyNudge, type MandyPending, type MandyShare, type MandyToday } from "@/lib/mandy/assistantUi";
+import { clientShareUrl, copyShareText, emailFromCard, whatsappHref } from "@/lib/mandy/shareCards";
+import "./mandyOverlay.css";
 
 type ConfirmCard = NonNullable<MandyResult["confirm"]>;
 
-const PRIMARY = { background: "#C2410C", color: "#fff" };
+export function MandyFab({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button type="button" className="mandy-fab print:hidden" onClick={onOpen} aria-label="Ask Mandy" data-testid="mandy-fab">
+      <span className="sr-only">Ask Mandy</span>
+    </button>
+  );
+}
 
 export function MandyDockView({
   botName, mode, phase, level, heard, reply, choices, confirm, typed, muted, live, embedded, step,
+  today, nudge, turns, cards, pending, toast, statusLine, home,
   onTyped, onClose, onToggleMute, onMic, onSend, onChoice, onConfirm, onCancelConfirm, onStop, onReconnect,
+  onChip, onNudge, onDismissNudge, onPendingConfirm, onPendingCancel, onOpenCard,
 }: {
   botName: string;
   mode: "default" | "quote";
   phase: MandyPhase;
-  /** 0–1 mic level. Listening draws it; speaking uses its own pulse. */
   level: number;
   heard: string;
   reply: string;
@@ -28,11 +37,17 @@ export function MandyDockView({
   confirm: ConfirmCard | null;
   typed: string;
   muted: boolean;
-  /** Realtime session is up — the mic stays available so he can cut her off. */
   live: boolean;
   embedded?: boolean;
-  /** Current tool step, shown beside Thinking…. */
   step?: string | null;
+  today?: MandyToday | null;
+  nudge?: MandyNudge | null;
+  turns?: MandyChatTurn[];
+  cards?: MandyCard[];
+  pending?: MandyPending | null;
+  toast?: string | null;
+  statusLine?: string | null;
+  home?: boolean;
   onTyped: (v: string) => void;
   onClose: () => void;
   onToggleMute: () => void;
@@ -43,6 +58,12 @@ export function MandyDockView({
   onCancelConfirm: () => void;
   onStop: () => void;
   onReconnect: () => void;
+  onChip?: (prompt: string) => void;
+  onNudge?: () => void;
+  onDismissNudge?: () => void;
+  onPendingConfirm?: () => void;
+  onPendingCancel?: () => void;
+  onOpenCard?: (card: MandyCard) => void;
 }) {
   const label = mandyStatusLabel(phase);
   const listening = phase === "listening";
@@ -50,147 +71,288 @@ export function MandyDockView({
   const thinking = phase === "thinking" || phase === "working" || phase === "hearing";
   const micDisabled = !live && isMandyBusy(phase);
   const actionRef = useRef<HTMLDivElement>(null);
-  const shell = embedded
-    ? "relative w-[340px] rounded-xl border border-border bg-card shadow-lg"
-    : "fixed bottom-4 right-4 z-[60] w-[300px] sm:w-[340px] rounded-xl border border-border bg-card/95 backdrop-blur-md shadow-lg print:hidden";
+  const showHome = home !== false && !(turns && turns.length) && !heard && !reply && !choices.length && !confirm && !pending;
 
   useEffect(() => {
-    if (!choices.length && !confirm) return;
+    if (!choices.length && !confirm && !pending) return;
     actionRef.current?.scrollIntoView({ block: "nearest" });
-  }, [choices, confirm]);
+  }, [choices, confirm, pending]);
 
-  return (
-    <div className={shell} data-testid="mandy-dock" data-phase={phase}>
-      <style>{`
-        @keyframes mandy-speak{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
-        @keyframes mandy-choice-pulse{0%{box-shadow:0 0 0 0 rgba(194,65,12,.7)}70%{box-shadow:0 0 0 8px rgba(194,65,12,0)}100%{box-shadow:0 0 0 0 rgba(194,65,12,0)}}
-        .mandy-choice-live{animation:mandy-choice-pulse 1.2s ease-out infinite;border:2px solid #C2410C;border-radius:12px}
-      `}</style>
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-          <span className={`inline-flex h-2.5 w-2.5 shrink-0 rounded-full ${listening ? "animate-pulse" : phase === "idle" ? "bg-primary" : "animate-pulse bg-primary"}`} style={listening ? { background: "#C2410C" } : undefined} />
-          <span className="shrink-0 text-sm font-medium text-foreground">{botName || "Mandy"}</span>
-          {mode === "quote" && <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">Quote mode</span>}
-          {(listening || speaking) && <LevelBars level={listening ? level : 0} speaking={speaking} />}
-          <span className={`text-sm font-medium text-foreground ${phase === "disconnected" ? "font-semibold" : "truncate"}`} data-testid="mandy-status">{label}</span>
-          {thinking && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#157098]" aria-hidden />}
-          {step && (
-            <span className="inline-flex min-w-0 items-center gap-1 truncate text-xs font-medium text-[#157098]" data-testid="mandy-step">
-              <span className="inline-block h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-[#29A9E1]" aria-hidden />
-              {step}
-            </span>
-          )}
+  const sheet = (
+    <div
+      className={embedded ? "mandy-sheet mandy-sheet-embedded" : "mandy-sheet"}
+      data-testid="mandy-dock"
+      data-phase={phase}
+    >
+      {toast && <div className="mandy-toast" data-testid="mandy-toast">{toast}</div>}
+      <div className="flex items-center justify-between px-4 pb-1 pt-4">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/80">{botName || "Mandy"}</p>
+          <p className="text-sm font-medium text-white" data-testid="mandy-status">{statusLine || label}</p>
         </div>
-        <div className="flex shrink-0 items-center">
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onToggleMute} aria-label={muted ? "Unmute" : "Mute"}>
-            {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-white hover:bg-white/15" onClick={onToggleMute} aria-label={muted ? "Unmute" : "Mute"}>
+            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose} aria-label="Close Mandy">
-            <X className="h-3.5 w-3.5" />
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-white hover:bg-white/15" onClick={onClose} aria-label="Close Mandy">
+            <X className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      <div className="max-h-52 space-y-2 overflow-y-auto px-3 py-2 text-sm">
-        {heard && <p className="text-sm text-muted-foreground">You: “{heard}”</p>}
-        {reply && <p className="text-sm text-foreground" data-testid="mandy-reply">{reply}</p>}
-        {!heard && !reply && <p className="text-sm text-muted-foreground">Tap the mic and ask — e.g. “open the dashboard”, “open invoices”, “open quote Q-2026-0063”.</p>}
-      </div>
+      <div className="flex-1 space-y-3 overflow-y-auto px-4 pb-8">
+        <div className="mandy-orb" data-busy={thinking || listening ? "true" : "false"} aria-hidden />
+        {mode === "quote" && <p className="text-center text-xs font-semibold text-white">Quote mode</p>}
 
-      {(choices.length > 0 || confirm) && (
-        <div ref={actionRef} className="mandy-choice-live sticky bottom-0 z-10 space-y-2 bg-card px-3 py-2" data-testid="mandy-action-bar">
-          {choices.length > 0 && (
-            <div className="space-y-2" data-testid="mandy-choices">
-              {choices.map((c, i) => (
-                <Button
-                  key={`${c.action}-${c.label}-${i}`}
-                  type="button"
-                  data-testid={i === 0 ? "mandy-choice-primary" : undefined}
-                  variant={i === 0 ? "default" : "outline"}
-                  className={i === 0 ? "h-12 w-full text-base font-semibold" : "h-10 w-full justify-start text-sm"}
-                  style={i === 0 ? PRIMARY : undefined}
-                  onClick={() => onChoice(c)}
-                >
-                  {c.label}
-                </Button>
+        {showHome && (
+          <div className="space-y-3" data-testid="mandy-home">
+            <h2 className="px-1 text-[22px] font-semibold leading-tight text-white sm:text-[28px]">
+              Your day, handled by your <span className="italic font-medium">own AI agent.</span>
+            </h2>
+            <div className="mandy-glass p-3" data-testid="mandy-today">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#157098] dark:text-[#7fd4f5]">Today</p>
+              <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                <TodayStat label="Pending leads" value={today?.pending_leads} />
+                <TodayStat label="Jobs today" value={today?.jobs_today} />
+                <TodayStat label="Overdue follow-ups" value={today?.overdue_followups} />
+                <TodayStat label="Paid to review" value={today?.paid_awaiting_review} />
+              </div>
+              <p className="mt-2 text-xs text-[#3d4f63] dark:text-[#b7c9d8]">
+                {today ? `${today.open_holes} open housekeeping items` : "Loading live company figures…"}
+              </p>
+            </div>
+            {nudge && (
+              <div className="mandy-glass p-3" data-testid="mandy-nudge">
+                <p className="text-sm font-semibold">{nudge.title}</p>
+                <p className="mt-1 text-sm text-[#3d4f63] dark:text-[#b7c9d8]">{nudge.body}</p>
+                <div className="mt-3 flex gap-2">
+                  <Button type="button" className="h-10 flex-1 bg-[#29A9E1] text-white hover:bg-[#1d93c7]" onClick={onNudge} data-testid="mandy-nudge-review">
+                    {nudge.action || "Review"}
+                  </Button>
+                  <Button type="button" variant="outline" className="h-10" onClick={onDismissNudge} data-testid="mandy-nudge-later">
+                    Not now
+                  </Button>
+                </div>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2" data-testid="mandy-chips">
+              {MANDY_CHIPS.map((chip) => (
+                <button key={chip.id} type="button" className="mandy-chip" onClick={() => onChip?.(chip.prompt)}>
+                  {chip.label}
+                </button>
               ))}
             </div>
-          )}
-          {confirm && (
-            <div className={confirm.danger ? "rounded-md border-2 border-destructive bg-destructive/15 p-2" : "rounded-md p-1"} data-testid={confirm.danger ? "mandy-danger-card" : "mandy-confirm-card"}>
-              <p className={confirm.danger ? "text-sm font-semibold text-destructive" : "text-sm text-foreground"}>{confirm.summary}</p>
-              {confirm.lines?.length ? (
-                <ul className="mt-1 space-y-0.5 text-sm text-muted-foreground" data-testid="mandy-plan-lines">
-                  {confirm.lines.map((l, i) => <li key={i}>{l}</li>)}
-                </ul>
-              ) : null}
-              <div className="mt-2 flex gap-2">
-                <Button type="button" data-testid="mandy-confirm" size="sm" variant={confirm.danger ? "destructive" : "default"} className="h-12 flex-1 gap-1 text-base font-semibold" style={confirm.danger ? undefined : PRIMARY} onClick={onConfirm}>
-                  <Check className="h-4 w-4" /> Confirm
-                </Button>
-                <Button type="button" size="sm" variant="outline" className="h-12" onClick={onCancelConfirm}>Cancel</Button>
+          </div>
+        )}
+
+        {!showHome && (
+          <div className="space-y-3" data-testid="mandy-chat">
+            {(turns || []).map((turn, i) => (
+              <div key={i} className={turn.role === "user" ? "flex justify-end" : "space-y-2"}>
+                <p className={turn.role === "user"
+                  ? "max-w-[85%] rounded-2xl bg-[#122033] px-3 py-2 text-sm text-white"
+                  : "max-w-[92%] text-sm text-[#0f2740] dark:text-[#e8f4fb]"}
+                >
+                  {turn.text}
+                </p>
+                {turn.cards?.length ? <CardList cards={turn.cards} onOpen={onOpenCard} /> : null}
               </div>
+            ))}
+            {heard && !(turns && turns.length) && <p className="text-sm text-white/80">You: “{heard}”</p>}
+            {reply && !(turns && turns.length) && <p className="text-sm text-[#0f2740] dark:text-[#e8f4fb]" data-testid="mandy-reply">{reply}</p>}
+            {(thinking || statusLine) && (
+              <div className="mandy-glass inline-flex items-center gap-2 px-3 py-2 text-sm" data-testid="mandy-step">
+                <Loader2 className="h-4 w-4 animate-spin text-[#157098]" />
+                {statusLine || step || "Checking Field Lynk…"}
+              </div>
+            )}
+            {cards?.length ? <CardList cards={cards} onOpen={onOpenCard} /> : null}
+          </div>
+        )}
+
+        {(choices.length > 0 || confirm) && (
+          <div ref={actionRef} className="space-y-2" data-testid="mandy-action-bar">
+            {choices.map((c, i) => (
+              <Button
+                key={`${c.action}-${c.label}-${i}`}
+                type="button"
+                data-testid={i === 0 ? "mandy-choice-primary" : undefined}
+                className="h-11 w-full bg-[#C2410C] text-white"
+                onClick={() => onChoice(c)}
+              >
+                {c.label}
+              </Button>
+            ))}
+            {confirm && (
+              <div className="mandy-glass p-3" data-testid={confirm.danger ? "mandy-danger-card" : "mandy-confirm-card"}>
+                <p className="text-sm font-semibold">{confirm.summary}</p>
+                <div className="mt-2 flex gap-2">
+                  <Button type="button" data-testid="mandy-confirm" className="h-11 flex-1 bg-[#C2410C] text-white" onClick={onConfirm}>
+                    <Check className="mr-1 h-4 w-4" /> Confirm
+                  </Button>
+                  <Button type="button" variant="outline" className="h-11" onClick={onCancelConfirm}>Cancel</Button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {phase === "disconnected" && (
+          <div className="mandy-glass p-3" data-testid="mandy-disconnected">
+            <p className="text-sm font-semibold">Mandy disconnected, tap to reconnect</p>
+            <Button type="button" className="mt-2 h-11 w-full bg-[#C2410C] text-white" onClick={onReconnect}>Reconnect</Button>
+          </div>
+        )}
+      </div>
+
+      {(pending) && (
+        <div className="mandy-confirm-sheet" data-testid="mandy-pending-sheet">
+          <div className="mandy-confirm-card">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#16a34a] text-white">
+              <Check className="h-6 w-6" />
             </div>
-          )}
+            <p className="text-center text-lg font-semibold">Confirm this change</p>
+            <p className="mt-1 text-center text-sm text-[#3d4f63] dark:text-[#b7c9d8]">{pending.summary}</p>
+            <div className="mt-4 flex gap-2">
+              <Button type="button" className="h-11 flex-1 rounded-full bg-[#29A9E1] text-white" onClick={onPendingConfirm} data-testid="mandy-pending-confirm">
+                Confirm
+              </Button>
+              <Button type="button" variant="outline" className="h-11 rounded-full" onClick={onPendingCancel}>Cancel</Button>
+            </div>
+          </div>
         </div>
       )}
 
-      {phase === "disconnected" && (
-        <div className="border-t border-[#C2410C]/30 bg-[#C2410C]/10 px-3 py-2" data-testid="mandy-disconnected">
-          <p className="text-sm font-semibold text-foreground">Mandy disconnected, tap to reconnect</p>
-          <Button type="button" className="mt-2 h-11 w-full text-base font-semibold" style={PRIMARY} onClick={onReconnect}>
-            Reconnect
-          </Button>
-        </div>
-      )}
-
-      <div className="flex items-center gap-2 border-t border-border px-3 py-2">
-        <Button type="button" data-testid="mandy-stop" className="h-10 shrink-0 px-3 font-semibold" style={PRIMARY} onClick={onStop}>
-          Stop
-        </Button>
-        <span className="relative inline-flex shrink-0">
-          {listening && <span className="absolute inset-0 animate-ping rounded-md" style={{ background: "rgba(194,65,12,0.35)" }} aria-hidden />}
-          <Button
-            type="button"
-            size="icon"
-            variant="default"
-            className="relative h-9 w-9 shrink-0"
-            style={listening ? PRIMARY : undefined}
-            disabled={micDisabled}
-            onClick={onMic}
-            aria-label={speaking || thinking ? "Interrupt Mandy" : listening || live ? "Microphone" : "Talk"}
-          >
-            {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-          </Button>
-        </span>
+      <div className="mandy-inputbar">
+        {(thinking || speaking || listening) && (
+          <button type="button" className="shrink-0 text-xs font-semibold text-white/80" onClick={onStop} data-testid="mandy-stop">Stop</button>
+        )}
+        {!(thinking || speaking || listening) && <button type="button" className="sr-only" onClick={onStop} data-testid="mandy-stop">Stop</button>}
         <form className="flex flex-1 items-center gap-1" onSubmit={(e) => { e.preventDefault(); onSend(); }}>
-          <Input value={typed} onChange={(e) => onTyped(e.target.value)} placeholder="Type instead…" className="h-9 text-sm" disabled={phase === "working" || phase === "thinking"} data-testid="mandy-input" />
-          <Button type="submit" size="icon" variant="ghost" className="h-9 w-9" disabled={!typed.trim() || phase === "working" || phase === "thinking"} aria-label="Send">
+          <input
+            value={typed}
+            onChange={(e) => onTyped(e.target.value)}
+            placeholder="What should I take care of?"
+            disabled={phase === "working" || phase === "thinking"}
+            data-testid="mandy-input"
+          />
+          <button type="button" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white" onClick={onMic} disabled={micDisabled} aria-label={listening ? "Stop listening" : "Microphone"}>
+            {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          </button>
+          <button type="submit" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#29A9E1] text-white" disabled={!typed.trim()} aria-label="Send">
             <Send className="h-4 w-4" />
-          </Button>
+          </button>
         </form>
+      </div>
+      <span className="sr-only">{level}</span>
+    </div>
+  );
+
+  if (embedded) return sheet;
+  return <div className="mandy-overlay print:hidden">{sheet}</div>;
+}
+
+function TodayStat({ label, value }: { label: string; value?: number }) {
+  return (
+    <div>
+      <p className="text-lg font-semibold">{value ?? "—"}</p>
+      <p className="text-[11px] text-[#3d4f63] dark:text-[#b7c9d8]">{label}</p>
+    </div>
+  );
+}
+
+function CardList({ cards, onOpen }: { cards: MandyCard[]; onOpen?: (card: MandyCard) => void }) {
+  return (
+    <div className="space-y-2" data-testid="mandy-cards">
+      {cards.map((card, i) => (
+        card.share
+          ? <ShareCard key={`${card.kind}-${card.id || i}`} card={card} onOpen={onOpen} />
+          : (
+            <button
+              key={`${card.kind}-${card.id || i}`}
+              type="button"
+              className="mandy-glass w-full p-3 text-left"
+              onClick={() => onOpen?.(card)}
+            >
+              <CardHead card={card} />
+            </button>
+          )
+      ))}
+    </div>
+  );
+}
+
+function CardHead({ card }: { card: MandyCard }) {
+  return (
+    <div className="flex items-start justify-between gap-2">
+      <div>
+        <p className="text-sm font-semibold">{card.title}</p>
+        {card.subtitle && <p className="text-xs text-[#3d4f63] dark:text-[#b7c9d8]">{card.subtitle}</p>}
+        {card.meta && card.kind !== "draft" && <p className="mt-1 text-xs text-[#3d4f63] dark:text-[#b7c9d8]">{card.meta}</p>}
+      </div>
+      <div className="text-right">
+        {card.amount && <p className="text-sm font-semibold">{card.amount}</p>}
+        {card.status && <p className="text-[11px] uppercase tracking-wide text-[#157098]">{card.status}</p>}
+        {card.badge && <p className="text-sm font-semibold">{card.badge}</p>}
       </div>
     </div>
   );
 }
 
-function LevelBars({ level, speaking }: { level: number; speaking: boolean }) {
-  const bias = [0.45, 0.8, 1, 0.7, 0.4];
+function ShareCard({ card, onOpen }: { card: MandyCard; onOpen?: (card: MandyCard) => void }) {
+  const share = card.share as MandyShare;
+  const [subject, setSubject] = useState(share.subject || card.title);
+  const [body, setBody] = useState(share.body || card.meta || "");
+  const [note, setNote] = useState<string | null>(null);
+  const link = clientShareUrl(share);
+  const draft = share.kind === "draft";
+
+  const runEmail = async () => {
+    const result = await emailFromCard(share, body, subject);
+    setNote(result.message);
+    if (result.fallback) window.location.href = result.fallback;
+  };
+  const runWhatsApp = () => {
+    if (!share.whatsappReady) setNote(share.whatsappSetupHint || "WhatsApp settings need setup.");
+    window.open(whatsappHref(share, body), "_blank", "noopener,noreferrer");
+  };
+
   return (
-    <span className="inline-flex h-4 items-end gap-[2px]" aria-hidden data-testid="mandy-wave">
-      {bias.map((b, i) => (
-        <span
-          key={i}
-          className="w-[3px] rounded-sm"
-          style={{
-            height: 14,
-            background: "#29A9E1",
-            transformOrigin: "bottom",
-            transform: speaking ? undefined : `scaleY(${Math.max(0.18, Math.min(1, level * b * 1.6))})`,
-            animation: speaking ? `mandy-speak .7s ease-in-out ${i * 0.08}s infinite` : undefined,
-          }}
-        />
-      ))}
-    </span>
+    <div className="mandy-glass w-full p-3 text-left" data-testid={`mandy-share-${share.kind}`}>
+      <CardHead card={card} />
+      {draft && (
+        <div className="mt-2 space-y-2">
+          <input className="w-full rounded-lg border border-black/10 bg-white/70 px-2 py-1 text-sm dark:bg-black/20" value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Draft subject" />
+          <textarea className="min-h-20 w-full rounded-lg border border-black/10 bg-white/70 px-2 py-1 text-sm dark:bg-black/20" value={body} onChange={(e) => setBody(e.target.value)} aria-label="Draft message" />
+        </div>
+      )}
+      {(share.emailSetupHint || share.whatsappSetupHint) && (
+        <p className="mt-2 text-[11px] text-[#9a3412] dark:text-[#fdba74]" data-testid="mandy-share-setup">
+          {[share.emailSetupHint, share.whatsappSetupHint].filter(Boolean).join(" ")}
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {!draft && (
+          <button type="button" className="mandy-chip" data-testid="mandy-share-open" onClick={() => onOpen?.({ ...card, href: share.previewHref || card.href })}>
+            Open / Preview
+          </button>
+        )}
+        <button
+          type="button"
+          className="mandy-chip"
+          data-testid="mandy-share-copy"
+          onClick={() => { void copyShareText(draft ? `${subject}\n\n${body}` : (link || card.title)).then(() => setNote("Copied.")); }}
+        >
+          {draft ? "Copy" : share.kind === "quote" ? "Copy client link" : "Copy link"}
+        </button>
+        <button type="button" className="mandy-chip" data-testid="mandy-share-email" onClick={() => { void runEmail(); }}>
+          {draft ? "Send via Email" : "Email"}
+        </button>
+        <button type="button" className="mandy-chip" data-testid="mandy-share-whatsapp" onClick={runWhatsApp}>
+          {draft ? "Send via WhatsApp" : "WhatsApp"}
+        </button>
+      </div>
+      {note && <p className="mt-2 text-xs text-[#157098]">{note}</p>}
+    </div>
   );
 }

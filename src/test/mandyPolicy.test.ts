@@ -21,7 +21,7 @@ describe("mandy policy", () => {
     expect(toolAllowed("sales", "create_deposit_invoice")).toBe(false);
   });
   it("system tools are always denied, unknown tools denied", () => {
-    for (const n of ["update_settings", "set_pricing_rule", "edit_catalog", "save_template", "invite_user", "set_role", "change_markup"]) {
+    for (const n of ["update_settings", "set_pricing_rule", "edit_catalog", "save_template", "invite_user", "set_role", "change_markup", "github_push", "deploy_app", "execute_sql"]) {
       expect(isSystemTool(n)).toBe(true);
       expect(toolAllowed("admin", n)).toBe(false);
     }

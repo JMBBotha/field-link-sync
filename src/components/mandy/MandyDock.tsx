@@ -45,7 +45,8 @@ import { searchClientsForVoice } from "@/lib/mandy/clientLookup";
 import { latestQuoteQuery } from "@/lib/mandy/latestQuote";
 import { MandyRealtimeSession, type RealtimeGrant } from "@/lib/mandy/realtimeClient";
 import { mandyRealtimeEnabled, modelChoiceLabels, sayInChatPanel, spokenPanelLine, type MandyPhase } from "@/lib/mandy/realtimeTurn";
-import { MandyDockView } from "@/components/mandy/MandyDockView";
+import { MandyDockView, MandyFab } from "@/components/mandy/MandyDockView";
+import type { MandyCard, MandyChatTurn, MandyNudge, MandyPending, MandyToday } from "@/lib/mandy/assistantUi";
 import { fallbackRoute } from "@/lib/mandy/honestFallback";
 import { applyVoiceConfirm, isStopUtterance, matchSpokenChoice, noteMandyTurn } from "@/lib/mandy/dayVoice";
 import { APP_ROUTES } from "@/lib/mandy/appRoutes";
@@ -262,6 +263,7 @@ function playReadyBeep(ctx: AudioContext | null) {
 export default function MandyDock() {
   const { user } = useAuth();
   const { open, setOpen } = useMandyDock();
+  const go = useMandyGo();
   const registry = useMandyRegistry();
   const { cfg: assistantCfg } = useAssistantConfig();
   useGlobalMandyActions();
@@ -277,6 +279,15 @@ export default function MandyDock() {
   const [choices, setChoices] = useState<MandyChoice[]>([]);
   const [step, setStep] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ summary: string; lines?: string[]; danger?: boolean; run: () => Promise<MandyResult> } | null>(null);
+  const [today, setToday] = useState<MandyToday | null>(null);
+  const [nudge, setNudge] = useState<MandyNudge | null>(null);
+  const [turns, setTurns] = useState<MandyChatTurn[]>([]);
+  const [cards, setCards] = useState<MandyCard[]>([]);
+  const [pending, setPending] = useState<MandyPending | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [statusLine, setStatusLine] = useState<string | null>(null);
+  const turnsRef = useRef<MandyChatTurn[]>([]);
+  turnsRef.current = turns;
   const confirmRef = useRef<typeof confirm>(null);
   const choicesRef = useRef<MandyChoice[]>([]);
   confirmRef.current = confirm;
@@ -881,7 +892,82 @@ export default function MandyDock() {
     greetedRef.current = false; voiceModeRef.current = false;
   }, [open, cancel]);
 
-  if (!user || !open) return null;
+  const showToast = (text: string) => {
+    setToast(text);
+    window.setTimeout(() => setToast((cur) => (cur === text ? null : cur)), 2800);
+  };
+
+  const loadHome = async () => {
+    const { data, error } = await supabase.functions.invoke("mandy-agent", { body: { action: "assistant_home" } });
+    if (error || !data) return;
+    setToday((data as { today?: MandyToday }).today ?? null);
+    setNudge((data as { nudge?: MandyNudge | null }).nudge ?? null);
+  };
+
+  const runAssistant = async (text: string) => {
+    const nextTurns = [...turnsRef.current, { role: "user" as const, text }];
+    setTurns(nextTurns);
+    setHeard(text);
+    setReply("");
+    setCards([]);
+    setPending(null);
+    setPhase("thinking");
+    setStatusLine("Checking Field Lynk…");
+    const { data, error } = await supabase.functions.invoke("mandy-agent", {
+      body: { action: "assistant_chat", messages: nextTurns.map((t) => ({ role: t.role, content: t.text })) },
+    });
+    setStatusLine(null);
+    setPhase("idle");
+    if (error || !data) {
+      const message = "I couldn't reach Mandy just now. Please try again.";
+      setReply(message);
+      setTurns([...nextTurns, { role: "assistant", text: message }]);
+      return;
+    }
+    const payload = data as { text?: string; cards?: MandyCard[]; pending?: MandyPending | null; error?: string; status?: string | null };
+    if (payload.status) setStatusLine(payload.status);
+    const replyText = payload.error || payload.text || "How can I help?";
+    setReply(replyText);
+    setCards(payload.cards || []);
+    setPending(payload.pending ?? null);
+    setTurns([...nextTurns, { role: "assistant", text: replyText, cards: payload.cards || [] }]);
+    if (!muted && replyText) void speak(replyText);
+  };
+
+  const confirmPending = async () => {
+    if (!pending) return;
+    setPhase("working");
+    const { data, error } = await supabase.functions.invoke("mandy-agent", {
+      body: { action: "assistant_confirm", confirm_token: pending.token },
+    });
+    setPhase("idle");
+    setPending(null);
+    if (error || !(data as { ok?: boolean } | null)?.ok) {
+      const message = (data as { error?: string } | null)?.error || "That change was not saved.";
+      setReply(message);
+      setTurns((cur) => [...cur, { role: "assistant", text: message }]);
+      return;
+    }
+    const payload = data as { text?: string; cards?: MandyCard[]; toast?: string };
+    const message = payload.text || "Done.";
+    setReply(message);
+    setCards(payload.cards || []);
+    setTurns((cur) => [...cur, { role: "assistant", text: message, cards: payload.cards || [] }]);
+    showToast(payload.toast || message);
+  };
+
+  useEffect(() => {
+    if (open && user) void loadHome();
+    if (!open) {
+      setTurns([]);
+      setCards([]);
+      setPending(null);
+      setStatusLine(null);
+    }
+  }, [open, user]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!user) return null;
+  if (!open) return <MandyFab onOpen={() => setOpen(true)} />;
 
   return (
     <MandyDockView
@@ -897,6 +983,14 @@ export default function MandyDock() {
       muted={muted}
       live={live}
       step={step}
+      today={today}
+      nudge={nudge}
+      turns={turns}
+      cards={cards}
+      pending={pending}
+      toast={toast}
+      statusLine={statusLine}
+      home={turns.length === 0 && mode !== "quote"}
       onTyped={setTyped}
       onClose={() => setOpen(false)}
       onToggleMute={() => { setMuted((m) => !m); cancel(); realtimeRef.current?.quiet(); }}
@@ -939,10 +1033,20 @@ export default function MandyDock() {
         const v = typed;
         setTyped("");
         if (!v.trim()) return;
+        if (useMandyDock.getState().mode !== "quote") { void runAssistant(v); return; }
         if (realtimeRef.current) { realtimeRef.current.sendUserText(v); return; }
         voiceModeRef.current = false;
         void runTurn(v);
       }}
+      onChip={(prompt) => { void runAssistant(prompt); }}
+      onNudge={() => {
+        if (nudge?.href) go(nudge.href);
+        else if (nudge) void runAssistant(nudge.body);
+      }}
+      onDismissNudge={() => setNudge(null)}
+      onPendingConfirm={() => { void confirmPending(); }}
+      onPendingCancel={() => { setPending(null); setReply("Cancelled — nothing was changed."); }}
+      onOpenCard={(card) => { if (card.href) go(card.href); }}
       onChoice={(c) => void pickChoice(c)}
       onConfirm={() => void runConfirm()}
       onCancelConfirm={() => { setConfirm(null); setReply("Cancelled — nothing was changed."); }}
