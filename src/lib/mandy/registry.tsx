@@ -49,10 +49,17 @@ export function MandyActionsProvider({ children }: { children: ReactNode }) {
   const mapRef = useRef(new Map<string, MandyHandler>());
   const value = useMemo<Registry>(() => ({
     register: (handlers) => {
-      Object.entries(handlers).forEach(([k, h]) => mapRef.current.set(k, h));
+      const previous = new Map<string, MandyHandler | undefined>();
+      Object.entries(handlers).forEach(([k, h]) => {
+        previous.set(k, mapRef.current.get(k));
+        mapRef.current.set(k, h);
+      });
       return () => {
         Object.entries(handlers).forEach(([k, h]) => {
-          if (mapRef.current.get(k) === h) mapRef.current.delete(k);
+          if (mapRef.current.get(k) !== h) return;
+          const prior = previous.get(k);
+          if (prior) mapRef.current.set(k, prior);
+          else mapRef.current.delete(k);
         });
       };
     },

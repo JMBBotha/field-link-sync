@@ -91,9 +91,9 @@ export function useWorkflowMandyActions() {
     ...(day as Record<string, (a: Record<string, unknown>) => Promise<MandyResult>>),
     ...(parent as Record<string, (a: Record<string, unknown>) => Promise<MandyResult>>),
     open_invoice: async ({ ref, client, invoice_id }): Promise<MandyResult> => {
-      const open = (inv: any): MandyResult => {
-        navigate(`/admin/invoices/${inv.id}`);
-        return { ok: true, message: `Opened invoice ${inv.invoice_number || ""}${inv.customer_name ? ` for ${inv.customer_name}` : ""}.`.replace("  ", " "), data: { invoice_id: inv.id, route: `/admin/invoices/${inv.id}` } };
+      const open = async (inv: any): Promise<MandyResult> => {
+        const { openInvoiceInChat } = await import("@/lib/mandy/chatDocument");
+        return openInvoiceInChat({ id: inv.id });
       };
       let q = supabase.from("invoices").select("id, invoice_number, customer_name, created_at").order("created_at", { ascending: false }).limit(6);
       if (invoice_id) q = q.eq("id", invoice_id);

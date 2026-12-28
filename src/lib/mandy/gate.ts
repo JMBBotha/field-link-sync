@@ -19,6 +19,7 @@ export const PRICED_ACTIONS = new Set(["add_item_to_area", "add_unit", "add_kit"
 /** Always a Confirm card, whatever the confidence. */
 export const ALWAYS_CONFIRM = new Set([
   "remove_item", "remove_note", "remove_labour", "clear_quote", "create_deposit_invoice", "send_quote", "send_invoice", "email_quote", "whatsapp_quote", "delete_quote", "accept_quote",
+  "update_invoice", "set_quote_followup", "set_quote_summary",
   "record_payment", "whatsapp_invoice", "create_purchase_orders", "start_job", "request_payment_followup", "send_approved_followup",
   "set_owner_rep", "undo_owner_rep", "assign_lead_technician", "cancel_visit", "reschedule_visit",
 ]);

@@ -8,8 +8,9 @@ import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
 import { isMandyBusy, mandyStatusLabel, type MandyPhase } from "@/lib/mandy/realtimeTurn";
 import { MANDY_CHIPS, type MandyCard, type MandyChatTurn, type MandyNudge, type MandyPending, type MandyShare, type MandyToday } from "@/lib/mandy/assistantUi";
 import type { MandyHomeStat } from "@/lib/mandy/homeActions";
-import { liveInputValue, mandyOverlayStatus } from "@/lib/mandy/overlayStatus";
+import { liveInputValue, mandyOverlayStatus, mandyStopActive } from "@/lib/mandy/overlayStatus";
 import { clientShareUrl, copyShareText, emailFromCard, whatsappHref } from "@/lib/mandy/shareCards";
+import { shareQuoteOrInvoicePdf } from "@/lib/mandy/chatDocument";
 import { MandyDial } from "@/components/mandy/MandyDial";
 import "./mandyOverlay.css";
 
@@ -18,6 +19,9 @@ type ConfirmCard = NonNullable<MandyResult["confirm"]>;
 export function MandyFab({ onOpen }: { onOpen: () => void }) {
   return (
     <button type="button" className="mandy-fab print:hidden" onClick={onOpen} aria-label="Ask Mandy" data-testid="mandy-fab">
+      <span className="mandy-fab-orb" aria-hidden>
+        <span className="mandy-fab-orb-shine" />
+      </span>
       <span className="sr-only">Ask Mandy</span>
     </button>
   );
@@ -105,6 +109,8 @@ export function MandyDockView({
   const pill = mandyOverlayStatus(phase, { toast, completed, micMuted, live });
   const inputValue = liveInputValue(typed, heard, listening || phase === "hearing");
   const inputPlaceholder = micMuted ? "Mic muted — tap the mic to talk" : listening ? "Listening…" : "Ask anything";
+  const stopActive = mandyStopActive(phase, { heard, live });
+  const hearingLive = (listening || phase === "hearing") && Boolean(heard.trim());
 
   useEffect(() => {
     if (!choices.length && !confirm && !pending) return;
@@ -116,6 +122,7 @@ export function MandyDockView({
       className={embedded ? "mandy-sheet mandy-sheet-embedded" : "mandy-sheet"}
       data-testid="mandy-dock"
       data-phase={phase}
+      data-chat={showHome ? "false" : "true"}
     >
       {toast && <div className="mandy-toast" data-testid="mandy-toast">{toast}</div>}
       <div className="mandy-topbar">
@@ -147,7 +154,9 @@ export function MandyDockView({
       </div>
 
       <div className="mandy-body">
-        <MandyDial phase={phase} level={level} micMuted={micMuted} live={live} />
+        <div className="mandy-dial-stage">
+          <MandyDial phase={phase} level={level} micMuted={micMuted} live={live} />
+        </div>
         {mode === "quote" && <p className="mandy-quote-mode">Quote mode</p>}
 
         {showHome && (
@@ -270,13 +279,13 @@ export function MandyDockView({
       )}
 
       <div className="mandy-inputbar">
-        {(listening || thinking) && heard.trim() && (
-          <p className="mandy-listen-bar" data-testid="mandy-listen-bar">{listening ? "Hearing" : "Heard"}: {heard}</p>
+        {hearingLive && (
+          <p className="mandy-listen-bar" data-testid="mandy-listen-bar">Hearing: {heard}</p>
         )}
-        {(thinking || speaking || listening) && (
+        {stopActive && (
           <button type="button" className="mandy-stop-btn shrink-0" onClick={onStop} data-testid="mandy-stop">Stop</button>
         )}
-        {!(thinking || speaking || listening) && <button type="button" className="sr-only" onClick={onStop} data-testid="mandy-stop">Stop</button>}
+        {!stopActive && <button type="button" className="sr-only" onClick={onStop} data-testid="mandy-stop">Stop</button>}
         <form className="flex flex-1 items-center gap-1" onSubmit={(e) => { e.preventDefault(); onSend(); }}>
           <div className={`mandy-input-well ${listening ? "is-listening" : ""} ${micMuted ? "is-muted" : ""}`}>
             <input
@@ -346,7 +355,13 @@ function CardHead({ card }: { card: MandyCard }) {
       <div>
         <p className="text-sm font-semibold">{card.title}</p>
         {card.subtitle && <p className="mandy-muted text-xs">{card.subtitle}</p>}
+        {card.date && <p className="mandy-muted text-xs">{card.date}</p>}
         {card.meta && card.kind !== "draft" && <p className="mandy-muted mt-1 text-xs">{card.meta}</p>}
+        {card.lines?.length ? (
+          <ul className="mandy-card-lines">
+            {card.lines.map((line) => <li key={line}>{line}</li>)}
+          </ul>
+        ) : null}
       </div>
       <div className="text-right">
         {card.amount && <p className="text-sm font-semibold">{card.amount}</p>}
@@ -374,6 +389,11 @@ function ShareCard({ card, onOpen }: { card: MandyCard; onOpen?: (card: MandyCar
     if (!share.whatsappReady) setNote(share.whatsappSetupHint || "WhatsApp settings need setup.");
     window.open(whatsappHref(share, body), "_blank", "noopener,noreferrer");
   };
+  const runPdf = async () => {
+    setNote("Preparing the PDF…");
+    const result = await shareQuoteOrInvoicePdf(card);
+    setNote(result.message);
+  };
 
   return (
     <div className="mandy-glass w-full p-3 text-left" data-testid={`mandy-share-${share.kind}`}>
@@ -391,8 +411,13 @@ function ShareCard({ card, onOpen }: { card: MandyCard; onOpen?: (card: MandyCar
       )}
       <div className="mt-3 flex flex-wrap gap-2">
         {!draft && (
+          <button type="button" className="mandy-chip" data-testid="mandy-share-pdf" onClick={() => { void runPdf(); }}>
+            PDF
+          </button>
+        )}
+        {!draft && (
           <button type="button" className="mandy-chip" data-testid="mandy-share-open" onClick={() => onOpen?.({ ...card, href: share.previewHref || card.href })}>
-            Open / Preview
+            Open full page
           </button>
         )}
         <button
