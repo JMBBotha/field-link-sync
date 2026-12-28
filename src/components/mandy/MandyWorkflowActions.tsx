@@ -26,6 +26,7 @@ import { publicQuoteUrl } from "@/lib/publicAppUrl";
 import { isRecencyRef } from "@/lib/mandy/recencyIntent";
 import { latestClientQuery, latestInvoiceQuery, latestJobQuery } from "@/lib/mandy/latestInvoice";
 import { openInvoiceInChat } from "@/lib/mandy/chatDocument";
+import { invoicePickerLabel, quotePickerLabel, searchCompanyInvoices, searchCompanyQuotes, spokenDocQuery } from "@/lib/mandy/documentLookup";
 
 const QUOTE_COLS = "id, quote_number, status, total, customer_name";
 
@@ -37,15 +38,11 @@ async function resolveQuote(quoteRef?: string) {
     const { data } = await supabase.from("quotes").select(QUOTE_COLS).eq("id", id).maybeSingle();
     return (data as DepositQuote) || null;
   }
-  const byNum = await supabase.from("quotes").select(QUOTE_COLS).ilike("quote_number", `%${ref}%`).order("created_at", { ascending: false }).limit(5);
-  let rows = (byNum.data || []) as DepositQuote[];
-  if (!rows.length) {
-    const byName = await supabase.from("quotes").select(QUOTE_COLS).ilike("customer_name", `%${ref}%`).order("created_at", { ascending: false }).limit(5);
-    rows = (byName.data || []) as DepositQuote[];
-  }
+  const found = await searchCompanyQuotes(supabase, ref, 8);
+  const rows = found as unknown as DepositQuote[];
   if (!rows.length) return null;
   if (rows.length === 1) return rows[0];
-  return { choices: rows.map((q) => ({ label: `${q.quote_number || "Draft"}${q.customer_name ? ` · ${q.customer_name}` : ""}`, quote_ref: q.quote_number || q.id })) };
+  return { choices: rows.map((q) => ({ label: quotePickerLabel(q as unknown as Record<string, unknown>), quote_ref: q.quote_number || q.id })) };
 }
 
 const suburb = (addr?: string | null) => {
@@ -111,27 +108,34 @@ export function useWorkflowMandyActions() {
       if (!data?.length) return { ok: false, message: "No invoices found." };
       return openInvoiceInChat({ id: data[0].id });
     },
-    open_invoice: async ({ ref, client, invoice_id, sent }): Promise<MandyResult> => {
+    open_invoice: async ({ ref, client, query, invoice_id, sent }): Promise<MandyResult> => {
       const open = async (inv: any): Promise<MandyResult> => openInvoiceInChat({ id: inv.id });
-      const wantsLatest = !invoice_id && ((!ref && !client) || isRecencyRef(ref) || isRecencyRef(client));
+      const wantsLatest = !invoice_id && ((!ref && !client && !query) || isRecencyRef(ref) || isRecencyRef(client) || isRecencyRef(query));
       if (wantsLatest) {
-        const { data, error } = await latestInvoiceQuery({ sent: sent === true || /\bsent\b/i.test(String(ref || client || "")) });
+        const { data, error } = await latestInvoiceQuery({ sent: sent === true || /\bsent\b/i.test(String(ref || client || query || "")) });
         if (error) return { ok: false, message: `Could not load invoices: ${error.message}` };
         if (!data?.length) return { ok: false, message: "No invoices found." };
         return open(data[0]);
       }
-      let q = supabase.from("invoices").select("id, invoice_number, customer_name, created_at").is("archived_at", null).order("created_at", { ascending: false }).limit(6);
-      if (invoice_id) q = q.eq("id", invoice_id);
-      else if (ref) q = q.ilike("invoice_number", `%${String(ref).trim()}%`);
-      else if (client) q = q.ilike("customer_name", `%${String(client).trim()}%`);
-      const { data, error } = await q;
-      if (error) return { ok: false, message: `Could not load invoices: ${error.message}` };
-      if (!data?.length) return { ok: false, message: `No invoice matching “${ref || client}”.` };
+      if (invoice_id) {
+        const { data, error } = await supabase.from("invoices").select("id, invoice_number, customer_name").eq("id", invoice_id).maybeSingle();
+        if (error) return { ok: false, message: `Could not load invoices: ${error.message}` };
+        if (!data) return { ok: false, message: "That invoice is no longer available." };
+        return open(data);
+      }
+      const spoken = spokenDocQuery(query, ref, client);
+      let data: any[] = [];
+      try {
+        data = await searchCompanyInvoices(supabase, spoken, 8);
+      } catch (e: any) {
+        return { ok: false, message: `Could not load invoices: ${e?.message || e}` };
+      }
+      if (!data?.length) return { ok: false, message: `No invoice matching “${spoken}”.` };
       if (data.length === 1) return open(data[0]);
       return {
         ok: true,
         message: "Several invoices match. Waiting for the user to tap one.",
-        choices: data.map((i: any) => ({ label: `${i.invoice_number} · ${i.customer_name}`, action: "open_invoice", args: { invoice_id: i.id } })),
+        choices: data.map((i: any) => ({ label: invoicePickerLabel(i), action: "open_invoice", args: { invoice_id: i.id } })),
       };
     },
     open_last_job: async (): Promise<MandyResult> => {

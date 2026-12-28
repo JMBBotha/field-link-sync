@@ -14,6 +14,8 @@ import {
   type AssistantWriteTool,
   type MandyTierName,
 } from "./mandyGuard.ts";
+import { searchCompanyInvoices, searchCompanyJobs, searchCompanyQuotes } from "./mandyDocumentLookup.ts";
+import { houseOrSiteLabel, invoicePickerLabel, quotePickerLabel } from "./mandyDocumentSearch.ts";
 
 export type QueryResult<T = Record<string, unknown>> = {
   data: T[] | T | null;
@@ -290,12 +292,13 @@ async function quoteShareCard(db: UserDb, ctx: AssistantCtx, row: Record<string,
   const token = row.public_token ? String(row.public_token) : null;
   const name = String(row.customer_name || contact.name || "Client");
   const number = String(row.quote_number || "Quote");
+  const site = houseOrSiteLabel(row as { project_house?: { house_no?: string | null; notes?: string | null; project?: { name?: string | null } | null } | null; notes?: unknown });
   const lines = await quoteLines(db, String(row.id));
   return {
     kind: "quote",
     id: String(row.id),
     title: number,
-    subtitle: name,
+    subtitle: [name, site].filter(Boolean).join(" · "),
     amount: money(row.total),
     status: String(row.status || ""),
     date: dayLabel(row.created_at),
@@ -323,13 +326,14 @@ async function invoiceShareCard(db: UserDb, ctx: AssistantCtx, row: Record<strin
   const contact = await customerContact(db, ctx, row.customer_id);
   const name = String(row.customer_name || contact.name || "Client");
   const number = String(row.invoice_number || "Invoice");
+  const site = houseOrSiteLabel(row as { project_house?: { house_no?: string | null; notes?: string | null; project?: { name?: string | null } | null } | null; notes?: unknown; line_items?: unknown });
   const email = row.customer_email ? String(row.customer_email) : contact.email;
   const phone = row.customer_phone ? String(row.customer_phone) : contact.phone;
   return {
     kind: "invoice",
     id: String(row.id),
     title: number,
-    subtitle: name,
+    subtitle: [name, site].filter(Boolean).join(" · "),
     amount: money(row.grand_total),
     status: String(row.status || ""),
     date: dayLabel(row.issue_date || row.created_at),
@@ -353,22 +357,21 @@ async function invoiceShareCard(db: UserDb, ctx: AssistantCtx, row: Record<strin
 }
 
 async function searchQuotes(db: UserDb, ctx: AssistantCtx, query: string, limit: number, latest = false): Promise<ToolOutcome> {
-  const safe = query.replace(/[%_]/g, "");
-  const { data, error } = await scopedSelect(
-    db, "quotes", "id, quote_number, customer_name, customer_id, status, total, public_token, archived_at, created_at", ctx.companyId,
-    (q) => {
-      let next = q.is("archived_at", null).neq("status", "superseded");
-      if (!latest) next = next.or(`quote_number.ilike.%${safe}%,customer_name.ilike.%${safe}%`);
-      return next.order("created_at", { ascending: false }).limit(latest ? 1 : limit);
-    },
-  );
-  if (error) return fail(error);
-  const cards: RichCard[] = [];
-  for (const q of data) cards.push(await quoteShareCard(db, ctx, q));
   if (latest) {
+    const { data, error } = await scopedSelect(
+      db, "quotes", "id, quote_number, customer_name, customer_id, status, total, public_token, archived_at, created_at, notes, project_house_id", ctx.companyId,
+      (q) => q.is("archived_at", null).neq("status", "superseded").order("created_at", { ascending: false }).limit(1),
+    );
+    if (error) return fail(error);
+    const cards: RichCard[] = [];
+    for (const q of data) cards.push(await quoteShareCard(db, ctx, q));
     return ok("search_quotes", cards.length ? `Here is ${cards[0].title}${cards[0].subtitle ? ` for ${cards[0].subtitle}` : ""}.` : "No quotes found.", cards, { quotes: data });
   }
-  return ok("search_quotes", cards.length ? `${cards.length} quote${cards.length === 1 ? "" : "s"} found. Tap a card to open, copy, email or WhatsApp.` : `No quote matching ${query}.`, cards, { quotes: data });
+  const data = await searchCompanyQuotes(db, query, limit, ctx.companyId);
+  const cards: RichCard[] = [];
+  for (const q of data) cards.push(await quoteShareCard(db, ctx, q));
+  const labels = data.map((q) => quotePickerLabel(q));
+  return ok("search_quotes", cards.length ? `${cards.length} quote${cards.length === 1 ? "" : "s"} found. Tap a card to open, copy, email or WhatsApp.` : `No quote matching ${query}.`, cards, { quotes: data, labels });
 }
 
 async function getQuote(db: UserDb, ctx: AssistantCtx, quoteId: string): Promise<ToolOutcome> {
@@ -383,33 +386,35 @@ async function getQuote(db: UserDb, ctx: AssistantCtx, quoteId: string): Promise
 }
 
 async function searchInvoices(db: UserDb, ctx: AssistantCtx, query: string, limit: number, latest = false, sent = false): Promise<ToolOutcome> {
-  const safe = query.replace(/[%_]/g, "");
-  const { data, error } = await scopedSelect(
-    db, "invoices", "id, invoice_number, customer_name, customer_id, customer_email, customer_phone, status, grand_total, archived_at, created_at, issue_date, line_items, sent_at", ctx.companyId,
-    (q) => {
-      let next = q.is("archived_at", null);
-      if (latest && sent) next = next.not("sent_at", "is", null).order("sent_at", { ascending: false });
-      else if (latest) next = next.order("created_at", { ascending: false });
-      else next = next.or(`invoice_number.ilike.%${safe}%,customer_name.ilike.%${safe}%`).order("created_at", { ascending: false });
-      return next.limit(latest ? 1 : limit);
-    },
-  );
-  if (error) return fail(error);
-  let list = data;
-  if (latest && sent && !list.length) {
-    const fallback = await scopedSelect(
-      db, "invoices", "id, invoice_number, customer_name, customer_id, customer_email, customer_phone, status, grand_total, archived_at, created_at, issue_date, line_items, sent_at", ctx.companyId,
-      (q) => q.is("archived_at", null).order("created_at", { ascending: false }).limit(1),
-    );
-    if (fallback.error) return fail(fallback.error);
-    list = fallback.data;
-  }
-  const cards: RichCard[] = [];
-  for (const i of list) cards.push(await invoiceShareCard(db, ctx, i));
   if (latest) {
+    const { data, error } = await scopedSelect(
+      db, "invoices", "id, invoice_number, customer_name, customer_id, customer_email, customer_phone, status, grand_total, archived_at, created_at, issue_date, line_items, sent_at, notes, project_house_id", ctx.companyId,
+      (q) => {
+        let next = q.is("archived_at", null);
+        if (sent) next = next.not("sent_at", "is", null).order("sent_at", { ascending: false });
+        else next = next.order("created_at", { ascending: false });
+        return next.limit(1);
+      },
+    );
+    if (error) return fail(error);
+    let list = data;
+    if (sent && !list.length) {
+      const fallback = await scopedSelect(
+        db, "invoices", "id, invoice_number, customer_name, customer_id, customer_email, customer_phone, status, grand_total, archived_at, created_at, issue_date, line_items, sent_at, notes, project_house_id", ctx.companyId,
+        (q) => q.is("archived_at", null).order("created_at", { ascending: false }).limit(1),
+      );
+      if (fallback.error) return fail(fallback.error);
+      list = fallback.data;
+    }
+    const cards: RichCard[] = [];
+    for (const i of list) cards.push(await invoiceShareCard(db, ctx, i));
     return ok("search_invoices", cards.length ? `Here is ${cards[0].title}${cards[0].subtitle ? ` for ${cards[0].subtitle}` : ""}.` : "No invoices found.", cards, { invoices: list });
   }
-  return ok("search_invoices", cards.length ? `${cards.length} invoice${cards.length === 1 ? "" : "s"} found. Tap a card to open, copy, email or WhatsApp.` : `No invoice matching ${query}.`, cards, { invoices: list });
+  const list = await searchCompanyInvoices(db, query, limit, ctx.companyId);
+  const cards: RichCard[] = [];
+  for (const i of list) cards.push(await invoiceShareCard(db, ctx, i));
+  const labels = list.map((i) => invoicePickerLabel(i));
+  return ok("search_invoices", cards.length ? `${cards.length} invoice${cards.length === 1 ? "" : "s"} found. Tap a card to open, copy, email or WhatsApp.` : `No invoice matching ${query}.`, cards, { invoices: list, labels });
 }
 
 async function getInvoice(db: UserDb, ctx: AssistantCtx, invoiceId: string): Promise<ToolOutcome> {
@@ -460,22 +465,29 @@ async function draftMessage(db: UserDb, ctx: AssistantCtx, args: Record<string, 
 }
 
 async function searchJobs(db: UserDb, ctx: AssistantCtx, query: string, limit: number, latest = false): Promise<ToolOutcome> {
-  const safe = query.replace(/[%_]/g, "");
-  const { data, error } = await scopedSelect(
-    db, "jobs", "id, title, status, scheduled_for, job_type, address, created_at", ctx.companyId,
-    (q) => latest
-      ? q.order("created_at", { ascending: false }).limit(1)
-      : q.ilike("title", `%${safe}%`).limit(limit),
-  );
-  if (error) return fail(error);
+  if (latest) {
+    const { data, error } = await scopedSelect(
+      db, "jobs", "id, title, status, scheduled_for, job_type, address, created_at", ctx.companyId,
+      (q) => q.order("created_at", { ascending: false }).limit(1),
+    );
+    if (error) return fail(error);
+    const cards: RichCard[] = data.map((j) => ({
+      kind: "job",
+      id: String(j.id),
+      title: String(j.title || "Job"),
+      subtitle: [j.status, j.scheduled_for ? String(j.scheduled_for).slice(0, 10) : null].filter(Boolean).join(" · "),
+      href: `/admin/jobs/${j.id}`,
+    }));
+    return ok("search_jobs", cards.length ? `Here is ${cards[0].title}.` : "No jobs found.", cards, { jobs: data });
+  }
+  const data = await searchCompanyJobs(db, query, limit, ctx.companyId);
   const cards: RichCard[] = data.map((j) => ({
     kind: "job",
     id: String(j.id),
     title: String(j.title || "Job"),
-    subtitle: [j.status, j.scheduled_for ? String(j.scheduled_for).slice(0, 10) : null].filter(Boolean).join(" · "),
+    subtitle: [houseOrSiteLabel(j as { title?: unknown; address?: unknown }), j.status, j.scheduled_for ? String(j.scheduled_for).slice(0, 10) : null].filter(Boolean).join(" · "),
     href: `/admin/jobs/${j.id}`,
   }));
-  if (latest) return ok("search_jobs", cards.length ? `Here is ${cards[0].title}.` : "No jobs found.", cards, { jobs: data });
   return ok("search_jobs", cards.length ? `${cards.length} job${cards.length === 1 ? "" : "s"} found.` : `No job matching ${query}.`, cards, { jobs: data });
 }
 
@@ -758,11 +770,11 @@ export function assistantToolSchemas(tier: MandyTierName): unknown[] {
     morning_brief: { description: "Morning brief for this company. Same live figures as today_summary.", parameters: { type: "object", properties: {}, additionalProperties: false } },
     search_customers: { description: "Search this company's clients by name. For 'most recent client' / 'latest client', set latest=true and omit query.", parameters: { type: "object", properties: { query: str("Client name"), limit: { type: "number" }, latest: { type: "boolean", description: "True for the most recently updated client" } }, additionalProperties: false } },
     get_customer: { description: "Read one client in this company.", parameters: { type: "object", properties: { customer_id: str("Customer uuid") }, required: ["customer_id"], additionalProperties: false } },
-    search_quotes: { description: "Search this company's quotes. For 'the last quote', 'latest quote', 'latest estimate', set latest=true and omit query. Never ask for a name or number for a last/latest request.", parameters: { type: "object", properties: { query: str("Quote number or client"), limit: { type: "number" }, latest: { type: "boolean", description: "True for the most recent quote" } }, additionalProperties: false } },
+    search_quotes: { description: "Search this company's quotes by quote number, client, title, project, site, house number, address, reference, notes or line items. 'house number 18', 'house 18', 'H18' and 'unit 18' all match House 18, including drafts and older quotes. When the user refines a previous search, call this again with the new detail. For 'the last quote', 'latest quote', 'latest estimate', set latest=true and omit query. Never ask for a name or number for a last/latest request.", parameters: { type: "object", properties: { query: str("Quote number, client, house, site, notes or line-item detail"), limit: { type: "number" }, latest: { type: "boolean", description: "True for the most recent quote" } }, additionalProperties: false } },
     get_quote: { description: "Read one quote in this company.", parameters: { type: "object", properties: { quote_id: str("Quote uuid") }, required: ["quote_id"], additionalProperties: false } },
-    search_invoices: { description: "Search this company's invoices. For 'the last invoice we did', 'latest invoice', 'the last invoice we sent', set latest=true (and sent=true when they said sent) and omit query. Never ask for a name or number for a last/latest request.", parameters: { type: "object", properties: { query: str("Invoice number or client"), limit: { type: "number" }, latest: { type: "boolean", description: "True for the most recent invoice" }, sent: { type: "boolean", description: "True when they asked for the last invoice we sent" } }, additionalProperties: false } },
+    search_invoices: { description: "Search this company's invoices by invoice number, client, title, project, site, house number, address, reference, notes, internal notes or line items. You CAN search inside invoice details. 'house number 18', 'house 18', 'H18' and 'unit 18' all match House 18, including drafts and invoices older than the newest few. When the user refines a previous search, call this again with the new detail. For 'the last invoice we did', 'latest invoice', 'the last invoice we sent', set latest=true (and sent=true when they said sent) and omit query. Never ask for a name or number for a last/latest request.", parameters: { type: "object", properties: { query: str("Invoice number, client, house, site, notes or line-item detail"), limit: { type: "number" }, latest: { type: "boolean", description: "True for the most recent invoice" }, sent: { type: "boolean", description: "True when they asked for the last invoice we sent" } }, additionalProperties: false } },
     get_invoice: { description: "Read one invoice in this company.", parameters: { type: "object", properties: { invoice_id: str("Invoice uuid") }, required: ["invoice_id"], additionalProperties: false } },
-    search_jobs: { description: "Search this company's jobs. For 'the last job' / 'latest job', set latest=true and omit query.", parameters: { type: "object", properties: { query: str("Job title"), limit: { type: "number" }, latest: { type: "boolean", description: "True for the most recent job" } }, additionalProperties: false } },
+    search_jobs: { description: "Search this company's jobs by title, client, site, house number, address, notes or linked quote/invoice detail. 'house number 18', 'house 18', 'H18' and 'unit 18' all match House 18. When the user refines a previous search, call this again with the new detail. For 'the last job' / 'latest job', set latest=true and omit query.", parameters: { type: "object", properties: { query: str("Job title, client, house, site, address or notes"), limit: { type: "number" }, latest: { type: "boolean", description: "True for the most recent job" } }, additionalProperties: false } },
     get_job: { description: "Read one job in this company.", parameters: { type: "object", properties: { job_id: str("Job uuid") }, required: ["job_id"], additionalProperties: false } },
     search_supplier_docs: { description: "Search this company's supplier documents.", parameters: { type: "object", properties: { query: str("Supplier, doc number or file name"), limit: { type: "number" } }, required: ["query"], additionalProperties: false } },
     search_catalogue: { description: "Search the live catalogue.", parameters: { type: "object", properties: { query: str("Product name or code"), limit: { type: "number" } }, required: ["query"], additionalProperties: false } },

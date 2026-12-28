@@ -13,5 +13,10 @@ describe("Mandy overlay iPhone safe areas", () => {
     expect(css).toContain("env(safe-area-inset-bottom, 0px)");
     expect(ui).toContain('aria-label="Close Mandy"');
     expect(ui).toContain('data-testid="mandy-close"');
+    expect(ui).toContain("mandy-close-btn");
+    expect(ui).toContain("strokeWidth={2.85}");
+    expect(css).toContain(".mandy-close-btn");
+    expect(css).toContain("#fb923c");
+    expect(css).toContain("stroke-width: 2.85");
   });
 });

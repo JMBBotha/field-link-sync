@@ -127,8 +127,8 @@ export const MANDY_ACTION_SCHEMAS: Record<string, { description: string; paramet
     },
   },
   open_quote: {
-    description: "Open a quote by quote number (e.g. Q-2026-0020) or client name. Drops the quote card in chat so the user can view, PDF, WhatsApp or email it. Does not leave the chat.",
-    parameters: { type: "object", properties: { ref: str("Quote number"), client: str("Client name") }, additionalProperties: false },
+    description: "Open a quote by quote number, client, house, site, project, notes or line-item detail. You CAN search inside quote details. 'house number 18', 'house 18', 'H18' and 'unit 18' match House 18, including drafts. When the user refines a previous search, call this again with the new detail. Drops the quote card in chat so the user can view, PDF, WhatsApp or email it. Does not leave the chat.",
+    parameters: { type: "object", properties: { ref: str("Quote number or detail as spoken"), client: str("Client name"), query: str("House, site, notes or other detail when refining a search") }, additionalProperties: false },
   },
   find_client: {
     description: "Look up a client by name, phone or email. Pass the name as heard. The app fuzzy-matches sounds-like names and shows the closest buttons in the chat panel.",
@@ -192,8 +192,8 @@ export const MANDY_ACTION_SCHEMAS: Record<string, { description: string; paramet
     parameters: { type: "object", properties: {}, additionalProperties: false },
   },
   open_invoice: {
-    description: "Open an invoice in Mandy's chat as a card with PDF and share buttons. Stay in the chat. For 'the last invoice' / 'latest invoice' call open_last_invoice instead. If they named no invoice and no client, omit ref and client — the app opens the latest invoice.",
-    parameters: { type: "object", properties: { ref: str("Invoice number, or omit for the latest invoice"), client: str("Client name") }, additionalProperties: false },
+    description: "Open an invoice in Mandy's chat as a card with PDF and share buttons. Stay in the chat. Search by invoice number, client, house, site, project, notes or line-item detail. You CAN search inside invoice details. 'house number 18', 'house 18', 'H18' and 'unit 18' match House 18, including drafts and older invoices. When the user refines a previous search, call this again with the new detail. For 'the last invoice' / 'latest invoice' call open_last_invoice instead. If they named no invoice and no client, omit ref and client — the app opens the latest invoice.",
+    parameters: { type: "object", properties: { ref: str("Invoice number or detail as spoken, or omit for the latest invoice"), client: str("Client name"), query: str("House, site, notes or other detail when refining a search") }, additionalProperties: false },
   },
   open_last_job: {
     description: "Open the most recent job. Use for 'the last job', 'latest job', 'most recent job'. No client name needed.",

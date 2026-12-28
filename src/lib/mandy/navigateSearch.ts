@@ -8,6 +8,7 @@ import { clientDisplayName } from "@/lib/voiceClientMatch";
 import { searchClientsForVoice } from "./clientLookup";
 import { canonicalInvoiceNumber, canonicalQuoteNumber, type NavHit, type NavSearch } from "./navigateTo";
 import { isRecencyRef } from "./recencyIntent";
+import { invoicePickerLabel, jobPickerLabel, quotePickerLabel, searchCompanyInvoices, searchCompanyJobs, searchCompanyQuotes } from "./documentLookup";
 
 type Db = {
   from: (table: string) => any;
@@ -100,37 +101,30 @@ export function makeNavSearch(db: Db): NavSearch {
       }
       if (entity === "quote") {
         const num = canonicalQuoteNumber(q);
-        let req = db.from("quotes").select("id, quote_number, customer_name").order("created_at", { ascending: false }).limit(6);
-        req = num ? req.ilike("quote_number", `%${num}%`) : req.ilike("customer_name", `%${q}%`);
-        const { data, error } = await req;
-        if (error) throw new Error("lookup failed");
-        return (data || []).map((r: { id: string; quote_number?: string | null; customer_name?: string | null }): NavHit => ({
+        const data = await searchCompanyQuotes(db, num || q, 8);
+        return data.map((r): NavHit => ({
           id: String(r.id),
           entity: "quote",
           reference: r.quote_number ? String(r.quote_number) : null,
-          chip: `${r.quote_number || "Quote"}${r.customer_name ? ` · ${r.customer_name}` : ""}`,
+          chip: quotePickerLabel(r),
         }));
       }
       if (entity === "invoice") {
         const num = canonicalInvoiceNumber(q);
-        let req = db.from("invoices").select("id, invoice_number, customer_name").order("created_at", { ascending: false }).limit(6);
-        req = num ? req.ilike("invoice_number", `%${num}%`) : req.ilike("customer_name", `%${q}%`);
-        const { data, error } = await req;
-        if (error) throw new Error("lookup failed");
-        return (data || []).map((r: { id: string; invoice_number?: string | null; customer_name?: string | null }): NavHit => ({
+        const data = await searchCompanyInvoices(db, num || q, 8);
+        return data.map((r): NavHit => ({
           id: String(r.id),
           entity: "invoice",
           reference: r.invoice_number ? String(r.invoice_number) : null,
-          chip: `${r.invoice_number || "Invoice"}${r.customer_name ? ` · ${r.customer_name}` : ""}`,
+          chip: invoicePickerLabel(r),
         }));
       }
-      const { data, error } = await db.from("jobs").select("id, title").ilike("title", `%${q}%`).order("scheduled_for", { ascending: false }).limit(6);
-      if (error) throw new Error("lookup failed");
-      return (data || []).map((r: { id: string; title?: string | null }): NavHit => ({
+      const jobs = await searchCompanyJobs(db, q, 8);
+      return jobs.map((r): NavHit => ({
         id: String(r.id),
         entity: "job",
         reference: null,
-        chip: String(r.title || "Job"),
+        chip: jobPickerLabel(r),
       }));
     },
   };
