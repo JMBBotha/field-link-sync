@@ -24,7 +24,6 @@ import ListCard from "@/components/cards/ListCard";
 import StatusPill from "@/components/shared/StatusPill";
 import InitialsAvatar from "@/components/shared/InitialsAvatar";
 import Footer from "@/components/Footer";
-import SamsungDockCredit from "@/components/shared/SamsungDockCredit";
 import logoWhite from "@/assets/fieldlynk-logo-white.png";
 import { toVisit, type ScheduleRep } from "@/lib/repSchedule";
 import { buildJobCard } from "@/lib/jobCards";
@@ -112,7 +111,6 @@ function Dock() {
           </button>
         ))}
       </div>
-      <SamsungDockCredit />
     </nav>
   );
 }

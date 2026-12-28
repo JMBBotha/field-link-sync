@@ -1,15 +1,17 @@
 /* Frosted liquid-glass phone dock. Shared by every mobile bottom bar
    (admin/owner/sales V8BottomNav, leftover AdminBottomNav, technician
    FieldAgentBottomNav, and the signed-out fixtures). Desktop sidebar is
-   untouched. The pill floats just above the home-indicator safe area. */
+   untouched. The pill sits just above the home indicator. */
 
 :root {
   --fl-dock-side: 10px;
   --fl-dock-lift: 6px;
   --fl-dock-h: 60px;
-  --fl-dock-credit: 14px;
   --fl-footer-h: 40px;
-  --fl-dock-clear: calc(var(--fl-dock-lift) + var(--fl-dock-h) + var(--fl-dock-credit) + 12px + env(safe-area-inset-bottom, 0px));
+  /* Notched iPhones report a 34px inset. The home indicator itself sits near
+     the physical bottom, so the pill keeps only a thin gap under it. */
+  --fl-dock-bottom: max(var(--fl-dock-lift), calc(env(safe-area-inset-bottom, 0px) - 22px));
+  --fl-dock-clear: calc(var(--fl-dock-bottom) + var(--fl-dock-h) + 12px);
   --fl-phone-clear: var(--fl-dock-clear);
 }
 
@@ -17,13 +19,13 @@
   .v8-tabs {
     left: var(--fl-dock-side) !important;
     right: var(--fl-dock-side) !important;
-    bottom: calc(var(--fl-dock-lift) + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: var(--fl-dock-bottom) !important;
     width: auto !important;
     height: auto !important;
-    min-height: calc(var(--fl-dock-h) + var(--fl-dock-credit));
+    min-height: var(--fl-dock-h);
     display: flex !important;
     flex-direction: column;
-    padding: 6px 8px 5px !important;
+    padding: 4px 8px !important;
     border-radius: 23px !important;
     border: 1px solid rgba(15, 23, 42, 0.10) !important;
     background: rgba(255, 255, 255, 0.82) !important;
@@ -84,31 +86,6 @@
     transform: scale(0.97);
   }
 
-  .fl-dock-samsung {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 5px;
-    height: var(--fl-dock-credit);
-    margin: 0;
-    padding: 0 6px 0 0;
-    pointer-events: none;
-    color: rgba(61, 79, 99, 0.74);
-  }
-  .fl-dock-samsung span {
-    font-size: 10px;
-    line-height: 1;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-  }
-  .fl-dock-samsung img {
-    display: block;
-    height: 10px;
-    width: auto;
-    filter: brightness(0);
-    opacity: 0.64;
-  }
-
   .dark .v8-tabs {
     background: rgba(14, 22, 36, 0.78) !important;
     border: 1px solid rgba(170, 200, 245, 0.16) !important;
@@ -137,15 +114,7 @@
     background: #29A9E1;
   }
 
-  .dark .fl-dock-samsung {
-    color: rgba(214, 224, 236, 0.72);
-  }
-  .dark .fl-dock-samsung img {
-    filter: brightness(0) invert(1);
-    opacity: 0.70;
-  }
-
-  /* Phone Samsung credit lives in the dock. Hide the old scrolling banner. */
+  /* Phone pages keep the Samsung credit off the floating pill. */
   .fl-scroll-footer {
     display: none !important;
   }
@@ -161,7 +130,6 @@
 
 @media (min-width: 1024px) {
   .fl-scroll-footer { display: none; }
-  .fl-dock-samsung { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

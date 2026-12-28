@@ -11,7 +11,6 @@ import "@/components/schedule/repSchedule.css";
 import { createRoot } from "react-dom/client";
 import { Briefcase, Home, MoreHorizontal, Wallet } from "lucide-react";
 import Footer from "@/components/Footer";
-import SamsungDockCredit from "@/components/shared/SamsungDockCredit";
 import logoWhite from "@/assets/fieldlynk-logo-white.png";
 
 const params = new URLSearchParams(location.search);
@@ -47,7 +46,6 @@ function Tabs() {
           <span>More</span>
         </button>
       </div>
-      <SamsungDockCredit />
     </nav>
   );
 }

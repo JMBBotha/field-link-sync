@@ -13,7 +13,6 @@ import { countAdminHome } from "@/lib/adminHomeCount";
 import { ADMIN_HOME_ROUTES, cashProjectionSlices } from "@/lib/roleHome";
 import { buildYardHome } from "@/lib/yardView";
 import "@/components/v8/v8.css";
-import SamsungDockCredit from "@/components/shared/SamsungDockCredit";
 
 const DEMO = "00000000-0000-4000-8000-0000000000aa";
 const FIXTURE_NOW = new Date("2026-11-07T15:33:00Z");
@@ -59,7 +58,6 @@ function Tabs({ view }: { view: string }) {
         {item("jobs", "Schedule", <CalendarDays className="h-5 w-5" />)}
         <button type="button" className="v8-tab" style={{ background: "none", border: 0 }}><MoreHorizontal className="h-5 w-5" /><span>More</span></button>
       </div>
-      <SamsungDockCredit />
     </nav>
   );
 }

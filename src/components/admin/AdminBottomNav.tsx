@@ -7,7 +7,6 @@ import { useRole } from "@/hooks/useRole";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { useLeadSla } from "@/hooks/useLeadSla";
 import { inboxTone } from "@/lib/leadClock";
-import SamsungDockCredit from "@/components/shared/SamsungDockCredit";
 
 interface AdminBottomNavProps {
   onOpenMenu: () => void;
@@ -77,7 +76,6 @@ const AdminBottomNav = ({ onOpenMenu }: AdminBottomNavProps) => {
           <span className="text-xs font-medium">Menu</span>
         </button>
       </div>
-      <SamsungDockCredit />
     </nav>
   );
 };
