@@ -5,6 +5,7 @@
  */
 import {
   assistantToolAllowed,
+  isArgCheckError,
   isAssistantWriteTool,
   pendingSummary,
   validateToolArgs,
@@ -499,7 +500,7 @@ async function housekeeping(db: UserDb, ctx: AssistantCtx): Promise<ToolOutcome>
 export async function runReadTool(db: UserDb, ctx: AssistantCtx, name: string, rawArgs: unknown): Promise<ToolOutcome> {
   if (!assistantToolAllowed(ctx.tier, name) || isAssistantWriteTool(name)) return fail("That action is not available.");
   const checked = validateToolArgs(name, rawArgs);
-  if (!checked.ok) return fail(checked.error);
+  if (isArgCheckError(checked)) return fail(checked.error);
   const args = checked.args;
   switch (name as AssistantTool) {
     case "today_summary":
@@ -544,7 +545,7 @@ export async function runReadTool(db: UserDb, ctx: AssistantCtx, name: string, r
 export function prepareWrite(ctx: AssistantCtx, name: string, rawArgs: unknown): ToolOutcome {
   if (!assistantToolAllowed(ctx.tier, name) || !isAssistantWriteTool(name)) return fail("That action is not available.");
   const checked = validateToolArgs(name, rawArgs);
-  if (!checked.ok) return fail(checked.error);
+  if (isArgCheckError(checked)) return fail(checked.error);
   const summary = pendingSummary(name, checked.args);
   return {
     ok: true,
@@ -567,7 +568,7 @@ function jobNeedsUnitDocs(job: { job_type?: unknown; quote_id?: unknown; project
 export async function runConfirmedWrite(db: UserDb, ctx: AssistantCtx, name: AssistantWriteTool, args: Record<string, unknown>): Promise<ToolOutcome> {
   if (!assistantToolAllowed(ctx.tier, name)) return fail("That action is not available.");
   const checked = validateToolArgs(name, args);
-  if (!checked.ok) return fail(checked.error);
+  if (isArgCheckError(checked)) return fail(checked.error);
   const a = checked.args;
 
   if (name === "create_customer") {

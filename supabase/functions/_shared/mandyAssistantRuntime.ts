@@ -7,6 +7,7 @@ import {
   FEATURE_REQUEST_LOGGED,
   PENDING_TTL_MS,
   assistantToolAllowed,
+  isArgCheckError,
   isAssistantWriteTool,
   isSoftwareChangeRequest,
   signPendingWrite,
@@ -155,7 +156,7 @@ export async function runAssistantChat(opts: {
     }
 
     const checked = validateToolArgs(out.name, out.args);
-    if (!checked.ok) {
+    if (isArgCheckError(checked)) {
       messages.push(out.assistant);
       messages.push({
         role: "tool",
