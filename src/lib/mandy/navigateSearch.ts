@@ -101,31 +101,43 @@ export function makeNavSearch(db: Db): NavSearch {
       }
       if (entity === "quote") {
         const num = canonicalQuoteNumber(q);
-        const data = await searchCompanyQuotes(db, num || q, 8);
-        return data.map((r): NavHit => ({
-          id: String(r.id),
-          entity: "quote",
-          reference: r.quote_number ? String(r.quote_number) : null,
-          chip: quotePickerLabel(r),
-        }));
+        try {
+          const data = await searchCompanyQuotes(db, num || q, 8);
+          return data.map((r): NavHit => ({
+            id: String(r.id),
+            entity: "quote",
+            reference: r.quote_number ? String(r.quote_number) : null,
+            chip: quotePickerLabel(r),
+          }));
+        } catch {
+          return [];
+        }
       }
       if (entity === "invoice") {
         const num = canonicalInvoiceNumber(q);
-        const data = await searchCompanyInvoices(db, num || q, 8);
-        return data.map((r): NavHit => ({
-          id: String(r.id),
-          entity: "invoice",
-          reference: r.invoice_number ? String(r.invoice_number) : null,
-          chip: invoicePickerLabel(r),
-        }));
+        try {
+          const data = await searchCompanyInvoices(db, num || q, 8);
+          return data.map((r): NavHit => ({
+            id: String(r.id),
+            entity: "invoice",
+            reference: r.invoice_number ? String(r.invoice_number) : null,
+            chip: invoicePickerLabel(r),
+          }));
+        } catch {
+          return [];
+        }
       }
-      const jobs = await searchCompanyJobs(db, q, 8);
-      return jobs.map((r): NavHit => ({
-        id: String(r.id),
-        entity: "job",
-        reference: null,
-        chip: jobPickerLabel(r),
-      }));
+      try {
+        const jobs = await searchCompanyJobs(db, q, 8);
+        return jobs.map((r): NavHit => ({
+          id: String(r.id),
+          entity: "job",
+          reference: null,
+          chip: jobPickerLabel(r),
+        }));
+      } catch {
+        return [];
+      }
     },
   };
 }

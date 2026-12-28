@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commitUserTurn, fullerUtterance, relatedUtterance } from "@/lib/mandy/chatTurns";
+import { attachAssistantCards, attachWorkingFiller, commitUserTurn, dropWorkingFillers, fullerUtterance, relatedUtterance } from "@/lib/mandy/chatTurns";
 import { mandyStopActive } from "@/lib/mandy/overlayStatus";
 import { isQuoteOrInvoiceRoute, recordIdFromRoute } from "@/lib/mandy/chatDocument";
 
@@ -26,6 +26,26 @@ describe("Mandy chat utterance commit", () => {
       "Here is Q-2026-0079.",
       "Can you open it?",
     ]);
+  });
+
+  it("drops Still on it once the real answer or timeout arrives", () => {
+    let turns = commitUserTurn([], "Can you open the invoice for house 18 please, if we have one?");
+    turns = attachWorkingFiller(turns, "Looking that up…");
+    turns = attachWorkingFiller(turns, "Still on it…");
+    expect(turns.map((t) => t.text)).toEqual([
+      "Can you open the invoice for house 18 please, if we have one?",
+      "Still on it…",
+    ]);
+    turns = commitUserTurn(turns, "You can sleep.");
+    expect(turns.some((t) => t.filler)).toBe(true);
+    turns = attachAssistantCards(turns, "That took too long, so I stopped waiting. Ask me again if you still want it.", undefined);
+    expect(turns.map((t) => t.text)).toEqual([
+      "Can you open the invoice for house 18 please, if we have one?",
+      "You can sleep.",
+      "That took too long, so I stopped waiting. Ask me again if you still want it.",
+    ]);
+    expect(turns.some((t) => t.filler)).toBe(false);
+    expect(dropWorkingFillers(attachWorkingFiller(turns, "Still on it…")).some((t) => t.filler)).toBe(false);
   });
 });
 

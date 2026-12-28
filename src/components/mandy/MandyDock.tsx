@@ -57,7 +57,7 @@ import { APP_ROUTES } from "@/lib/mandy/appRoutes";
 import { parseNavigateUtterance, runNavigateTo } from "@/lib/mandy/navigateTo";
 import { makeNavSearch } from "@/lib/mandy/navigateSearch";
 import { quotePickerLabel, searchCompanyQuotes, spokenDocQuery } from "@/lib/mandy/documentLookup";
-import { attachAssistantCards, commitUserTurn } from "@/lib/mandy/chatTurns";
+import { attachAssistantCards, attachWorkingFiller, commitUserTurn, dropWorkingFillers } from "@/lib/mandy/chatTurns";
 import {
   chatAddItem, chatAddNote, chatEditNote, chatSetLinePrice, chatSetQty, chatSetQuoteFollowup, chatSetQuoteSummary, chatUpdateInvoice,
   isQuoteOrInvoiceRoute, openInvoiceInChat, openQuoteInChat, recordIdFromRoute, shareQuoteOrInvoicePdf,
@@ -847,11 +847,15 @@ export default function MandyDock() {
           if (idx != null) { void pickChoice(pending[idx]); }
         }
       },
-      onReply: (text) => {
+      onReply: (text, meta) => {
         const said = sayInChatPanel(formatReplyText(text));
         setReply(said);
         noteMandyTurn(utterRef.current, said);
         if (!said) return;
+        if (meta?.filler) {
+          setTurns((cur) => attachWorkingFiller(cur, said));
+          return;
+        }
         const cards = pendingCardsRef.current;
         pendingCardsRef.current = [];
         setTurns((cur) => attachAssistantCards(cur, said, cards.length ? cards : undefined));
@@ -860,9 +864,10 @@ export default function MandyDock() {
         pendingCardsRef.current = cards;
         setCards(cards);
         setTurns((cur) => {
-          const last = cur[cur.length - 1];
-          if (last?.role === "assistant") return [...cur.slice(0, -1), { ...last, cards }];
-          return cur;
+          const cleaned = dropWorkingFillers(cur);
+          const last = cleaned[cleaned.length - 1];
+          if (last?.role === "assistant") return [...cleaned.slice(0, -1), { ...last, cards }];
+          return cleaned;
         });
       },
       onChoices: (c) => {

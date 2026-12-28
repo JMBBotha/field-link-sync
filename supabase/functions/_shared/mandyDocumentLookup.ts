@@ -1,29 +1,34 @@
 /**
- * Company document lookup for Mandy. Loads invoices, quotes and jobs with
- * house, notes and line items, then filters in memory so "house number 18"
- * still finds a draft that is older than the newest six rows.
+ * Company document lookup for Mandy. House, number, client and line-item
+ * searches stay on tight bounded queries so "house 18" returns in well under
+ * the realtime tool timeout.
  */
 import {
   HOUSE_EMBED,
+  contentTokens,
   documentMatches,
+  extractHouseNo,
   invoiceHaystack,
   invoicePickerLabel,
   jobHaystack,
   jobPickerLabel,
-  lineItemSearchPatterns,
+  docNumberNeedle,
+  orIlike,
   quoteHaystack,
   quotePickerLabel,
   safeSearch,
-  extractHouseNo,
+  searchNeedles,
 } from "./mandyDocumentSearch.ts";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Db = { from: (table: string) => any };
 
-const LOAD = 400;
+export const DOCUMENT_HIT_LIMIT = 40;
+export const DOCUMENT_HOUSE_LIMIT = 24;
+export const DOCUMENT_ITEM_LIMIT = 40;
 const PICK = 8;
 
-const INVOICE_COLS = `id, invoice_number, customer_name, customer_id, customer_email, customer_phone, customer_address, status, grand_total, due_date, notes, line_items, quote_id, project_house_id, sent_at, sent_method, issue_date, archived_at, created_at, company_id, ${HOUSE_EMBED}`;
+const INVOICE_COLS = `id, invoice_number, customer_name, customer_id, customer_email, customer_phone, customer_address, status, grand_total, due_date, notes, quote_id, project_house_id, sent_at, sent_method, issue_date, archived_at, created_at, company_id, ${HOUSE_EMBED}`;
 const QUOTE_COLS = `id, quote_number, customer_name, customer_id, status, total, notes, reference_text, client_summary, option_label, public_token, project_house_id, archived_at, created_at, ${HOUSE_EMBED}`;
 const JOB_COLS = "id, title, status, scheduled_for, job_type, address, description, quote_id, invoice_id, customer_id, created_at";
 
@@ -36,70 +41,87 @@ function scoped(q: any, companyId?: string) {
   return companyId ? q.eq("company_id", companyId) : q;
 }
 
-async function loadByIds(db: Db, table: string, cols: string, ids: string[], companyId?: string): Promise<Record<string, unknown>[]> {
-  const unique = [...new Set(ids.filter(Boolean))];
-  if (!unique.length) return [];
-  const { data, error } = await scoped(db.from(table).select(cols).in("id", unique), companyId);
-  if (error) return [];
+function queryError(error: { message?: string } | null | undefined, label: string) {
+  if (error) throw new Error(error.message || label);
+}
+
+async function unwrap(promise: PromiseLike<{ data: unknown; error: { message?: string } | null }>, label: string): Promise<Record<string, unknown>[]> {
+  const { data, error } = await promise;
+  queryError(error, label);
   return rows(data);
+}
+
+async function loadByIds(db: Db, table: string, cols: string, ids: string[], companyId?: string): Promise<Record<string, unknown>[]> {
+  const unique = [...new Set(ids.filter(Boolean))].slice(0, DOCUMENT_HIT_LIMIT);
+  if (!unique.length) return [];
+  return unwrap(scoped(db.from(table).select(cols).in("id", unique).limit(DOCUMENT_HIT_LIMIT), companyId), `Could not load ${table}.`);
 }
 
 async function houseIdsForQuery(db: Db, query: string, companyId?: string): Promise<string[]> {
   const house = extractHouseNo(query);
   if (!house) return [];
-  const { data } = await scoped(db.from("project_houses").select("id, house_no").ilike("house_no", house), companyId);
-  return rows(data).filter((h) => String(h.house_no || "").toUpperCase() === house).map((h) => String(h.id));
+  try {
+    const data = await unwrap(
+      scoped(db.from("project_houses").select("id, house_no").ilike("house_no", house).limit(DOCUMENT_HOUSE_LIMIT), companyId),
+      "Could not load project houses.",
+    );
+    return data.filter((h) => String(h.house_no || "").toUpperCase() === house).map((h) => String(h.id));
+  } catch {
+    return [];
+  }
 }
 
-async function invoiceIdsFromItems(db: Db, query: string): Promise<string[]> {
-  const ids = new Set<string>();
-  for (const pattern of lineItemSearchPatterns(query)) {
-    const like = `%${pattern}%`;
-    const { data } = await db.from("invoice_items").select("invoice_id").or(`description.ilike.${like},line_name.ilike.${like},room_label.ilike.${like}`).limit(80);
-    for (const row of rows(data)) if (row.invoice_id) ids.add(String(row.invoice_id));
-  }
-  return [...ids];
+async function invoiceIdsFromItems(db: Db, needles: string[]): Promise<string[]> {
+  if (!needles.length) return [];
+  const data = await unwrap(
+    db.from("invoice_items").select("invoice_id").or(orIlike(["description", "line_name", "room_label"], needles)).limit(DOCUMENT_ITEM_LIMIT),
+    "Could not search invoice lines.",
+  );
+  return [...new Set(data.map((row) => String(row.invoice_id || "")).filter(Boolean))];
 }
 
-async function quoteIdsFromItems(db: Db, query: string): Promise<string[]> {
-  const ids = new Set<string>();
-  for (const pattern of lineItemSearchPatterns(query)) {
-    const like = `%${pattern}%`;
-    const items = await db.from("quote_items").select("quote_id").or(`item_name.ilike.${like},description.ilike.${like},notes.ilike.${like}`).limit(80);
-    for (const row of rows(items.data)) if (row.quote_id) ids.add(String(row.quote_id));
-    const areas = await db.from("quote_areas").select("quote_id").or(`name.ilike.${like},description.ilike.${like}`).limit(40);
-    for (const row of rows(areas.data)) if (row.quote_id) ids.add(String(row.quote_id));
-  }
-  return [...ids];
+async function quoteIdsFromItems(db: Db, needles: string[]): Promise<string[]> {
+  if (!needles.length) return [];
+  const [items, areas] = await Promise.all([
+    unwrap(db.from("quote_items").select("quote_id").or(orIlike(["item_name", "description", "notes"], needles)).limit(DOCUMENT_ITEM_LIMIT), "Could not search quote lines."),
+    unwrap(db.from("quote_areas").select("quote_id").or(orIlike(["name", "description"], needles)).limit(DOCUMENT_ITEM_LIMIT), "Could not search quote areas."),
+  ]);
+  return [...new Set([...items, ...areas].map((row) => String(row.quote_id || "")).filter(Boolean))];
 }
 
 async function coverageInvoiceIds(db: Db, houseIds: string[]): Promise<string[]> {
   if (!houseIds.length) return [];
-  const { data } = await db.from("invoice_house_coverage").select("invoice_id, note").in("project_house_id", houseIds);
-  return rows(data).map((r) => String(r.invoice_id || "")).filter(Boolean);
+  const data = await unwrap(
+    db.from("invoice_house_coverage").select("invoice_id, note").in("project_house_id", houseIds).limit(DOCUMENT_HIT_LIMIT),
+    "Could not load invoice house coverage.",
+  );
+  return data.map((r) => String(r.invoice_id || "")).filter(Boolean);
 }
 
 async function extraInvoiceText(db: Db, invoices: Record<string, unknown>[]): Promise<Map<string, string[]>> {
   const extra = new Map<string, string[]>();
-  const ids = invoices.map((i) => String(i.id));
+  const ids = invoices.map((i) => String(i.id)).slice(0, DOCUMENT_HIT_LIMIT);
   if (!ids.length) return extra;
-  const [{ data: items }, { data: coverage }] = await Promise.all([
-    db.from("invoice_items").select("invoice_id, description, line_name, room_label").in("invoice_id", ids),
-    db.from("invoice_house_coverage").select("invoice_id, note, project_house:project_houses(house_no, project:projects(name))").in("invoice_id", ids),
+  const [items, coverage] = await Promise.all([
+    unwrap(db.from("invoice_items").select("invoice_id, description, line_name, room_label").in("invoice_id", ids).limit(120), "Could not load invoice lines."),
+    unwrap(db.from("invoice_house_coverage").select("invoice_id, note, project_house:project_houses(house_no, project:projects(name))").in("invoice_id", ids).limit(80), "Could not load invoice coverage."),
   ]);
-  for (const row of rows(items)) {
+  for (const row of items) {
     const id = String(row.invoice_id);
     extra.set(id, [...(extra.get(id) || []), String(row.line_name || ""), String(row.description || ""), String(row.room_label || "")]);
   }
-  for (const row of rows(coverage)) {
+  for (const row of coverage) {
     const id = String(row.invoice_id);
     const house = row.project_house as { house_no?: string; project?: { name?: string } } | null;
     extra.set(id, [...(extra.get(id) || []), String(row.note || ""), house?.house_no ? `House ${house.house_no}` : "", house?.project?.name || ""]);
   }
-  const quoteIds = invoices.map((i) => String(i.quote_id || "")).filter(Boolean);
+  const quoteIds = invoices.map((i) => String(i.quote_id || "")).filter(Boolean).slice(0, DOCUMENT_HIT_LIMIT);
   if (quoteIds.length) {
-    const { data: quotes } = await db.from("quotes").select(`id, notes, reference_text, client_summary, ${HOUSE_EMBED}`).in("id", quoteIds);
-    const byQuote = new Map(rows(quotes).map((q) => [String(q.id), q]));
+    const quotes = await unwrap(
+      db.from("quotes").select(`id, notes, reference_text, client_summary, ${HOUSE_EMBED}`).in("id", quoteIds).limit(DOCUMENT_HIT_LIMIT),
+      "Could not load linked quotes.",
+    );
+    const byQuote = new Map(quotes.map((q) => [String(q.id), q]));
     for (const inv of invoices) {
       const q = byQuote.get(String(inv.quote_id || ""));
       if (!q) continue;
@@ -111,17 +133,17 @@ async function extraInvoiceText(db: Db, invoices: Record<string, unknown>[]): Pr
 
 async function extraQuoteText(db: Db, quotes: Record<string, unknown>[]): Promise<Map<string, string[]>> {
   const extra = new Map<string, string[]>();
-  const ids = quotes.map((q) => String(q.id));
+  const ids = quotes.map((q) => String(q.id)).slice(0, DOCUMENT_HIT_LIMIT);
   if (!ids.length) return extra;
-  const [{ data: items }, { data: areas }] = await Promise.all([
-    db.from("quote_items").select("quote_id, item_name, description, notes").in("quote_id", ids),
-    db.from("quote_areas").select("quote_id, name, description").in("quote_id", ids),
+  const [items, areas] = await Promise.all([
+    unwrap(db.from("quote_items").select("quote_id, item_name, description, notes").in("quote_id", ids).limit(120), "Could not load quote lines."),
+    unwrap(db.from("quote_areas").select("quote_id, name, description").in("quote_id", ids).limit(80), "Could not load quote areas."),
   ]);
-  for (const row of rows(items)) {
+  for (const row of items) {
     const id = String(row.quote_id);
     extra.set(id, [...(extra.get(id) || []), String(row.item_name || ""), String(row.description || ""), String(row.notes || "")]);
   }
-  for (const row of rows(areas)) {
+  for (const row of areas) {
     const id = String(row.quote_id);
     extra.set(id, [...(extra.get(id) || []), String(row.name || ""), String(row.description || "")]);
   }
@@ -130,17 +152,17 @@ async function extraQuoteText(db: Db, quotes: Record<string, unknown>[]): Promis
 
 async function extraJobText(db: Db, jobs: Record<string, unknown>[]): Promise<Map<string, string[]>> {
   const extra = new Map<string, string[]>();
-  const quoteIds = jobs.map((j) => String(j.quote_id || "")).filter(Boolean);
-  const invoiceIds = jobs.map((j) => String(j.invoice_id || "")).filter(Boolean);
-  const customerIds = jobs.map((j) => String(j.customer_id || "")).filter(Boolean);
+  const quoteIds = jobs.map((j) => String(j.quote_id || "")).filter(Boolean).slice(0, DOCUMENT_HIT_LIMIT);
+  const invoiceIds = jobs.map((j) => String(j.invoice_id || "")).filter(Boolean).slice(0, DOCUMENT_HIT_LIMIT);
+  const customerIds = jobs.map((j) => String(j.customer_id || "")).filter(Boolean).slice(0, DOCUMENT_HIT_LIMIT);
   const [quotes, invoices, customers] = await Promise.all([
-    quoteIds.length ? db.from("quotes").select(`id, customer_name, notes, reference_text, ${HOUSE_EMBED}`).in("id", quoteIds) : Promise.resolve({ data: [] }),
-    invoiceIds.length ? db.from("invoices").select(`id, invoice_number, customer_name, notes, ${HOUSE_EMBED}`).in("id", invoiceIds) : Promise.resolve({ data: [] }),
-    customerIds.length ? db.from("customers").select("id, name, company_name").in("id", customerIds) : Promise.resolve({ data: [] }),
+    quoteIds.length ? unwrap(db.from("quotes").select(`id, customer_name, notes, reference_text, ${HOUSE_EMBED}`).in("id", quoteIds).limit(DOCUMENT_HIT_LIMIT), "Could not load job quotes.") : Promise.resolve([]),
+    invoiceIds.length ? unwrap(db.from("invoices").select(`id, invoice_number, customer_name, notes, ${HOUSE_EMBED}`).in("id", invoiceIds).limit(DOCUMENT_HIT_LIMIT), "Could not load job invoices.") : Promise.resolve([]),
+    customerIds.length ? unwrap(db.from("customers").select("id, name, company_name").in("id", customerIds).limit(DOCUMENT_HIT_LIMIT), "Could not load job clients.") : Promise.resolve([]),
   ]);
-  const quoteById = new Map(rows(quotes.data).map((q) => [String(q.id), q]));
-  const invoiceById = new Map(rows(invoices.data).map((i) => [String(i.id), i]));
-  const customerById = new Map(rows(customers.data).map((c) => [String(c.id), c]));
+  const quoteById = new Map(quotes.map((q) => [String(q.id), q]));
+  const invoiceById = new Map(invoices.map((i) => [String(i.id), i]));
+  const customerById = new Map(customers.map((c) => [String(c.id), c]));
   for (const job of jobs) {
     const bits: string[] = [];
     const quote = quoteById.get(String(job.quote_id || ""));
@@ -160,28 +182,46 @@ async function extraJobText(db: Db, jobs: Record<string, unknown>[]): Promise<Ma
   return extra;
 }
 
+function nameNeedle(query: string): string {
+  return contentTokens(query).join(" ");
+}
+
 export async function searchCompanyInvoices(db: Db, query: string, limit = PICK, companyId?: string): Promise<Record<string, unknown>[]> {
   const q = safeSearch(query);
   if (q.length < 2) return [];
-  const houseIds = await houseIdsForQuery(db, q, companyId);
   const house = extractHouseNo(q);
-  const houseNote = house ? `house ${house}` : q;
-  const [recent, numbered, named, noted, addressed, housed, covered, lined] = await Promise.all([
-    scoped(db.from("invoices").select(INVOICE_COLS).is("archived_at", null).order("created_at", { ascending: false }).limit(LOAD), companyId),
-    scoped(db.from("invoices").select(INVOICE_COLS).is("archived_at", null).ilike("invoice_number", `%${q}%`).limit(40), companyId),
-    scoped(db.from("invoices").select(INVOICE_COLS).is("archived_at", null).ilike("customer_name", `%${q}%`).limit(40), companyId),
-    scoped(db.from("invoices").select(INVOICE_COLS).is("archived_at", null).ilike("notes", `%${houseNote}%`).limit(40), companyId),
-    scoped(db.from("invoices").select(INVOICE_COLS).is("archived_at", null).ilike("customer_address", `%${q}%`).limit(40), companyId),
-    houseIds.length ? scoped(db.from("invoices").select(INVOICE_COLS).is("archived_at", null).in("project_house_id", houseIds), companyId) : Promise.resolve({ data: [] }),
-    coverageInvoiceIds(db, houseIds).then((ids) => loadByIds(db, "invoices", INVOICE_COLS, ids, companyId)),
-    invoiceIdsFromItems(db, q).then((ids) => loadByIds(db, "invoices", INVOICE_COLS, ids, companyId)),
+  const houseNote = house ? `house ${house}` : "";
+  const needles = searchNeedles(q);
+  const named = nameNeedle(q);
+  const number = docNumberNeedle(q);
+  const houseIds = await houseIdsForQuery(db, q, companyId);
+  const [numbered, namedRows, noted, addressed, housed, coveredIds, linedIds] = await Promise.all([
+    number || !house
+      ? unwrap(scoped(db.from("invoices").select(INVOICE_COLS).is("archived_at", null).ilike("invoice_number", `%${number || q}%`).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search invoices.")
+      : Promise.resolve([]),
+    named
+      ? unwrap(scoped(db.from("invoices").select(INVOICE_COLS).is("archived_at", null).ilike("customer_name", `%${named}%`).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search invoices.")
+      : Promise.resolve([]),
+    unwrap(scoped(db.from("invoices").select(INVOICE_COLS).is("archived_at", null).ilike("notes", `%${houseNote || named || q}%`).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search invoices."),
+    named || !house
+      ? unwrap(scoped(db.from("invoices").select(INVOICE_COLS).is("archived_at", null).ilike("customer_address", `%${named || q}%`).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search invoices.")
+      : Promise.resolve([]),
+    houseIds.length
+      ? unwrap(scoped(db.from("invoices").select(INVOICE_COLS).is("archived_at", null).in("project_house_id", houseIds).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search invoices.")
+      : Promise.resolve([]),
+    coverageInvoiceIds(db, houseIds),
+    invoiceIdsFromItems(db, needles),
+  ]);
+  const [covered, lined] = await Promise.all([
+    loadByIds(db, "invoices", INVOICE_COLS, coveredIds, companyId),
+    loadByIds(db, "invoices", INVOICE_COLS, linedIds, companyId),
   ]);
   const merged = new Map<string, Record<string, unknown>>();
-  for (const row of [...rows(recent.data), ...rows(numbered.data), ...rows(named.data), ...rows(noted.data), ...rows(addressed.data), ...rows(housed.data), ...covered, ...lined]) {
+  for (const row of [...numbered, ...namedRows, ...noted, ...addressed, ...housed, ...covered, ...lined]) {
     if (row.archived_at) continue;
     merged.set(String(row.id), row);
   }
-  const list = [...merged.values()];
+  const list = [...merged.values()].slice(0, DOCUMENT_HIT_LIMIT);
   const extra = await extraInvoiceText(db, list);
   return list
     .filter((inv) => documentMatches(invoiceHaystack(inv, extra.get(String(inv.id)) || []), q))
@@ -192,24 +232,33 @@ export async function searchCompanyInvoices(db: Db, query: string, limit = PICK,
 export async function searchCompanyQuotes(db: Db, query: string, limit = PICK, companyId?: string): Promise<Record<string, unknown>[]> {
   const q = safeSearch(query);
   if (q.length < 2) return [];
-  const houseIds = await houseIdsForQuery(db, q, companyId);
   const house = extractHouseNo(q);
-  const houseNote = house ? `house ${house}` : q;
-  const [recent, numbered, named, noted, referenced, housed, lined] = await Promise.all([
-    scoped(db.from("quotes").select(QUOTE_COLS).is("archived_at", null).neq("status", "superseded").order("created_at", { ascending: false }).limit(LOAD), companyId),
-    scoped(db.from("quotes").select(QUOTE_COLS).is("archived_at", null).ilike("quote_number", `%${q}%`).limit(40), companyId),
-    scoped(db.from("quotes").select(QUOTE_COLS).is("archived_at", null).ilike("customer_name", `%${q}%`).limit(40), companyId),
-    scoped(db.from("quotes").select(QUOTE_COLS).is("archived_at", null).ilike("notes", `%${houseNote}%`).limit(40), companyId),
-    scoped(db.from("quotes").select(QUOTE_COLS).is("archived_at", null).ilike("reference_text", `%${q}%`).limit(40), companyId),
-    houseIds.length ? scoped(db.from("quotes").select(QUOTE_COLS).is("archived_at", null).in("project_house_id", houseIds), companyId) : Promise.resolve({ data: [] }),
-    quoteIdsFromItems(db, q).then((ids) => loadByIds(db, "quotes", QUOTE_COLS, ids, companyId)),
+  const houseNote = house ? `house ${house}` : "";
+  const needles = searchNeedles(q);
+  const named = nameNeedle(q);
+  const number = docNumberNeedle(q);
+  const houseIds = await houseIdsForQuery(db, q, companyId);
+  const [numbered, namedRows, noted, referenced, housed, linedIds] = await Promise.all([
+    number || !house
+      ? unwrap(scoped(db.from("quotes").select(QUOTE_COLS).is("archived_at", null).neq("status", "superseded").ilike("quote_number", `%${number || q}%`).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search quotes.")
+      : Promise.resolve([]),
+    named
+      ? unwrap(scoped(db.from("quotes").select(QUOTE_COLS).is("archived_at", null).ilike("customer_name", `%${named}%`).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search quotes.")
+      : Promise.resolve([]),
+    unwrap(scoped(db.from("quotes").select(QUOTE_COLS).is("archived_at", null).ilike("notes", `%${houseNote || named || q}%`).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search quotes."),
+    unwrap(scoped(db.from("quotes").select(QUOTE_COLS).is("archived_at", null).ilike("reference_text", `%${houseNote || named || q}%`).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search quotes."),
+    houseIds.length
+      ? unwrap(scoped(db.from("quotes").select(QUOTE_COLS).is("archived_at", null).in("project_house_id", houseIds).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search quotes.")
+      : Promise.resolve([]),
+    quoteIdsFromItems(db, needles),
   ]);
+  const lined = await loadByIds(db, "quotes", QUOTE_COLS, linedIds, companyId);
   const merged = new Map<string, Record<string, unknown>>();
-  for (const row of [...rows(recent.data), ...rows(numbered.data), ...rows(named.data), ...rows(noted.data), ...rows(referenced.data), ...rows(housed.data), ...lined]) {
+  for (const row of [...numbered, ...namedRows, ...noted, ...referenced, ...housed, ...lined]) {
     if (row.archived_at || String(row.status || "") === "superseded") continue;
     merged.set(String(row.id), row);
   }
-  const list = [...merged.values()];
+  const list = [...merged.values()].slice(0, DOCUMENT_HIT_LIMIT);
   const extra = await extraQuoteText(db, list);
   return list
     .filter((quote) => documentMatches(quoteHaystack(quote, extra.get(String(quote.id)) || []), q))
@@ -221,18 +270,32 @@ export async function searchCompanyJobs(db: Db, query: string, limit = PICK, com
   const q = safeSearch(query);
   if (q.length < 2) return [];
   const house = extractHouseNo(q);
-  const houseNote = house ? `house ${house}` : q;
-  const [recent, titled, addressed, described] = await Promise.all([
-    scoped(db.from("jobs").select(JOB_COLS).order("created_at", { ascending: false, nullsFirst: false }).limit(LOAD), companyId),
-    scoped(db.from("jobs").select(JOB_COLS).ilike("title", `%${houseNote}%`).limit(40), companyId),
-    scoped(db.from("jobs").select(JOB_COLS).ilike("address", `%${q}%`).limit(40), companyId),
-    scoped(db.from("jobs").select(JOB_COLS).ilike("description", `%${houseNote}%`).limit(40), companyId),
+  const houseNote = house ? `house ${house}` : "";
+  const named = nameNeedle(q);
+  const needle = houseNote || named || q;
+  const houseIds = await houseIdsForQuery(db, q, companyId);
+  const [titled, addressed, described, housedInvoices, housedQuotes] = await Promise.all([
+    unwrap(scoped(db.from("jobs").select(JOB_COLS).ilike("title", `%${needle}%`).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search jobs."),
+    unwrap(scoped(db.from("jobs").select(JOB_COLS).ilike("address", `%${named || q}%`).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search jobs."),
+    unwrap(scoped(db.from("jobs").select(JOB_COLS).ilike("description", `%${needle}%`).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search jobs."),
+    houseIds.length
+      ? unwrap(scoped(db.from("invoices").select("id").is("archived_at", null).in("project_house_id", houseIds).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search jobs.")
+      : Promise.resolve([]),
+    houseIds.length
+      ? unwrap(scoped(db.from("quotes").select("id").is("archived_at", null).in("project_house_id", houseIds).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search jobs.")
+      : Promise.resolve([]),
+  ]);
+  const invoiceIds = housedInvoices.map((r) => String(r.id));
+  const quoteIds = housedQuotes.map((r) => String(r.id));
+  const [byInvoice, byQuote] = await Promise.all([
+    invoiceIds.length ? unwrap(scoped(db.from("jobs").select(JOB_COLS).in("invoice_id", invoiceIds).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search jobs.") : Promise.resolve([]),
+    quoteIds.length ? unwrap(scoped(db.from("jobs").select(JOB_COLS).in("quote_id", quoteIds).limit(DOCUMENT_HIT_LIMIT), companyId), "Could not search jobs.") : Promise.resolve([]),
   ]);
   const merged = new Map<string, Record<string, unknown>>();
-  for (const row of [...rows(recent.data), ...rows(titled.data), ...rows(addressed.data), ...rows(described.data)]) {
+  for (const row of [...titled, ...addressed, ...described, ...byInvoice, ...byQuote]) {
     merged.set(String(row.id), row);
   }
-  const list = [...merged.values()];
+  const list = [...merged.values()].slice(0, DOCUMENT_HIT_LIMIT);
   const extra = await extraJobText(db, list);
   return list
     .filter((job) => documentMatches(jobHaystack(job, extra.get(String(job.id)) || []), q))

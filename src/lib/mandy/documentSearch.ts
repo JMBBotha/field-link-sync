@@ -12,6 +12,8 @@ const FILLER = new Set([
   "estimate", "estimates", "job", "jobs", "document", "documents", "of", "on",
   "in", "with", "and", "or", "to", "from", "any", "which", "what", "is", "there",
   "this", "those", "these", "my", "our", "we", "did", "do", "can", "you",
+  "if", "have", "has", "had", "will", "would", "could", "should", "want",
+  "need", "open", "still",
 ]);
 
 const HOUSE_PHRASE = /\b(?:house|unit)\s*(?:number|no\.?|#)?\s*([0-9]{1,4}[a-z]?)\b|\bh\s*([0-9]{1,4}[a-z]?)\b/i;
@@ -163,18 +165,41 @@ export function jobPickerLabel(job: Record<string, unknown>): string {
   return status ? `${parts.join(" · ")} (${status})` : parts.join(" · ");
 }
 
-export function lineItemSearchPatterns(query: string): string[] {
+export function docNumberNeedle(query: string): string | null {
+  const q = safeSearch(query);
+  const tagged = q.match(/\b[A-Za-z]{0,3}-?\d[\d-]{3,}\b/);
+  if (tagged) return tagged[0];
+  const digits = q.match(/\b\d{4,}\b/);
+  return digits ? digits[0] : null;
+}
+
+export function looksLikeDocNumber(query: string): boolean {
+  return Boolean(docNumberNeedle(query));
+}
+
+/** Tight needles for indexed/ilike lookups. Never the whole spoken sentence. */
+export function searchNeedles(query: string): string[] {
   const q = safeSearch(query);
   const house = extractHouseNo(q);
-  const patterns = new Set<string>();
-  if (q) patterns.add(q);
+  const tokens = contentTokens(q);
+  const needles = new Set<string>();
   if (house) {
-    patterns.add(`house ${house}`);
-    patterns.add(`house number ${house}`);
-    patterns.add(`unit ${house}`);
-    patterns.add(`h${house}`);
-    patterns.add(`HOUSE ${house}`);
+    needles.add(`house ${house}`);
+    needles.add(`house number ${house}`);
+    needles.add(`unit ${house}`);
+    needles.add(`h${house}`);
   }
-  for (const token of contentTokens(q)) patterns.add(token);
-  return [...patterns].filter((p) => p.length >= 2).slice(0, 8);
+  const number = docNumberNeedle(q);
+  if (number) needles.add(number);
+  if (tokens.length) needles.add(tokens.join(" "));
+  if (!needles.size && q.length >= 2) needles.add(q);
+  return [...needles].filter((p) => p.length >= 2).slice(0, 6);
+}
+
+export function orIlike(columns: string[], needles: string[]): string {
+  return needles.flatMap((needle) => columns.map((col) => `${col}.ilike.%${needle}%`)).join(",");
+}
+
+export function lineItemSearchPatterns(query: string): string[] {
+  return searchNeedles(query);
 }

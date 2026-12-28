@@ -227,6 +227,9 @@
   flex-direction: column;
   gap: 12px;
   scrollbar-width: none;
+  --mandy-orb-scale: 1;
+  --mandy-orb-shift: 0px;
+  --mandy-orb-fade: 0.72;
 }
 .mandy-body::-webkit-scrollbar { display: none; }
 
@@ -239,7 +242,26 @@
   overflow: visible;
 }
 .mandy-sheet[data-chat="true"] .mandy-dial-stage {
-  padding: 14px 0 8px;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding: 8px 0 22px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--mandy-bg) 0%,
+    color-mix(in srgb, var(--mandy-bg) calc(var(--mandy-orb-fade) * 100%), transparent) 58%,
+    transparent 100%
+  );
+}
+.mandy-sheet[data-chat="true"] .mandy-dial-stage .mandy-dial {
+  transform: translateY(calc(var(--mandy-orb-shift) * -0.35)) scale(var(--mandy-orb-scale));
+  transform-origin: top center;
+  transition: transform 0.18s ease-out;
+}
+.mandy-sheet[data-chat="true"] [data-testid="mandy-chat"] {
+  position: relative;
+  z-index: 1;
 }
 
 .mandy-dial {
@@ -971,4 +993,8 @@
     animation: none;
   }
   .mandy-primary::before { transition: none; }
+  .mandy-sheet[data-chat="true"] .mandy-dial-stage .mandy-dial {
+    transform: none;
+    transition: none;
+  }
 }
