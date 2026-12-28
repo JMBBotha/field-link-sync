@@ -2,13 +2,14 @@
  * Mandy overlay chrome. The live dock and the screenshot harness share this
  * so Home, chat cards, confirm and toast are the real states.
  */
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type UIEvent } from "react";
 import { Check, Loader2, MessageSquarePlus, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-react";
 import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
 import { isMandyBusy, mandyStatusLabel, type MandyPhase } from "@/lib/mandy/realtimeTurn";
 import { MANDY_CHIPS, type MandyCard, type MandyChatTurn, type MandyNudge, type MandyPending, type MandyShare, type MandyToday } from "@/lib/mandy/assistantUi";
 import type { MandyHomeStat } from "@/lib/mandy/homeActions";
 import { liveInputValue, mandyOverlayStatus, mandyStopActive } from "@/lib/mandy/overlayStatus";
+import { chatDistanceFromBottom, nextChatStick, orbParallax } from "@/lib/mandy/chatScroll";
 import { clientShareUrl, copyShareText, emailFromCard, whatsappHref } from "@/lib/mandy/shareCards";
 import { shareQuoteOrInvoicePdf } from "@/lib/mandy/chatDocument";
 import { MandyDial } from "@/components/mandy/MandyDial";
@@ -100,6 +101,10 @@ export function MandyDockView({
   const thinking = phase === "thinking" || phase === "working" || phase === "hearing" || phase === "starting";
   const micDisabled = !live && isMandyBusy(phase);
   const actionRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const stickRef = useRef(true);
+  const turnCountRef = useRef(turns?.length || 0);
+  const heardWasEmpty = useRef(!heard.trim());
   const lastUser = [...(turns || [])].reverse().find((turn) => turn.role === "user");
   const lastAssistant = [...(turns || [])].reverse().find((turn) => turn.role === "assistant");
   const liveHeard = heard.trim() && lastUser?.text !== heard.trim() ? heard.trim() : "";
@@ -116,6 +121,42 @@ export function MandyDockView({
     if (!choices.length && !confirm && !pending) return;
     actionRef.current?.scrollIntoView({ block: "nearest" });
   }, [choices, confirm, pending]);
+
+  const applyParallax = (scrollTop: number) => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const reduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const next = orbParallax(scrollTop, reduced || showHome);
+    body.style.setProperty("--mandy-orb-scale", String(next.scale));
+    body.style.setProperty("--mandy-orb-shift", `${next.shift}px`);
+    body.style.setProperty("--mandy-orb-fade", String(next.fade));
+  };
+
+  const scrollChatToBottom = (smooth: boolean) => {
+    const body = bodyRef.current;
+    if (!body || showHome || !stickRef.current) return;
+    const reduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof body.scrollTo === "function") body.scrollTo({ top: body.scrollHeight, behavior: smooth && !reduced ? "smooth" : "auto" });
+    else body.scrollTop = body.scrollHeight;
+    applyParallax(body.scrollTop);
+  };
+
+  const onBodyScroll = (event: UIEvent<HTMLDivElement>) => {
+    const body = event.currentTarget;
+    const distance = chatDistanceFromBottom(body);
+    stickRef.current = nextChatStick({ stick: stickRef.current, distance, userScroll: true, newTurn: false });
+    applyParallax(body.scrollTop);
+  };
+
+  useEffect(() => {
+    const count = turns?.length || 0;
+    const newTurn = count > turnCountRef.current || (Boolean(heard.trim()) && heardWasEmpty.current);
+    turnCountRef.current = count;
+    heardWasEmpty.current = !heard.trim();
+    if (newTurn) stickRef.current = nextChatStick({ stick: stickRef.current, distance: 0, userScroll: false, newTurn: true });
+    scrollChatToBottom(true);
+    applyParallax(bodyRef.current?.scrollTop || 0);
+  }, [turns, heard, reply, cards, choices, confirm, pending, step, statusLine, showHome]);
 
   const sheet = (
     <div
@@ -153,8 +194,8 @@ export function MandyDockView({
         </div>
       </div>
 
-      <div className="mandy-body">
-        <div className="mandy-dial-stage">
+      <div className="mandy-body" ref={bodyRef} onScroll={onBodyScroll} data-testid="mandy-body">
+        <div className="mandy-dial-stage" data-testid="mandy-dial-stage">
           <MandyDial phase={phase} level={level} micMuted={micMuted} live={live} />
         </div>
         {mode === "quote" && <p className="mandy-quote-mode">Quote mode</p>}

@@ -42,13 +42,26 @@ export function commitUserTurn(turns: MandyChatTurn[], text: string): MandyChatT
   return [...turns, { role: "user", text: said }];
 }
 
+/** Drop leftover working lines so "Still on it…" cannot pile up under the real answer. */
+export function dropWorkingFillers(turns: MandyChatTurn[]): MandyChatTurn[] {
+  return turns.filter((turn) => !turn.filler);
+}
+
+/** One in-flight filler bubble. Replaces any earlier filler from this wait. */
+export function attachWorkingFiller(turns: MandyChatTurn[], text: string): MandyChatTurn[] {
+  const said = text.trim();
+  if (!said) return dropWorkingFillers(turns);
+  return [...dropWorkingFillers(turns), { role: "assistant", text: said, filler: true }];
+}
+
 /** Attach cards to the latest assistant turn, or append a new assistant turn. */
 export function attachAssistantCards(turns: MandyChatTurn[], text: string, cards: MandyChatTurn["cards"]): MandyChatTurn[] {
+  const cleaned = dropWorkingFillers(turns);
   const said = text.trim();
-  const last = turns[turns.length - 1];
+  const last = cleaned[cleaned.length - 1];
   if (last?.role === "assistant") {
-    return [...turns.slice(0, -1), { ...last, text: said || last.text, ...(cards?.length ? { cards } : {}) }];
+    return [...cleaned.slice(0, -1), { ...last, text: said || last.text, ...(cards?.length ? { cards } : {}) }];
   }
-  if (!said) return turns;
-  return [...turns, { role: "assistant", text: said, ...(cards?.length ? { cards } : {}) }];
+  if (!said) return cleaned;
+  return [...cleaned, { role: "assistant", text: said, ...(cards?.length ? { cards } : {}) }];
 }

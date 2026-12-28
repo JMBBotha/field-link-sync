@@ -60,6 +60,8 @@ export type MandyChatTurn = {
   role: "user" | "assistant";
   text: string;
   cards?: MandyCard[];
+  /** Working filler such as "Still on it…". Dropped when the real answer arrives. */
+  filler?: boolean;
 };
 
 export const MANDY_CHIPS = [

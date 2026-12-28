@@ -66,7 +66,7 @@ export interface RealtimeHandlers {
   onPhase: (phase: MandyPhase) => void;
   onLevel: (level: number) => void;
   onHeard: (text: string, final?: boolean) => void;
-  onReply: (text: string) => void;
+  onReply: (text: string, meta?: { filler?: boolean }) => void;
   onCards?: (cards: NonNullable<MandyResult["cards"]>) => void;
   onChoices: (choices: MandyChoice[]) => void;
   onConfirm: (confirm: ConfirmCard | null) => void;
@@ -627,7 +627,8 @@ export class MandyRealtimeSession {
     this.holdThinking = !!opts?.holdThinking;
     this.reply = t;
     this.remember("assistant", t);
-    this.h.onReply(t);
+    if (opts?.holdThinking) this.h.onReply(t, { filler: true });
+    else this.h.onReply(t);
     this.send(forceMessageItem(t));
     if (this.speakWatch) clearTimeout(this.speakWatch);
     if (opts?.holdThinking) return;

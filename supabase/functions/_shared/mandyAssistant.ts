@@ -367,7 +367,12 @@ async function searchQuotes(db: UserDb, ctx: AssistantCtx, query: string, limit:
     for (const q of data) cards.push(await quoteShareCard(db, ctx, q));
     return ok("search_quotes", cards.length ? `Here is ${cards[0].title}${cards[0].subtitle ? ` for ${cards[0].subtitle}` : ""}.` : "No quotes found.", cards, { quotes: data });
   }
-  const data = await searchCompanyQuotes(db, query, limit, ctx.companyId);
+  let data: Record<string, unknown>[] = [];
+  try {
+    data = await searchCompanyQuotes(db, query, limit, ctx.companyId);
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : "Could not search quotes.");
+  }
   const cards: RichCard[] = [];
   for (const q of data) cards.push(await quoteShareCard(db, ctx, q));
   const labels = data.map((q) => quotePickerLabel(q));
@@ -410,7 +415,12 @@ async function searchInvoices(db: UserDb, ctx: AssistantCtx, query: string, limi
     for (const i of list) cards.push(await invoiceShareCard(db, ctx, i));
     return ok("search_invoices", cards.length ? `Here is ${cards[0].title}${cards[0].subtitle ? ` for ${cards[0].subtitle}` : ""}.` : "No invoices found.", cards, { invoices: list });
   }
-  const list = await searchCompanyInvoices(db, query, limit, ctx.companyId);
+  let list: Record<string, unknown>[] = [];
+  try {
+    list = await searchCompanyInvoices(db, query, limit, ctx.companyId);
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : "Could not search invoices.");
+  }
   const cards: RichCard[] = [];
   for (const i of list) cards.push(await invoiceShareCard(db, ctx, i));
   const labels = list.map((i) => invoicePickerLabel(i));
@@ -480,7 +490,12 @@ async function searchJobs(db: UserDb, ctx: AssistantCtx, query: string, limit: n
     }));
     return ok("search_jobs", cards.length ? `Here is ${cards[0].title}.` : "No jobs found.", cards, { jobs: data });
   }
-  const data = await searchCompanyJobs(db, query, limit, ctx.companyId);
+  let data: Record<string, unknown>[] = [];
+  try {
+    data = await searchCompanyJobs(db, query, limit, ctx.companyId);
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : "Could not search jobs.");
+  }
   const cards: RichCard[] = data.map((j) => ({
     kind: "job",
     id: String(j.id),

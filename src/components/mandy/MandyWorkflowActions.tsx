@@ -38,7 +38,12 @@ async function resolveQuote(quoteRef?: string) {
     const { data } = await supabase.from("quotes").select(QUOTE_COLS).eq("id", id).maybeSingle();
     return (data as DepositQuote) || null;
   }
-  const found = await searchCompanyQuotes(supabase, ref, 8);
+  let found: Awaited<ReturnType<typeof searchCompanyQuotes>> = [];
+  try {
+    found = await searchCompanyQuotes(supabase, ref, 8);
+  } catch {
+    return null;
+  }
   const rows = found as unknown as DepositQuote[];
   if (!rows.length) return null;
   if (rows.length === 1) return rows[0];

@@ -7,6 +7,7 @@ import {
   invoicePickerLabel,
   quoteHaystack,
   quotePickerLabel,
+  searchNeedles,
 } from "@/lib/mandy/documentSearch";
 import { searchCompanyInvoices, searchCompanyQuotes } from "@/lib/mandy/documentLookup";
 import { invoicePickerLabel as sharedInvoicePickerLabel } from "../../supabase/functions/_shared/mandyDocumentSearch";
@@ -186,6 +187,10 @@ describe("Mandy document detail search", () => {
     expect(invoicePickerLabel(storeRows.invoices[1])).toBe("0010033 · CAPE ESTATES PAARL · House 33 (Sent)");
     expect(quotePickerLabel(storeRows.quotes[0])).toBe("Q-2026-0018 · CAPE ESTATES PAARL · House 18 (Draft)");
     expect(sharedInvoicePickerLabel(storeRows.invoices[0])).toBe(invoicePickerLabel(storeRows.invoices[0]));
+  });
+
+  it("does not search the whole spoken sentence as a line-item pattern", () => {
+    expect(searchNeedles("Can you open the invoice for house 18 please, if we have one?").join(" ")).not.toMatch(/please/);
   });
 
   it("finds the older draft House 18 invoice even when six newer Cape Estates invoices exist", async () => {
