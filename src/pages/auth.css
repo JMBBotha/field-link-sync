@@ -31,6 +31,7 @@
 }
 
 .fl-auth.dark {
+  color-scheme: dark;
   --gp-card-top: #121a2a;
   --gp-card-bot: #0b111c;
   --gp-card-fill: linear-gradient(180deg, var(--gp-card-top) 0%, var(--gp-card-bot) 100%);
@@ -61,6 +62,7 @@
 }
 
 .fl-auth.light {
+  color-scheme: light;
   --shadow-card: 0 4px 8px rgba(15, 25, 40, 0.14);
   --shadow-modal: 0 24px 48px rgba(15, 25, 40, 0.1);
   --bg:
@@ -241,14 +243,51 @@
   border: 0;
   outline: 0;
   color: var(--tx);
+  caret-color: var(--tx);
   font-size: 16px;
   font-weight: 600;
   height: 100%;
+}
+/* The well already draws the cyan focus ring. The app-wide :focus-visible
+   ring would otherwise paint a second rectangle inside the field. */
+.fl-auth .f input:focus,
+.fl-auth .f input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
 }
 .fl-auth .f input::placeholder {
   color: var(--dim);
   font-weight: 400;
   opacity: 1;
+}
+/* Safari and Chrome paint autofilled email/password fields with a warm UA fill.
+   App-wide dark-mode field ink in index.css skips .fl-auth, so these wells
+   keep the Gloaming slate fill (#080d16) and Prism frost fill (#f4f8fb). */
+.fl-auth.dark .f input:-webkit-autofill,
+.fl-auth.dark .f input:-webkit-autofill:hover,
+.fl-auth.dark .f input:-webkit-autofill:focus,
+.fl-auth.dark .f input:-webkit-autofill:active,
+.fl-auth.dark .f input:autofill {
+  -webkit-text-fill-color: #f1f5fb;
+  caret-color: #f1f5fb;
+  box-shadow: 0 0 0 1000px #080d16 inset;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  transition: background-color 9999s ease-out 0s;
+}
+.fl-auth.light .f input:-webkit-autofill,
+.fl-auth.light .f input:-webkit-autofill:hover,
+.fl-auth.light .f input:-webkit-autofill:focus,
+.fl-auth.light .f input:-webkit-autofill:active,
+.fl-auth.light .f input:autofill {
+  -webkit-text-fill-color: #0f1b2a;
+  caret-color: #0f1b2a;
+  box-shadow: 0 0 0 1000px #f4f8fb inset;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  transition: background-color 9999s ease-out 0s;
 }
 .fl-auth .eye {
   color: var(--dim);
@@ -507,6 +546,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .fl-auth .auth-tabs button:hover { color: var(--tx); }
+  .fl-auth .f:hover:not(:focus-within) { border-color: rgba(41, 169, 225, 0.45); }
   .fl-auth .pill:hover:not(:disabled) { background: linear-gradient(180deg, var(--auth-cta-hover) 0%, #075985 100%); }
   .fl-auth .theme:hover { background: var(--in); }
   .fl-auth .eye:hover { color: var(--tx); }

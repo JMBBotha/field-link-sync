@@ -26,4 +26,18 @@ describe("Sign-in restyle (19 Oct)", () => {
     expect(passwordStrength("Cool2026!")).toBe(3);
     expect(auth).not.toMatch(/disabled=\{[^}]*passwordStrength/);
   });
+  it("paints autofilled sign-in fields with the slate and frost well colours", () => {
+    const css = readFileSync("src/pages/auth.css", "utf8");
+    expect(css).toContain("color-scheme: dark");
+    expect(css).toContain("color-scheme: light");
+    expect(css).toContain(".fl-auth.dark .f input:-webkit-autofill");
+    expect(css).toContain(".fl-auth.light .f input:-webkit-autofill");
+    expect(css).toContain("-webkit-text-fill-color: #f1f5fb");
+    expect(css).toContain("-webkit-text-fill-color: #0f1b2a");
+    expect(css).toContain("box-shadow: 0 0 0 1000px #080d16 inset");
+    expect(css).toContain("box-shadow: 0 0 0 1000px #f4f8fb inset");
+    expect(css).toContain(".fl-auth .f:hover:not(:focus-within) { border-color: rgba(41, 169, 225, 0.45); }");
+    expect(css).toContain(".fl-auth .f input:focus-visible");
+    expect(css).not.toMatch(/autofill[\s\S]{0,400}(#fef|#fff7|#facc|#eab3|#f5c400|yellow)/i);
+  });
 });
