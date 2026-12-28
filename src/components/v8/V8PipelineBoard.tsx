@@ -7,6 +7,7 @@ import { PipelineBookings } from "@/components/bookings/Bookings";
 import { useRole } from "@/hooks/useRole";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { useFlipList } from "@/lib/motionFlip";
 import { isTestLead } from "@/lib/callSummary";
 import { laneOf, LANE_META, type LeadLane } from "@/lib/leadLane";
 import { useQuoteStaffActions } from "@/components/quoting/useQuoteStaffActions";
@@ -136,7 +137,7 @@ export default function V8PipelineBoard() {
     onDrop: (e: React.DragEvent) => { e.preventDefault(); drop(key); },
   });
   const card = (d: Deal<Q>, col?: V8Col) => (
-    <div key={d.quote.id} className={cn("v8-card", drag === d.quote.id && "is-lifted")} draggable
+    <div key={d.quote.id} data-flip-id={d.quote.id} className={cn("v8-card", drag === d.quote.id && "is-lifted")} draggable
       onDragStart={(e) => { e.dataTransfer.setData("text/plain", d.quote.id); setDrag(d.quote.id); }}
       onDragEnd={() => { setDrag(null); setOver(null); }}>
       {(notes.parked[d.quote.id] || (d.stage === "lost" && notes.lost[d.quote.id])) && (
@@ -175,6 +176,11 @@ export default function V8PipelineBoard() {
     </div>
   );
 
+  const flipKeys = [
+    ...leads.slice(0, 30).map((l) => `lead:${l.id}`),
+    ...V8_COLS.flatMap((c) => (c.key === "lead" ? [] : (cols[c.key] || []).map((d) => `${c.key}:${d.quote.id}`))),
+  ];
+  const boardFlipRef = useFlipList<HTMLDivElement>(flipKeys, !isLoading && !drag);
   if (isLoading) return <div className="p-6 text-sm text-muted-foreground">Loading pipeline…</div>;
   const total = (k: V8Col) => (cols[k] || []).reduce((s, d) => s + d.value, 0);
 
@@ -196,7 +202,7 @@ export default function V8PipelineBoard() {
           </select>
         )}
       </div>
-      <div className="v8-board flex gap-3 overflow-x-auto pb-24 lg:pb-4 snap-x">
+      <div ref={boardFlipRef} className="v8-board flex gap-3 overflow-x-auto pb-24 lg:pb-4 snap-x">
         {V8_COLS.map((c) => {
           const list = c.key === "lead" ? [] : cols[c.key] || [];
           const target = drag && over === c.key;
@@ -218,8 +224,10 @@ export default function V8PipelineBoard() {
                 {target && <div className="v8-ghost">{c.key === "accepted" ? "Marks accepted" : c.key === "booked" ? "Opens Book job" : c.key === "quote" ? "Opens Send" : "Not a drop step"}</div>}
                 {c.key === "lead"
                   ? leads.slice(0, 30).map((l) => (
-                    <LeadCardV2 key={l.id} density="compact" lead={l} onOpen={() => navigate(`/admin/dispatch?lead=${l.id}`)}
-                      action={<Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" onClick={() => navigate(`/admin/quote-builder?leadId=${l.id}`)}><FileText className="h-3.5 w-3.5" /> Quote</Button>} />))
+                    <div key={l.id} data-flip-id={`lead-${l.id}`}>
+                      <LeadCardV2 density="compact" lead={l} onOpen={() => navigate(`/admin/dispatch?lead=${l.id}`)}
+                        action={<Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" onClick={() => navigate(`/admin/quote-builder?leadId=${l.id}`)}><FileText className="h-3.5 w-3.5" /> Quote</Button>} />
+                    </div>))
                   : list.map((d) => card(d, c.key))}
                 {c.key !== "lead" && list.length === 0 && !target && <EmptyState compact testId={`v8-col-empty-${c.key}`} title="Nothing here" why={pipelineColEmpty(c.key)} />}
                 {c.key === "lead" && leads.length === 0 && !target && <EmptyState compact testId="v8-col-empty-lead" title="No open leads" why="New calls and web enquiries land here." />}

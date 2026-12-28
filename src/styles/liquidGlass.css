@@ -1,0 +1,429 @@
+/* ==========================================================================
+   Field Lynk Phase 1: Real Liquid-Glass Refraction, Tactile Active Nav Motion,
+   & Smooth Dashboard / Pipeline Morphing (Light + Dark / Gloaming + Prism).
+   - Progressive enhancement: Chromium uses SVG lens refraction inside
+     backdrop-filter; Safari/Firefox/iOS stay on frosted blur + crisp bevel.
+   - Respects prefers-reduced-motion and prefers-reduced-transparency everywhere.
+   - Keeps grey "Powered by SAMSUNG" footer and single-drop active accent intact.
+   ========================================================================== */
+
+:root {
+  --fl-glass-bevel-light:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 1px 0 0 rgba(255, 255, 255, 0.68),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.08),
+    inset -1px 0 0 rgba(15, 23, 42, 0.05);
+  --fl-glass-bevel-dark:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 1px 0 0 rgba(205, 225, 255, 0.13),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.44),
+    inset -1px 0 0 rgba(0, 0, 0, 0.26);
+  --fl-glass-surface-light: rgba(255, 255, 255, 0.88);
+  --fl-glass-surface-dark: rgba(13, 21, 35, 0.84);
+  --fl-glass-pill-light: rgba(255, 255, 255, 0.84);
+  --fl-glass-pill-dark: rgba(15, 24, 40, 0.82);
+  --fl-glass-border-light: rgba(15, 23, 42, 0.11);
+  --fl-glass-border-dark: rgba(180, 212, 255, 0.18);
+  --fl-glass-blur: blur(18px) saturate(145%);
+  --fl-glass-refract: url(#fl-liquid-glass) blur(14px) saturate(150%);
+  --fl-glass-refract-pill: url(#fl-liquid-glass-pill) blur(12px) saturate(145%);
+  --fl-spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fl-prism-glow-light: 0 0 12px rgba(41, 169, 225, 0.32), 0 0 4px rgba(16, 185, 129, 0.26);
+  --fl-prism-glow-dark: 0 0 16px rgba(41, 169, 225, 0.46), 0 0 6px rgba(52, 211, 153, 0.34);
+}
+
+/* --------------------------------------------------------------------------
+   1. Real Liquid-Glass Surfaces (Modals, Drawers, Sheets, Popovers, Pills, Dock)
+   -------------------------------------------------------------------------- */
+
+.fl-liquid-glass,
+.fl-modal,
+.fl-sheet-bottom,
+.fl-sheet-flush {
+  background-color: var(--fl-glass-surface-light);
+  border-color: var(--fl-glass-border-light);
+  box-shadow: var(--fl-glass-bevel-light), var(--shadow-modal);
+  -webkit-backdrop-filter: var(--fl-glass-blur);
+  backdrop-filter: var(--fl-glass-blur);
+}
+
+.dark .fl-liquid-glass,
+.dark .fl-modal,
+.dark .fl-sheet-bottom,
+.dark .fl-sheet-flush {
+  background-color: var(--fl-glass-surface-dark);
+  border-color: var(--fl-glass-border-dark);
+  box-shadow: var(--fl-glass-bevel-dark), var(--shadow-modal);
+}
+
+.fl-liquid-glass-pill,
+.fl-dropdown,
+.v8-flyout {
+  background-color: var(--fl-glass-pill-light);
+  border-color: var(--fl-glass-border-light);
+  box-shadow: var(--fl-glass-bevel-light), var(--shadow-dropdown);
+  -webkit-backdrop-filter: var(--fl-glass-blur);
+  backdrop-filter: var(--fl-glass-blur);
+}
+
+.dark .fl-liquid-glass-pill,
+.dark .fl-dropdown,
+.dark .v8-flyout {
+  background-color: var(--fl-glass-pill-dark);
+  border-color: var(--fl-glass-border-dark);
+  box-shadow: var(--fl-glass-bevel-dark), var(--shadow-dropdown);
+}
+
+/* Floating filter pills & segmented bars get subtle top-left bevel sheen */
+.v8-chip,
+.v8-seg {
+  box-shadow: var(--fl-glass-bevel-light);
+}
+.dark .v8-chip,
+.dark .v8-seg {
+  box-shadow: var(--fl-glass-bevel-dark);
+}
+
+/* Subtle top-left inner bevel on Gloaming + Prism dark cards & home cards */
+.dark .fd-card,
+.dark .cf-card,
+.dark .fl-data-card {
+  box-shadow: var(--fl-glass-bevel-dark), var(--shadow-card);
+}
+.fd-card,
+.cf-card {
+  box-shadow: var(--fl-glass-bevel-light), var(--shadow-card);
+}
+
+/* Mobile floating bottom tab bar: crisp liquid-glass bevel rim + Chromium refraction */
+@media (max-width: 1023px) {
+  .v8-tabs {
+    box-shadow:
+      var(--fl-glass-bevel-light),
+      0 10px 28px -12px rgba(15, 23, 42, 0.28) !important;
+  }
+
+  .dark .v8-tabs {
+    box-shadow:
+      var(--fl-glass-bevel-dark),
+      0 12px 30px -10px rgba(0, 0, 0, 0.72) !important;
+  }
+}
+
+/* Chromium progressive enhancement: real SVG lens displacement refraction */
+@supports (backdrop-filter: url(#fl-liquid-glass)) {
+  @media (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference) {
+    .fl-liquid-glass,
+    .fl-modal,
+    .fl-sheet-bottom,
+    .fl-sheet-flush {
+      backdrop-filter: var(--fl-glass-refract);
+    }
+
+    .fl-liquid-glass-pill,
+    .fl-dropdown,
+    .v8-flyout {
+      backdrop-filter: var(--fl-glass-refract-pill);
+    }
+
+    @media (max-width: 1023px) {
+      .v8-tabs {
+        backdrop-filter: var(--fl-glass-refract);
+      }
+    }
+  }
+}
+
+/* High-opacity fallback when user prefers reduced transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .fl-liquid-glass,
+  .fl-modal,
+  .fl-sheet-bottom,
+  .fl-sheet-flush,
+  .fl-liquid-glass-pill,
+  .fl-dropdown,
+  .v8-flyout {
+    background-color: hsl(var(--background));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @media (max-width: 1023px) {
+    .v8-tabs {
+      background: #FFFFFF !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    .dark .v8-tabs {
+      background: #0E1624 !important;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Tactile Active Nav Motion: Mobile Spring Indicator + Desktop Spotlight
+   -------------------------------------------------------------------------- */
+
+.fl-dock-tabs {
+  position: relative;
+}
+
+.fl-dock-indicator {
+  pointer-events: none;
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  z-index: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 0 2px;
+  will-change: left, width;
+}
+
+.fl-dock-indicator-well {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  padding-bottom: 4px;
+  background: rgba(15, 35, 66, 0.085);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 1px 3px rgba(15, 35, 66, 0.10);
+  transform-origin: center 65%;
+  will-change: transform;
+}
+
+.fl-dock-indicator-drop {
+  width: 18px;
+  height: 3px;
+  border-radius: 99px;
+  background: #157098;
+  box-shadow: 0 0 8px rgba(21, 112, 152, 0.35);
+}
+
+.dark .fl-dock-indicator-well {
+  background: rgba(8, 13, 22, 0.86);
+  border: 1px solid rgba(148, 184, 235, 0.20);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+.dark .fl-dock-indicator-drop {
+  background: #29A9E1;
+  box-shadow: 0 0 10px rgba(41, 169, 225, 0.55);
+}
+
+/* When the sliding spring indicator is mounted inside .fl-dock-tabs, keep tabs
+   above it and let the sliding well own the active fill & underline drop. */
+@media (max-width: 1023px) {
+  .v8-tabs .fl-dock-tabs > .v8-tab,
+  .v8-tabs .fl-dock-tabs > a,
+  .v8-tabs .fl-dock-tabs > button {
+    z-index: 1;
+  }
+
+  .v8-tabs .fl-dock-tabs:has(.fl-dock-indicator) > .v8-tab.is-active,
+  .v8-tabs .fl-dock-tabs:has(.fl-dock-indicator) > a.is-active,
+  .v8-tabs .fl-dock-tabs:has(.fl-dock-indicator) > a[aria-current="page"] {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .v8-tabs .fl-dock-tabs:has(.fl-dock-indicator) > .v8-tab.is-active::after,
+  .v8-tabs .fl-dock-tabs:has(.fl-dock-indicator) > a.is-active::after,
+  .v8-tabs .fl-dock-tabs:has(.fl-dock-indicator) > a[aria-current="page"]::after {
+    opacity: 0;
+  }
+}
+
+/* Desktop sidebar overhead stage spotlight */
+.v8-navlist,
+.v8-railnav {
+  position: relative;
+}
+
+.fl-nav-spotlight {
+  pointer-events: none;
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 0;
+  z-index: 0;
+  border-radius: 12px;
+  background:
+    radial-gradient(
+      90% 130% at 50% -15%,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(41, 169, 225, 0.18) 45%,
+      rgba(41, 169, 225, 0) 85%
+    );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  transition:
+    transform 320ms var(--fl-spring-ease),
+    height 260ms var(--fl-spring-ease),
+    opacity 180ms ease-out;
+  will-change: transform, height;
+}
+
+.fl-nav-spotlight::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.82), transparent);
+}
+
+.dark .fl-nav-spotlight,
+:root.v7-shell.dark .fl-nav-spotlight {
+  background:
+    radial-gradient(
+      95% 145% at 50% -18%,
+      rgba(41, 169, 225, 0.34) 0%,
+      rgba(79, 161, 244, 0.14) 50%,
+      rgba(41, 169, 225, 0) 88%
+    );
+  box-shadow: inset 0 1px 0 rgba(143, 203, 251, 0.38);
+}
+
+.dark .fl-nav-spotlight::before,
+:root.v7-shell.dark .fl-nav-spotlight::before {
+  background: linear-gradient(90deg, transparent, #29A9E1, transparent);
+  box-shadow: 0 0 12px rgba(41, 169, 225, 0.65);
+}
+
+.v8-navlist > :not(.fl-nav-spotlight),
+.v8-railnav > :not(.fl-nav-spotlight) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Subtle hover sheen on desktop pointer devices only */
+@media (hover: hover) and (pointer: fine) {
+  .v8-richer-halo .v8-nav,
+  .v8-richer-halo .v8-sub,
+  .v8-richer-halo .v8-rail-item {
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, transform 140ms ease-out;
+  }
+
+  .v8-richer-halo .v8-nav:hover:not(.is-active),
+  .v8-richer-halo .v8-sub:hover:not(.is-active),
+  .v8-richer-halo .v8-rail-item:hover:not(.is-active) {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Smooth Dashboard & Pipeline Morphing + Prism Target-Hit Glow
+   -------------------------------------------------------------------------- */
+
+/* Upgrade proportional bars & cashflow bars to smooth spring-out interpolation */
+.fl-bar-fill {
+  transition: width 420ms var(--fl-spring-ease), background-color 220ms ease-out;
+}
+
+.cf-seg {
+  transition: width 420ms var(--fl-spring-ease);
+}
+
+.v8-fill > i {
+  transition: width 420ms var(--fl-spring-ease);
+}
+
+/* Smooth SVG donut / ring stroke morphing on date-range or filter changes */
+.fl-donut-arc {
+  transition:
+    stroke-dasharray 460ms var(--fl-spring-ease),
+    stroke-dashoffset 460ms var(--fl-spring-ease),
+    opacity 200ms ease-out;
+}
+
+/* Refined Prism Target-Hit Glow when a KPI / bar / progress reaches >= 100% */
+.fl-bar[data-target-hit="true"] .fl-bar-fill,
+.fl-progress-root[data-target-hit="true"] .fl-progress-fill {
+  background: linear-gradient(90deg, #157098 0%, #29A9E1 52%, #10B981 86%, #EAB308 100%);
+  box-shadow: var(--fl-prism-glow-light);
+}
+
+.dark .fl-bar[data-target-hit="true"] .fl-bar-fill,
+:root.v7-shell.dark .fl-bar[data-target-hit="true"] .fl-bar-fill,
+.dark .fl-progress-root[data-target-hit="true"] .fl-progress-fill {
+  background: linear-gradient(90deg, #29A9E1 0%, #38BDF8 48%, #34D399 84%, #FDE047 100%);
+  box-shadow: var(--fl-prism-glow-dark);
+}
+
+.fl-bar[data-target-hit="true"] .fl-bar-track {
+  box-shadow:
+    inset 0 1px 1px rgba(15, 25, 40, 0.08),
+    0 0 0 1px rgba(41, 169, 225, 0.22);
+}
+
+.dark .fl-bar[data-target-hit="true"] .fl-bar-track,
+:root.v7-shell.dark .fl-bar[data-target-hit="true"] .fl-bar-track {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 0 10px rgba(41, 169, 225, 0.24);
+}
+
+.fl-bar[data-target-hit="true"] .fl-bar-readout {
+  color: #0F5E46;
+}
+.dark .fl-bar[data-target-hit="true"] .fl-bar-readout,
+:root.v7-shell.dark .fl-bar[data-target-hit="true"] .fl-bar-readout {
+  color: #6EE7B7;
+}
+
+/* Subtle staggered entrance for dashboard KPIs & chart legends */
+@keyframes fl-stagger-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.fl-stagger-item {
+  animation: fl-stagger-in 280ms var(--fl-spring-ease) both;
+  animation-delay: var(--fl-stagger-delay, 0ms);
+}
+
+/* Reduced motion: disable movement, squash, spotlight glide, stagger & glow animations */
+@media (prefers-reduced-motion: reduce) {
+  .fl-nav-spotlight {
+    transition: none;
+  }
+
+  .fl-bar-fill,
+  .cf-seg,
+  .v8-fill > i,
+  .fl-donut-arc,
+  .fl-progress-fill {
+    transition: none !important;
+  }
+
+  .fl-stagger-item {
+    animation: none !important;
+  }
+
+  .fl-bar[data-target-hit="true"] .fl-bar-fill,
+  .fl-progress-root[data-target-hit="true"] .fl-progress-fill {
+    box-shadow: none;
+  }
+
+  .fl-bar[data-target-hit="true"] .fl-bar-track {
+    box-shadow: none;
+  }
+}

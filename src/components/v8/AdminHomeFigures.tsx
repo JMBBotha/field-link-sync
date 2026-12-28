@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { refreshOnVisit } from "@/lib/queryDefaults";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { getStaggerDelayMs } from "@/lib/motionFlip";
 import { fetchCreditNotes } from "@/lib/creditNotes";
 import { currentJhbMonth, fmtHomeRand, sortCountLines, type AdminHomeCounts, type CountFigure, type HomeCredit, type HomeInvoice, type HomeJob, type HomePayment, type WorkKind } from "@/lib/adminHomeCount";
 import { fmtRandShort } from "@/lib/quotePipeline";
@@ -147,7 +148,7 @@ function Donut({ parts, center, sub, onSlice }: { parts: { key: string; value: n
             strokeWidth="7"
             strokeDasharray={`${dash} ${gap}`}
             strokeDashoffset={offset}
-            className="cursor-pointer"
+            className="fl-donut-arc cursor-pointer"
             onClick={() => onSlice(p.key)}
           >
             <title>{p.key}</title>
@@ -163,8 +164,8 @@ function Donut({ parts, center, sub, onSlice }: { parts: { key: string; value: n
 function Legend({ rows, onOpen }: { rows: { key: string; label: string; value: string; colour: string }[]; onOpen: (key: string) => void }) {
   return (
     <div className="min-w-0 flex-1">
-      {rows.map((row) => (
-        <button key={row.key} type="button" onClick={() => onOpen(row.key)} className="flex w-full items-center gap-2 border-b border-[#F0F3F7] py-1.5 text-left text-[12.5px] last:border-b-0">
+      {rows.map((row, idx) => (
+        <button key={row.key} type="button" onClick={() => onOpen(row.key)} style={{ "--fl-stagger-delay": `${getStaggerDelayMs(idx)}ms` } as React.CSSProperties} className="fl-stagger-item flex w-full items-center gap-2 border-b border-[#F0F3F7] py-1.5 text-left text-[12.5px] last:border-b-0">
           <i className="h-[11px] w-[11px] shrink-0 rounded-[3px]" style={{ background: row.colour }} />
           <span className="min-w-0 flex-1 truncate">{row.label}</span>
           <b className="shrink-0 tabular-nums">{row.value}</b>
@@ -195,7 +196,7 @@ export function AdminHomePies({ counts, onOpen }: { counts: AdminHomeCounts; onO
   const goMoney = (key: string) => navigate(moneyOrder.find((m) => m.key === key)?.figure.actionHref || counts.money.actionHref);
   return (
     <div data-testid="admin-home-pies" className="grid grid-cols-1 gap-3 md:grid-cols-2">
-      <section className="rounded-2xl border bg-card p-3.5 shadow-sm">
+      <section className="fl-stagger-item rounded-2xl border bg-card p-3.5 shadow-sm" style={{ "--fl-stagger-delay": "0ms" } as React.CSSProperties}>
         <div className="mb-2 flex items-center justify-between gap-2">
           <b className="text-sm">This month&apos;s work</b>
           <button type="button" className="text-xs font-semibold text-[#157098]" onClick={() => onOpen(counts.work)}>How this was counted</button>
@@ -205,7 +206,7 @@ export function AdminHomePies({ counts, onOpen }: { counts: AdminHomeCounts; onO
           <Legend rows={workRows} onOpen={goWork} />
         </div>
       </section>
-      <section className="rounded-2xl border bg-card p-3.5 shadow-sm">
+      <section className="fl-stagger-item rounded-2xl border bg-card p-3.5 shadow-sm" style={{ "--fl-stagger-delay": "60ms" } as React.CSSProperties}>
         <div className="mb-2 flex items-center justify-between gap-2">
           <b className="text-sm">Where the money sits</b>
           <span className="inline-flex items-center text-xs font-semibold text-[#157098]">
