@@ -31,8 +31,8 @@ export default function V8FieldShell({ children }: { children: React.ReactNode }
         <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
       <header data-testid="v8-field-top-bar" className="v8-bar-over-halo v8-bar-hdr shrink-0 border-b z-20 bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
         <div className={V8_HEADER_ROW_CLASS}>
-          <HomeLogoLink data-testid="header-logo" className={cn(!navCollapsed && "lg:hidden")} onNavigate={() => setOpen(false)}>
-            <CompanyLogo className={V8_HEADER_LOGO_CLASS} />
+          <HomeLogoLink data-testid="header-logo" className={cn("min-w-0 max-lg:shrink", !navCollapsed && "lg:hidden")} onNavigate={() => setOpen(false)}>
+            <CompanyLogo className={cn(V8_HEADER_LOGO_CLASS, "max-w-full")} />
           </HomeLogoLink>
           {!isRootPath(pathname) && <BackButton />}
         </div>

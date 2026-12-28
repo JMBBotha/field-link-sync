@@ -10,6 +10,7 @@ export function isRootPath(pathname: string): boolean {
   if (ROOTS.has(p)) return true;
   if (/^\/client\/[^/]+(\/dashboard)?$/.test(p)) return true; // client workspace home
   if (/^\/customer\/[^/]+$/.test(p)) return true; // customer portal home
+  if (import.meta.env.DEV && p === "/dev/mobile-header") return true; // phone header fixture Home
   return false;
 }
 

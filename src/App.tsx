@@ -29,6 +29,7 @@ import RoleHomeHarness from "./pages/RoleHomeHarness";
 import SidebarFitHarness from "./pages/SidebarFitHarness";
 import ClientDetailsHarness from "./pages/ClientDetailsHarness";
 import AdminHomePreviewFixture from "./pages/AdminHomePreviewFixture";
+import MobileHeaderFixture from "./pages/MobileHeaderFixture";
 import CashHealthPreviewFixture from "./pages/CashHealthPreviewFixture";
 import BookJobHarness from "./pages/BookJobHarness";
 import BookingDetailHarness from "./pages/BookingDetailHarness";
@@ -215,6 +216,12 @@ const App = () => (
                 )}
                 {import.meta.env.DEV && (
                   <Route path="/dev/admin-home" element={<AdminHomePreviewFixture />} />
+                )}
+                {import.meta.env.DEV && (
+                  <Route path="/dev/mobile-header" element={<MobileHeaderFixture />} />
+                )}
+                {import.meta.env.DEV && (
+                  <Route path="/dev/mobile-header/invoices" element={<MobileHeaderFixture />} />
                 )}
                 {import.meta.env.DEV && (
                   <Route path="/dev/cash-health" element={<CashHealthPreviewFixture />} />
