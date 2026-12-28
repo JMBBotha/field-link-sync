@@ -22,6 +22,7 @@ const JOB = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const OTHER_JOB = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 
 const db = new PGlite();
+const TODAY = `(now() AT TIME ZONE 'Africa/Johannesburg')::date`;
 let fail = 0;
 const ok = (c, m) => { console.log((c ? "ok  " : "FAIL") + " " + m); if (!c) fail++; };
 const q = async (sql, params) => (await db.query(sql, params)).rows;
@@ -77,12 +78,12 @@ ok((await names(ALMARI)).join(",") === "", "dispatchable_technicians is empty fo
 
 await as(JOHAN);
 const ranked = await q(
-  `SELECT full_name FROM _rank_core('service', CURRENT_DATE, '09:00'::time, 60, NULL, NULL, NULL, NULL) ORDER BY full_name`,
+  `SELECT full_name FROM _rank_core('service', ${TODAY}, '09:00'::time, 60, NULL, NULL, NULL, NULL) ORDER BY full_name`,
 );
 ok(ranked.map((r) => r.full_name).join(",") === "Innocent,No Login Tech", "_rank_core returns only assigned technicians for sales");
 await as(ADMIN);
 const officeRank = await q(
-  `SELECT full_name FROM _rank_core('service', CURRENT_DATE, '09:00'::time, 60, NULL, NULL, NULL, NULL) ORDER BY full_name`,
+  `SELECT full_name FROM _rank_core('service', ${TODAY}, '09:00'::time, 60, NULL, NULL, NULL, NULL) ORDER BY full_name`,
 );
 ok(officeRank.map((r) => r.full_name).join(",") === "Innocent,No Login Tech,Other Tech", "_rank_core still returns every technician for office");
 
@@ -93,12 +94,12 @@ await q(
 );
 await as(JOHAN);
 const denied = await q(
-  `SELECT assign_lead_to_tech($1,$2,CURRENT_DATE,'09:00'::time,'11:00'::time,NULL,NULL) r`,
+  `SELECT assign_lead_to_tech($1,$2,${TODAY},'09:00'::time,'11:00'::time,NULL,NULL) r`,
   [LEAD, OTHER],
 );
 ok(denied[0].r.ok === false && denied[0].r.code === 403 && /not assigned to you/.test(denied[0].r.message), "assign_lead_to_tech rejects an unassigned tech");
 const accepted = await q(
-  `SELECT assign_lead_to_tech($1,$2,CURRENT_DATE,'09:00'::time,'11:00'::time,NULL,NULL) r`,
+  `SELECT assign_lead_to_tech($1,$2,${TODAY},'09:00'::time,'11:00'::time,NULL,NULL) r`,
   [LEAD, INNOCENT],
 );
 ok(accepted[0].r.ok === true, "assign_lead_to_tech allows an assigned tech");
@@ -115,7 +116,7 @@ const goodPref = await q(
 ok(goodPref[0].r.ok === true, "request_lead_reassignment allows an assigned preferred tech");
 
 await as(JOHAN);
-const options = await q(`SELECT lead_assign_options($1, CURRENT_DATE) r`, [LEAD]);
+const options = await q(`SELECT lead_assign_options($1, ${TODAY}) r`, [LEAD]);
 const techNames = (options[0].r.techs || []).map((t) => t.full_name).sort();
 ok(techNames.join(",") === "Innocent,No Login Tech", "lead_assign_options lists only assigned technicians: " + techNames.join(","));
 
@@ -130,9 +131,9 @@ await q(
 );
 await q(
   `INSERT INTO job_schedules (job_id, agent_id, scheduled_date, start_time, end_time, notes)
-   VALUES ($1,$2,CURRENT_DATE,'08:00','09:00','Own job'),
-          ($3,$4,CURRENT_DATE,'10:00','11:00','Busy only'),
-          ($5,$6,CURRENT_DATE,'12:00','13:00','Hidden client')`,
+   VALUES ($1,$2,${TODAY},'08:00','09:00','Own job'),
+          ($3,$4,${TODAY},'10:00','11:00','Busy only'),
+          ($5,$6,${TODAY},'12:00','13:00','Hidden client')`,
   [JOB, INNOCENT, OTHER_JOB, NOLOGIN, OTHER_JOB, OTHER],
 );
 

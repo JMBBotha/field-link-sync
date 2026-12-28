@@ -22,7 +22,7 @@
           var root = document.documentElement;
           if (auth) root.classList.add("fl-auth-page");
           else if (app) root.classList.add("fl-app-chrome");
-          var color = auth ? (dark ? "#05080C" : "#EEF3F8") : (dark ? "#2B3138" : "#136386");
+          var color = auth ? (dark ? "#293A50" : "#EEF3F8") : (dark ? "#2B3138" : "#136386");
           root.style.setProperty("--fl-status-bar", color);
           document.querySelector('meta[name="theme-color"]').setAttribute("content", color);
         } catch (e) {}

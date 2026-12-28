@@ -74,6 +74,8 @@ import { useNavigate } from "react-router-dom";
 import StatusPill from "@/components/shared/StatusPill";
 import ListCard from "@/components/cards/ListCard";
 import ClientRevisionActions from "@/components/quoting/ClientRevisionActions";
+import ProportionalDataBar from "@/components/shared/ProportionalDataBar";
+import { cardAccent, quoteStageProgress } from "@/lib/proportionalData";
 
 import { useToast } from "@/hooks/use-toast";
 import WhatsAppShareButton from "@/components/WhatsAppShareButton";
@@ -89,6 +91,25 @@ interface QuotesListProps {
   onCreateNew: () => void;
   onEditQuote: (id: string) => void;
 }
+
+/** Customer columns the Quotes list search, names and phones actually read. */
+export const QUOTES_LIST_CUSTOMER_SELECT =
+  "name, phone, email, company_name, first_name, last_name, address, primary_address_line1, city, search_aliases";
+
+/**
+ * Quotes list columns only. Heavy blobs (terms_text, accepted_signature, visual_sections)
+ * stay off this query — the list never displays or searches them.
+ */
+export const QUOTES_LIST_SELECT =
+  `id, company_id, customer_id, customer_name, quote_number, status, total, created_at, updated_at, archived_at, public_token, notes, reference_text, client_summary, valid_until, sent_at, viewed_at, accepted_at, accepted_by, declined_at, sales_engineer_id, created_by, owner_id, option_group_id, sent_method, sent_channel, variation_job_id, customers(${QUOTES_LIST_CUSTOMER_SELECT})`;
+
+/** Proposal customer columns the list search, names and phones actually read. */
+export const VISUAL_PROPOSALS_LIST_CUSTOMER_SELECT =
+  "name, phone, email, company_name, address, primary_address_line1, city";
+
+/** visual_proposals columns the list opens, searches, filters and renders. sections/style stay off. */
+export const VISUAL_PROPOSALS_LIST_SELECT =
+  `id, client_id, title, status, total, created_at, updated_at, created_by, public_token, proposal_number, reference, sent_at, viewed_at, accepted_at, customers:client_id(${VISUAL_PROPOSALS_LIST_CUSTOMER_SELECT})`;
 
 /** Fields the Quotes list search looks at (Johan 15 Dec 2026: company name too, plus fuzzy). */
 export function quoteDocSearchFields(doc: any): (string | null | undefined)[] {
@@ -196,7 +217,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
       const { data, error } = await fetchAllPages<any>((from, to) => {
         let query = supabase
           .from("quotes")
-          .select("*, customers(name, phone, email, company_name, first_name, last_name, address, primary_address_line1, city, search_aliases)")
+          .select(QUOTES_LIST_SELECT)
           .neq("status", "superseded")
           .order("created_at", { ascending: false })
           .order("id", { ascending: true })
@@ -238,7 +259,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
     queryFn: async () => {
       let query = (supabase as any)
         .from("visual_proposals")
-        .select("*, customers:client_id(name, phone, email, company_name, address, primary_address_line1, city)")
+        .select(VISUAL_PROPOSALS_LIST_SELECT)
         .order("created_at", { ascending: false });
       const { data, error } = await query;
       if (error) throw error;
@@ -648,9 +669,21 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
         ) : (
           <>
           <div className="space-y-2 lg:hidden" data-testid="quotes-list-cards">
-            {docs.map((doc) => (
+            {docs.map((doc) => {
+              const stage = quoteStageProgress({
+                status: doc.status,
+                sent_at: doc.raw?.sent_at,
+                viewed_at: doc.raw?.viewed_at,
+                accepted_at: doc.raw?.accepted_at,
+                variation_job_id: doc.raw?.variation_job_id,
+              });
+              const next = quoteNextStep(doc);
+              const accent = cardAccent({ selected: selected.includes(doc.id), urgent: next.overdue });
+              return (
               <div key={`${doc.kind}-${doc.id}`}>
               <ListCard onOpen={() => openDoc(doc)}
+                accent={accent}
+                bar={<ProportionalDataBar percent={stage.percent} label={stage.label} ariaLabel={stage.ariaLabel} accent={accent} />}
                 leading={<span className="flex h-11 w-11 items-center justify-center"><Checkbox data-no-min checked={selected.includes(doc.id)} onCheckedChange={() => toggleOne(doc.id)} aria-label={`Select ${doc.ref || ""}`} /></span>}
                 title={doc.clientName || "No customer"}
                 chip={<span className="inline-flex flex-wrap items-center gap-1"><StatusPill status={doc.status} /><DraftNeedsChip needs={draftNeeds[doc.id]} /></span>}
@@ -660,11 +693,11 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                   {doc.kind === "estimate" && <RowMenu items={[...menuFor(doc), { label: "Delete draft", hidden: !canDeleteDocs || doc.status !== "draft" || !!(doc as any).archived, destructive: true, separatorBefore: true, onSelect: () => setPendingDelete([doc]) }]} />}
                   {canDeleteDocs && doc.kind !== "estimate" && doc.status === "draft" && <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setPendingDelete([doc])} title="Delete draft"><Trash2 className="h-4 w-4" /></Button>}
                 </div>} />
-              {(() => { const n = quoteNextStep(doc); return <p className={cn("px-3 pt-1 text-[13px]", n.overdue ? "font-semibold text-[#C2410C]" : "text-muted-foreground")} data-testid="quote-card-next-step">Next step: {n.text}</p>; })()}
+              <p className={cn("px-3 pt-1 text-[13px]", next.overdue ? "font-semibold text-[#C2410C]" : "text-muted-foreground")} data-testid="quote-card-next-step">Next step: {next.text}</p>
               {(changeMsgs as Record<string, string>)[doc.id] && <span title={(changeMsgs as Record<string, string>)[doc.id]} className="ml-3 mt-1 inline-block rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">Changes requested</span>}
               {(pendingRevs as Record<string, any>)[doc.id] && <div className="px-3"><ClientRevisionActions revision={(pendingRevs as Record<string, any>)[doc.id]} /></div>}
               </div>
-            ))}
+            ); })}
           </div>
           <Card className="hidden overflow-hidden shadow-sm lg:block">
             {/* Compact at >=1024px (Johan 27 Oct): tighter padding so every column fits without sideways scroll. */}
@@ -697,8 +730,17 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                 <TableBody>
                   {docs.map((doc) => {
                     const quote = doc.raw;
+                    const stage = quoteStageProgress({
+                      status: doc.status,
+                      sent_at: doc.raw?.sent_at,
+                      viewed_at: doc.raw?.viewed_at,
+                      accepted_at: doc.raw?.accepted_at,
+                      variation_job_id: doc.raw?.variation_job_id,
+                    });
+                    const next = quoteNextStep(doc);
+                    const accent = cardAccent({ selected: selected.includes(doc.id), urgent: next.overdue });
                     return (
-                      <TableRow key={`${doc.kind}-${doc.id}`} className="cursor-pointer" onClick={() => openDoc(doc)}>
+                      <TableRow key={`${doc.kind}-${doc.id}`} className="cursor-pointer" data-accent={accent || undefined} onClick={() => openDoc(doc)}>
                         <TableCell onClick={(e) => e.stopPropagation()}>
                           <label className="flex h-11 w-11 items-center justify-center" onClick={(e) => e.stopPropagation()}>
                             <Checkbox
@@ -744,6 +786,9 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                         </TableCell>
                         <TableCell>
                           <StatusPill status={doc.status} />
+                          <div className="mt-1.5 max-w-[160px]">
+                            <ProportionalDataBar percent={stage.percent} label={stage.label} ariaLabel={stage.ariaLabel} accent={accent} ticks={false} />
+                          </div>
                           <span className="ml-1 align-middle"><DraftNeedsChip needs={draftNeeds[doc.id]} /></span>
                           {doc.kind === "estimate" && <SentManuallyBadge doc={doc.raw as any} className="ml-1 align-middle" />}
                           {(changeMsgs as Record<string, string>)[doc.id] && (

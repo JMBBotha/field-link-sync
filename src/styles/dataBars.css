@@ -1,0 +1,130 @@
+/* Data-driven proportional bars + single-drop active accent.
+   Resting cards stay two-tone. Cyan #29A9E1 marks selected / active / in-progress.
+   Yellow #F5C400 marks overdue / needs-attention only. */
+
+.fl-data-card {
+  position: relative;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  background: #fff;
+  border: 1px solid #E6EDF8;
+  color: #0F1B2A;
+}
+.dark .fl-data-card,
+:root.v7-shell.dark .fl-data-card {
+  border: 1px solid transparent;
+  background: var(--gp-card-fill, linear-gradient(180deg, #121A2A 0%, #0B111C 100%)) padding-box,
+    var(--gp-card-edge, linear-gradient(180deg, rgba(205,222,255,.20) 0%, rgba(110,160,235,.12) 100%)) border-box;
+  box-shadow: var(--gp-top-sheen, inset 0 1px 0 rgba(255,255,255,.08)), var(--shadow-card);
+  color: #EAF2FA;
+}
+
+.fl-data-card[data-accent="active"] {
+  box-shadow: var(--shadow-card), inset 3px 0 0 #29A9E1;
+}
+.fl-data-card[data-accent="urgent"] {
+  box-shadow: var(--shadow-card), inset 3px 0 0 #F5C400;
+}
+.dark .fl-data-card[data-accent="active"],
+:root.v7-shell.dark .fl-data-card[data-accent="active"] {
+  box-shadow: var(--gp-top-sheen, inset 0 1px 0 rgba(255,255,255,.08)), var(--shadow-card), inset 3px 0 0 #29A9E1;
+}
+.dark .fl-data-card[data-accent="urgent"],
+:root.v7-shell.dark .fl-data-card[data-accent="urgent"] {
+  box-shadow: var(--gp-top-sheen, inset 0 1px 0 rgba(255,255,255,.08)), var(--shadow-card), inset 3px 0 0 #F5C400;
+}
+
+.fl-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.fl-bar-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-inner, 8px);
+  background: #E8EEF5;
+  box-shadow: inset 0 1px 1px rgba(15, 25, 40, 0.08);
+}
+.dark .fl-bar-track,
+:root.v7-shell.dark .fl-bar-track {
+  background: #080D16;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.fl-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #8AA0B8;
+  transition: width 180ms ease;
+}
+.fl-bar[data-accent="active"] .fl-bar-fill { background: #29A9E1; }
+.fl-bar[data-accent="urgent"] .fl-bar-fill { background: #C9A000; }
+.dark .fl-bar-fill,
+:root.v7-shell.dark .fl-bar-fill { background: #7F93AB; }
+.dark .fl-bar[data-accent="active"] .fl-bar-fill,
+:root.v7-shell.dark .fl-bar[data-accent="active"] .fl-bar-fill { background: #29A9E1; }
+.dark .fl-bar[data-accent="urgent"] .fl-bar-fill,
+:root.v7-shell.dark .fl-bar[data-accent="urgent"] .fl-bar-fill { background: #F5C400; }
+
+.fl-bar-readout {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.2;
+  color: #1E293B;
+}
+.dark .fl-bar-readout,
+:root.v7-shell.dark .fl-bar-readout { color: #EAF2FA; }
+
+.fl-bar-ticks {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(25% - 1px),
+    rgba(15, 25, 40, 0.12) calc(25% - 1px),
+    rgba(15, 25, 40, 0.12) 25%
+  );
+}
+.dark .fl-bar-ticks,
+:root.v7-shell.dark .fl-bar-ticks {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(25% - 1px),
+    rgba(255, 255, 255, 0.10) calc(25% - 1px),
+    rgba(255, 255, 255, 0.10) 25%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-bar-fill { transition: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fl-data-card:hover {
+    border-color: #C9D7EA;
+  }
+  .dark .fl-data-card:hover,
+  :root.v7-shell.dark .fl-data-card:hover {
+    border-color: transparent;
+  }
+}
+
+tr[data-accent="active"] { box-shadow: inset 3px 0 0 #29A9E1; }
+tr[data-accent="urgent"] { box-shadow: inset 3px 0 0 #F5C400; }
+
+.frs-ev .fl-bar { margin-top: 4px; }
+.frs-ev .fl-bar-readout { font-size: 10px; color: inherit; }
+.frs-ev.compact .fl-bar-readout { display: none; }
+.frs-ev.sel .fl-bar-track { background: rgba(255,255,255,.22); }
+.frs-ev.sel .fl-bar-fill { background: #fff; }
+.frs-ev.sel .fl-bar-readout { color: #fff; }

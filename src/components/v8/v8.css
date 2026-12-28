@@ -144,7 +144,7 @@
 .dark{--fl-status-bar:#2B3138}
 :root.v7-shell.dark{--fl-status-bar:#2A3B52}
 html.fl-auth-page{--fl-status-bar:#EEF3F8}
-html.fl-auth-page.dark{--fl-status-bar:#05080C}
+html.fl-auth-page.dark{--fl-status-bar:#293A50}
 html{background-color:var(--fl-status-bar,var(--brand-bar))}
 /* Safari 26/27 ignore theme-color and sample body. Staff chrome matches the header; login matches its canvas. */
 html.fl-app-chrome,html.fl-app-chrome body{background-color:var(--fl-status-bar,#136386)}
