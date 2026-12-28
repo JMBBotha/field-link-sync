@@ -202,6 +202,21 @@
   color: #9f1239;
   background: color-mix(in srgb, #fecdd3 55%, var(--mandy-surface));
 }
+.mandy-close-btn {
+  color: #c2410c;
+}
+.mandy-close-btn svg {
+  stroke-width: 2.85;
+  filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.35));
+}
+.dark .mandy-close-btn,
+.mandy-sheet[data-theme="dark"] .mandy-close-btn {
+  color: #fb923c;
+}
+.dark .mandy-close-btn svg,
+.mandy-sheet[data-theme="dark"] .mandy-close-btn svg {
+  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.85));
+}
 
 .mandy-body {
   flex: 1;

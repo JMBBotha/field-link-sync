@@ -342,9 +342,9 @@ function compactRef(value: string): string {
 
 function chooseHits(hits: NavHit[], query: string, entity: NavEntity): NavHit[] {
   const want = entity === "quote" ? canonicalQuoteNumber(query) : entity === "invoice" ? canonicalInvoiceNumber(query) : null;
-  if (!want) return hits.slice(0, 6);
+  if (!want) return hits.slice(0, 8);
   const exact = hits.filter((h) => h.reference && compactRef(h.reference) === compactRef(want));
-  return (exact.length ? exact : hits).slice(0, 6);
+  return (exact.length ? exact : hits).slice(0, 8);
 }
 
 const RECENCY_QUERY = /^(?:the\s+)?(?:last|latest|most recent|newest|recent)(?:\s+(?:one|quote|estimate|invoice|job|client|customer))?(?:\s+we\s+(?:did|sent|made))?$/i;

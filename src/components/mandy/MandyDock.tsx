@@ -56,6 +56,7 @@ import { applyVoiceConfirm, isStopUtterance, matchSpokenChoice, noteMandyTurn } 
 import { APP_ROUTES } from "@/lib/mandy/appRoutes";
 import { parseNavigateUtterance, runNavigateTo } from "@/lib/mandy/navigateTo";
 import { makeNavSearch } from "@/lib/mandy/navigateSearch";
+import { quotePickerLabel, searchCompanyQuotes, spokenDocQuery } from "@/lib/mandy/documentLookup";
 import { attachAssistantCards, commitUserTurn } from "@/lib/mandy/chatTurns";
 import {
   chatAddItem, chatAddNote, chatEditNote, chatSetLinePrice, chatSetQty, chatSetQuoteFollowup, chatSetQuoteSummary, chatUpdateInvoice,
@@ -104,23 +105,25 @@ function useGlobalMandyActions() {
   useRegisterMandyActions({
     open_last_quote: async () => openLatest(),
     open_latest_quote: async () => openLatest(),
-    open_quote: async ({ ref, client, quote_id }) => {
+    open_quote: async ({ ref, client, query, quote_id }) => {
       if (quote_id) {
         const { data } = await supabase.from("quotes").select("id, quote_number, customer_name").eq("id", quote_id).maybeSingle();
         return data ? openQuote(data) : { ok: false, message: "That quote is no longer available." };
       }
-      if ((!ref && !client) || isRecencyRef(ref) || isRecencyRef(client)) return openLatest();
-      let q = supabase.from("quotes").select("id, quote_number, customer_name, created_at").order("created_at", { ascending: false }).limit(6);
-      if (ref) q = q.ilike("quote_number", `%${String(ref).replace(/\s+/g, "").replace(/[%_]/g, "")}%`);
-      else if (client) q = q.ilike("customer_name", `%${String(client).trim().replace(/[%_]/g, "")}%`);
-      const { data, error } = await q;
-      if (error) return { ok: false, message: error.message };
-      if (!data?.length) return { ok: false, message: `No quote matching ${ref || client}.` };
-      if (data.length === 1) return openQuote(data[0]);
+      if ((!ref && !client && !query) || isRecencyRef(ref) || isRecencyRef(client) || isRecencyRef(query)) return openLatest();
+      const spoken = spokenDocQuery(query, ref, client);
+      let data: any[] = [];
+      try {
+        data = await searchCompanyQuotes(supabase, spoken, 8);
+      } catch (e: any) {
+        return { ok: false, message: e?.message || "Could not load quotes." };
+      }
+      if (!data?.length) return { ok: false, message: `No quote matching ${spoken}.` };
+      if (data.length === 1) return openQuote(data[0] as { id: string; quote_number?: string | null; customer_name?: string | null });
       return {
         ok: true,
         message: `${data.length} quotes match. Waiting for the user to tap one.`,
-        choices: data.map((d) => ({ label: `${d.quote_number} · ${d.customer_name || "no client"}`, action: "open_quote", args: { quote_id: d.id } })),
+        choices: data.map((d) => ({ label: quotePickerLabel(d), action: "open_quote", args: { quote_id: d.id } })),
       };
     },
     find_client: async ({ query }) => {

@@ -147,8 +147,8 @@ export function MandyDockView({
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
-          <button type="button" className="mandy-icon-btn" onClick={onClose} aria-label="Close Mandy" data-testid="mandy-close">
-            <X className="h-4 w-4" />
+          <button type="button" className="mandy-icon-btn mandy-close-btn" onClick={onClose} aria-label="Close Mandy" data-testid="mandy-close">
+            <X className="h-5 w-5" strokeWidth={2.85} />
           </button>
         </div>
       </div>

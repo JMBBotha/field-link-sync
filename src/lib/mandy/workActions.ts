@@ -8,6 +8,7 @@ import { invoiceMissingPrices } from "@/lib/invoicePriced";
  * owner-approved per-client record (phase 4, payment_followup_* + claim RPC).
  */
 import type { MandyResult } from "./actions";
+import { invoicePickerLabel, jobPickerLabel, quotePickerLabel, searchCompanyInvoices, searchCompanyJobs, searchCompanyQuotes, spokenDocQuery } from "./documentLookup";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Db = any;
@@ -44,29 +45,40 @@ export const invoiceWasSent = (inv: { sent_at?: string | null; sent_method?: str
   !!inv.sent_at || !!inv.sent_method || ["sent", "overdue", "partially_paid", "part_paid", "viewed"].includes(String(inv.status || "").toLowerCase());
 
 async function resolveInvoice(d: WorkDeps, ref?: string, client?: string, action = "open_invoice"): Promise<any | MandyResult> {
-  let q = d.db.from("invoices").select(INV_COLS).order("created_at", { ascending: false }).limit(6);
-  if (ref) q = q.ilike("invoice_number", `%${String(ref).trim()}%`);
-  else if (client) q = q.ilike("customer_name", `%${String(client).trim()}%`);
-  else return { ok: false, message: "Say the invoice number or the client's name." } as MandyResult;
-  const { data, error } = await q;
-  if (error) return { ok: false, message: `Could not load invoices: ${error.message}` } as MandyResult;
-  if (!data?.length) return { ok: false, message: `No invoice matching “${ref || client}”.` } as MandyResult;
+  const query = spokenDocQuery(ref, client);
+  if (!query) return { ok: false, message: "Say the invoice number, the client's name, or a house or site detail." } as MandyResult;
+  let data: any[] = [];
+  try {
+    data = await searchCompanyInvoices(d.db, query, 8);
+  } catch (e: any) {
+    return { ok: false, message: `Could not load invoices: ${e?.message || e}` } as MandyResult;
+  }
+  if (!data?.length) return { ok: false, message: `No invoice matching “${query}”.` } as MandyResult;
   if (data.length === 1) return data[0];
   return {
     ok: true, message: "Several invoices match. Waiting for the user to tap one.",
-    choices: data.map((i: any) => ({ label: `${i.invoice_number} · ${i.customer_name}`, action, args: { invoice_ref: i.invoice_number } })),
+    choices: data.map((i: any) => ({ label: invoicePickerLabel(i), action, args: { invoice_ref: i.invoice_number, invoice_id: i.id } })),
   } as MandyResult;
 }
 const isResult = (x: any): x is MandyResult => x && typeof x === "object" && "ok" in x && "message" in x;
 
 async function resolveJob(d: WorkDeps, ref?: string, action = "start_job"): Promise<any | MandyResult> {
-  let q = d.db.from("jobs").select("id, title, status, scheduled_for, address").order("scheduled_for", { ascending: true, nullsFirst: false }).limit(6);
-  q = ref ? q.ilike("title", `%${String(ref).trim()}%`) : q.in("status", ["scheduled", "in_progress"]).gte("scheduled_for", `${d.today()}T00:00:00+02:00`).lte("scheduled_for", `${d.today()}T23:59:59+02:00`);
-  const { data, error } = await q;
-  if (error) return { ok: false, message: `Could not load jobs: ${error.message}` } as MandyResult;
-  if (!data?.length) return { ok: false, message: ref ? `No job matching “${ref}”.` : "No open job today. Say the client's name." } as MandyResult;
+  if (!ref) {
+    const { data, error } = await d.db.from("jobs").select("id, title, status, scheduled_for, address").in("status", ["scheduled", "in_progress"]).gte("scheduled_for", `${d.today()}T00:00:00+02:00`).lte("scheduled_for", `${d.today()}T23:59:59+02:00`).order("scheduled_for", { ascending: true, nullsFirst: false }).limit(6);
+    if (error) return { ok: false, message: `Could not load jobs: ${error.message}` } as MandyResult;
+    if (!data?.length) return { ok: false, message: "No open job today. Say the client's name." } as MandyResult;
+    if (data.length === 1) return data[0];
+    return { ok: true, message: "Several jobs match. Waiting for the user to tap one.", choices: data.map((j: any) => ({ label: jobPickerLabel(j), action, args: { job_ref: j.title, job_id: j.id } })) } as MandyResult;
+  }
+  let data: any[] = [];
+  try {
+    data = await searchCompanyJobs(d.db, String(ref).trim(), 8);
+  } catch (e: any) {
+    return { ok: false, message: `Could not load jobs: ${e?.message || e}` } as MandyResult;
+  }
+  if (!data?.length) return { ok: false, message: `No job matching “${ref}”.` } as MandyResult;
   if (data.length === 1) return data[0];
-  return { ok: true, message: "Several jobs match. Waiting for the user to tap one.", choices: data.map((j: any) => ({ label: j.title, action, args: { job_ref: j.title } })) } as MandyResult;
+  return { ok: true, message: "Several jobs match. Waiting for the user to tap one.", choices: data.map((j: any) => ({ label: jobPickerLabel(j), action, args: { job_ref: j.title, job_id: j.id } })) } as MandyResult;
 }
 
 export function makeWorkHandlers(d: WorkDeps) {
@@ -135,12 +147,17 @@ export function makeWorkHandlers(d: WorkDeps) {
 
     whatsapp_quote: async ({ quote_ref }: Record<string, any>): Promise<MandyResult> => {
       const ref = String(quote_ref || "").trim();
-      let q = d.db.from("quotes").select("id, quote_number, status, total, customer_name, customer_id, public_token").order("created_at", { ascending: false }).limit(5);
-      q = ref ? q.or(`quote_number.ilike.%${ref}%,customer_name.ilike.%${ref}%`) : q;
-      const { data, error } = await q;
-      if (error) return { ok: false, message: `Could not load quotes: ${error.message}` };
+      let data: any[] = [];
+      if (ref) {
+        try { data = await searchCompanyQuotes(d.db, ref, 8); }
+        catch (e: any) { return { ok: false, message: `Could not load quotes: ${e?.message || e}` }; }
+      } else {
+        const listed = await d.db.from("quotes").select("id, quote_number, status, total, customer_name, customer_id, public_token").order("created_at", { ascending: false }).limit(5);
+        if (listed.error) return { ok: false, message: `Could not load quotes: ${listed.error.message}` };
+        data = listed.data || [];
+      }
       if (!data?.length) return { ok: false, message: ref ? `No quote matching “${ref}”.` : "Say the quote number or client." };
-      if (data.length > 1 && ref) return { ok: true, message: "Several quotes match. Waiting for the user to tap one.", choices: data.map((x: any) => ({ label: `${x.quote_number || "Draft"} · ${x.customer_name}`, action: "whatsapp_quote", args: { quote_ref: x.quote_number } })) };
+      if (data.length > 1 && ref) return { ok: true, message: "Several quotes match. Waiting for the user to tap one.", choices: data.map((x: any) => ({ label: quotePickerLabel(x), action: "whatsapp_quote", args: { quote_ref: x.quote_number, quote_id: x.id } })) };
       const qt = data[0];
       if (["declined", "expired"].includes(String(qt.status))) return { ok: false, message: `Quote ${qt.quote_number} is ${qt.status}.` };
       const { data: cust } = qt.customer_id ? await d.db.from("customers").select("phone").eq("id", qt.customer_id).maybeSingle() : { data: null };
@@ -356,7 +373,7 @@ export const WORK_ACTION_SCHEMAS: Record<string, { description: string; paramete
   list_purchase_orders: { description: "List open purchase orders (read only).", parameters: { type: "object", properties: {}, additionalProperties: false } },
   list_my_jobs: { description: "List the user's jobs for the next 7 days (read only).", parameters: { type: "object", properties: {}, additionalProperties: false } },
   start_job: { description: "Mark a job as started / in progress (confirm card).", parameters: { type: "object", properties: { job_ref: s("Job title or client name; empty = today's job") }, additionalProperties: false } },
-  open_job: { description: "Open a job to add notes, photos, parts or complete it.", parameters: { type: "object", properties: { job_ref: s("Job title or client name") }, additionalProperties: false } },
+  open_job: { description: "Open a job to add notes, photos, parts or complete it. Search by title, client, house, site, address or notes. 'house number 18' matches House 18. When the user refines a previous search, call this again with the new detail.", parameters: { type: "object", properties: { job_ref: s("Job title, client, house, site or address") }, additionalProperties: false } },
   list_payment_followups: { description: "Say which payment follow-ups are waiting for the owner or approved (read only).", parameters: { type: "object", properties: {}, additionalProperties: false } },
   open_payment_followups: { description: "Open the Payment follow-ups screen (owner approves or declines reminders there).", parameters: { type: "object", properties: {}, additionalProperties: false } },
   request_payment_followup: { description: "Ask the company owner to approve a friendly payment reminder for a client's overdue invoice. Sends nothing to the client.", parameters: { type: "object", properties: { invoice_ref: s("Invoice number"), client: s("Client name") }, additionalProperties: false } },
