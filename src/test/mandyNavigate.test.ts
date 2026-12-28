@@ -202,6 +202,7 @@ describe("spoken intent → route", () => {
 
   it("leaves the last quote and today's jobs to their own tools", () => {
     expect(parseNavigateUtterance("open the last quote")).toBeNull();
+    expect(parseNavigateUtterance("open the last invoice we did")).toBeNull();
     expect(parseNavigateUtterance("show me today's jobs")).toBeNull();
     expect(parseNavigateUtterance("add a Samsung to the lounge")).toBeNull();
   });

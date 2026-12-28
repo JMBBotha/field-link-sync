@@ -25,6 +25,7 @@ import {
   type RichCard,
   type UserDb,
 } from "./mandyAssistant.ts";
+import { parseRecencyIntent } from "./mandyRecency.ts";
 
 export type ChatMessage = { role: string; content?: unknown; tool_call_id?: string; tool_calls?: unknown };
 
@@ -140,6 +141,18 @@ export async function runAssistantChat(opts: {
       cards: today.cards,
       status: null,
     };
+  }
+
+  const recency = parseRecencyIntent(utterance);
+  if (recency) {
+    const tool = recency.entity === "invoice" ? "search_invoices"
+      : recency.entity === "quote" ? "search_quotes"
+      : recency.entity === "job" ? "search_jobs"
+      : "search_customers";
+    if (assistantToolAllowed(opts.ctx.tier, tool)) {
+      const result = await runReadTool(opts.db, opts.ctx, tool, { latest: true, sent: recency.sent === true, limit: 1 });
+      return { text: result.message, cards: result.cards, status: null, pending: null };
+    }
   }
 
   const tools = assistantToolSchemas(opts.ctx.tier);

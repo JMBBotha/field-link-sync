@@ -26,7 +26,7 @@ export const ALWAYS_CONFIRM = new Set([
 /** Reads and navigation — allowed on any quote. */
 export const READ_ONLY = new Set([
   "navigate_to", "open_last_quote", "open_latest_quote", "open_top_quote", "open_quote", "find_client", "open_client", "select_client", "add_new_client",
-  "open_invoice", "show_deposit_due", "open_calendar_day", "list_todays_jobs", "open_live_map", "filter_map_by_status",
+  "open_invoice", "open_last_invoice", "open_latest_invoice", "open_last_job", "open_last_client", "show_deposit_due", "open_calendar_day", "list_todays_jobs", "open_live_map", "filter_map_by_status",
   "read_quote_total", "read_quote_line_images", "read_labour", "read_install", "generate_quote_pdf",
   "why_lead_waiting", "unpaid_for", "tech_day", "report_problem",
   "list_overdue_invoices", "list_purchase_orders", "list_my_jobs", "open_job", "open_scheduler", "list_payment_followups", "open_payment_followups",

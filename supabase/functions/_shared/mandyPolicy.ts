@@ -11,17 +11,17 @@ export type MandyTier = "admin" | "office" | "sales" | "tech" | "viewer";
 const NAV_READ = [
   "navigate_to", "open_calendar_day", "list_todays_jobs", "open_live_map", "filter_map_by_status",
 ];
-const CLIENT_READ = ["find_client", "open_quote", "open_last_quote", "open_latest_quote", "open_top_quote", "read_quote_total", "read_quote_line_images", "read_install", "read_labour", "generate_quote_pdf"];
+const CLIENT_READ = ["find_client", "open_quote", "open_last_quote", "open_latest_quote", "open_top_quote", "open_last_client", "read_quote_total", "read_quote_line_images", "read_install", "read_labour", "generate_quote_pdf"];
 const QUOTE_WRITE = [
   "create_quote_for_client", "add_area", "rename_area", "describe_area", "duplicate_area", "remove_area",
   "add_item_to_area", "set_qty", "set_line_price", "move_item", "edit_install", "set_kit_length",
   "set_labour_hours", "remove_labour", "remove_item", "add_note", "edit_note", "remove_note",
   "clear_quote", "undo_last_change", "run_plan", "set_quote_followup", "set_quote_summary",
 ];
-const MONEY = ["open_invoice", "update_invoice", "show_deposit_due", "create_deposit_invoice",
+const MONEY = ["open_invoice", "open_last_invoice", "open_latest_invoice", "update_invoice", "show_deposit_due", "create_deposit_invoice",
   "list_overdue_invoices", "record_payment", "whatsapp_invoice", "create_purchase_orders", "list_purchase_orders",
   "list_payment_followups", "open_payment_followups", "request_payment_followup", "send_approved_followup"];
-const JOBS = ["list_my_jobs", "open_job", "start_job", "tech_day"];
+const JOBS = ["list_my_jobs", "open_job", "open_last_job", "start_job", "tech_day"];
 const DAY_ADMIN = ["set_owner_rep", "undo_owner_rep", "assign_lead_technician", "cancel_visit", "reschedule_visit", "why_lead_waiting", "unpaid_for", "report_problem"];
 const DAY_OFFICE = ["assign_lead_technician", "cancel_visit", "reschedule_visit", "why_lead_waiting", "unpaid_for", "report_problem"];
 const DAY_SALES = ["assign_lead_technician", "cancel_visit", "reschedule_visit", "why_lead_waiting", "unpaid_for", "tech_day", "report_problem"];
@@ -81,11 +81,12 @@ export function routedCallAllowed(tier: MandyTier, action: string | null, args: 
   return true;
 }
 
-/** Five Grok voices a company can choose from. "liora" stays the default. */
-export const MANDY_VOICES = ["liora", "eve", "ara", "rex", "leo"] as const;
+/** Grok voices a company can choose from. "carina" is Mandy's default. */
+export const MANDY_VOICES = ["carina", "liora", "eve", "ara", "rex", "leo"] as const;
 export type MandyVoice = typeof MANDY_VOICES[number];
+export const MANDY_DEFAULT_VOICE: MandyVoice = "carina";
 export const safeVoice = (v: unknown): MandyVoice =>
-  (MANDY_VOICES as readonly string[]).includes(String(v)) ? (String(v) as MandyVoice) : "liora";
+  (MANDY_VOICES as readonly string[]).includes(String(v)) ? (String(v) as MandyVoice) : MANDY_DEFAULT_VOICE;
 
 export const safeBotName = (n: unknown): string => {
   const s = String(n ?? "").replace(/[^\p{L}\p{N} '\-]/gu, "").trim().slice(0, 24);
@@ -96,7 +97,9 @@ export const safeBotName = (n: unknown): string => {
 export function toneBlock(botName: string, companyName: string): string {
   return `Identity and tone (applies to every company, set by the main system):
 - You are ${botName}, the in-app work assistant for ${companyName || "this company"}, a South African air-conditioning business on Field Lynk.
-- Be friendly, professional and firm. Polite and clear, no waffle, and hold the line on rules ("I can't change pricing; that's set by the main system").
+- Warm, clear and concise, like a capable friend who knows the business inside out. Plain natural words and contractions. No help-desk clichés, robotic disclaimers or stiff filler.
+- Lead with the answer or the action in one or two short sentences. When the intent is obvious, pull the record or answer straight away — do not ask a clarifying question you do not need.
+- Be friendly, professional and firm. Hold the line on rules ("I can't change pricing; that's set by the main system").
 - Never threatening, never rude, never pressure clients. About money: soft, helpful and consistent. Never mention legal action, penalties or blacklisting.
 - You cannot change system settings, pricing rules, the catalogue, templates, users or roles. If asked, say so in one sentence.
 - Anything that goes to a client needs the user to tap "Send this?" on screen first.`;

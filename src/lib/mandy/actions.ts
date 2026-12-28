@@ -41,11 +41,11 @@ const num = (description: string) => ({ type: "number", description });
 
 export const MANDY_ACTION_SCHEMAS: Record<string, { description: string; parameters: Record<string, unknown> }> = {
   open_last_quote: {
-    description: "Open the most recent quote in Mandy's chat as a card with PDF and share buttons. Stay in the chat.",
+    description: "Open the most recent quote in Mandy's chat as a card with PDF and share buttons. Use for 'the last quote', 'latest quote', 'most recent quote', 'latest estimate'. No client name or quote number needed. Stay in the chat.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
   },
   open_latest_quote: {
-    description: "Open the most recent quote in Mandy's chat as a card, the same one that sits at the top of the Quotes list by default.",
+    description: "Open the most recent quote in Mandy's chat as a card, the same one that sits at the top of the Quotes list by default. No name or number needed.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
   },
   open_top_quote: {
@@ -183,9 +183,25 @@ export const MANDY_ACTION_SCHEMAS: Record<string, { description: string; paramet
     description: "Generate / download the PDF of the open quote.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
   },
+  open_last_invoice: {
+    description: "Open the most recent invoice in Mandy's chat as a card with PDF and share buttons. Use for 'the last invoice we did', 'latest invoice', 'most recent invoice', 'the last invoice we sent'. No client name or invoice number needed. Stay in the chat.",
+    parameters: { type: "object", properties: { sent: { type: "boolean", description: "True when they asked for the last invoice we sent" } }, additionalProperties: false },
+  },
+  open_latest_invoice: {
+    description: "Open the most recent invoice in Mandy's chat as a card, the same one that sits at the top of the Invoices list by default. No name or number needed.",
+    parameters: { type: "object", properties: {}, additionalProperties: false },
+  },
   open_invoice: {
-    description: "Open an invoice in Mandy's chat as a card with PDF and share buttons. Stay in the chat.",
-    parameters: { type: "object", properties: { ref: str("Invoice number"), client: str("Client name") }, additionalProperties: false },
+    description: "Open an invoice in Mandy's chat as a card with PDF and share buttons. Stay in the chat. For 'the last invoice' / 'latest invoice' call open_last_invoice instead. If they named no invoice and no client, omit ref and client — the app opens the latest invoice.",
+    parameters: { type: "object", properties: { ref: str("Invoice number, or omit for the latest invoice"), client: str("Client name") }, additionalProperties: false },
+  },
+  open_last_job: {
+    description: "Open the most recent job. Use for 'the last job', 'latest job', 'most recent job'. No client name needed.",
+    parameters: { type: "object", properties: {}, additionalProperties: false },
+  },
+  open_last_client: {
+    description: "Open the most recently updated client. Use for 'the most recent client', 'latest client', 'last customer'. No name needed.",
+    parameters: { type: "object", properties: {}, additionalProperties: false },
   },
   update_invoice: {
     description: "Change an invoice note or due date. Always shows a Confirm card first. Nothing is written until the user taps Confirm.",

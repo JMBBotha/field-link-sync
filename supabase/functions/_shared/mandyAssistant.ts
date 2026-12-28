@@ -62,6 +62,8 @@ export type RichCard = {
   status?: string;
   href?: string;
   badge?: string;
+  date?: string;
+  lines?: string[];
   share?: RichShare;
 };
 
@@ -79,6 +81,36 @@ const money = (n: unknown) => {
   if (!Number.isFinite(v)) return "R0";
   return `R${v.toLocaleString("en-ZA", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 };
+
+const dayLabel = (iso: unknown) => {
+  if (!iso) return "";
+  const d = new Date(String(iso));
+  if (Number.isNaN(+d)) return String(iso).slice(0, 10);
+  return d.toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Johannesburg" });
+};
+
+async function quoteLines(db: UserDb, quoteId: string): Promise<string[]> {
+  const { data } = await db.from("quote_items").select("item_name, quantity, total_price, parent_item_id, sort_order").eq("quote_id", quoteId).order("sort_order");
+  const list = rows(data as Record<string, unknown>[] | null);
+  return list
+    .filter((row) => !row.parent_item_id)
+    .slice(0, 8)
+    .map((row) => {
+      const qty = Number(row.quantity) || 1;
+      const amount = row.total_price != null ? ` · ${money(row.total_price)}` : "";
+      return `${qty} × ${row.item_name || "Line"}${amount}`;
+    });
+}
+
+function invoiceLines(raw: unknown): string[] {
+  const list = Array.isArray(raw) ? raw as Array<{ description?: string; item_name?: string; quantity?: number; amount?: number }> : [];
+  return list.slice(0, 8).map((line) => {
+    const qty = Number(line.quantity) || 1;
+    const label = line.description || line.item_name || "Line";
+    const amount = line.amount != null ? ` · ${money(line.amount)}` : "";
+    return `${qty} × ${label}${amount}`;
+  });
+}
 
 const todayJhb = () => new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
 
@@ -184,7 +216,20 @@ export async function loadTodaySummary(db: UserDb, ctx: AssistantCtx): Promise<T
   return ok("today_summary", "Today's company summary.", cards, { today, nudge });
 }
 
-async function searchCustomers(db: UserDb, ctx: AssistantCtx, query: string, limit: number): Promise<ToolOutcome> {
+async function searchCustomers(db: UserDb, ctx: AssistantCtx, query: string, limit: number, latest = false): Promise<ToolOutcome> {
+  if (latest) {
+    const latestRows = await scopedSelect(db, "customers", "id, name, first_name, last_name, company_name, phone, email, city, notes, status, updated_at", ctx.companyId, (q) =>
+      q.order("updated_at", { ascending: false }).limit(1));
+    if (latestRows.error) return fail(latestRows.error);
+    const cards: RichCard[] = latestRows.data.map((c) => ({
+      kind: "client",
+      id: String(c.id),
+      title: String(c.name || [c.first_name, c.last_name].filter(Boolean).join(" ") || c.company_name || "Client"),
+      subtitle: [c.city, c.phone].filter(Boolean).join(" · "),
+      href: `/admin/customers/${c.id}`,
+    }));
+    return ok("search_customers", cards.length ? `Here is ${cards[0].title}.` : "No clients found.", cards, { customers: latestRows.data });
+  }
   const rpc = await db.rpc("search_customers", { search_term: query, max_results: limit });
   let list = rows(rpc.data as Record<string, unknown>[] | null);
   if (rpc.error || !list.length) {
@@ -245,6 +290,7 @@ async function quoteShareCard(db: UserDb, ctx: AssistantCtx, row: Record<string,
   const token = row.public_token ? String(row.public_token) : null;
   const name = String(row.customer_name || contact.name || "Client");
   const number = String(row.quote_number || "Quote");
+  const lines = await quoteLines(db, String(row.id));
   return {
     kind: "quote",
     id: String(row.id),
@@ -252,6 +298,8 @@ async function quoteShareCard(db: UserDb, ctx: AssistantCtx, row: Record<string,
     subtitle: name,
     amount: money(row.total),
     status: String(row.status || ""),
+    date: dayLabel(row.created_at),
+    lines,
     href: `/admin/estimates/${row.id}`,
     share: {
       kind: "quote",
@@ -284,6 +332,8 @@ async function invoiceShareCard(db: UserDb, ctx: AssistantCtx, row: Record<strin
     subtitle: name,
     amount: money(row.grand_total),
     status: String(row.status || ""),
+    date: dayLabel(row.issue_date || row.created_at),
+    lines: invoiceLines(row.line_items),
     meta: row.amount_due != null ? `Balance ${money(row.amount_due)}` : undefined,
     href: `/admin/invoices/${row.id}`,
     share: {
@@ -302,20 +352,27 @@ async function invoiceShareCard(db: UserDb, ctx: AssistantCtx, row: Record<strin
   };
 }
 
-async function searchQuotes(db: UserDb, ctx: AssistantCtx, query: string, limit: number): Promise<ToolOutcome> {
+async function searchQuotes(db: UserDb, ctx: AssistantCtx, query: string, limit: number, latest = false): Promise<ToolOutcome> {
   const safe = query.replace(/[%_]/g, "");
   const { data, error } = await scopedSelect(
-    db, "quotes", "id, quote_number, customer_name, customer_id, status, total, public_token, archived_at", ctx.companyId,
-    (q) => q.is("archived_at", null).or(`quote_number.ilike.%${safe}%,customer_name.ilike.%${safe}%`).limit(limit),
+    db, "quotes", "id, quote_number, customer_name, customer_id, status, total, public_token, archived_at, created_at", ctx.companyId,
+    (q) => {
+      let next = q.is("archived_at", null).neq("status", "superseded");
+      if (!latest) next = next.or(`quote_number.ilike.%${safe}%,customer_name.ilike.%${safe}%`);
+      return next.order("created_at", { ascending: false }).limit(latest ? 1 : limit);
+    },
   );
   if (error) return fail(error);
   const cards: RichCard[] = [];
   for (const q of data) cards.push(await quoteShareCard(db, ctx, q));
+  if (latest) {
+    return ok("search_quotes", cards.length ? `Here is ${cards[0].title}${cards[0].subtitle ? ` for ${cards[0].subtitle}` : ""}.` : "No quotes found.", cards, { quotes: data });
+  }
   return ok("search_quotes", cards.length ? `${cards.length} quote${cards.length === 1 ? "" : "s"} found. Tap a card to open, copy, email or WhatsApp.` : `No quote matching ${query}.`, cards, { quotes: data });
 }
 
 async function getQuote(db: UserDb, ctx: AssistantCtx, quoteId: string): Promise<ToolOutcome> {
-  const { data, error } = await scopedSelect(db, "quotes", "id, quote_number, customer_name, customer_id, status, total, notes, public_token, archived_at", ctx.companyId, (q) =>
+  const { data, error } = await scopedSelect(db, "quotes", "id, quote_number, customer_name, customer_id, status, total, notes, public_token, archived_at, created_at", ctx.companyId, (q) =>
     q.eq("id", quoteId).maybeSingle());
   if (error) return fail(error);
   const row = data[0];
@@ -325,20 +382,38 @@ async function getQuote(db: UserDb, ctx: AssistantCtx, quoteId: string): Promise
   return ok("get_quote", String(row.quote_number || "Quote"), [card], { quote: row });
 }
 
-async function searchInvoices(db: UserDb, ctx: AssistantCtx, query: string, limit: number): Promise<ToolOutcome> {
+async function searchInvoices(db: UserDb, ctx: AssistantCtx, query: string, limit: number, latest = false, sent = false): Promise<ToolOutcome> {
   const safe = query.replace(/[%_]/g, "");
   const { data, error } = await scopedSelect(
-    db, "invoices", "id, invoice_number, customer_name, customer_id, customer_email, customer_phone, status, grand_total, archived_at", ctx.companyId,
-    (q) => q.is("archived_at", null).or(`invoice_number.ilike.%${safe}%,customer_name.ilike.%${safe}%`).limit(limit),
+    db, "invoices", "id, invoice_number, customer_name, customer_id, customer_email, customer_phone, status, grand_total, archived_at, created_at, issue_date, line_items, sent_at", ctx.companyId,
+    (q) => {
+      let next = q.is("archived_at", null);
+      if (latest && sent) next = next.not("sent_at", "is", null).order("sent_at", { ascending: false });
+      else if (latest) next = next.order("created_at", { ascending: false });
+      else next = next.or(`invoice_number.ilike.%${safe}%,customer_name.ilike.%${safe}%`).order("created_at", { ascending: false });
+      return next.limit(latest ? 1 : limit);
+    },
   );
   if (error) return fail(error);
+  let list = data;
+  if (latest && sent && !list.length) {
+    const fallback = await scopedSelect(
+      db, "invoices", "id, invoice_number, customer_name, customer_id, customer_email, customer_phone, status, grand_total, archived_at, created_at, issue_date, line_items, sent_at", ctx.companyId,
+      (q) => q.is("archived_at", null).order("created_at", { ascending: false }).limit(1),
+    );
+    if (fallback.error) return fail(fallback.error);
+    list = fallback.data;
+  }
   const cards: RichCard[] = [];
-  for (const i of data) cards.push(await invoiceShareCard(db, ctx, i));
-  return ok("search_invoices", cards.length ? `${cards.length} invoice${cards.length === 1 ? "" : "s"} found. Tap a card to open, copy, email or WhatsApp.` : `No invoice matching ${query}.`, cards, { invoices: data });
+  for (const i of list) cards.push(await invoiceShareCard(db, ctx, i));
+  if (latest) {
+    return ok("search_invoices", cards.length ? `Here is ${cards[0].title}${cards[0].subtitle ? ` for ${cards[0].subtitle}` : ""}.` : "No invoices found.", cards, { invoices: list });
+  }
+  return ok("search_invoices", cards.length ? `${cards.length} invoice${cards.length === 1 ? "" : "s"} found. Tap a card to open, copy, email or WhatsApp.` : `No invoice matching ${query}.`, cards, { invoices: list });
 }
 
 async function getInvoice(db: UserDb, ctx: AssistantCtx, invoiceId: string): Promise<ToolOutcome> {
-  const { data, error } = await scopedSelect(db, "invoices", "id, invoice_number, customer_name, customer_id, customer_email, customer_phone, status, grand_total, notes", ctx.companyId, (q) =>
+  const { data, error } = await scopedSelect(db, "invoices", "id, invoice_number, customer_name, customer_id, customer_email, customer_phone, status, grand_total, notes, created_at, issue_date, line_items", ctx.companyId, (q) =>
     q.eq("id", invoiceId).maybeSingle());
   if (error) return fail(error);
   const row = data[0];
@@ -384,11 +459,13 @@ async function draftMessage(db: UserDb, ctx: AssistantCtx, args: Record<string, 
   return ok("draft_message", "Draft ready. Review it, then tap Copy, Email or WhatsApp. Nothing has been sent.", [card], { draft: card.share });
 }
 
-async function searchJobs(db: UserDb, ctx: AssistantCtx, query: string, limit: number): Promise<ToolOutcome> {
+async function searchJobs(db: UserDb, ctx: AssistantCtx, query: string, limit: number, latest = false): Promise<ToolOutcome> {
   const safe = query.replace(/[%_]/g, "");
   const { data, error } = await scopedSelect(
-    db, "jobs", "id, title, status, scheduled_for, job_type, address", ctx.companyId,
-    (q) => q.ilike("title", `%${safe}%`).limit(limit),
+    db, "jobs", "id, title, status, scheduled_for, job_type, address, created_at", ctx.companyId,
+    (q) => latest
+      ? q.order("created_at", { ascending: false }).limit(1)
+      : q.ilike("title", `%${safe}%`).limit(limit),
   );
   if (error) return fail(error);
   const cards: RichCard[] = data.map((j) => ({
@@ -398,6 +475,7 @@ async function searchJobs(db: UserDb, ctx: AssistantCtx, query: string, limit: n
     subtitle: [j.status, j.scheduled_for ? String(j.scheduled_for).slice(0, 10) : null].filter(Boolean).join(" · "),
     href: `/admin/jobs/${j.id}`,
   }));
+  if (latest) return ok("search_jobs", cards.length ? `Here is ${cards[0].title}.` : "No jobs found.", cards, { jobs: data });
   return ok("search_jobs", cards.length ? `${cards.length} job${cards.length === 1 ? "" : "s"} found.` : `No job matching ${query}.`, cards, { jobs: data });
 }
 
@@ -507,19 +585,19 @@ export async function runReadTool(db: UserDb, ctx: AssistantCtx, name: string, r
     case "morning_brief":
       return loadTodaySummary(db, ctx);
     case "search_customers":
-      return searchCustomers(db, ctx, String(args.query), Number(args.limit));
+      return searchCustomers(db, ctx, String(args.query || ""), Number(args.limit), args.latest === true);
     case "get_customer":
       return getCustomer(db, ctx, String(args.customer_id));
     case "search_quotes":
-      return searchQuotes(db, ctx, String(args.query), Number(args.limit));
+      return searchQuotes(db, ctx, String(args.query || ""), Number(args.limit), args.latest === true);
     case "get_quote":
       return getQuote(db, ctx, String(args.quote_id));
     case "search_invoices":
-      return searchInvoices(db, ctx, String(args.query), Number(args.limit));
+      return searchInvoices(db, ctx, String(args.query || ""), Number(args.limit), args.latest === true, args.sent === true);
     case "get_invoice":
       return getInvoice(db, ctx, String(args.invoice_id));
     case "search_jobs":
-      return searchJobs(db, ctx, String(args.query), Number(args.limit));
+      return searchJobs(db, ctx, String(args.query || ""), Number(args.limit), args.latest === true);
     case "get_job":
       return getJob(db, ctx, String(args.job_id));
     case "search_supplier_docs":
@@ -678,13 +756,13 @@ export function assistantToolSchemas(tier: MandyTierName): unknown[] {
   const schemas: Record<string, { description: string; parameters: Record<string, unknown> }> = {
     today_summary: { description: "Live Today summary for this company: pending leads, overdue follow-ups, jobs today, paid quotes awaiting review, open holes.", parameters: { type: "object", properties: {}, additionalProperties: false } },
     morning_brief: { description: "Morning brief for this company. Same live figures as today_summary.", parameters: { type: "object", properties: {}, additionalProperties: false } },
-    search_customers: { description: "Search this company's clients by name.", parameters: { type: "object", properties: { query: str("Client name"), limit: { type: "number" } }, required: ["query"], additionalProperties: false } },
+    search_customers: { description: "Search this company's clients by name. For 'most recent client' / 'latest client', set latest=true and omit query.", parameters: { type: "object", properties: { query: str("Client name"), limit: { type: "number" }, latest: { type: "boolean", description: "True for the most recently updated client" } }, additionalProperties: false } },
     get_customer: { description: "Read one client in this company.", parameters: { type: "object", properties: { customer_id: str("Customer uuid") }, required: ["customer_id"], additionalProperties: false } },
-    search_quotes: { description: "Search this company's quotes.", parameters: { type: "object", properties: { query: str("Quote number or client"), limit: { type: "number" } }, required: ["query"], additionalProperties: false } },
+    search_quotes: { description: "Search this company's quotes. For 'the last quote', 'latest quote', 'latest estimate', set latest=true and omit query. Never ask for a name or number for a last/latest request.", parameters: { type: "object", properties: { query: str("Quote number or client"), limit: { type: "number" }, latest: { type: "boolean", description: "True for the most recent quote" } }, additionalProperties: false } },
     get_quote: { description: "Read one quote in this company.", parameters: { type: "object", properties: { quote_id: str("Quote uuid") }, required: ["quote_id"], additionalProperties: false } },
-    search_invoices: { description: "Search this company's invoices.", parameters: { type: "object", properties: { query: str("Invoice number or client"), limit: { type: "number" } }, required: ["query"], additionalProperties: false } },
+    search_invoices: { description: "Search this company's invoices. For 'the last invoice we did', 'latest invoice', 'the last invoice we sent', set latest=true (and sent=true when they said sent) and omit query. Never ask for a name or number for a last/latest request.", parameters: { type: "object", properties: { query: str("Invoice number or client"), limit: { type: "number" }, latest: { type: "boolean", description: "True for the most recent invoice" }, sent: { type: "boolean", description: "True when they asked for the last invoice we sent" } }, additionalProperties: false } },
     get_invoice: { description: "Read one invoice in this company.", parameters: { type: "object", properties: { invoice_id: str("Invoice uuid") }, required: ["invoice_id"], additionalProperties: false } },
-    search_jobs: { description: "Search this company's jobs.", parameters: { type: "object", properties: { query: str("Job title"), limit: { type: "number" } }, required: ["query"], additionalProperties: false } },
+    search_jobs: { description: "Search this company's jobs. For 'the last job' / 'latest job', set latest=true and omit query.", parameters: { type: "object", properties: { query: str("Job title"), limit: { type: "number" }, latest: { type: "boolean", description: "True for the most recent job" } }, additionalProperties: false } },
     get_job: { description: "Read one job in this company.", parameters: { type: "object", properties: { job_id: str("Job uuid") }, required: ["job_id"], additionalProperties: false } },
     search_supplier_docs: { description: "Search this company's supplier documents.", parameters: { type: "object", properties: { query: str("Supplier, doc number or file name"), limit: { type: "number" } }, required: ["query"], additionalProperties: false } },
     search_catalogue: { description: "Search the live catalogue.", parameters: { type: "object", properties: { query: str("Product name or code"), limit: { type: "number" } }, required: ["query"], additionalProperties: false } },

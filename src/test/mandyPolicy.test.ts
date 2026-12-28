@@ -40,7 +40,8 @@ describe("mandy policy", () => {
   });
   it("voice + name + tone", () => {
     expect(safeVoice("rex")).toBe("rex");
-    expect(safeVoice("hacker")).toBe("liora");
+    expect(safeVoice("hacker")).toBe("carina");
+    expect(safeVoice("carina")).toBe("carina");
     expect(safeBotName("<b>Zoe</b>!!")).toBe("bZoeb");
     expect(safeBotName("")).toBe("Mandy");
     const tone = toneBlock("Zoe", "Ice Age");

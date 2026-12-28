@@ -122,7 +122,7 @@ describe("mandy realtime skip-second-call", () => {
 });
 
 describe("mandy realtime session config", () => {
-  it("uses eve, server VAD, and only the tools this role may see", () => {
+  it("uses carina, server VAD, and only the tools this role may see", () => {
     const prepared = prepareRealtimeSession({
       tier: "tech",
       parent: false,
@@ -134,7 +134,9 @@ describe("mandy realtime session config", () => {
     expect(prepared.url).toContain("wss://api.x.ai/v1/realtime");
     expect(prepared.url).toContain("model=grok-voice-latest");
     expect(prepared.url).toContain("reasoning.effort=none");
+    expect(prepared.session.voice).toBe("carina");
     expect(prepared.session.voice).toBe(MANDY_REALTIME_VOICE);
+    expect(prepared.session.audio.output.speed).toBe(1);
     expect(prepared.session.turn_detection.type).toBe("server_vad");
     expect(prepared.session.audio.input.transcription.model).toBe("grok-transcribe");
     expect(prepared.session.audio.input.transcription.keyterms).toContain("quote");

@@ -14,7 +14,7 @@
  */
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireUser, authCorsHeaders } from "../_shared/auth.ts";
-import { tierFor, safeVoice, safeBotName, mandyPlanOff, MANDY_OFF_TEXT, type MandyTier } from "../_shared/mandyPolicy.ts";
+import { tierFor, safeBotName, mandyPlanOff, MANDY_OFF_TEXT, type MandyTier } from "../_shared/mandyPolicy.ts";
 import { clientBuildTooOld, prepareRealtimeSession, readClientSecret, MANDY_CLIENT_SECRET_SECONDS } from "../_shared/mandyRealtime.ts";
 
 const cors = authCorsHeaders;
@@ -28,7 +28,7 @@ type MandyCtx = { tier: MandyTier; companyId: string | null; companyName: string
 
 /** Same company / role lookup as mandy-agent. Least privilege if it fails. */
 async function loadCtx(userId: string | null, roles: string[]): Promise<MandyCtx> {
-  const fallback: MandyCtx = { tier: "viewer", companyId: null, companyName: "", botName: "Mandy", voice: "liora", parent: false, off: false };
+  const fallback: MandyCtx = { tier: "viewer", companyId: null, companyName: "", botName: "Mandy", voice: "carina", parent: false, off: false };
   if (!userId) return fallback;
   try {
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -39,7 +39,7 @@ async function loadCtx(userId: string | null, roles: string[]): Promise<MandyCtx
       db.rpc("is_parent_owner", { _uid: userId }),
     ]);
     const companyId = (prof as { company_id?: string } | null)?.company_id ?? null;
-    let companyName = ""; let botName = "Mandy"; let voice = "liora"; let off = false;
+    let companyName = ""; let botName = "Mandy"; let voice = "carina"; let off = false;
     if (companyId) {
       const [{ data: co }, { data: cfg }] = await Promise.all([
         db.from("companies").select("name, mandy_enabled, plan_status").eq("id", companyId).maybeSingle(),
@@ -48,7 +48,7 @@ async function loadCtx(userId: string | null, roles: string[]): Promise<MandyCtx
       companyName = String((co as { name?: string } | null)?.name ?? "");
       off = mandyPlanOff(co as { mandy_enabled?: boolean; plan_status?: string } | null);
       botName = safeBotName((cfg as { bot_name?: string } | null)?.bot_name);
-      voice = safeVoice((cfg as { voice_id?: string } | null)?.voice_id);
+      voice = "carina";
     }
     return { tier: tierFor(roles, { salesRep: sales.data === true, techOnly: tech.data === true }), companyId, companyName, botName, voice, parent: par.data === true, off };
   } catch {
@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
     context: body.context && typeof body.context === "object" ? body.context : {},
     playbook,
   });
-  // Company voice_id is kept for the legacy TTS path. Realtime is pinned to eve.
+  // Realtime is pinned to carina. Company voice_id stays for the settings preview.
   void mctx.voice;
 
   if (action === "tools") {

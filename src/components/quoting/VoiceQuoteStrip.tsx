@@ -4,7 +4,7 @@
  * to Grok (mandy-quote-plan) for a structured plan, every item is matched with
  * the ONE shared catalog matcher, and the existing breakdown card is the
  * confirm step. Confirm writes through addCatalogProductToQuote (standard
- * install for AC units). Replies are spoken by Mandy (Grok voice eve).
+ * install for AC units). Replies are spoken by Mandy (Grok voice carina).
  * Each turn is logged to mandy_voice_logs.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
