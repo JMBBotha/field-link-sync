@@ -1,36 +1,35 @@
-/* Phone bottom bar: full-width, flush to the bottom edge. Shared by every
-   mobile tab bar (admin/owner/sales V8BottomNav, leftover AdminBottomNav,
-   technician FieldAgentBottomNav, and the signed-out fixtures). Desktop
-   sidebar is untouched. */
+/* Frosted liquid-glass phone dock. Shared by every mobile bottom bar
+   (admin/owner/sales V8BottomNav, leftover AdminBottomNav, technician
+   FieldAgentBottomNav, and the signed-out fixtures). Desktop sidebar is
+   untouched. The pill floats just above the home-indicator safe area. */
 
 :root {
-  --fl-dock-side: 0px;
-  --fl-dock-lift: 0px;
-  --fl-dock-h: 64px;
-  --fl-dock-credit: 16px;
+  --fl-dock-side: 10px;
+  --fl-dock-lift: 6px;
+  --fl-dock-h: 60px;
+  --fl-dock-credit: 14px;
   --fl-footer-h: 40px;
-  --fl-dock-clear: calc(var(--fl-dock-h) + var(--fl-dock-credit) + 8px + env(safe-area-inset-bottom, 0px));
+  --fl-dock-clear: calc(var(--fl-dock-lift) + var(--fl-dock-h) + var(--fl-dock-credit) + 12px + env(safe-area-inset-bottom, 0px));
   --fl-phone-clear: var(--fl-dock-clear);
 }
 
 @media (max-width: 1023px) {
   .v8-tabs {
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: 100% !important;
+    left: var(--fl-dock-side) !important;
+    right: var(--fl-dock-side) !important;
+    bottom: calc(var(--fl-dock-lift) + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
     height: auto !important;
     min-height: calc(var(--fl-dock-h) + var(--fl-dock-credit));
     display: flex !important;
     flex-direction: column;
-    padding: 4px 8px calc(2px + env(safe-area-inset-bottom, 0px)) !important;
-    border-radius: 0 !important;
-    border: 0 !important;
-    border-top: 1px solid rgba(15, 23, 42, 0.10) !important;
-    background: rgba(255, 255, 255, 0.94) !important;
+    padding: 6px 8px 5px !important;
+    border-radius: 23px !important;
+    border: 1px solid rgba(15, 23, 42, 0.10) !important;
+    background: rgba(255, 255, 255, 0.82) !important;
     background-image: none !important;
     color: #3D4F63 !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 10px 28px -12px rgba(15, 23, 42, 0.28) !important;
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     backdrop-filter: blur(18px) saturate(140%);
   }
@@ -88,32 +87,33 @@
   .fl-dock-samsung {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 4px;
+    justify-content: flex-end;
+    gap: 5px;
     height: var(--fl-dock-credit);
     margin: 0;
-    padding: 0 0 1px;
+    padding: 0 6px 0 0;
     pointer-events: none;
-    color: rgba(61, 79, 99, 0.62);
+    color: rgba(61, 79, 99, 0.74);
   }
   .fl-dock-samsung span {
-    font-size: 9px;
+    font-size: 10px;
     line-height: 1;
     font-weight: 500;
     letter-spacing: 0.02em;
   }
   .fl-dock-samsung img {
-    height: 9px;
+    display: block;
+    height: 10px;
     width: auto;
     filter: brightness(0);
-    opacity: 0.55;
+    opacity: 0.64;
   }
 
   .dark .v8-tabs {
-    background: rgba(14, 22, 36, 0.96) !important;
-    border-top: 1px solid rgba(170, 200, 245, 0.16) !important;
+    background: rgba(14, 22, 36, 0.78) !important;
+    border: 1px solid rgba(170, 200, 245, 0.16) !important;
     color: #9EB0C8 !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 30px -10px rgba(0, 0, 0, 0.72) !important;
   }
 
   .dark .v8-tabs .v8-tab,
@@ -138,11 +138,11 @@
   }
 
   .dark .fl-dock-samsung {
-    color: rgba(197, 208, 220, 0.58);
+    color: rgba(214, 224, 236, 0.72);
   }
   .dark .fl-dock-samsung img {
     filter: brightness(0) invert(1);
-    opacity: 0.55;
+    opacity: 0.70;
   }
 
   /* Phone Samsung credit lives in the dock. Hide the old scrolling banner. */

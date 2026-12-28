@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SETTLED_PAYMENT_STATUSES } from "@/lib/payments";
 import { creditedByInvoice, fetchCreditNotes } from "@/lib/creditNotes";
 
+
 export interface DepositInvoiceRow {
   id: string;
   invoice_number: string | null;
@@ -38,7 +39,9 @@ export async function fetchQuoteInvoice(quoteId: string): Promise<DepositInvoice
     if (!payErr && pays) {
       const paid = (pays as any[]).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       invoice.amount_paid = paid;
-      invoice.remaining = Math.max(0, (Number(invoice.grand_total) || 0) - paid);
+      // Same remaining as attachPaymentTotals / invoiceMoney: settled cash + issued credit notes.
+      const credited = creditedByInvoice(await fetchCreditNotes([invoice.id])).get(invoice.id) || 0;
+      invoice.remaining = Math.max(0, Math.round(((Number(invoice.grand_total) || 0) - paid - credited) * 100) / 100);
     }
   } catch {
     // payments not readable — chip falls back to status only

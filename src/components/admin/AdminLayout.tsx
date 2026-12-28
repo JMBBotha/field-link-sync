@@ -149,20 +149,22 @@ const AdminLayout = () => {
     enabled: !authLoading && !!userId,
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<{ ok: true } | { ok: false; redirect: "/field" | "/onboarding" }> => {
-      const { data: roles, error: rolesErr } = await withTimeout(
-        supabase.from("user_roles").select("role").eq("user_id", userId as string),
-        8000,
-        "Checking your access is taking too long.",
-      );
+      const [{ data: roles, error: rolesErr }, { data: profile, error: profileErr }] = await Promise.all([
+        withTimeout(
+          supabase.from("user_roles").select("role").eq("user_id", userId as string),
+          8000,
+          "Checking your access is taking too long.",
+        ),
+        withTimeout(
+          supabase.from("profiles").select("onboarding_completed, company_id").eq("id", userId as string).maybeSingle(),
+          8000,
+          "Loading your profile is taking too long.",
+        ),
+      ]);
       if (rolesErr) throw rolesErr;
       const userRoles = roles?.map(r => r.role) || [];
       const hasAdminAccess = userRoles.some(r => ["admin", "dispatcher", "viewer"].includes(r));
       if (!hasAdminAccess) return { ok: false, redirect: "/field" };
-      const { data: profile, error: profileErr } = await withTimeout(
-        supabase.from("profiles").select("onboarding_completed, company_id").eq("id", userId as string).maybeSingle(),
-        8000,
-        "Loading your profile is taking too long.",
-      );
       if (profileErr) throw profileErr;
       if (!profile?.onboarding_completed && !profile?.company_id) return { ok: false, redirect: "/onboarding" };
       return { ok: true };
