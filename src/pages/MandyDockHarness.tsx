@@ -1,10 +1,11 @@
 /** Screenshot harness for Mandy's overlay states. Dummy copy only — not a live session. */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { MandyDockView } from "@/components/mandy/MandyDockView";
 import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
 import type { MandyPhase } from "@/lib/mandy/realtimeTurn";
 import type { MandyCard, MandyChatTurn, MandyNudge, MandyPending, MandyToday } from "@/lib/mandy/assistantUi";
+import { HOME_STAT_PROMPTS, homeStatFallback, reviewNudgeDetails, type MandyHomeStat } from "@/lib/mandy/homeActions";
 
 type Shot = {
   phase: MandyPhase;
@@ -159,6 +160,15 @@ export default function MandyDockHarness() {
   const safe = params.get("safe") === "1";
   const row = SHOTS[shot] ?? SHOTS.home;
   const dark = theme === "dark";
+  const interactive = shot === "home" || shot === "listening";
+  const [phase, setPhase] = useState<MandyPhase>(row.phase);
+  const [nudge, setNudge] = useState<MandyNudge | null>(row.nudge ?? null);
+  const [turns, setTurns] = useState<MandyChatTurn[]>(row.turns || []);
+  const [reply, setReply] = useState(row.reply);
+  const [heard, setHeard] = useState(row.heard);
+  const [toast, setToast] = useState<string | null>(row.toast ?? null);
+  const [home, setHome] = useState(row.home !== false);
+  const [muted, setMuted] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -169,32 +179,43 @@ export default function MandyDockHarness() {
     };
   }, [dark]);
 
+  const showReply = (userText: string, replyText: string, cards: MandyCard[] = []) => {
+    setHeard(userText);
+    setReply(replyText);
+    setTurns([
+      { role: "user", text: userText },
+      { role: "assistant", text: replyText, cards },
+    ]);
+    setHome(false);
+    setPhase("idle");
+  };
+
   const view = (
     <MandyDockView
       embedded={!desktop}
       botName="Mandy"
       mode="default"
-      phase={row.phase}
+      phase={interactive ? phase : row.phase}
       level={row.level}
-      heard={row.heard}
-      reply={row.reply}
+      heard={interactive ? heard : row.heard}
+      reply={interactive ? reply : row.reply}
       choices={row.choices || []}
       confirm={row.confirm || null}
       typed=""
-      muted={false}
+      muted={muted}
       live={row.phase === "listening" || row.phase === "speaking" || row.phase === "thinking"}
       step={row.step}
       today={row.today}
-      nudge={row.nudge}
-      turns={row.turns}
+      nudge={interactive ? nudge : row.nudge}
+      turns={interactive ? turns : row.turns}
       cards={row.cards}
       pending={row.pending}
-      toast={row.toast}
+      toast={interactive ? toast : row.toast}
       statusLine={row.statusLine}
-      home={row.home}
+      home={interactive ? home && turns.length === 0 : row.home}
       onTyped={noop}
       onClose={noop}
-      onToggleMute={noop}
+      onToggleMute={() => setMuted((m) => !m)}
       onMic={noop}
       onSend={noop}
       onChoice={noop}
@@ -202,6 +223,20 @@ export default function MandyDockHarness() {
       onCancelConfirm={noop}
       onStop={noop}
       onReconnect={noop}
+      onChip={(prompt) => showReply(prompt, `Here is what I found for “${prompt}”.`)}
+      onTodayStat={(stat: MandyHomeStat) => showReply(HOME_STAT_PROMPTS[stat], homeStatFallback(stat, row.today))}
+      onNudge={() => {
+        if (!nudge) return;
+        const details = reviewNudgeDetails(nudge);
+        showReply(details.userText, details.reply, details.cards);
+      }}
+      onDismissNudge={() => {
+        setNudge(null);
+        setToast("Okay, I'll leave that for later.");
+      }}
+      onOpenCard={(card) => {
+        if (card.href) showReply("Open", `Opened ${card.title}.`);
+      }}
     />
   );
 

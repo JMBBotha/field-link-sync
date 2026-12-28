@@ -7,6 +7,7 @@ import { Check, Loader2, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-r
 import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
 import { isMandyBusy, mandyStatusLabel, type MandyPhase } from "@/lib/mandy/realtimeTurn";
 import { MANDY_CHIPS, type MandyCard, type MandyChatTurn, type MandyNudge, type MandyPending, type MandyShare, type MandyToday } from "@/lib/mandy/assistantUi";
+import type { MandyHomeStat } from "@/lib/mandy/homeActions";
 import { mandyOverlayStatus } from "@/lib/mandy/overlayStatus";
 import { clientShareUrl, copyShareText, emailFromCard, whatsappHref } from "@/lib/mandy/shareCards";
 import { MandyDial } from "@/components/mandy/MandyDial";
@@ -46,7 +47,7 @@ export function MandyDockView({
   botName, mode, phase, level, heard, reply, choices, confirm, typed, muted, live, embedded, step,
   today, nudge, turns, cards, pending, toast, statusLine, home,
   onTyped, onClose, onToggleMute, onMic, onSend, onChoice, onConfirm, onCancelConfirm, onStop, onReconnect,
-  onChip, onNudge, onDismissNudge, onPendingConfirm, onPendingCancel, onOpenCard,
+  onChip, onNudge, onDismissNudge, onTodayStat, onPendingConfirm, onPendingCancel, onOpenCard,
 }: {
   botName: string;
   mode: "default" | "quote";
@@ -82,6 +83,7 @@ export function MandyDockView({
   onChip?: (prompt: string) => void;
   onNudge?: () => void;
   onDismissNudge?: () => void;
+  onTodayStat?: (stat: MandyHomeStat) => void;
   onPendingConfirm?: () => void;
   onPendingCancel?: () => void;
   onOpenCard?: (card: MandyCard) => void;
@@ -136,14 +138,18 @@ export function MandyDockView({
             <div className="mandy-glass p-3" data-testid="mandy-today">
               <p className="mandy-kicker">Today</p>
               <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
-                <TodayStat label="Pending leads" value={today?.pending_leads} />
-                <TodayStat label="Jobs today" value={today?.jobs_today} />
-                <TodayStat label="Overdue follow-ups" value={today?.overdue_followups} />
-                <TodayStat label="Paid to review" value={today?.paid_awaiting_review} />
+                <TodayStat label="Pending leads" value={today?.pending_leads} onClick={() => onTodayStat?.("pending_leads")} />
+                <TodayStat label="Jobs today" value={today?.jobs_today} onClick={() => onTodayStat?.("jobs_today")} />
+                <TodayStat label="Overdue follow-ups" value={today?.overdue_followups} onClick={() => onTodayStat?.("overdue_followups")} />
+                <TodayStat label="Paid to review" value={today?.paid_awaiting_review} onClick={() => onTodayStat?.("paid_awaiting_review")} />
               </div>
-              <p className="mandy-muted mt-2 text-xs">
-                {today ? `${today.open_holes} open housekeeping items` : "Loading live company figures…"}
-              </p>
+              {today ? (
+                <button type="button" className="mandy-holes mandy-muted text-xs" onClick={() => onTodayStat?.("open_holes")} data-testid="mandy-open-holes">
+                  {today.open_holes} open housekeeping items
+                </button>
+              ) : (
+                <p className="mandy-muted mt-2 text-xs">Loading live company figures…</p>
+              )}
             </div>
             {nudge && (
               <div className="mandy-glass p-3" data-testid="mandy-nudge">
@@ -161,7 +167,7 @@ export function MandyDockView({
             )}
             <div className="flex flex-wrap gap-2" data-testid="mandy-chips">
               {MANDY_CHIPS.map((chip) => (
-                <button key={chip.id} type="button" className="mandy-chip" onClick={() => onChip?.(chip.prompt)}>
+                <button key={chip.id} type="button" className="mandy-chip" data-testid={`mandy-chip-${chip.id}`} onClick={() => onChip?.(chip.prompt)}>
                   {chip.label}
                 </button>
               ))}
@@ -274,12 +280,12 @@ export function MandyDockView({
   return <div className="mandy-overlay print:hidden">{sheet}</div>;
 }
 
-function TodayStat({ label, value }: { label: string; value?: number }) {
+function TodayStat({ label, value, onClick }: { label: string; value?: number; onClick?: () => void }) {
   return (
-    <div>
+    <button type="button" className="mandy-stat" onClick={onClick} data-testid={`mandy-stat-${label.toLowerCase().replace(/\s+/g, "-")}`}>
       <p className="mandy-stat-value">{value ?? "—"}</p>
       <p className="mandy-stat-label">{label}</p>
-    </div>
+    </button>
   );
 }
 
