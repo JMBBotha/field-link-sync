@@ -1,4 +1,5 @@
 /** Screenshot harness for Mandy's overlay states. Dummy copy only — not a live session. */
+import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { MandyDockView } from "@/components/mandy/MandyDockView";
 import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
@@ -119,6 +120,15 @@ const SHOTS: Record<string, Shot> = {
     toast: "Quote archived",
     turns: [{ role: "assistant", text: "Quote archived." }],
   },
+  done: {
+    phase: "idle",
+    level: 0,
+    heard: "",
+    reply: "Quote archived.",
+    home: false,
+    toast: "Quote archived",
+    turns: [{ role: "assistant", text: "Quote archived." }],
+  },
   choices: {
     phase: "speaking",
     level: 0,
@@ -145,42 +155,69 @@ export default function MandyDockHarness() {
   const [params] = useSearchParams();
   const shot = params.get("shot") || "home";
   const theme = params.get("theme") || "light";
+  const desktop = params.get("desktop") === "1";
+  const safe = params.get("safe") === "1";
   const row = SHOTS[shot] ?? SHOTS.home;
+  const dark = theme === "dark";
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", dark);
+    root.classList.toggle("light", !dark);
+    return () => {
+      root.classList.remove("dark", "light");
+    };
+  }, [dark]);
+
+  const view = (
+    <MandyDockView
+      embedded={!desktop}
+      botName="Mandy"
+      mode="default"
+      phase={row.phase}
+      level={row.level}
+      heard={row.heard}
+      reply={row.reply}
+      choices={row.choices || []}
+      confirm={row.confirm || null}
+      typed=""
+      muted={false}
+      live={row.phase === "listening" || row.phase === "speaking" || row.phase === "thinking"}
+      step={row.step}
+      today={row.today}
+      nudge={row.nudge}
+      turns={row.turns}
+      cards={row.cards}
+      pending={row.pending}
+      toast={row.toast}
+      statusLine={row.statusLine}
+      home={row.home}
+      onTyped={noop}
+      onClose={noop}
+      onToggleMute={noop}
+      onMic={noop}
+      onSend={noop}
+      onChoice={noop}
+      onConfirm={noop}
+      onCancelConfirm={noop}
+      onStop={noop}
+      onReconnect={noop}
+    />
+  );
+
   return (
-    <div className={`${theme === "dark" ? "dark" : ""} flex min-h-screen items-center justify-center bg-[#d7eef8] p-6 dark:bg-[#071018]`} data-testid="mandy-dock-harness">
-      <MandyDockView
-        embedded
-        botName="Mandy"
-        mode="default"
-        phase={row.phase}
-        level={row.level}
-        heard={row.heard}
-        reply={row.reply}
-        choices={row.choices || []}
-        confirm={row.confirm || null}
-        typed=""
-        muted={false}
-        live={row.phase === "listening" || row.phase === "speaking" || row.phase === "thinking"}
-        step={row.step}
-        today={row.today}
-        nudge={row.nudge}
-        turns={row.turns}
-        cards={row.cards}
-        pending={row.pending}
-        toast={row.toast}
-        statusLine={row.statusLine}
-        home={row.home}
-        onTyped={noop}
-        onClose={noop}
-        onToggleMute={noop}
-        onMic={noop}
-        onSend={noop}
-        onChoice={noop}
-        onConfirm={noop}
-        onCancelConfirm={noop}
-        onStop={noop}
-        onReconnect={noop}
-      />
+    <div
+      className={`${dark ? "dark" : ""} flex min-h-screen items-center justify-center overflow-hidden ${desktop ? "p-0" : "p-0 sm:p-6"} ${dark ? "bg-[#101217]" : "bg-[#d5dde5]"}`}
+      data-testid="mandy-dock-harness"
+      style={safe ? { ["--mandy-safe-top" as string]: "47px", ["--mandy-safe-bottom" as string]: "34px" } : undefined}
+    >
+      {safe && (
+        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[80] flex h-[47px] items-end justify-between px-6 pb-1 text-[12px] font-semibold text-white">
+          <span>17:26</span>
+          <span>iPhone</span>
+        </div>
+      )}
+      {view}
     </div>
   );
 }

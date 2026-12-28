@@ -984,7 +984,8 @@ button[role="switch"] > span {
   .fl-auth *,
   .bd *,
   .fl-terms-page *,
-  .estimate-document *
+  .estimate-document *,
+  .mandy-sheet *
 ) {
   background-color: #102033 !important;
   color: #f2f7fc !important;
@@ -1011,7 +1012,8 @@ button[role="switch"] > span {
   .fl-auth *,
   .bd *,
   .fl-terms-page *,
-  .estimate-document *
+  .estimate-document *,
+  .mandy-sheet *
 )::placeholder {
   color: #d2e0ec !important;
   opacity: 1;
@@ -1025,7 +1027,8 @@ button[role="switch"] > span {
   .fl-auth *,
   .bd *,
   .fl-terms-page *,
-  .estimate-document *
+  .estimate-document *,
+  .mandy-sheet *
 ),
 .dark :is(input, textarea):-webkit-autofill:hover:not(
   .option1-solid *,
@@ -1036,7 +1039,8 @@ button[role="switch"] > span {
   .fl-auth *,
   .bd *,
   .fl-terms-page *,
-  .estimate-document *
+  .estimate-document *,
+  .mandy-sheet *
 ),
 .dark :is(input, textarea):-webkit-autofill:focus:not(
   .option1-solid *,
@@ -1047,7 +1051,8 @@ button[role="switch"] > span {
   .fl-auth *,
   .bd *,
   .fl-terms-page *,
-  .estimate-document *
+  .estimate-document *,
+  .mandy-sheet *
 ) {
   -webkit-text-fill-color: #f2f7fc !important;
   caret-color: #f2f7fc;
