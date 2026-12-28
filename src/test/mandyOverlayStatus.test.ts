@@ -19,4 +19,11 @@ describe("mandy overlay status pill", () => {
     expect(mandyOverlayStatus("idle", { completed: true })).toBe("DONE");
     expect(mandyOverlayStatus("listening", { completed: true })).toBe("LISTENING");
   });
+
+  it("shows MUTED when the mic is off, and never claims LISTENING unless the session is live", () => {
+    expect(mandyOverlayStatus("listening", { micMuted: true, live: true })).toBe("MUTED");
+    expect(mandyOverlayStatus("idle", { micMuted: true })).toBe("MUTED");
+    expect(mandyOverlayStatus("listening", { live: false })).toBe("READY");
+    expect(mandyOverlayStatus("thinking", { micMuted: true })).toBe("THINKING");
+  });
 });

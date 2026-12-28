@@ -18,7 +18,7 @@ import { usePlatformOwner } from "@/components/RequirePlatformOwner";
 import { WavRecorder } from "@/lib/wavRecorder";
 import { getAssistantContext, setAssistantContext } from "@/stores/assistantContextStore";
 import { armUtteranceEnd, getMandyAudioContext, getMandyMicStream, playOnSharedAudio, releaseMandyMic, stopSharedAudio, unlockMandyVoiceFromTap, type SharedPlayback } from "@/lib/mandy/voiceUnlock";
-import { useMandyDock, useMandyRegistry, useRegisterMandyActions } from "@/lib/mandy/registry";
+import { openMandyVoice, useMandyDock, useMandyRegistry, useRegisterMandyActions } from "@/lib/mandy/registry";
 import { CONFIRM_REQUIRED, toolsFor, type MandyChoice, type MandyResult } from "@/lib/mandy/actions";
 import { routeVoiceCommand, gateRoute } from "@/lib/mandy/router";
 import { gateDecision, gatePlan, getMandyQuoteStatus } from "@/lib/mandy/gate";
@@ -277,6 +277,7 @@ export default function MandyDock() {
   const [reply, setReply] = useState("");
   const [typed, setTyped] = useState("");
   const [muted, setMuted] = useState(false);
+  const [micMuted, setMicMuted] = useState(false);
   const [choices, setChoices] = useState<MandyChoice[]>([]);
   const [step, setStep] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ summary: string; lines?: string[]; danger?: boolean; run: () => Promise<MandyResult> } | null>(null);
@@ -298,6 +299,8 @@ export default function MandyDock() {
   const { speak, cancel, setOnReplyEnded } = useSpeaker(muted);
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
+  const micMutedRef = useRef(micMuted);
+  micMutedRef.current = micMuted;
   const autoSpokeRef = useRef(false);
   const todayRef = useRef(today);
   const nudgeRef = useRef(nudge);
@@ -740,6 +743,13 @@ export default function MandyDock() {
         utterRef.current = text;
         setHeard(text);
         if (!final) return;
+        if (text.trim()) {
+          setTurns((cur) => {
+            const last = cur[cur.length - 1];
+            if (last?.role === "user" && last.text === text) return cur;
+            return [...cur, { role: "user", text }];
+          });
+        }
         if (isStopUtterance(text)) {
           realtimeRef.current?.interrupt();
           setConfirm(null);
@@ -759,7 +769,17 @@ export default function MandyDock() {
           if (idx != null) { void pickChoice(pending[idx]); }
         }
       },
-      onReply: (text) => { const said = sayInChatPanel(formatReplyText(text)); setReply(said); noteMandyTurn(utterRef.current, said); },
+      onReply: (text) => {
+        const said = sayInChatPanel(formatReplyText(text));
+        setReply(said);
+        noteMandyTurn(utterRef.current, said);
+        if (!said) return;
+        setTurns((cur) => {
+          const last = cur[cur.length - 1];
+          if (last?.role === "assistant") return [...cur.slice(0, -1), { ...last, text: said }];
+          return [...cur, { role: "assistant", text: said }];
+        });
+      },
       onChoices: (c) => {
         setChoices(c);
         if (c.length) useMandyDock.getState().setOpen(true);
@@ -790,6 +810,8 @@ export default function MandyDock() {
       mic: getMandyMicStream,
     });
     realtimeRef.current = session;
+    session.setSpeakerMuted(mutedRef.current);
+    session.setMicMuted(micMutedRef.current);
     try {
       const greeting = muted ? null : (await resolveGreeting()).text;
       await session.start({ greeting });
@@ -873,7 +895,7 @@ export default function MandyDock() {
   startRef.current = startListening;
   const beginRef = useRef(beginSession);
   beginRef.current = beginSession;
-  useEffect(() => { if (listenRequest && open) void beginRef.current(); }, [listenRequest, open]);
+  useEffect(() => { if (open) void beginRef.current(); }, [listenRequest, open]);
   // Pages (quote-mode card Confirm) ask Mandy to speak a result.
   const speakRequest = useMandyDock((s) => s.speakRequest);
   useEffect(() => {
@@ -895,7 +917,7 @@ export default function MandyDock() {
     }
     recRef.current?.cancel(); recRef.current = null;
     realtimeRef.current?.stop(); realtimeRef.current = null;
-    cancel(); setPhase("idle"); setLive(false); setLevel(0);
+    cancel(); setPhase("idle"); setLive(false); setLevel(0); setMicMuted(false); setHeard("");
     stopSharedAudio();
     releaseMandyMic();
     greetedRef.current = false; voiceModeRef.current = false;
@@ -1011,6 +1033,7 @@ export default function MandyDock() {
   useEffect(() => {
     if (!open || !homeReady || muted || autoSpokeRef.current) return;
     if (mode === "quote" || listenRequest) return;
+    if (mandyRealtimeEnabled(import.meta.env.VITE_MANDY_REALTIME)) return; // realtime session greets and listens
     if (turnsRef.current.length) return;
     autoSpokeRef.current = true;
     void (async () => {
@@ -1029,7 +1052,7 @@ export default function MandyDock() {
   }, [open, homeReady, muted, mode, listenRequest, speak]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!user) return null;
-  if (!open) return <MandyFab onOpen={() => { unlockMandyVoiceFromTap(); setOpen(true); }} />;
+  if (!open) return <MandyFab onOpen={() => { openMandyVoice(); }} />;
 
   return (
     <MandyDockView
@@ -1043,6 +1066,7 @@ export default function MandyDock() {
       confirm={confirm}
       typed={typed}
       muted={muted}
+      micMuted={micMuted}
       live={live}
       step={step}
       today={today}
@@ -1058,12 +1082,10 @@ export default function MandyDock() {
       onToggleMute={() => {
         setMuted((m) => {
           const next = !m;
-          if (next) {
-            cancel();
-            stopSharedAudio();
-            realtimeRef.current?.quiet();
-            setPhase((p) => (p === "speaking" || p === "greeting" ? "idle" : p));
-          }
+          cancel();
+          stopSharedAudio();
+          realtimeRef.current?.setSpeakerMuted(next);
+          if (next) setPhase((p) => (p === "speaking" || p === "greeting" ? "listening" : p));
           return next;
         });
       }}
@@ -1089,30 +1111,66 @@ export default function MandyDock() {
         else void beginSession();
       }}
       onMic={() => {
+        unlockMandyVoiceFromTap();
         const session = realtimeRef.current;
         if (session) {
           if (phase === "disconnected") { session.reconnect(); return; }
           if (phase === "speaking" || phase === "greeting" || phase === "thinking" || phase === "working" || phase === "hearing") {
             session.interrupt();
+            session.setMicMuted(false);
+            setMicMuted(false);
             setStep(null);
             return;
           }
+          const next = !micMutedRef.current;
+          session.setMicMuted(next);
+          setMicMuted(next);
+          if (!next) setPhase("listening");
           return;
         }
         if (phase === "listening") void stopListening();
         else void beginSession();
       }}
       onSend={() => {
-        const v = typed;
+        const v = typed.trim() || (!micMuted && heard.trim() && !typed ? heard.trim() : "");
         setTyped("");
-        if (!v.trim()) return;
+        if (!v) return;
+        if (realtimeRef.current) {
+          setHeard(v);
+          setTurns((cur) => {
+            const last = cur[cur.length - 1];
+            if (last?.role === "user" && last.text === v) return cur;
+            return [...cur, { role: "user", text: v }];
+          });
+          setPhase("thinking");
+          realtimeRef.current.sendUserText(v);
+          return;
+        }
         if (useMandyDock.getState().mode !== "quote") { void runAssistant(v); return; }
-        if (realtimeRef.current) { realtimeRef.current.sendUserText(v); return; }
         voiceModeRef.current = false;
         void runTurn(v);
       }}
-      onChip={(prompt) => { void runAssistant(prompt); }}
-      onTodayStat={(stat: MandyHomeStat) => { void runAssistant(HOME_STAT_PROMPTS[stat], homeStatFallback(stat, today)); }}
+      onChip={(prompt) => {
+        if (realtimeRef.current) {
+          setHeard(prompt);
+          setTurns((cur) => [...cur, { role: "user", text: prompt }]);
+          setPhase("thinking");
+          realtimeRef.current.sendUserText(prompt);
+          return;
+        }
+        void runAssistant(prompt);
+      }}
+      onTodayStat={(stat: MandyHomeStat) => {
+        const prompt = HOME_STAT_PROMPTS[stat];
+        if (realtimeRef.current) {
+          setHeard(prompt);
+          setTurns((cur) => [...cur, { role: "user", text: prompt }]);
+          setPhase("thinking");
+          realtimeRef.current.sendUserText(prompt);
+          return;
+        }
+        void runAssistant(prompt, homeStatFallback(stat, today));
+      }}
       onNudge={() => {
         if (!nudge) return;
         const details = reviewNudgeDetails(nudge);
