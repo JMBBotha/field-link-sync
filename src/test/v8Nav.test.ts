@@ -53,6 +53,8 @@ describe("v8 Simple navigation", () => {
   it("supplier pages bundled; Supplier docs added and hidden from sales", () => {
     const g = v8More("admin").find((x) => x.title === "Suppliers & stock")!.links.map((l) => l.path);
     expect(g).toEqual(expect.arrayContaining(["/admin/suppliers", "/admin/supplier-docs", "/admin/supplier-bills"]));
+    expect(v8More("admin").flatMap((x) => x.links).some((l) => l.path === "/admin/housekeeping")).toBe(true);
+    expect(v8More("sales").flatMap((x) => x.links).some((l) => l.path === "/admin/housekeeping")).toBe(false);
     expect(v8More("sales").flatMap((x) => x.links).some((l) => l.path === "/admin/supplier-docs")).toBe(false);
     const mgr = v8More("owner", { manager: true }).flatMap((x) => x.links).map((l) => l.path);
     expect(mgr).toContain("/admin/supplier-docs");

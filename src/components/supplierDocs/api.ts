@@ -33,6 +33,20 @@ export async function unlinkDoc(linkId: string) {
   const { error } = await sb.rpc("sjd_unlink", { p_link_id: linkId });
   if (error) throw error;
 }
+export async function linkDocHouse(documentId: string, houseId: string, note?: string | null) {
+  const { error } = await sb.rpc("sjd_link_house", { p_document_id: documentId, p_house_id: houseId, p_note: note ?? null });
+  if (error) throw error;
+}
+export async function pairDocs(a: string, b: string) {
+  const { error } = await sb.rpc("sjd_pair_documents", { p_a: a, p_b: b });
+  if (error) throw error;
+}
+export async function searchHouses(companyId: string, q: string) {
+  let query = sb.from("project_houses").select("id, house_no, po_number, project_id, company_id").eq("company_id", companyId).order("house_no").limit(20);
+  if (q.trim()) query = query.or(`house_no.ilike.%${q.trim()}%,po_number.ilike.%${q.trim()}%`);
+  const { data } = await query;
+  return data ?? [];
+}
 
 export async function searchJobs(companyId: string, q: string) {
   const term = q.trim();

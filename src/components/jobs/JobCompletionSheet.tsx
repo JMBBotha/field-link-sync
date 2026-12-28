@@ -27,6 +27,9 @@ import { useJobPhotos } from "@/hooks/useJobPhotos";
 import { useAuth } from "@/contexts/AuthContext";
 import { AfterPhotosSection, ClientSignatureSection, TechSignOffSection } from "./SignOffSections";
 import { useSignedInIdentity } from "@/hooks/useSignedInIdentity";
+import { useUserCompanyId } from "@/hooks/useUserCompanyId";
+import UnitDocGateDialog from "@/components/lifecycle/UnitDocGateDialog";
+import { jobCompletionNeedsGate } from "@/lib/ensureUnitDocs";
 import { countAfterPhotos, flushAfterPhotos, signOffError } from "@/lib/afterPhotos";
 import { findOpenJobIdsForLead } from "@/lib/completeLeadJobs";
 import { durationText, prefillTimes, timeText, toLocalInput } from "@/lib/completionTimes";
@@ -63,6 +66,8 @@ const JobCompletionSheet = ({
   const { isOnline, queueOperation, syncPendingOperations } = useOfflineContext();
   const { submit } = useJobCompletion();
   const { user } = useAuth();
+  const { companyId } = useUserCompanyId();
+  const [gateOpen, setGateOpen] = useState(false);
   const multiDay = !!dayCount && dayCount > 1;
   const me = useSignedInIdentity();
   const [afterTaken, setAfterTaken] = useState(0);
@@ -173,6 +178,11 @@ const JobCompletionSheet = ({
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
+    if (companyId && effectiveJobId) {
+      const { data: jobRow } = await supabase.from("jobs").select("id, job_type, quote_id").eq("id", effectiveJobId).maybeSingle();
+      const blocked = await jobCompletionNeedsGate({ companyId, job: { id: effectiveJobId, job_type: jobRow?.job_type, quote_id: jobRow?.quote_id } });
+      if (blocked) { setGateOpen(true); return; }
+    }
     setSaving(true);
     try {
       // Upload the after photos first so the server (which checks them) can see them.
@@ -413,6 +423,10 @@ const JobCompletionSheet = ({
           <p className="pb-4 text-center text-xs text-muted-foreground">The office checks it and does the invoice — you never need to invoice.</p>
         </div>
       </SheetContent>
+      {companyId && effectiveJobId && (
+        <UnitDocGateDialog open={gateOpen} onOpenChange={setGateOpen} companyId={companyId} jobId={effectiveJobId}
+          onCleared={() => { setGateOpen(false); void handleSubmit(); }} />
+      )}
     </Sheet>
   );
 };
