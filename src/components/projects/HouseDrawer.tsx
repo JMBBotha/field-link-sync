@@ -14,6 +14,8 @@ import { useToast } from "@/hooks/use-toast";
 import { formatRand } from "@/utils/formatRand";
 import { db } from "@/hooks/useProjectTracker";
 import PanelErrorBoundary from "@/components/shared/PanelErrorBoundary";
+import { visibleSteps } from "@/lib/siteProgress";
+import { SiteProgressBlock } from "@/components/projects/SiteProgressBlock";
 import { houseStatus, houseReminders, primaryInvoice, phaseLabel, stageLabel, STATUS_META, OVERRIDE_OK, FIRST_FIT_STEP, daysSince, type HouseMoney, type HousePhotos, type HouseDocs, type ProjectHouse, type ProjectPhase, type HouseStatus } from "@/lib/projectTracker";
 import LoggedWorkPanel from "@/components/jobs/LoggedWorkPanel";
 import FirstFitLive from "@/components/projects/FirstFitLive";
@@ -97,9 +99,12 @@ function HouseDrawerInner({ house, money, photos, docs, showDocs, phases, onClos
               <LoggedWorkPanel surface="house" canLogPast={!!canLogPast} house={{ id: house.id, house_no: house.house_no, steps }} projectName={projectName} customerId={customerId} companyId={companyId} onSaved={onSaved} />
             </section>
           )}
+          <SiteProgressBlock houseId={house.id} companyId={(house as { company_id?: string }).company_id} steps={house.steps}
+            total={money?.invoiced} paid={money?.paid} onBookSlot={() => { window.location.assign("/admin/schedule"); }} />
+
           <section className="rounded-xl border p-3">
             <div className="mb-2 text-sm font-semibold">Done ticks</div>
-            {steps.map((s, i) => (
+            {steps.map((s, i) => visibleSteps([s]).length === 0 ? null : (
               <label key={s.id} className="flex items-center gap-2 py-1 text-sm">
                 <Checkbox checked={s.done} onCheckedChange={(v) => setSteps(steps.map((x, j) => j === i ? { ...x, done: !!v } : x))} aria-label={s.label} /> {s.label}
               </label>))}

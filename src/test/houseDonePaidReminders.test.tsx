@@ -27,7 +27,9 @@ function card(h: ProjectHouse, m?: HouseMoney) {
 describe("Done & paid houses do not chase an invoice", () => {
   it("hides the final-half reminder and the red no-invoice line when paid outside CT", () => {
     card(house("done", [true, true, true, true]));
-    expect(screen.getByTestId("stage-chip")).toHaveTextContent("Done & paid");
+    // Top badge follows the 3-stage site progress (28 Dec 2026); the payment wording stays beside it.
+    expect(screen.getByTestId("stage-chip")).toHaveTextContent("Commissioned");
+    expect(screen.getByTestId("stage-money")).toHaveTextContent("Done & paid");
     expect(screen.queryByTestId("house-reminder")).toBeNull();
     expect(screen.queryByTestId("house-no-invoice")).toBeNull();
     expect(houseReminders(house("done", [true, true, true, true]), undefined)).toEqual([]);
@@ -42,7 +44,8 @@ describe("Done & paid houses do not chase an invoice", () => {
   it("keeps the deposit chip when the first half is unpaid, and does not call it the final half", () => {
     const h = house(null, [true, true, false, false]);
     card(h, money(0));
-    expect(screen.getByTestId("stage-chip")).toHaveTextContent("Deposit 50% unpaid · invoice sent");
+    expect(screen.getByTestId("stage-chip")).toHaveTextContent("Piping done");
+    expect(screen.getByTestId("stage-money")).toHaveTextContent("Deposit 50% unpaid · invoice sent");
     expect(screen.queryByText(/final 50%/i)).toBeNull();
     expect(houseReminders(h, money(0)).some((r) => r.kind === "final_due")).toBe(false);
   });
@@ -51,7 +54,8 @@ describe("Done & paid houses do not chase an invoice", () => {
     const h = house(null, [true, true, true, true]);
     const m = money(50, { expected_final_date: "2026-12-15" });
     card(h, m);
-    expect(screen.getByTestId("stage-chip")).toHaveTextContent("Job complete · final 50% unpaid · expected 15 Dec 2026");
+    expect(screen.getByTestId("stage-chip")).toHaveTextContent("Commissioned");
+    expect(screen.getByTestId("stage-money")).toHaveTextContent("Job complete · final 50% unpaid · expected 15 Dec 2026");
     expect(screen.getByTestId("house-reminder")).toHaveTextContent("Final 50% still unpaid · job is complete on INV-1 · expected 15 Dec 2026");
   });
 
@@ -59,7 +63,8 @@ describe("Done & paid houses do not chase an invoice", () => {
     const h = house(null, [true, true, true, true]);
     const m = money(95, { expected_final_date: "2026-12-01" });
     card(h, m);
-    expect(screen.getByTestId("stage-chip")).toHaveTextContent("Job complete · paid except retention");
+    expect(screen.getByTestId("stage-chip")).toHaveTextContent("Commissioned");
+    expect(screen.getByTestId("stage-money")).toHaveTextContent("Job complete · paid except retention");
     expect(screen.getByTestId("house-reminder")).toHaveTextContent("Paid except retention");
     expect(screen.queryByText(/final 50%/i)).toBeNull();
   });
