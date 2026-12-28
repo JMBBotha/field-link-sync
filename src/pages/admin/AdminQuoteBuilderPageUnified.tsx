@@ -102,7 +102,7 @@ import { specialLineMeta } from "@/lib/specials";
 export type QuoteBuilderMode = "admin" | "agent";
 
 /* ─── Shared Header with client selector ─── */
-function QuoteSharedHeader({ onBack }: {onBack: () => void;}) {
+function QuoteSharedHeader({ onBack, onHome }: {onBack: () => void; onHome: () => void;}) {
   const { meta, updateQuote, areas, items } = useQuoteContext();
   const live = useQuoteLiveTotals();
   const { data: clients = [] } = useUnifiedClients();
@@ -155,7 +155,9 @@ function QuoteSharedHeader({ onBack }: {onBack: () => void;}) {
           <ArrowLeft className="h-4 w-4" />
           <span className="text-xs font-semibold">Back</span>
         </Button>
-        <img src={logo} alt="Logo" className="lg:hidden" style={{ height: "36px" }} />
+        <button type="button" aria-label="Go to Home" title="Home" onClick={onHome} className="lg:hidden cursor-pointer border-0 bg-transparent p-0">
+          <img src={logo} alt="Logo" style={{ height: "36px" }} />
+        </button>
         <div className="min-w-0">
           <div className="fl-qb-eyebrow">Money · Quote builder</div>
           <h1 className="fl-qb-title truncate" data-testid="qb-quote-number">
@@ -1346,7 +1348,7 @@ function UnifiedQuoteBuilderInner({ mode = "admin", bridgeRef, tabRef, onRemount
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
       {specialPrompt.dialog}
 
-      <QuoteSharedHeader onBack={() => exitGuard.requestExit()} />
+      <QuoteSharedHeader onBack={() => exitGuard.requestExit()} onHome={() => goTo("/admin")} />
       {exitGuard.ExitDialog}
 
 

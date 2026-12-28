@@ -9,6 +9,7 @@ import NotificationBell from "@/components/notifications/NotificationBell";
 import { StatusUndoButton } from "@/components/shared/StatusUndo";
 import BackButton from "@/components/shared/BackButton";
 import CompanyLogo from "@/components/shared/CompanyLogo";
+import { HomeLogoLink } from "@/components/shared/HomeLogoLink";
 import { V8_HEADER_LOGO_CLASS, V8_HEADER_ROW_CLASS } from "@/components/shared/v8HeaderLogo";
 import IdentityBadge from "@/components/IdentityBadge";
 import InitialsAvatar from "@/components/shared/InitialsAvatar";
@@ -21,10 +22,12 @@ import { LocationShareButton } from "@/components/availability/LocationShareCard
 /** v7 header (NEW layout only; Classic keeps its own header in AdminLayout). Same actions, new arrangement:
  *  title · search (⌘K) · Ask Mandy · undo · bell · theme · who chip. "+ New" left the bar (Create lead "+" stays in the sidebar);
  *  the phone "More" menu below keeps Ask Mandy and New lead for small screens. */
-export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLead, resolvedTheme, toggleTheme, v7 = false, isHome = false }: {
+export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLead, resolvedTheme, toggleTheme, v7 = false, isHome = false, onHome }: {
   pageTitle: string; onMenu: () => void; onSearch: () => void; onCreateLead: () => void; resolvedTheme: string; toggleTheme: () => void;
   /** v7 frosted shell (admin, owner, sales): from lg up a compact pill search (normal size, Johan 17 Dec 23:41), round icon buttons and a profile pill. Phones keep the compact bar. */
   v7?: boolean; isHome?: boolean;
+  /** Close the phone drawer when the logo returns to Home. */
+  onHome?: () => void;
 }) {
   const identity = useSignedInIdentity();
   const lg = v7 ? "lg:hidden" : "";
@@ -38,7 +41,9 @@ export default function NewAdminHeader({ pageTitle, onMenu, onSearch, onCreateLe
     <header data-testid="v7-header" className="v8-bar-over-halo shrink-0 border-b z-20 v8-bar-hdr bg-[var(--brand-bar)] border-[var(--brand-bar-bd)]">
       <div className={V8_HEADER_ROW_CLASS}>
       {/* From lg up the logo lives in the sidebar band; the header only shows it when the sidebar is collapsed to the rail. */}
-      <CompanyLogo data-testid="header-logo" className={cn(V8_HEADER_LOGO_CLASS, !navCollapsed && "lg:hidden")} />
+      <HomeLogoLink data-testid="header-logo" className={cn(!navCollapsed && "lg:hidden")} onNavigate={onHome}>
+        <CompanyLogo className={V8_HEADER_LOGO_CLASS} />
+      </HomeLogoLink>
       <Button variant="ghost" size="icon" onClick={onMenu} className={`lg:hidden shrink-0 h-9 w-9 ${ghost}`} aria-label="Menu" data-testid="header-menu"><Menu className="h-5 w-5" /></Button>
       <BackButton />
       <h1 className={cn("hidden min-[400px]:block min-w-0 truncate text-base sm:text-lg font-bold text-white")} title={typeof pageTitle === "string" ? pageTitle : undefined}>{pageTitle}</h1>

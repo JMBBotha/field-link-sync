@@ -88,6 +88,18 @@ export function shownFinalDate(inv: {
   return inv.due_date ? String(inv.due_date).slice(0, 10) : null;
 }
 
+/** Home, invoice due chips, and expected-money panels all read these dates. */
+export const EXPECTED_DATE_QUERY_KEYS = [
+  ["invoice-due"],
+  ["pay-expect"],
+  ["pay-expect-invoice"],
+  ["pay-expect-project"],
+  ["pay-expect-defaults"],
+  ["invoice-balance"],
+  ["invoice-balance-extras"],
+  ["admin-home-figures"],
+] as const;
+
 export async function saveExpectedPartDate(invoiceId: string, part: ExpectedDatePart, date: string): Promise<void> {
   const day = String(date || "").slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error("Pick a date");

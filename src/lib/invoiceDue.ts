@@ -34,6 +34,35 @@ export const STEP_LABEL: Record<string, string> = {
   pre: "friendly heads-up", due: "polite reminder", plus2: "payment reminder (2 days after completion)", plus3: "reminder + call", plus7: "urgent reminder", plus14: "owner to phone", manual: "reminder",
 };
 
+/** Calendar days from due date to today. Positive means late. */
+export function dueDays(today: string, due: string): number {
+  const t = Date.parse(`${String(today || "").slice(0, 10)}T00:00:00Z`);
+  const d = Date.parse(`${String(due || "").slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(t) || !Number.isFinite(d)) return 0;
+  return Math.round((t - d) / 86_400_000);
+}
+
+export type RetentionDueHint = {
+  invoiceId: string;
+  /** Remaining balance is retention only, or a retention expected date is stored. */
+  retentionOpen: boolean;
+  /** Expected retention payment date (YYYY-MM-DD). */
+  retentionDue: string | null;
+};
+
+/** Retention-only invoices follow the retention expected date, not the original final due date.
+ *  A future retention date is not overdue. */
+export function applyRetentionDueDates(rows: DueRow[], hints: RetentionDueHint[], today: string): DueRow[] {
+  if (!rows.length || !hints.length) return rows;
+  const byId = new Map(hints.map((hint) => [hint.invoiceId, hint]));
+  return rows.map((row) => {
+    const hint = byId.get(row.invoice_id);
+    const due = hint?.retentionDue ? String(hint.retentionDue).slice(0, 10) : "";
+    if (!hint?.retentionOpen || !/^\d{4}-\d{2}-\d{2}$/.test(due)) return row;
+    return { ...row, due, days: dueDays(today, due), waiting: false };
+  });
+}
+
 export function summarizeDue(rows: DueRow[], soonDays = 7): DueSummary {
   const s: DueSummary = { total: 0, count: 0, soon: { amount: 0, count: 0 }, today: { amount: 0, count: 0 }, overdue: { amount: 0, count: 0 }, toApprove: 0, urgent: [], ownerCalls: [] };
   for (const r of rows) {

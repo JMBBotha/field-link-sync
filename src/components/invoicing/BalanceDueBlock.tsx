@@ -112,7 +112,8 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
   const canRemind = !closed && canRemindBase && reminderState.data?.due === true;
   const calmReminder = !closed && canRemindBase && reminderState.data && !reminderState.data.due ? reminderState.data.calmLabel : null;
   const today = johannesburgToday();
-  const overdue = !closed && !!b.due && b.due < today;
+  const dueForOverdue = retentionOpen && retentionWhen ? retentionWhen : b.due;
+  const overdue = !closed && !!dueForOverdue && dueForOverdue < today;
   const finalExpected = shownFinalDate(extras) || expected || (b.due && !b.waiting ? b.due : null);
   const lines = buildPaymentLines({
     depositAmount: Number(b.deposit_amount) || 0,

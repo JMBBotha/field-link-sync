@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import type { HomeCardBreakdown } from "@/lib/homeCardBreakdown";
 import { HomeCardPeekBody } from "./HomeCardPeek";
+import "./roleHome.css";
 
 /** Phone and desktop: tap opens this card's own breakdown, then the source list. */
 export function HomeSourceSheet({
@@ -26,9 +27,9 @@ export function HomeSourceSheet({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return createPortal(
-    <div className="home-source-sheet" data-testid="home-source-sheet" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="home-source-sheet" data-testid="home-source-sheet">
       <button type="button" className="home-source-sheet-dim" aria-label="Close breakdown" onClick={onClose} />
-      <div className="home-source-sheet-panel">
+      <div className="home-source-sheet-panel" role="dialog" aria-modal="true" aria-label={title}>
         <div className="home-source-sheet-head">
           <h2>{title}</h2>
           <button type="button" data-testid="home-source-sheet-close" onClick={onClose}>Close</button>

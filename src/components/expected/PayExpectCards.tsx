@@ -164,6 +164,8 @@ export function InvoiceExpectCard({ invoiceId }: { invoiceId: string }) {
           ]).then(() => {
             toast({ title: "Invoice dates saved" });
             qc.invalidateQueries({ queryKey: ["pay-expect"] });
+            qc.invalidateQueries({ queryKey: ["invoice-due"] });
+            qc.invalidateQueries({ queryKey: ["admin-home-figures"] });
           }).catch((err: Error) => toast({ title: "Could not save", description: err.message, variant: "destructive" }));
         }} />
       </CardContent>
