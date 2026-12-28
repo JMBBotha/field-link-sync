@@ -103,7 +103,7 @@ export interface RealtimeSessionBody {
   instructions: string;
   turn_detection: { type: "server_vad" };
   audio: {
-    input: { format: { type: "audio/pcm"; rate: number }; transcription: { model: string; language_hint: string } };
+    input: { format: { type: "audio/pcm"; rate: number }; transcription: { model: string; language_hint: string; keyterms: string[] } };
     output: { format: { type: "audio/pcm"; rate: number }; speed: number };
   };
   tools: ReturnType<typeof toRealtimeTool>[];
@@ -129,7 +129,11 @@ export function prepareRealtimeSession(input: {
     audio: {
       input: {
         format: { type: "audio/pcm", rate: MANDY_REALTIME_SAMPLE_RATE },
-        transcription: { model: "grok-transcribe", language_hint: "en" },
+        transcription: {
+          model: "grok-transcribe",
+          language_hint: "en",
+          keyterms: ["Mandy", "quote", "invoice", "lead", "dispatch", "Field Lynk"],
+        },
       },
       output: {
         format: { type: "audio/pcm", rate: MANDY_REALTIME_SAMPLE_RATE },

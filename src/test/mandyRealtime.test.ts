@@ -136,6 +136,8 @@ describe("mandy realtime session config", () => {
     expect(prepared.url).toContain("reasoning.effort=none");
     expect(prepared.session.voice).toBe(MANDY_REALTIME_VOICE);
     expect(prepared.session.turn_detection.type).toBe("server_vad");
+    expect(prepared.session.audio.input.transcription.model).toBe("grok-transcribe");
+    expect(prepared.session.audio.input.transcription.keyterms).toContain("quote");
     expect(prepared.session.tools.map((tool) => tool!.name)).toEqual(["open_live_map"]);
     expect(prepared.dropped).toEqual(["add_area", "__preview_plan", "edit_catalog"]);
     expect(prepared.session.instructions).toMatch(/Massair/);

@@ -54,7 +54,7 @@ const QUOTE_CARDS: MandyCard[] = [
 
 const SHOTS: Record<string, Shot> = {
   home: { phase: "idle", level: 0, heard: "", reply: "", home: true, today: TODAY, nudge: NUDGE },
-  listening: { phase: "listening", level: 0.72, heard: "", reply: "", home: true, today: TODAY, nudge: NUDGE },
+  listening: { phase: "listening", level: 0.72, heard: "open the last quote", reply: "", home: true, today: TODAY, nudge: NUDGE },
   hearing: { phase: "hearing", level: 0, heard: "", reply: "" },
   thinking: {
     phase: "thinking",
@@ -169,6 +169,8 @@ export default function MandyDockHarness() {
   const [toast, setToast] = useState<string | null>(row.toast ?? null);
   const [home, setHome] = useState(row.home !== false);
   const [muted, setMuted] = useState(false);
+  const [micMuted, setMicMuted] = useState(false);
+  const [typed, setTyped] = useState("");
 
   useEffect(() => {
     const root = document.documentElement;
@@ -201,9 +203,10 @@ export default function MandyDockHarness() {
       reply={interactive ? reply : row.reply}
       choices={row.choices || []}
       confirm={row.confirm || null}
-      typed=""
+      typed={interactive ? typed : ""}
       muted={muted}
-      live={row.phase === "listening" || row.phase === "speaking" || row.phase === "thinking"}
+      micMuted={micMuted}
+      live={interactive ? phase === "listening" || phase === "speaking" || phase === "thinking" || phase === "greeting" : row.phase === "listening" || row.phase === "speaking" || row.phase === "thinking"}
       step={row.step}
       today={row.today}
       nudge={interactive ? nudge : row.nudge}
@@ -213,11 +216,37 @@ export default function MandyDockHarness() {
       toast={interactive ? toast : row.toast}
       statusLine={row.statusLine}
       home={interactive ? home && turns.length === 0 : row.home}
-      onTyped={noop}
+      onTyped={interactive ? setTyped : noop}
       onClose={noop}
+      onNewChat={() => {
+        setTurns([]);
+        setReply("");
+        setHeard("");
+        setHome(true);
+        setPhase("idle");
+      }}
       onToggleMute={() => setMuted((m) => !m)}
-      onMic={noop}
-      onSend={noop}
+      onMic={() => {
+        if (!interactive) return;
+        if (phase === "speaking" || phase === "thinking" || phase === "greeting") {
+          setMicMuted(false);
+          setPhase("listening");
+          return;
+        }
+        if (micMuted || phase !== "listening") {
+          setMicMuted(false);
+          setPhase("listening");
+          return;
+        }
+        setMicMuted(true);
+        setPhase("idle");
+      }}
+      onSend={() => {
+        const text = typed.trim() || heard.trim();
+        if (!text) return;
+        setTyped("");
+        showReply(text, `Heard you: ${text}`);
+      }}
       onChoice={noop}
       onConfirm={noop}
       onCancelConfirm={noop}

@@ -3,12 +3,12 @@
  * so Home, chat cards, confirm and toast are the real states.
  */
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { Check, Loader2, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-react";
+import { Check, Loader2, MessageSquarePlus, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-react";
 import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
 import { isMandyBusy, mandyStatusLabel, type MandyPhase } from "@/lib/mandy/realtimeTurn";
 import { MANDY_CHIPS, type MandyCard, type MandyChatTurn, type MandyNudge, type MandyPending, type MandyShare, type MandyToday } from "@/lib/mandy/assistantUi";
 import type { MandyHomeStat } from "@/lib/mandy/homeActions";
-import { mandyOverlayStatus } from "@/lib/mandy/overlayStatus";
+import { liveInputValue, mandyOverlayStatus } from "@/lib/mandy/overlayStatus";
 import { clientShareUrl, copyShareText, emailFromCard, whatsappHref } from "@/lib/mandy/shareCards";
 import { MandyDial } from "@/components/mandy/MandyDial";
 import "./mandyOverlay.css";
@@ -44,9 +44,9 @@ function SweepButton({
 }
 
 export function MandyDockView({
-  botName, mode, phase, level, heard, reply, choices, confirm, typed, muted, live, embedded, step,
+  botName, mode, phase, level, heard, reply, choices, confirm, typed, muted, micMuted = false, live, embedded, step,
   today, nudge, turns, cards, pending, toast, statusLine, home,
-  onTyped, onClose, onToggleMute, onMic, onSend, onChoice, onConfirm, onCancelConfirm, onStop, onReconnect,
+  onTyped, onClose, onNewChat, onToggleMute, onMic, onSend, onChoice, onConfirm, onCancelConfirm, onStop, onReconnect,
   onChip, onNudge, onDismissNudge, onTodayStat, onPendingConfirm, onPendingCancel, onOpenCard,
 }: {
   botName: string;
@@ -59,6 +59,7 @@ export function MandyDockView({
   confirm: ConfirmCard | null;
   typed: string;
   muted: boolean;
+  micMuted?: boolean;
   live: boolean;
   embedded?: boolean;
   step?: string | null;
@@ -72,6 +73,7 @@ export function MandyDockView({
   home?: boolean;
   onTyped: (v: string) => void;
   onClose: () => void;
+  onNewChat?: () => void;
   onToggleMute: () => void;
   onMic: () => void;
   onSend: () => void;
@@ -89,14 +91,20 @@ export function MandyDockView({
   onOpenCard?: (card: MandyCard) => void;
 }) {
   const label = mandyStatusLabel(phase);
-  const listening = phase === "listening";
+  const listening = phase === "listening" && live && !micMuted;
   const speaking = phase === "speaking" || phase === "greeting";
-  const thinking = phase === "thinking" || phase === "working" || phase === "hearing";
+  const thinking = phase === "thinking" || phase === "working" || phase === "hearing" || phase === "starting";
   const micDisabled = !live && isMandyBusy(phase);
   const actionRef = useRef<HTMLDivElement>(null);
-  const showHome = home !== false && !(turns && turns.length) && !heard && !reply && !choices.length && !confirm && !pending;
+  const lastUser = [...(turns || [])].reverse().find((turn) => turn.role === "user");
+  const lastAssistant = [...(turns || [])].reverse().find((turn) => turn.role === "assistant");
+  const liveHeard = heard.trim() && lastUser?.text !== heard.trim() ? heard.trim() : "";
+  const liveReply = reply.trim() && lastAssistant?.text !== reply.trim() ? reply.trim() : "";
+  const showHome = home !== false && !(turns && turns.length) && !heard && !reply && !choices.length && !confirm && !pending && !thinking;
   const completed = !showHome && phase === "idle" && Boolean(toast || reply || (turns && turns.some((turn) => turn.role === "assistant")));
-  const pill = mandyOverlayStatus(phase, { toast, completed });
+  const pill = mandyOverlayStatus(phase, { toast, completed, micMuted, live });
+  const inputValue = liveInputValue(typed, heard, listening || phase === "hearing");
+  const inputPlaceholder = micMuted ? "Mic muted — tap the mic to talk" : listening ? "Listening…" : "Ask anything";
 
   useEffect(() => {
     if (!choices.length && !confirm && !pending) return;
@@ -113,11 +121,23 @@ export function MandyDockView({
       <div className="mandy-topbar">
         <p className="mandy-brand">{botName || "Mandy"}</p>
         <div className="mandy-topbar-right">
-          <span className="mandy-status-pill" data-testid="mandy-status" aria-label={statusLine || label}>
+          <span className="mandy-status-pill" data-testid="mandy-status" data-status={pill} aria-label={statusLine || label}>
             <span className="mandy-status-dot" />
             {pill}
           </span>
-          <button type="button" className="mandy-icon-btn" onClick={onToggleMute} aria-label={muted ? "Unmute" : "Mute"}>
+          {onNewChat && (
+            <button type="button" className="mandy-icon-btn" onClick={onNewChat} aria-label="New chat" data-testid="mandy-new-chat">
+              <MessageSquarePlus className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            className={`mandy-icon-btn ${muted ? "is-muted" : "is-on"}`}
+            onClick={onToggleMute}
+            aria-label={muted ? "Unmute speaker" : "Mute speaker"}
+            aria-pressed={muted}
+            data-testid="mandy-speaker"
+          >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
           <button type="button" className="mandy-icon-btn" onClick={onClose} aria-label="Close Mandy" data-testid="mandy-close">
@@ -127,7 +147,7 @@ export function MandyDockView({
       </div>
 
       <div className="mandy-body">
-        <MandyDial phase={phase} level={level} />
+        <MandyDial phase={phase} level={level} micMuted={micMuted} live={live} />
         {mode === "quote" && <p className="mandy-quote-mode">Quote mode</p>}
 
         {showHome && (
@@ -185,12 +205,12 @@ export function MandyDockView({
                 {turn.cards?.length ? <CardList cards={turn.cards} onOpen={onOpenCard} /> : null}
               </div>
             ))}
-            {heard && !(turns && turns.length) && <p className="mandy-muted text-sm">You: “{heard}”</p>}
-            {reply && !(turns && turns.length) && <p className="mandy-bubble-assistant" data-testid="mandy-reply">{reply}</p>}
+            {liveHeard && <p className="mandy-bubble-user mandy-live-caption" data-testid="mandy-live-heard">{liveHeard}</p>}
+            {liveReply && <p className="mandy-bubble-assistant" data-testid="mandy-reply">{liveReply}</p>}
             {(thinking || statusLine) && (
               <div className="mandy-glass inline-flex items-center gap-2 px-3 py-2 text-sm" data-testid="mandy-step">
                 <Loader2 className="h-4 w-4 animate-spin text-[#29A9E1]" />
-                {statusLine || step || "Checking Field Lynk…"}
+                {statusLine || step || "Thinking…"}
               </div>
             )}
             {cards?.length ? <CardList cards={cards} onOpen={onOpenCard} /> : null}
@@ -250,24 +270,34 @@ export function MandyDockView({
       )}
 
       <div className="mandy-inputbar">
+        {(listening || thinking) && heard.trim() && (
+          <p className="mandy-listen-bar" data-testid="mandy-listen-bar">{listening ? "Hearing" : "Heard"}: {heard}</p>
+        )}
         {(thinking || speaking || listening) && (
           <button type="button" className="mandy-stop-btn shrink-0" onClick={onStop} data-testid="mandy-stop">Stop</button>
         )}
         {!(thinking || speaking || listening) && <button type="button" className="sr-only" onClick={onStop} data-testid="mandy-stop">Stop</button>}
         <form className="flex flex-1 items-center gap-1" onSubmit={(e) => { e.preventDefault(); onSend(); }}>
-          <div className="mandy-input-well">
+          <div className={`mandy-input-well ${listening ? "is-listening" : ""} ${micMuted ? "is-muted" : ""}`}>
             <input
-              value={typed}
+              value={inputValue}
               onChange={(e) => onTyped(e.target.value)}
-              placeholder="Ask anything"
-              disabled={phase === "working" || phase === "thinking"}
+              placeholder={inputPlaceholder}
               data-testid="mandy-input"
             />
-            <button type="button" className="mandy-mic-btn" onClick={onMic} disabled={micDisabled} aria-label={listening ? "Stop listening" : "Microphone"}>
-              {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            <button
+              type="button"
+              className={`mandy-mic-btn ${listening ? "is-live" : ""} ${micMuted ? "is-off" : ""}`}
+              onClick={onMic}
+              disabled={micDisabled}
+              aria-label={micMuted ? "Unmute microphone" : listening ? "Mute microphone" : "Microphone"}
+              aria-pressed={listening}
+              data-testid="mandy-mic"
+            >
+              {micMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
             </button>
           </div>
-          <button type="submit" className="mandy-send-btn" disabled={!typed.trim()} aria-label="Send">
+          <button type="submit" className="mandy-send-btn" disabled={!typed.trim() && !heard.trim()} aria-label="Send">
             <Send className="h-4 w-4" />
           </button>
         </form>

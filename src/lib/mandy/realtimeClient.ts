@@ -120,12 +120,15 @@ export class MandyRealtimeSession {
   private memory: Array<{ role: "user" | "assistant"; text: string }> = [];
   private speakWatch: ReturnType<typeof setTimeout> | null = null;
   private readonly toolTimeoutMs: number;
+  private micMuted = false;
+  private speakerMuted = false;
+  private micTracks: MediaStreamTrack[] = [];
 
   constructor(private h: RealtimeHandlers, opts: RealtimeSessionOptions = {}) {
     this.toolTimeoutMs = opts.toolTimeoutMs ?? TOOL_TIMEOUT_MS;
   }
 
-  async start(opts: { greeting?: string | null }) {
+  async start(opts: { greeting?: string | null; history?: Array<{ role: "user" | "assistant"; text: string }> }) {
     this.stopped = false;
     this.starting = true;
     this.connecting = true;
@@ -142,6 +145,10 @@ export class MandyRealtimeSession {
       await this.waitForSession();
       if (this.stopped) return;
       this.h.onConnection?.("live");
+      if (opts.history?.length) {
+        for (const turn of opts.history) this.remember(turn.role, turn.text);
+        for (const msg of historySeedMessages(this.memory)) this.send(msg);
+      }
       if (opts.greeting) {
         this.reply = opts.greeting;
         this.remember("assistant", opts.greeting);
@@ -205,8 +212,25 @@ export class MandyRealtimeSession {
   }
 
   quiet() {
-    this.player?.stop();
-    if (this.phase === "speaking" || this.phase === "greeting") this.setPhase("listening");
+    this.setSpeakerMuted(true);
+  }
+
+  /** Mic mute stops forwarding frames and disables the track so iOS drops the orange recording dot. */
+  setMicMuted(muted: boolean) {
+    this.micMuted = muted;
+    for (const track of this.micTracks) {
+      try { track.enabled = !muted; } catch { /* track already ended */ }
+    }
+    if (muted) this.h.onLevel(0);
+  }
+
+  setSpeakerMuted(muted: boolean) {
+    this.speakerMuted = muted;
+    if (this.player) this.player.muted = muted;
+    if (muted) {
+      this.player?.stop();
+      if (this.phase === "speaking" || this.phase === "greeting") this.setPhase("listening");
+    }
   }
 
   speakLine(text: string) {
@@ -240,7 +264,7 @@ export class MandyRealtimeSession {
     const last = this.memory[this.memory.length - 1];
     if (last && last.role === role && last.text === t) return;
     this.memory.push({ role, text: t });
-    while (this.memory.length > 8) this.memory.shift();
+    while (this.memory.length > 16) this.memory.shift();
   }
 
   private rememberTools(session: { tools?: Array<{ name?: string }> }) {
@@ -405,7 +429,12 @@ export class MandyRealtimeSession {
       if (this.holdThinking) return;
       if (this.phase === "speaking" || this.phase === "greeting") this.setPhase(nextMandyPhase(this.phase, { type: "playback_ended" }));
     });
+    this.player.muted = this.speakerMuted;
     const stream = await this.h.mic();
+    this.micTracks = stream.getAudioTracks();
+    for (const track of this.micTracks) {
+      try { track.enabled = !this.micMuted; } catch { /* ignore */ }
+    }
     const source = ctx.createMediaStreamSource(stream);
     const node = ctx.createScriptProcessor(4096, 1, 1);
     const mute = ctx.createGain();
@@ -413,6 +442,10 @@ export class MandyRealtimeSession {
     node.onaudioprocess = (e) => {
       if (this.stopped || this.ws?.readyState !== WebSocket.OPEN) return;
       const data = e.inputBuffer.getChannelData(0);
+      if (this.micMuted) {
+        this.h.onLevel(0);
+        return;
+      }
       const level = rmsLevel(data);
       this.h.onLevel(level);
       const speaking = this.phase === "speaking" || this.phase === "greeting" || this.holdThinking || !!this.player?.pending;
@@ -427,6 +460,7 @@ export class MandyRealtimeSession {
     mute.connect(ctx.destination);
     this.stopMic = () => {
       node.onaudioprocess = null;
+      this.micTracks = [];
       try { node.disconnect(); source.disconnect(); mute.disconnect(); } catch { /* ignore */ }
     };
   }
@@ -447,6 +481,9 @@ export class MandyRealtimeSession {
       return;
     }
     if (type === "input_audio_buffer.speech_started") {
+      if (this.micMuted) return;
+      this.heard = "";
+      this.h.onHeard("", false);
       this.ignoreAudio = true;
       this.clearFillers();
       const b = bargeIn(this.phase === "thinking" && this.holdThinking ? "speaking" : this.phase);
@@ -471,8 +508,13 @@ export class MandyRealtimeSession {
       this.setPhase(nextMandyPhase(this.phase, { type: "speech_stopped" }));
       return;
     }
-    if (type === "conversation.item.input_audio_transcription.completed" || type === "conversation.item.input_audio_transcription.updated") {
-      const text = String(event.transcript ?? "").trim();
+    if (
+      type === "conversation.item.input_audio_transcription.completed"
+      || type === "conversation.item.input_audio_transcription.updated"
+      || type === "conversation.item.input_audio_transcription.delta"
+    ) {
+      const piece = String(event.transcript ?? event.delta ?? "").trim();
+      const text = type.endsWith("delta") ? `${this.heard} ${piece}`.trim() : piece;
       const final = type.endsWith("completed");
       if (text) {
         this.heard = text;
@@ -540,7 +582,7 @@ export class MandyRealtimeSession {
   }
 
   private playB64(b64: string) {
-    if (this.ignoreAudio) return;
+    if (this.ignoreAudio || this.speakerMuted) return;
     this.hadAudio = true;
     this.player?.pushBase64(b64);
     if (this.holdThinking) return;
@@ -727,6 +769,7 @@ class PcmPlayer {
   private nodes: AudioBufferSourceNode[] = [];
   private startedAt = 0;
   private drain: (() => void) | null = null;
+  muted = false;
 
   constructor(private ctx: AudioContext, private rate: number, private onDrain: () => void) {}
 
@@ -740,6 +783,7 @@ class PcmPlayer {
   }
 
   pushBase64(b64: string) {
+    if (this.muted) return;
     const floats = base64Pcm16ToFloat32(b64);
     if (!floats.length) return;
     const buf = this.ctx.createBuffer(1, floats.length, this.rate);

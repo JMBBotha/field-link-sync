@@ -46,24 +46,37 @@ type LlmOut =
   | { kind: "tool"; name: string; args: Record<string, unknown>; callId: string; assistant: ChatMessage }
   | { kind: "error"; error: string; status: number };
 
+export const ASSISTANT_MODEL_TIMEOUT_MS = 18_000;
+
 export async function callAssistantModel(
   key: string,
   model: string,
   messages: ChatMessage[],
   tools: unknown[],
 ): Promise<LlmOut> {
-  const res = await fetch("https://api.x.ai/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model,
-      temperature: 0,
-      messages,
-      tools,
-      tool_choice: "auto",
-      parallel_tool_calls: false,
-    }),
-  });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ASSISTANT_MODEL_TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch("https://api.x.ai/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        temperature: 0,
+        messages,
+        tools,
+        tool_choice: "auto",
+        parallel_tool_calls: false,
+      }),
+      signal: ctrl.signal,
+    });
+  } catch (e) {
+    const aborted = (e as { name?: string } | null)?.name === "AbortError";
+    return { kind: "error", error: aborted ? "Mandy took too long to answer. Please try again." : "Mandy's brain could not be reached.", status: 504 };
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     return { kind: "error", error: `Mandy's brain returned ${res.status}. ${detail.slice(0, 240)}`, status: res.status };

@@ -250,7 +250,7 @@ describe("realtime session stop and timeout", () => {
       onFatal: () => undefined,
       onTrace,
       audioContext: audioCtx,
-      mic: async () => ({}) as MediaStream,
+      mic: async () => ({ getAudioTracks: () => [] }) as unknown as MediaStream,
     }, { toolTimeoutMs: 40 });
     await session.start({ greeting: null });
     return { session, fetchGrant, onReply, onPhase, onTrace };
@@ -279,6 +279,33 @@ describe("realtime session stop and timeout", () => {
     ws.onmessage?.({ data: JSON.stringify({ type: "response.done" }) });
     await vi.waitFor(() => expect(onReply).toHaveBeenCalledWith(TOOL_TIMEOUT_SAY), { timeout: 2000 });
     expect(onPhase.mock.calls.at(-1)?.[0]).toBe("speaking");
+    session.stop();
+  });
+
+  it("shows interim captions from transcription.updated before the final transcript", async () => {
+    const onHeard = vi.fn();
+    vi.stubGlobal("WebSocket", FakeSocket);
+    const session = new MandyRealtimeSession({
+      fetchGrant: async () => grant(),
+      execute: async () => ({ ok: true, message: "ok" }),
+      ensureHandler: async () => true,
+      listToolNames: () => ["why_lead_waiting"],
+      onPhase: () => undefined,
+      onLevel: () => undefined,
+      onHeard,
+      onReply: () => undefined,
+      onChoices: () => undefined,
+      onConfirm: () => undefined,
+      onFatal: () => undefined,
+      audioContext: audioCtx,
+      mic: async () => ({ getAudioTracks: () => [] }) as unknown as MediaStream,
+    });
+    await session.start({ greeting: null });
+    const ws = FakeSocket.sockets[0];
+    ws.onmessage?.({ data: JSON.stringify({ type: "conversation.item.input_audio_transcription.updated", transcript: "open the last" }) });
+    ws.onmessage?.({ data: JSON.stringify({ type: "conversation.item.input_audio_transcription.completed", transcript: "open the last quote" }) });
+    expect(onHeard).toHaveBeenCalledWith("open the last", false);
+    expect(onHeard).toHaveBeenCalledWith("open the last quote", true);
     session.stop();
   });
 
