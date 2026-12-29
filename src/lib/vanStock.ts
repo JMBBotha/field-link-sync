@@ -7,7 +7,7 @@ export const WAREHOUSE_NAME = "Warehouse (Blackheath)";
 export const VAN_NAMES = ["Van 1", "Van 2"] as const;
 export const SUPPLIER_REF = "Sir Air";
 
-export const VAN_CATEGORIES = ["Pipe", "Insulation", "Fittings", "Brackets", "Gas", "Drain", "Electrical", "Consumables"] as const;
+export const VAN_CATEGORIES = ["Pipe", "Insulation", "Fittings", "Brackets", "Gas", "Drain", "Electrical", "Trunking", "Consumables"] as const;
 export type VanCategory = (typeof VAN_CATEGORIES)[number];
 
 export interface VanCatalogItem {
@@ -90,7 +90,14 @@ export const DEFAULT_VAN_PARS: VanCatalogItem[] = [
   { item_label: "Insulation tape black", spec: "Black, 20 m roll", category: "Consumables", stock_unit: "roll", pack_size: 1, pack_label: "20 m roll", supplier_ref: sir, cost_excl: 21.74, par_qty: 3 },
   { item_label: "Insulation tape white", spec: "White, 20 m roll", category: "Consumables", stock_unit: "roll", pack_size: 1, pack_label: "20 m roll", supplier_ref: sir, cost_excl: 21.74, par_qty: 2 },
   { item_label: "Aluminium foil tape", spec: "50 mm × 30 m", category: "Consumables", stock_unit: "roll", pack_size: 1, pack_label: "30 m roll", supplier_ref: sir, cost_excl: 86.96, par_qty: 2 },
-  { item_label: "Trunking 40 × 40", spec: "40 mm × 40 mm × 3 m", category: "Consumables", stock_unit: "each", pack_size: 1, pack_label: "3 m length", supplier_ref: sir, cost_excl: 42.61, par_qty: 2 },
+  { item_label: "Trunking 100 × 40", spec: "100 mm × 40 mm × 3 m", category: "Trunking", stock_unit: "each", pack_size: 1, pack_label: "3 m length", supplier_ref: sir, cost_excl: 104.35, par_qty: 2 },
+  { item_label: "Trunking 40 × 40", spec: "40 mm × 40 mm × 3 m", category: "Trunking", stock_unit: "each", pack_size: 1, pack_label: "3 m length", supplier_ref: sir, cost_excl: 42.61, par_qty: 2 },
+  { item_label: "Trunking 16 × 16", spec: "16 mm × 16 mm × 3 m", category: "Trunking", stock_unit: "each", pack_size: 1, pack_label: "3 m length", supplier_ref: sir, cost_excl: 17.39, par_qty: 2 },
+  { item_label: "Trunking stop end 100 × 40", spec: "Stop end for 100 mm × 40 mm trunking", category: "Trunking", stock_unit: "each", pack_size: 1, pack_label: "each", supplier_ref: sir, cost_excl: 21.74, par_qty: 4 },
+  { item_label: "Conduit 20 mm", spec: "20 mm × 3 m", category: "Trunking", stock_unit: "each", pack_size: 1, pack_label: "3 m length", supplier_ref: sir, cost_excl: 17.39, par_qty: 2 },
+  { item_label: "Conduit coupler 20 mm", spec: "Joiner for 20 mm conduit", category: "Trunking", stock_unit: "each", pack_size: 1, pack_label: "each", supplier_ref: sir, cost_excl: 1.74, par_qty: 6 },
+  { item_label: "Conduit elbow 20 mm", spec: "Bend for 20 mm conduit", category: "Trunking", stock_unit: "each", pack_size: 1, pack_label: "each", supplier_ref: sir, cost_excl: 4.35, par_qty: 4 },
+  { item_label: "Conduit tee 20 mm", spec: "Tee for 20 mm conduit", category: "Trunking", stock_unit: "each", pack_size: 1, pack_label: "each", supplier_ref: sir, cost_excl: 5.22, par_qty: 2 },
   { item_label: "MAPP gas", spec: "453.6 g can", category: "Consumables", stock_unit: "each", pack_size: 1, pack_label: "can", supplier_ref: sir, cost_excl: 104.35, par_qty: 2 },
   { item_label: "Silver solder", spec: "1.5 mm flux coated", category: "Consumables", stock_unit: "each", pack_size: 1, pack_label: "rod", supplier_ref: sir, cost_excl: 169.57, par_qty: 2 },
   { item_label: "Coil cleaner 1 L", spec: "Acid condenser cleaner, 1 L", category: "Consumables", stock_unit: "each", pack_size: 1, pack_label: "1 L bottle", supplier_ref: sir, cost_excl: 100, par_qty: 1 },

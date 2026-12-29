@@ -69,12 +69,15 @@ INSERT INTO okco VALUES ('${ct}');
 const mig = fs.readFileSync(path.join(here, "../../migrations/20261229140000_van_stock_p1.sql"), "utf8");
 await db.exec(mig);
 await db.exec(fs.readFileSync(path.join(here, "../../migrations/20261229160000_van_stock_sir_air_items.sql"), "utf8"));
+await db.exec(fs.readFileSync(path.join(here, "../../migrations/20261229180000_van_stock_trunking.sql"), "utf8"));
 
 const locs = await q(`SELECT company_id, kind, name FROM stock_locations ORDER BY name`);
 if (locs.length !== 3) fail("Massair CT should get warehouse + 2 vans, got " + JSON.stringify(locs));
 if (locs.some((l) => l.company_id !== ct)) fail("seed wrote a company other than Massair CT");
 if ((await one(`SELECT count(*)::int n FROM stock_locations WHERE company_id='${ind}'`)).n !== 0) fail("Massair Ind CC must stay untouched");
-if ((await one(`SELECT count(*)::int n FROM stock_location_pars WHERE company_id='${ct}'`)).n !== 108) fail("each van should get 54 Sir Air pars");
+if ((await one(`SELECT count(*)::int n FROM stock_location_pars WHERE company_id='${ct}'`)).n !== 122) fail("each van should get 61 Sir Air pars");
+const trunk = await one(`SELECT category, par_qty FROM stock_location_pars WHERE company_id='${ct}' AND item_label='Trunking 100 × 40' LIMIT 1`);
+if (trunk.category !== "Trunking" || Number(trunk.par_qty) !== 2) fail("100x40 trunking missing " + JSON.stringify(trunk));
 if ((await one(`SELECT count(*)::int n FROM stock_location_pars WHERE company_id='${ct}' AND item_label='Brackets'`)).n !== 0) fail("generic Brackets par should be replaced");
 const detail = await one(`SELECT spec, pack_label, supplier_ref, category FROM stock_location_pars WHERE company_id='${ct}' AND item_label='Copper pipe 3/8' LIMIT 1`);
 if (detail.pack_label !== "18 m coil" || detail.supplier_ref !== "Sir Air" || detail.category !== "Pipe") fail("3/8 copper detail missing " + JSON.stringify(detail));

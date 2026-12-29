@@ -45,7 +45,13 @@ describe("van stock P1", () => {
     expect(DEFAULT_VAN_PARS.find((p) => p.item_label === "R32")).toMatchObject({ stock_unit: "kg", spec: "Cylinders 3 kg and 9.5 kg" });
     expect(DEFAULT_VAN_PARS.find((p) => p.item_label === "R410A")?.spec).toMatch(/2\.8 kg and 11\.3 kg/);
     expect(DEFAULT_VAN_PARS.every((p) => p.supplier_ref === "Sir Air" && p.par_qty >= 0)).toBe(true);
-    expect(new Set(DEFAULT_VAN_PARS.map((p) => p.category))).toEqual(new Set(["Pipe", "Insulation", "Fittings", "Brackets", "Gas", "Drain", "Electrical", "Consumables"]));
+    expect(new Set(DEFAULT_VAN_PARS.map((p) => p.category))).toEqual(new Set(["Pipe", "Insulation", "Fittings", "Brackets", "Gas", "Drain", "Electrical", "Trunking", "Consumables"]));
+    expect(DEFAULT_VAN_PARS.find((p) => p.item_label === "Trunking 100 × 40")).toMatchObject({ par_qty: 2, cost_excl: 104.35, category: "Trunking" });
+    expect(DEFAULT_VAN_PARS.find((p) => p.item_label === "Trunking 16 × 16")).toMatchObject({ par_qty: 2, cost_excl: 17.39 });
+    expect(DEFAULT_VAN_PARS.find((p) => p.item_label === "Trunking stop end 100 × 40")).toMatchObject({ par_qty: 4, cost_excl: 21.74 });
+    expect(DEFAULT_VAN_PARS.find((p) => p.item_label === "Trunking 40 × 40")?.category).toBe("Trunking");
+    expect(DEFAULT_VAN_PARS.some((p) => p.item_label === "Conduit elbow 20 mm")).toBe(true);
+    expect(DEFAULT_VAN_PARS.some((p) => p.item_label === "Conduit coupler 20 mm")).toBe(true);
     const joined = labels.join(" ");
     expect(joined).not.toMatch(/R134a|R22|R290|R404|R407|R507|R600a|Compressor/);
     const sql = readFileSync("supabase/migrations/20261229160000_van_stock_sir_air_items.sql", "utf8");
@@ -53,7 +59,7 @@ describe("van stock P1", () => {
     expect(sql).toContain("Sir Air");
     expect(sql).not.toMatch(/INSERT INTO public\.supplier_products|UPDATE public\.supplier_products/);
     expect(sql).not.toContain("7b0a1ac1-de4c-57c2-9274-49afe4344719");
-    expect(DEFAULT_VAN_PARS).toHaveLength(54);
+    expect(DEFAULT_VAN_PARS).toHaveLength(61);
   });
 
   it("a warehouse-to-van move keeps the company total", () => {

@@ -11,7 +11,7 @@ import { DEFAULT_VAN_PARS, type VanBoard, type VanLine } from "@/lib/vanStock";
 import "@/components/v8/roleHome/roleHome.css";
 
 const shown = DEFAULT_VAN_PARS.filter((p) =>
-  ["Copper pipe 1/4", "Copper pipe 3/8", "Aluminium pipe 1/4", "Insulation 1/4 × 3/8", "Flare nut 1/4", "Cantilever bracket 450", "R32", "R410A", "Condensate pump SP1000E", "Cabtyre 3 core", "Insulation tape black"].includes(p.item_label),
+  ["Copper pipe 1/4", "Copper pipe 3/8", "Aluminium pipe 1/4", "Insulation 1/4 × 3/8", "Flare nut 1/4", "Cantilever bracket 450", "R32", "R410A", "Condensate pump SP1000E", "Cabtyre 3 core", "Trunking 100 × 40", "Trunking 40 × 40", "Trunking stop end 100 × 40", "Insulation tape black"].includes(p.item_label),
 );
 const vanQty = (label: string, par: number) => (label === "Copper pipe 1/4" ? 12 : label === "R32" ? 2 : par);
 const vanLines: VanLine[] = shown.flatMap((p) => (["v1", "v2"] as const).map((van) => {
