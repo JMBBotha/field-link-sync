@@ -98,7 +98,7 @@ export default function InvoiceCompaniesCard() {
             </div>
             <div className="flex justify-end">
               <Button size="sm" onClick={() => save(r)} disabled={saving === r.id}>
-                {saving === r.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} Save
+                {saving === r.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} {saving === r.id ? "Saving…" : "Save company"}
               </Button>
             </div>
           </div>

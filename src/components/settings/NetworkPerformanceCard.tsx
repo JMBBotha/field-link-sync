@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,7 +38,7 @@ export default function NetworkPerformanceCard() {
       </CardHeader>
       <CardContent className="space-y-2">
         {error && <p className="text-sm text-destructive">Couldn't load network totals.</p>}
-        {!error && !data && <p className="text-sm text-muted-foreground">Loading…</p>}
+        {!error && !data && <Skeleton className="h-10 w-full rounded-md" aria-label="Loading" />}
         {data?.map((c) => (
           <div key={c.company_id} className="rounded-md border p-3" data-testid="network-company">
             <div className="flex items-center gap-2 font-medium"><span className="truncate">{c.name}</span>{c.is_master && <span className="text-xs rounded bg-primary/10 px-1.5 py-0.5 text-primary">You</span>}

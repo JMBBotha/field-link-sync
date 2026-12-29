@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -76,7 +77,7 @@ export default function MySignatureCard({ showAdminTest = true }: { showAdminTes
         <CardDescription>Added to quotes and emails you send. Client replies come back to your email address.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : (
+        {loading ? <Skeleton className="h-10 w-full rounded-md" aria-label="Loading" /> : (
           <>
             <div className="grid gap-3 md:grid-cols-2">
               <div><Label>Name</Label><Input value={name} disabled /></div>

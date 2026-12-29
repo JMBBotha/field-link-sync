@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { useOptionalQuoteContext } from "@/contexts/QuoteContext";
-import { Send } from "lucide-react";
+import { Send, CheckCircle2, AlertTriangle, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatRand } from "@/utils/formatRand";
@@ -167,7 +167,8 @@ const QuoteSummaryPanel = ({ baskets, totals, onGenerateQuote, quoteId, showCost
           <span className="text-muted-foreground">
             Overall markup: <span className="font-semibold text-foreground">{summary.avgMarkup.toFixed(0)}%</span>
           </span>
-          <Badge variant="outline" className={`text-xs font-medium px-1.5 py-0.5 ${markupBadgeClass}`}>
+          <Badge variant="outline" className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 ${markupBadgeClass}`}>
+            {markupLabel === "Good" ? <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" /> : markupLabel === "Low" ? <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" /> : <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />}
             {markupLabel}
           </Badge>
         </div>
@@ -218,7 +219,7 @@ const QuoteSummaryPanel = ({ baskets, totals, onGenerateQuote, quoteId, showCost
           onClick={onGenerateQuote}
         >
           <Send className="h-4 w-4" />
-          Send
+          Send quote
         </Button>
       )}
     </div>

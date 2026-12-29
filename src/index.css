@@ -507,6 +507,14 @@ All colors MUST be HSL.
     min-height: 44px;
     min-width: 44px;
   }
+  input:not([data-no-min]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  summary:not([data-no-min]) {
+    min-height: 44px;
+  }
+  summary:not([data-no-min]) {
+    display: flex;
+    align-items: center;
+  }
   /* Slightly tighter page titles on small screens */
   h1 { @apply text-xl; }
   h2 { @apply text-lg; }
