@@ -69,6 +69,7 @@ import CustomerLocationsManager from "@/components/customers/CustomerLocationsMa
 import CustomerContactsManager from "@/components/customers/CustomerContactsManager";
 import CustomerSitesManager, { sitesLabel } from "@/components/customers/CustomerSitesManager";
 import CustomerStatementPanel from "@/components/customers/CustomerStatementPanel";
+import CopyPortalLinkItem from "@/components/customers/CopyPortalLinkItem";
 import CustomerNotesPanel from "@/components/customers/CustomerNotesPanel";
 import QuickTemplateDialog from "@/components/quoting/QuickTemplateDialog";
 import { UpcomingLine, ClientBookingsList, BookingActivity, useClientBookings } from "@/components/bookings/Bookings";
@@ -554,6 +555,7 @@ const AdminCustomerDetailPage = () => {
               <DropdownMenuContent align="end">
                 {owing && <DropdownMenuItem data-testid="menu-add-payment" onClick={() => openPay(unpaid)}>Add payment</DropdownMenuItem>}
                 {sendQuote && <DropdownMenuItem data-testid="menu-send-quote" onClick={() => setSendOneOpen(true)}>{sendIsResend ? "Resend quote" : "Send quote"} {sendQuote.quote_number ? `(${sendQuote.quote_number})` : ""}</DropdownMenuItem>}
+                {canSeeStatement && <CopyPortalLinkItem customerId={customer.id} />}
                 <DropdownMenuItem data-testid="menu-edit-client-details" onClick={() => setInnerTab("details")}>Edit client details</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate(`/admin/customers`)}>Back to list</DropdownMenuItem>
                 {canArchiveClient && (customer.status === "archived" ? (
