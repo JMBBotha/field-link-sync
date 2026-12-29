@@ -67,17 +67,19 @@ void main() {
   float ridge = 1.0 - abs(ribbon);
   float wisp = pow(smoothstep(0.62, 0.92, ridge), 1.35);
   float lump = lumpNoise(n, t);
-  float spill = smoothstep(-0.12, 0.78, n.x * 0.82 + n.y * 0.38 - 0.16);
+  float lobe = 0.5 + 0.5 * sin(n.x * 2.6 + n.y * 2.1 - n.z * 1.8 + t * 0.05);
+  float lobeB = 0.5 + 0.5 * sin(-n.x * 1.7 + n.y * 2.8 + n.z * 2.3 - t * 0.04);
+  float spill = 0.46 + 0.54 * smoothstep(-0.05, 0.88, lump * 0.48 + (max(lobe, lobeB) - 0.5) * 0.80);
   float slide = mix(0.132, 0.020, halo) * mix(1.0, 0.64, 1.0 - shell);
   p += flow * slide;
   float keep = length(aPos);
   float wobble = 1.0 + lump * mix(0.074, 0.042, 1.0 - shell);
   p = normalize(p) * keep * wobble;
   p += n * ribbon * mix(0.034, 0.006, halo) * mix(0.16, 1.0, shell);
-  p += n * spill * wisp * mix(0.0, 0.20, shell);
-  p += n * spill * halo * (0.12 + 0.10 * max(lump, 0.0));
-  p += n * halo * step(0.78, aSeed) * (0.07 + 0.12 * spill);
-  p += n * shell * step(0.86, aSeed) * spill * (0.04 + 0.08 * max(lump, 0.0));
+  p += n * spill * wisp * mix(0.0, 0.12, shell);
+  p += n * halo * (0.07 + 0.08 * spill + 0.05 * max(lump, 0.0));
+  p += n * halo * step(0.55, aSeed) * (0.04 + 0.07 * spill);
+  p += n * shell * step(0.82, fract(aSeed * 3.7)) * (0.025 + 0.045 * spill);
   float breath = uBreath;
   p *= breath;
 
@@ -97,15 +99,19 @@ void main() {
   float patch = lump * 0.5 + 0.5;
   vGlow = uBright * (0.38 + 0.02 * facing + 0.40 * vLimb + 0.34 * vWisp - 0.12 * core);
   vGlow *= mix(0.62, 1.22, patch);
-  float speckCut = mix(0.986, 0.960, vLimb);
-  vSpeck = step(speckCut, aSeed);
-  vAlpha = aAlpha * mix(0.96, 1.0, facing) * mix(0.88, 1.58, vLimb) * mix(0.94, 1.48, vWisp);
-  vAlpha *= mix(0.36, 1.58, patch);
-  vAlpha *= mix(1.0, 1.18, spill * shell * step(0.80, aSeed));
-  vAlpha *= mix(1.0, 0.86, core);
-  vAlpha *= mix(1.0, 0.46, halo);
-  vAlpha *= mix(1.0, 0.70, 1.0 - shell);
-  vAlpha *= mix(1.0, 1.10, vSpeck);
+  float shellR = length(p) / max(breath, 0.001);
+  float outerBand = smoothstep(0.78, 0.98, shellR) * max(shell, halo);
+  float speckSeed = fract(aSeed * 17.31 + aLayer * 0.17);
+  float speckCut = mix(0.980, 0.946, max(vLimb, outerBand * 0.85));
+  vSpeck = step(speckCut, speckSeed);
+  vAlpha = aAlpha * mix(0.96, 1.0, facing) * mix(0.86, 1.62, vLimb) * mix(0.94, 1.42, vWisp);
+  vAlpha *= mix(0.42, 1.48, patch);
+  vAlpha *= mix(1.0, 1.34, outerBand);
+  vAlpha *= mix(1.0, 1.08, spill * shell);
+  vAlpha *= mix(1.0, 0.84, core);
+  vAlpha *= mix(1.0, 0.58, halo);
+  vAlpha *= mix(1.0, 0.62, 1.0 - shell);
+  vAlpha *= mix(1.0, 1.14, vSpeck);
 
   float persp = 1.0 / (1.08 - depth * 0.055);
   float scale = mix(0.93, 0.90, uMini);
@@ -172,8 +178,10 @@ void main() {
   lump += 0.72 * sin(n.y * 1.55 - n.x * 1.35 - uTime * 0.08);
   lump += 0.38 * sin((n.z + n.y * 0.7) * 2.35 + uTime * 0.06);
   lump = clamp(lump * 0.55, -1.0, 1.0);
-  float spill = smoothstep(-0.12, 0.78, n.x * 0.82 + n.y * 0.38 - 0.16);
-  float edge = 0.90 + lump * 0.072 + spill * 0.048;
+  float lobe = 0.5 + 0.5 * sin(n.x * 2.6 + n.y * 2.1 - n.z * 1.8 + uTime * 0.05);
+  float lobeB = 0.5 + 0.5 * sin(-n.x * 1.7 + n.y * 2.8 + n.z * 2.3 - uTime * 0.04);
+  float spill = 0.46 + 0.54 * smoothstep(-0.05, 0.88, lump * 0.48 + (max(lobe, lobeB) - 0.5) * 0.80);
+  float edge = 0.90 + lump * 0.068 + spill * 0.040;
   float ball = 1.0 - smoothstep(edge - 0.14, edge + 0.055, d);
   if (ball < 0.01) discard;
   float rim = smoothstep(0.12, 0.92, d);
@@ -209,17 +217,17 @@ function sampleGlobeParticle() {
     z: Math.sin(phi) * Math.sin(theta),
   };
   const roll = Math.random();
-  let r = 0.76 + Math.pow(Math.random(), 0.58) * 0.26;
+  let r = 0.82 + Math.pow(Math.random(), 0.55) * 0.20;
   let layer = 0;
-  let alpha = 0.50 + Math.random() * 0.08;
-  if (roll < 0.11) {
-    r = 1.02 + Math.pow(Math.random(), 1.35) * 0.42;
+  let alpha = 0.54 + Math.random() * 0.10;
+  if (roll < 0.12) {
+    r = 1.01 + Math.pow(Math.random(), 1.20) * 0.30;
     layer = 2;
-    alpha = 0.10 + Math.random() * 0.05;
-  } else if (roll < 0.32) {
-    r = 0.12 + Math.pow(Math.random(), 0.48) * 0.64;
+    alpha = 0.12 + Math.random() * 0.06;
+  } else if (roll < 0.26) {
+    r = 0.10 + Math.pow(Math.random(), 0.52) * 0.70;
     layer = 1;
-    alpha = 0.22 + Math.random() * 0.06;
+    alpha = 0.18 + Math.random() * 0.05;
   }
   if (Math.random() > 0.992) alpha = Math.min(0.32, alpha + 0.05);
   return {
@@ -280,7 +288,7 @@ function startMini2d(canvas: HTMLCanvasElement, reduced: boolean) {
     for (let i = 0; i <= 48; i++) {
       const a = (i / 48) * Math.PI * 2;
       const lump = Math.sin(a * 2.1 + t * 0.11) * 0.045 + Math.sin(a * 3.4 - t * 0.08) * 0.028;
-      const spill = Math.max(0, Math.cos(a - 0.4)) * 0.03;
+      const spill = (0.55 + 0.45 * Math.max(0, Math.sin(a * 2.4 + t * 0.05), Math.sin(a * 3.1 - t * 0.04))) * 0.026;
       const rr = hazeR * (0.96 + lump + spill);
       const x = cx + Math.cos(a) * rr;
       const y = cy + Math.sin(a) * rr;
@@ -293,10 +301,13 @@ function startMini2d(canvas: HTMLCanvasElement, reduced: boolean) {
     for (const p of parts) {
       const lump = Math.sin(p.x * 1.85 + p.z * 1.25 + t * 0.11) * 0.52 + Math.sin(p.y * 1.55 - p.x * 1.35 - t * 0.08) * 0.34;
       const wobble = 1 + lump * 0.06;
-      const spill = Math.max(0, p.x * 0.82 + p.y * 0.38 - 0.16);
-      let x = p.x * breath * wobble + spill * 0.04;
-      let y = p.y * breath * wobble;
-      let z = p.z * breath * wobble;
+      const lobe = 0.5 + 0.5 * Math.sin(p.x * 2.6 + p.y * 2.1 - p.z * 1.8 + t * 0.05);
+      const lobeB = 0.5 + 0.5 * Math.sin(-p.x * 1.7 + p.y * 2.8 + p.z * 2.3 - t * 0.04);
+      const spill = 0.46 + 0.54 * Math.max(0, Math.min(1, (lump * 0.48 + (Math.max(lobe, lobeB) - 0.5) * 0.80 + 0.05) / 0.93));
+      const reach = 1 + spill * 0.05;
+      let x = p.x * breath * wobble * reach;
+      let y = p.y * breath * wobble * reach;
+      let z = p.z * breath * wobble * reach;
       const cy = Math.cos(yaw);
       const sy = Math.sin(yaw);
       const xz = x * cy - z * sy;
@@ -316,7 +327,9 @@ function startMini2d(canvas: HTMLCanvasElement, reduced: boolean) {
       const persp = 1 / (1.06 - z * 0.06);
       const px = canvas.width * (0.5 + x * persp * 0.43);
       const py = canvas.height * (0.5 + y * persp * 0.43);
-      const speck = p.seed > (0.986 - fresnel * 0.026);
+      const speckSeed = (p.seed * 17.31) % 1;
+      const outer = Math.hypot(p.x, p.y, p.z) > 0.82 ? 1 : 0;
+      const speck = speckSeed > (0.980 - Math.max(fresnel, outer * 0.7) * 0.034);
       const pr = Math.max(0.36, (speck ? 0.40 : 0.48) * dpr);
       ctx.fillStyle = particleColor(glow, speck);
       ctx.beginPath();
