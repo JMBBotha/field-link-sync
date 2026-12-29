@@ -10,7 +10,6 @@
  * Phone Mandy (Vapi) does not use this module.
  */
 import type { MandyChoice, MandyResult } from "./actions";
-import { HANDOFF_LOGGED } from "./dayVoice";
 import { fallbackRoute } from "./honestFallback";
 import {
   FILLER_FIRST_MS,
@@ -734,7 +733,6 @@ export class MandyRealtimeSession {
     this.h.onWorking?.(workingStepLabel(call.name));
     let args: Record<string, unknown> = {};
     try { args = JSON.parse(call.args || "{}"); } catch { args = {}; }
-    if (call.name === "report_problem" && gen === this.generation) this.speakForced(HANDOFF_LOGGED);
     this.armFillers(call.name, args, gen, started);
     const timeoutSay: MandyResult = { ok: false, message: TOOL_TIMEOUT_SAY };
     const settled = await settleWithin(this.executeTool(call.name, call.args), this.toolTimeoutMs, timeoutSay);

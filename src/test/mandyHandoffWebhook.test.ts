@@ -8,10 +8,12 @@ import {
   REDACTED,
   RESEND_UNDELIVERED_LIMIT,
   asSavedHandoff,
+  MAX_WEBHOOK_ATTEMPTS,
   buildHandoffWebhookBody,
   handoffFingerprint,
   hubSignature256,
   isNearDuplicateHandoff,
+  isOwnerHandoffKind,
   isUndeliveredOpen,
   postHandoffWebhook,
   redactHandoffText,
@@ -19,6 +21,13 @@ import {
   scheduleAfterReply,
   utteranceExcerpt,
 } from "../../supabase/functions/_shared/mandyHandoffWebhook";
+import {
+  CODE_HANDOFF_LOGGED,
+  CODE_HANDOFF_RETRY,
+  FEATURE_REQUEST_LOGGED,
+  canDispatchCodeHandoff,
+  handoffReply,
+} from "../../supabase/functions/_shared/mandyGuard";
 
 const SECRET = "handoff-test-secret";
 const HOOK = "https://hooks.example.test/mandy";
@@ -65,39 +74,45 @@ describe("webhook body", () => {
     const { body, raw } = buildHandoffWebhookBody({
       id: "9b1c0a40-7c2e-4d1a-9f0e-111111111111",
       company_id: "2a6d8c1e-1111-4222-8333-444444444444",
-      user_name: "Almari Botha",
-      role: "sales",
+      company_name: "Massair CT",
+      kind: "owner_request",
       created_at: "2026-11-24T12:00:01.250+00:00",
       summary: "Yaseen asked for a site visit. yaseen@example.com.",
       transcript: "User: Can you log that Yaseen called from 082 555 1234?",
+      requested_by_email: "johan@0800becool.co.za",
     });
     expect(Object.keys(body)).toEqual([...HANDOFF_WEBHOOK_KEYS]);
-    expect(body.user_name).toBe("Almari Botha");
-    expect(body.role).toBe("sales");
+    expect(body.handoff_id).toBe("9b1c0a40-7c2e-4d1a-9f0e-111111111111");
+    expect(body.company_name).toBe("Massair CT");
+    expect(body.kind).toBe("owner_request");
+    expect(body.requested_by_email).toBe("johan@0800becool.co.za");
     expect(body.created_at).toBe("2026-11-24T12:00:01.250Z");
     expect(body.summary).toContain("Yaseen");
     expect(body.summary).not.toMatch(/example\.com/i);
-    expect(body.utterance).toContain("Yaseen");
-    expect(body.utterance).not.toMatch(/082/);
+    expect(body.transcript_excerpt).toContain("Yaseen");
+    expect(body.transcript_excerpt).not.toMatch(/082/);
     expect(raw).toBe(JSON.stringify(body));
-    expect(raw).not.toMatch(/phone|email|address|entity_ids|transcript|page/i);
+    expect(raw).not.toMatch(/phone|address|entity_ids|page|user_name/i);
     expect(JSON.parse(raw)).not.toHaveProperty("client");
+    expect(JSON.parse(raw)).not.toHaveProperty("transcript");
   });
 
   it("does not invent a client name when the hand-off never says one", () => {
     const { body } = buildHandoffWebhookBody({
       id: "9b1c0a40-7c2e-4d1a-9f0e-222222222222",
       company_id: null,
-      user_name: "secret-user@example.com",
-      role: "admin",
+      company_name: null,
+      kind: "owner_request",
       created_at: "2026-11-24T12:00:00.000Z",
       summary: "The jobs board will not open.",
       transcript: null,
+      requested_by_email: "not-an-email",
     });
     expect(body.summary).toBe("The jobs board will not open.");
-    expect(body.utterance).toBe("");
-    expect(body.user_name).toBeNull();
+    expect(body.transcript_excerpt).toBe("");
+    expect(body.requested_by_email).toBeNull();
     expect(body.company_id).toBeNull();
+    expect(body.company_name).toBeNull();
   });
 });
 
@@ -106,11 +121,12 @@ describe("signature and delivery", () => {
     const { raw } = buildHandoffWebhookBody({
       id: "9b1c0a40-7c2e-4d1a-9f0e-333333333333",
       company_id: "2a6d8c1e-1111-4222-8333-444444444444",
-      user_name: "Johan",
-      role: "admin",
+      company_name: "Massair CT",
+      kind: "owner_request",
       created_at: "2026-11-24T12:00:00.000Z",
       summary: "Add a resend button",
       transcript: "User: Add a resend button",
+      requested_by_email: "johan@0800becool.co.za",
     });
     const seen: { url: string; init: RequestInit }[] = [];
     const result = await postHandoffWebhook({
@@ -233,25 +249,30 @@ describe("dedupe and resend", () => {
     expect(asSavedHandoff({ id: "abc", deduped: true, created_at: "2026-11-24T12:00:00.000Z" })?.deduped).toBe(true);
     expect(asSavedHandoff('{"id":"abc","deduped":false,"created_at":"2026-11-24T12:00:00.000Z"}')?.id).toBe("abc");
     expect(asSavedHandoff({ id: "", deduped: false })).toBeNull();
-    expect(isUndeliveredOpen({ status: "open", webhook_status: "pending" })).toBe(true);
-    expect(isUndeliveredOpen({ status: "open", webhook_status: "delivered" })).toBe(false);
-    expect(isUndeliveredOpen({ status: "closed", webhook_status: "failed" })).toBe(false);
+    expect(isOwnerHandoffKind("owner_request")).toBe(true);
+    expect(isOwnerHandoffKind("feature_request")).toBe(false);
+    expect(isUndeliveredOpen({ status: "open", webhook_status: "pending", kind: "owner_request", webhook_attempts: 0 })).toBe(true);
+    expect(isUndeliveredOpen({ status: "open", webhook_status: "pending", kind: "feature_request", webhook_attempts: 0 })).toBe(false);
+    expect(isUndeliveredOpen({ status: "open", webhook_status: "delivered", kind: "owner_request" })).toBe(false);
+    expect(isUndeliveredOpen({ status: "closed", webhook_status: "failed", kind: "owner_request" })).toBe(false);
+    expect(isUndeliveredOpen({ status: "open", webhook_status: "failed", kind: "owner_request", webhook_attempts: MAX_WEBHOOK_ATTEMPTS })).toBe(false);
+    expect(MAX_WEBHOOK_ATTEMPTS).toBe(5);
 
     const seen: string[] = [];
     const result = await resendUndelivered([
-      { id: "1", status: "open", webhook_status: "pending" },
-      { id: "2", status: "open", webhook_status: "delivered" },
-      { id: "3", status: "closed", webhook_status: "failed" },
-      { id: "4", status: "open", webhook_status: "failed" },
-      { id: "5", status: "open", webhook_status: "skipped" },
+      { id: "1", status: "open", webhook_status: "pending", kind: "owner_request", webhook_attempts: 1 },
+      { id: "2", status: "open", webhook_status: "delivered", kind: "owner_request", webhook_attempts: 1 },
+      { id: "3", status: "closed", webhook_status: "failed", kind: "owner_request", webhook_attempts: 1 },
+      { id: "4", status: "open", webhook_status: "failed", kind: "owner_request", webhook_attempts: 2 },
+      { id: "5", status: "open", webhook_status: "skipped", kind: "feature_request", webhook_attempts: 0 },
+      { id: "6", status: "open", webhook_status: "pending", kind: "feature_request", webhook_attempts: 0 },
     ], async (row) => {
       seen.push(row.id);
       if (row.id === "4") return { status: "failed", error: "HTTP 500", attempts: 2 };
-      if (row.id === "5") return { status: "skipped", error: "MANDY_HANDOFF_WEBHOOK_URL is not set", attempts: 0 };
       return { status: "delivered", error: null, attempts: 1 };
     });
-    expect(seen).toEqual(["1", "4", "5"]);
-    expect(result).toEqual({ ok: true, considered: 3, delivered: 1, failed: 1, skipped: 1 });
+    expect(seen).toEqual(["1", "4"]);
+    expect(result).toEqual({ ok: true, considered: 2, delivered: 1, failed: 1, skipped: 0 });
   });
 
   it("schedules delivery without waiting for it", async () => {
@@ -279,16 +300,16 @@ describe("handoff function and migration", () => {
   const shared = readFileSync("supabase/functions/_shared/mandyHandoffWebhook.ts", "utf8");
   const sql = readFileSync("supabase/migrations/20261124120000_mandy_handoff_webhook.sql", "utf8");
 
-  it("returns before the webhook and keeps the url in an edge secret", () => {
+  it("waits for the owner webhook and keeps the url in an edge secret", () => {
     expect(fn).toContain("MANDY_HANDOFF_WEBHOOK_URL");
     expect(fn).toContain("MANDY_HANDOFF_WEBHOOK_SECRET");
-    expect(fn).toContain("scheduleAfterReply(");
-    expect(fn).toContain("currentWaitUntil()");
     expect(fn).toContain("save_mandy_handoff");
     expect(fn).toContain("canDispatchCodeHandoff");
     expect(fn).toContain("dispatchCode");
+    expect(fn).toContain("owner_request");
+    expect(fn).toContain("await deliverStoredHandoff");
+    expect(fn).toContain("handoffReply");
     expect(fn).not.toContain("await fetch");
-    expect(fn).not.toContain("await deliverStoredHandoff");
     expect(fn).not.toMatch(/https:\/\/hooks\./);
     expect(fn).not.toMatch(/Deno\.cron|cron\.schedule/);
     expect(fn).not.toContain('from("customers"');
@@ -299,7 +320,7 @@ describe("handoff function and migration", () => {
     expect(shared).toContain("Bearer ${secret}");
   });
 
-  it("dedupes inside 5 seconds and exposes resend without scheduling it", () => {
+  it("dedupes inside 5 seconds and retries owner rows from cron or the service role", () => {
     expect(sql).toContain("mandy_handoff_fingerprint");
     expect(sql).toContain("interval '5 seconds'");
     expect(sql).toContain("pg_advisory_xact_lock");
@@ -312,10 +333,38 @@ describe("handoff function and migration", () => {
     expect(sql).not.toMatch(/cron\.schedule|net\.http_post/);
     expect(sql).not.toContain("https://");
     expect(fn).toContain('body.action === "resend_undelivered"');
-    expect(fn).toContain("if (auth.userId) return json({ error: \"Forbidden\" }, 403);");
+    expect(fn).toContain("if (!cron && !serviceRole) return json({ error: \"Forbidden\" }, 403);");
     expect(fn).toContain("RESEND_UNDELIVERED_LIMIT");
+    expect(fn).toContain("MAX_WEBHOOK_ATTEMPTS");
+    expect(fn).toContain('.in("kind", ["owner_request", "code"])');
+    expect(fn).toContain('.in("webhook_status", ["pending", "failed"])');
+    expect(fn).toContain("tenant request is not forwarded");
     expect(RESEND_UNDELIVERED_LIMIT).toBe(25);
     expect(fn.match(/runResendUndelivered\(db\)/g)).toHaveLength(1);
     expect(REDACTED).toBe("[redacted]");
+    const cron = readFileSync("supabase/manual/20261229200000_mandy_handoff_retry_cron.sql", "utf8");
+    expect(cron).toContain("mandy-handoff-retry");
+    expect(cron).toContain("resend_undelivered");
+    expect(cron).toContain("Do not apply from the preview PR");
+  });
+});
+
+describe("owner routing and reply text", () => {
+  it("forwards only a verified platform owner and never a tenant", () => {
+    expect(canDispatchCodeHandoff({ roles: ["admin"], isPlatformOwner: false })).toBe(false);
+    expect(canDispatchCodeHandoff({ roles: ["admin"], isPlatformOwner: true })).toBe(true);
+    expect(canDispatchCodeHandoff({ roles: ["platform_super_admin"], isPlatformOwner: false })).toBe(false);
+    expect(canDispatchCodeHandoff({ roles: ["platform_super_admin"], isPlatformOwner: true })).toBe(true);
+  });
+
+  it("says what actually happened", () => {
+    expect(handoffReply({ ownerRouted: true, webhookStatus: "delivered" })).toBe("I've sent that to Grok Bot Prime.");
+    expect(handoffReply({ ownerRouted: true, webhookStatus: "failed" })).toBe("I've saved that and will retry sending it to Grok Bot Prime.");
+    expect(handoffReply({ ownerRouted: true, webhookStatus: "pending" })).toBe(CODE_HANDOFF_RETRY);
+    expect(handoffReply({ ownerRouted: false, webhookStatus: "skipped" })).toBe("I've logged that for the Field Lynk team to review.");
+    expect(CODE_HANDOFF_LOGGED).toBe("I've sent that to Grok Bot Prime.");
+    expect(FEATURE_REQUEST_LOGGED).toBe("I've logged that for the Field Lynk team to review.");
+    expect(FEATURE_REQUEST_LOGGED).not.toMatch(/Prototyper/);
+    expect(CODE_HANDOFF_LOGGED).not.toMatch(/Prototyper/);
   });
 });

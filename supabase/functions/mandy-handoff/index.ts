@@ -1,26 +1,31 @@
 /**
- * mandy-handoff — store a dashboard Mandy hand-off for the build team.
+ * mandy-handoff — store a dashboard Mandy hand-off.
  * Insert uses the service role. Phone Mandy / Vapi does not call this.
  *
- * A new row is posted to MANDY_HANDOFF_WEBHOOK_URL with
- * Authorization: Bearer <MANDY_HANDOFF_WEBHOOK_SECRET> and
- * X-Hub-Signature-256 over the raw body (HMAC-SHA256, same secret).
- * The post runs after the reply, retries once, and writes webhook_status
- * on the row. Mandy still gets ok when the webhook is down or unset.
- * action "resend_undelivered" is service-role only and is not scheduled.
+ * Owner routing: is_platform_owner() only. A platform owner request is stored
+ * as kind owner_request and posted to MANDY_HANDOFF_WEBHOOK_URL with
+ * Authorization: Bearer <MANDY_HANDOFF_WEBHOOK_SECRET>. Every other tenant
+ * is stored as feature_request, never forwarded, and stays reviewable.
+ * platform_super_admin is not required for forwarding and grants no extra
+ * data access. RLS is unchanged.
+ *
+ * The owner webhook is awaited so the reply matches what happened. Timeouts
+ * and one immediate retry record webhook_status, webhook_attempts and
+ * webhook_error. action "resend_undelivered" is cron or service-role only
+ * and retries owner rows that are pending or failed, max 5 attempts.
  */
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { requireUser, authCorsHeaders } from "../_shared/auth.ts";
+import { requireUser, isCronCall, authCorsHeaders } from "../_shared/auth.ts";
 import { tierFor } from "../_shared/mandyPolicy.ts";
-import { CODE_HANDOFF_LOGGED, FEATURE_REQUEST_LOGGED, canDispatchCodeHandoff } from "../_shared/mandyGuard.ts";
+import { canDispatchCodeHandoff, handoffReply } from "../_shared/mandyGuard.ts";
 import {
+  MAX_WEBHOOK_ATTEMPTS,
   RESEND_UNDELIVERED_LIMIT,
   asSavedHandoff,
   buildHandoffWebhookBody,
-  currentWaitUntil,
+  isOwnerHandoffKind,
   postHandoffWebhook,
   resendUndelivered,
-  scheduleAfterReply,
   type DeliveryResult,
 } from "../_shared/mandyHandoffWebhook.ts";
 
@@ -38,7 +43,7 @@ type HandoffSendRow = {
   summary: string;
   transcript: string | null;
   created_at: string;
-  user_name?: string | null;
+  kind?: string | null;
   webhook_attempts?: number | null;
 };
 
@@ -46,36 +51,73 @@ function serviceDb(): Db {
   return createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 }
 
+function recordedStatus(result: DeliveryResult): "delivered" | "failed" | "pending" {
+  if (result.status === "delivered") return "delivered";
+  if (result.status === "skipped") return "pending";
+  return "failed";
+}
+
+async function companyNameFor(db: Db, companyId: string | null): Promise<string | null> {
+  if (!companyId) return null;
+  const { data } = await db.from("companies").select("name").eq("id", companyId).maybeSingle();
+  const name = (data as { name?: string | null } | null)?.name;
+  return name ? String(name) : null;
+}
+
+async function requesterEmailFor(db: Db, userId: string | null): Promise<string | null> {
+  if (!userId) return null;
+  try {
+    const { data } = await db.auth.admin.getUserById(userId);
+    return data.user?.email ?? null;
+  } catch {
+    return null;
+  }
+}
+
 async function deliverStoredHandoff(db: Db, row: HandoffSendRow): Promise<DeliveryResult> {
   try {
-    let userName = row.user_name ?? null;
-    if (!("user_name" in row) && row.user_id) {
-      const { data: prof } = await db.from("profiles").select("full_name").eq("id", row.user_id).maybeSingle();
-      userName = (prof as { full_name?: string | null } | null)?.full_name ?? null;
+    if (!isOwnerHandoffKind(row.kind ?? "owner_request")) {
+      return { status: "skipped", error: "tenant request is not forwarded", attempts: 0 };
     }
+    const prior = Number(row.webhook_attempts ?? 0) || 0;
+    if (prior >= MAX_WEBHOOK_ATTEMPTS) {
+      return { status: "failed", error: "max webhook attempts reached", attempts: 0 };
+    }
+    const [companyName, email] = await Promise.all([
+      companyNameFor(db, row.company_id),
+      requesterEmailFor(db, row.user_id),
+    ]);
     const { raw } = buildHandoffWebhookBody({
       id: row.id,
       company_id: row.company_id,
-      user_name: userName,
-      role: row.role,
+      company_name: companyName,
+      kind: row.kind ?? "owner_request",
       created_at: row.created_at,
       summary: row.summary,
       transcript: row.transcript,
+      requested_by_email: email,
     });
     const result = await postHandoffWebhook({
       url: Deno.env.get("MANDY_HANDOFF_WEBHOOK_URL"),
       secret: Deno.env.get("MANDY_HANDOFF_WEBHOOK_SECRET"),
       rawBody: raw,
     });
-    const prior = Number(row.webhook_attempts ?? 0) || 0;
+    const status = recordedStatus(result);
+    const attempts = Math.min(MAX_WEBHOOK_ATTEMPTS, prior + Math.max(result.attempts, result.status === "skipped" ? 0 : 1));
     await db.from("mandy_handoffs").update({
-      webhook_status: result.status,
+      webhook_status: status,
       webhook_error: result.error,
-      webhook_attempts: prior + result.attempts,
-      webhook_sent_at: result.status === "delivered" ? new Date().toISOString() : null,
+      webhook_attempts: attempts,
+      webhook_sent_at: status === "delivered" ? new Date().toISOString() : null,
     }).eq("id", row.id);
-    return result;
+    return { ...result, status: result.status === "skipped" ? "skipped" : status === "delivered" ? "delivered" : "failed" };
   } catch {
+    try {
+      await db.from("mandy_handoffs").update({
+        webhook_status: "failed",
+        webhook_error: "delivery failed before the webhook responded",
+      }).eq("id", row.id);
+    } catch { /* status write must not hide the original failure */ }
     return { status: "failed", error: "delivery failed before the webhook responded", attempts: 0 };
   }
 }
@@ -84,8 +126,9 @@ async function runResendUndelivered(db: Db) {
   const { data, error } = await db.from("mandy_handoffs")
     .select("id, company_id, user_id, role, summary, transcript, created_at, status, webhook_status, webhook_attempts, kind")
     .eq("status", "open")
-    .eq("kind", "code")
-    .in("webhook_status", ["pending", "failed", "skipped"])
+    .in("kind", ["owner_request", "code"])
+    .in("webhook_status", ["pending", "failed"])
+    .lt("webhook_attempts", MAX_WEBHOOK_ATTEMPTS)
     .order("created_at", { ascending: true })
     .limit(RESEND_UNDELIVERED_LIMIT);
   if (error) return { ok: false, error: "Could not list undelivered hand-offs.", considered: 0, delivered: 0, failed: 0, skipped: 0 };
@@ -93,10 +136,27 @@ async function runResendUndelivered(db: Db) {
   return resendUndelivered(rows, (handoff) => deliverStoredHandoff(db, handoff));
 }
 
+async function stampHandoff(db: Db, id: string, kind: string, tenant: boolean) {
+  const patch: Record<string, unknown> = { kind };
+  if (tenant) {
+    patch.webhook_status = "skipped";
+    patch.webhook_error = "tenant request is not forwarded";
+  }
+  try {
+    const { error } = await db.from("mandy_handoffs").update(patch).eq("id", id);
+    if (error && kind === "owner_request") {
+      await db.from("mandy_handoffs").update({ ...patch, kind: "code" }).eq("id", id);
+    }
+  } catch { /* column lands with the migration */ }
+}
+
+async function existingWebhookStatus(db: Db, id: string): Promise<string | null> {
+  const { data } = await db.from("mandy_handoffs").select("webhook_status").eq("id", id).maybeSingle();
+  return (data as { webhook_status?: string | null } | null)?.webhook_status ?? null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
-  const auth = await requireUser(req);
-  if (!auth.ok) return auth.response;
 
   let body: Record<string, unknown>;
   try {
@@ -108,40 +168,41 @@ Deno.serve(async (req) => {
   }
 
   const db = serviceDb();
+  const cron = await isCronCall(req);
+  const bearer = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  const serviceRole = bearer.length > 0 && bearer === Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
-  // Manual recovery for open rows. Nothing in the app or in cron calls this.
+  // Retry owner rows that are still pending or failed. Cron or service role only.
   if (body.action === "resend_undelivered") {
-    if (auth.userId) return json({ error: "Forbidden" }, 403);
+    if (!cron && !serviceRole) return json({ error: "Forbidden" }, 403);
     return json(await runResendUndelivered(db));
   }
+
+  const auth = await requireUser(req);
+  if (!auth.ok) return auth.response;
+  if (!auth.userId) return json({ error: "Not authenticated" }, 401);
 
   const summary = String(body.summary ?? "").trim().slice(0, 2000);
   if (!summary) return json({ error: "summary required" }, 400);
 
   let companyId: string | null = null;
-  let userName: string | null = null;
-  if (auth.userId) {
-    const { data: prof } = await db.from("profiles").select("company_id, full_name").eq("id", auth.userId).maybeSingle();
-    const profile = prof as { company_id?: string | null; full_name?: string | null } | null;
-    companyId = profile?.company_id ?? null;
-    userName = profile?.full_name ?? null;
-  }
-  const sales = auth.userId ? await db.rpc("is_sales_rep", { _uid: auth.userId }) : { data: false };
-  const tech = auth.userId ? await db.rpc("is_field_tech_only", { _uid: auth.userId }) : { data: false };
+  const { data: prof } = await db.from("profiles").select("company_id, full_name").eq("id", auth.userId).maybeSingle();
+  const profile = prof as { company_id?: string | null; full_name?: string | null } | null;
+  companyId = profile?.company_id ?? null;
+
+  const sales = await db.rpc("is_sales_rep", { _uid: auth.userId });
+  const tech = await db.rpc("is_field_tech_only", { _uid: auth.userId });
   const role = tierFor(auth.roles, { salesRep: sales.data === true, techOnly: tech.data === true });
 
-  // Code / Grok Bot webhook: verified platform owner only. Tenant users get a feedback row.
-  let isPlatformOwner = false;
-  if (auth.userId) {
-    const userDb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
-      auth: { persistSession: false },
-    });
-    const owner = await userDb.rpc("is_platform_owner");
-    isPlatformOwner = owner.data === true;
-  }
+  // Owner webhook: verified platform owner only. Tenant users get a feedback row.
+  const userDb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    auth: { persistSession: false },
+  });
+  const owner = await userDb.rpc("is_platform_owner");
+  const isPlatformOwner = owner.data === true;
   const dispatchCode = canDispatchCodeHandoff({ roles: auth.roles, isPlatformOwner });
-  const kind = dispatchCode ? "code" : "feature_request";
+  const kind = dispatchCode ? "owner_request" : "feature_request";
   const page = typeof body.page === "string" ? body.page.slice(0, 300) : null;
   const transcript = typeof body.transcript === "string" ? body.transcript.slice(0, 4000) : null;
   const entityIds = body.entity_ids && typeof body.entity_ids === "object" ? body.entity_ids : {};
@@ -156,9 +217,37 @@ Deno.serve(async (req) => {
     p_summary: summary,
   });
   const saved = asSavedHandoff(savedRpc.data);
-  const stampKind = async (id: string) => {
-    try { await db.from("mandy_handoffs").update({ kind }).eq("id", id); } catch { /* column lands with the migration */ }
+
+  const finish = async (id: string, createdAt: string, deduped: boolean) => {
+    if (!deduped) await stampHandoff(db, id, kind, !dispatchCode);
+    let webhookStatus: string | null = dispatchCode ? "pending" : "skipped";
+    if (dispatchCode && !deduped) {
+      const delivered = await deliverStoredHandoff(db, {
+        id,
+        company_id: companyId,
+        user_id: auth.userId,
+        role,
+        summary,
+        transcript,
+        created_at: createdAt,
+        kind,
+        webhook_attempts: 0,
+      });
+      webhookStatus = delivered.status === "delivered" ? "delivered" : recordedStatus(delivered);
+    } else if (dispatchCode && deduped) {
+      webhookStatus = await existingWebhookStatus(db, id);
+    }
+    return json({
+      ok: true,
+      id,
+      deduped,
+      kind,
+      webhook: dispatchCode && !deduped,
+      webhook_status: webhookStatus,
+      message: handoffReply({ ownerRouted: dispatchCode, webhookStatus }),
+    });
   };
+
   if (savedRpc.error || !saved) {
     const missing = /save_mandy_handoff/i.test(savedRpc.error?.message ?? "") && /does not exist/i.test(savedRpc.error?.message ?? "");
     if (!missing) return json({ error: "Could not store the hand-off." }, 500);
@@ -173,51 +262,8 @@ Deno.serve(async (req) => {
       status: "open",
     }).select("id").maybeSingle();
     if (error || !data?.id) return json({ error: "Could not store the hand-off." }, 500);
-    await stampKind(data.id);
-    if (dispatchCode) {
-      scheduleAfterReply(deliverStoredHandoff(db, {
-        id: data.id,
-        company_id: companyId,
-        user_id: auth.userId,
-        role,
-        summary,
-        transcript,
-        created_at: new Date().toISOString(),
-        user_name: userName,
-        webhook_attempts: 0,
-      }), currentWaitUntil());
-    }
-    return json({
-      ok: true,
-      id: data.id,
-      deduped: false,
-      kind,
-      webhook: dispatchCode,
-      message: dispatchCode ? CODE_HANDOFF_LOGGED : FEATURE_REQUEST_LOGGED,
-    });
+    return finish(data.id, new Date().toISOString(), false);
   }
 
-  if (!saved.deduped) await stampKind(saved.id);
-
-  if (!saved.deduped && dispatchCode) {
-    scheduleAfterReply(deliverStoredHandoff(db, {
-      id: saved.id,
-      company_id: companyId,
-      user_id: auth.userId,
-      role,
-      summary,
-      transcript,
-      created_at: saved.created_at,
-      user_name: userName,
-      webhook_attempts: 0,
-    }), currentWaitUntil());
-  }
-  return json({
-    ok: true,
-    id: saved.id,
-    deduped: saved.deduped,
-    kind,
-    webhook: dispatchCode && !saved.deduped,
-    message: dispatchCode ? CODE_HANDOFF_LOGGED : FEATURE_REQUEST_LOGGED,
-  });
+  return finish(saved.id, saved.created_at, saved.deduped);
 });

@@ -1,38 +1,43 @@
 /**
  * Mandy hand-off webhook. Pure TS (no Deno APIs) so vitest and the edge function share it.
- * The outbound JSON is the hand-off id, company, the requesting person's name and role,
- * the time, the request, and a short utterance. Client phone numbers, emails and street
- * addresses are removed. A client is named only when that name is already in the text.
- * Nothing here reads a client record.
+ * The outbound JSON is only this owner row: handoff_id, company_id, company_name, kind,
+ * summary, transcript_excerpt, requested_by_email, created_at. Client phone numbers,
+ * emails in the request text, and street addresses are removed. Nothing here reads
+ * another tenant's records.
  */
 
 export const HUB_SIGNATURE_HEADER = "X-Hub-Signature-256";
 export const HANDOFF_DEDUPE_MS = 5000;
 export const HANDOFF_RETRY_DELAY_MS = 400;
 export const HANDOFF_ATTEMPTS = 2;
-export const HANDOFF_TIMEOUT_MS = 8000;
+export const HANDOFF_TIMEOUT_MS = 4000;
 export const UTTERANCE_EXCERPT_CHARS = 240;
 export const RESEND_UNDELIVERED_LIMIT = 25;
 export const REDACTED = "[redacted]";
 
 export const HANDOFF_WEBHOOK_KEYS = [
-  "id",
+  "handoff_id",
   "company_id",
-  "user_name",
-  "role",
-  "created_at",
+  "company_name",
+  "kind",
   "summary",
-  "utterance",
+  "transcript_excerpt",
+  "requested_by_email",
+  "created_at",
 ] as const;
 
+export const OWNER_HANDOFF_KINDS = ["owner_request", "code"] as const;
+export const MAX_WEBHOOK_ATTEMPTS = 5;
+
 export interface HandoffWebhookBody {
-  id: string;
+  handoff_id: string;
   company_id: string | null;
-  user_name: string | null;
-  role: string | null;
-  created_at: string;
+  company_name: string | null;
+  kind: string;
   summary: string;
-  utterance: string;
+  transcript_excerpt: string;
+  requested_by_email: string | null;
+  created_at: string;
 }
 
 export interface DeliveryResult {
@@ -129,23 +134,35 @@ export function toIsoTimestamp(value: string): string {
   return new Date(parsed).toISOString();
 }
 
+export function isOwnerHandoffKind(kind: string | null | undefined): boolean {
+  return kind === "owner_request" || kind === "code";
+}
+
+export function requesterEmail(value: string | null | undefined): string | null {
+  const email = String(value ?? "").trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  return email.slice(0, 200);
+}
+
 export function buildHandoffWebhookBody(input: {
   id: string;
   company_id: string | null;
-  user_name: string | null;
-  role: string | null;
+  company_name?: string | null;
+  kind?: string | null;
   created_at: string;
   summary: string;
   transcript?: string | null;
+  requested_by_email?: string | null;
 }): { body: HandoffWebhookBody; raw: string } {
   const body: HandoffWebhookBody = {
-    id: input.id,
+    handoff_id: input.id,
     company_id: input.company_id,
-    user_name: scrubName(input.user_name),
-    role: input.role,
-    created_at: toIsoTimestamp(input.created_at),
+    company_name: scrubName(input.company_name),
+    kind: isOwnerHandoffKind(input.kind) ? String(input.kind) : "owner_request",
     summary: redactHandoffText(input.summary),
-    utterance: utteranceExcerpt(input.transcript),
+    transcript_excerpt: utteranceExcerpt(input.transcript),
+    requested_by_email: requesterEmail(input.requested_by_email),
+    created_at: toIsoTimestamp(input.created_at),
   };
   return { body, raw: JSON.stringify(body) };
 }
@@ -265,8 +282,16 @@ export async function postHandoffWebhook(opts: {
   return { status: "failed", error: `after ${HANDOFF_ATTEMPTS} attempts: ${lastError}`, attempts: HANDOFF_ATTEMPTS };
 }
 
-export function isUndeliveredOpen(row: { status?: string | null; webhook_status?: string | null }): boolean {
-  return row.status === "open" && row.webhook_status !== "delivered";
+export function isUndeliveredOpen(row: {
+  status?: string | null;
+  webhook_status?: string | null;
+  kind?: string | null;
+  webhook_attempts?: number | null;
+}): boolean {
+  if (row.status !== "open") return false;
+  if (!isOwnerHandoffKind(row.kind)) return false;
+  if (row.webhook_status !== "pending" && row.webhook_status !== "failed") return false;
+  return (Number(row.webhook_attempts ?? 0) || 0) < MAX_WEBHOOK_ATTEMPTS;
 }
 
 export async function resendUndelivered<T extends { status?: string | null; webhook_status?: string | null }>(

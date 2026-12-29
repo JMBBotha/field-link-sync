@@ -324,8 +324,8 @@ export function pickVaried(options: string[], recent: string[]): string | null {
 
 /**
  * At most two fillers per turn: one specific line after ~1.5s, then
- * "Still on it…" after ~6s. Nothing before 1.5s. report_problem is silent
- * here because its own sentence is spoken as soon as the tool starts.
+ * "Still on it…" after ~6s. Nothing before 1.5s. report_problem stays silent
+ * until the tool returns the sentence that matches what actually happened.
  */
 export function nextWorkingFiller(input: {
   tool: string;

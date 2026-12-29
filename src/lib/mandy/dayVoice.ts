@@ -37,8 +37,10 @@ export function confirmQuestion(detail: string): string {
   return `${d}, yes? Tap the Confirm button in my chat panel.`;
 }
 
-/** What she says the moment a problem is logged. She is not fixing it on the call. */
-export const HANDOFF_LOGGED = "I've logged that for Field Lynk Prototyper to look into.";
+/** Tenant confirmation. Owner-routed replies come from the hand-off function. */
+export const HANDOFF_LOGGED = "I've logged that for the Field Lynk team to review.";
+export const OWNER_HANDOFF_SENT = "I've sent that to Grok Bot Prime.";
+export const OWNER_HANDOFF_RETRY = "I've saved that and will retry sending it to Grok Bot Prime.";
 
 /**
  * Voice answer for a choice card: "the first one", "Cobus", "yes".
@@ -166,7 +168,7 @@ export const DAY_ACTION_SCHEMAS: Record<string, { description: string; parameter
     parameters: { type: "object", properties: { technician: s("Technician name; empty means the signed-in user") }, additionalProperties: false },
   },
   report_problem: {
-    description: "Log something Mandy cannot do, or a bug, for Field Lynk Prototyper. After it returns, say only \"I've logged that for Field Lynk Prototyper to look into.\" and carry on. Do not say you are fixing it, going to look, or will be right back. Does not change any business record.",
+    description: "Log something Mandy cannot do, or a bug. After it returns, say only the sentence the tool returned. Do not say you are fixing it, going to look, or will be right back. Does not change any business record.",
     parameters: { type: "object", properties: { summary: s("What to log, one or two sentences") }, required: ["summary"], additionalProperties: false },
   },
 };
