@@ -9,7 +9,7 @@ vi.stubGlobal("ResizeObserver", ResizeObserverStub);
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AdminHomeScreen, YardViewScreen } from "@/components/v8/roleHome/screens";
-import { countAdminHome, MASSAIR_CT_ID, type HomeInvoice } from "@/lib/adminHomeCount";
+import { MASSAIR_CT_ID, type HomeInvoice } from "@/lib/adminHomeCount";
 import { buildYardHome } from "@/lib/yardView";
 
 vi.mock("@/integrations/supabase/client", () => ({
@@ -35,7 +35,6 @@ function model() {
 }
 
 function Home({ frosted, onAdd }: { frosted: boolean; onAdd?: (d: unknown) => Promise<void> }) {
-  const counts = countAdminHome({ companyId: MASSAIR_CT_ID, now: NOW, invoices });
   return (
     <AdminHomeScreen
       hideGreeting={frosted}
@@ -49,27 +48,23 @@ function Home({ frosted, onAdd }: { frosted: boolean; onAdd?: (d: unknown) => Pr
   );
 }
 
-describe("Expected money card on the frosted Admin Home (Johan 19 Dec 2026)", () => {
-  it("moves 'Add expected money' out from under Cash & balance into its own card beside Stock orders this week", () => {
+describe("Expected money on the frosted Admin Home", () => {
+  it("puts 'Add expected money' in the Money coming in card and leaves the grid without a separate Expected money card", () => {
     render(<MemoryRouter><Home frosted /></MemoryRouter>);
-    const strip = screen.getByTestId("yard-metrics");
-    expect(within(strip).queryByTestId("expected-add")).toBeNull();
-    const card = screen.getByTestId("expected-money-card");
-    expect(within(card).getByText("Expected money")).toBeInTheDocument();
-    expect(within(card).getByTestId("expected-add")).toHaveTextContent("Add expected money");
+    expect(screen.queryByTestId("expected-money-card")).toBeNull();
+    const coming = screen.getByTestId("cf-coming-card");
+    expect(within(coming).getByTestId("expected-add")).toHaveTextContent("Add expected money");
     expect(screen.getAllByTestId("expected-add")).toHaveLength(1);
-    // Grid order: Jobs being done today, Open leads, Material & stock levels, Stock orders this week, Expected money.
-    const grid = card.parentElement!;
+    const grid = screen.getByTestId("stock-orders").parentElement!;
     expect(grid.className).toContain("rh-grid");
     const kids = [...grid.children];
-    expect(kids.indexOf(card)).toBe(kids.length - 1);
-    expect(kids[kids.length - 2].getAttribute("data-testid")).toBe("stock-orders");
+    expect(kids[kids.length - 1].getAttribute("data-testid")).toBe("stock-orders");
   });
 
-  it("opens the same add form and lists expected rows inside the card", () => {
+  it("opens the same add form and lists expected rows inside the Money coming in card", () => {
     const onAdd = vi.fn(async () => {});
     render(<MemoryRouter><Home frosted onAdd={onAdd} /></MemoryRouter>);
-    const card = screen.getByTestId("expected-money-card");
+    const card = screen.getByTestId("cf-coming-card");
     expect(within(card).queryByTestId("expected-list")).toBeNull();
     fireEvent.click(within(card).getByTestId("expected-add"));
     const list = within(card).getByTestId("expected-list");
@@ -82,6 +77,7 @@ describe("Expected money card on the frosted Admin Home (Johan 19 Dec 2026)", ()
     const { unmount } = render(<MemoryRouter><Home frosted={false} /></MemoryRouter>);
     expect(screen.queryByTestId("expected-money-card")).toBeNull();
     expect(within(screen.getByTestId("yard-metrics")).getByTestId("expected-add")).toBeInTheDocument();
+    expect(within(screen.getByTestId("cf-coming-card")).queryByTestId("expected-add")).toBeNull();
     unmount();
     render(
       <MemoryRouter>

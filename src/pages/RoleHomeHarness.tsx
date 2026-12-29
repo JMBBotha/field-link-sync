@@ -138,7 +138,14 @@ const yard = buildYardHome({
     balances: [{ id: "b", account_id: "a", balance: 12500, as_of: "2026-11-03", created_at: "2026-11-03T08:00:00Z" }],
   },
   booksState: "ready",
-  books: { receipts: [], commitments: [], allocations: [] },
+  books: {
+    receipts: [
+      { id: "hand-open", source: "manual", invoice_id: null, quote_id: null, ref: "HAND-1", client: "Harbour cash", part: "other", amount_incl: 2500, vat_incl: 0, expected_date: "2026-11-10", leeway_days: 0, confidence: 60, status: "expected", received_date: null, note: null },
+      { id: "hand-nodate", source: "manual", invoice_id: null, quote_id: null, ref: "HAND-2", client: "No date yet", part: "other", amount_incl: 800, vat_incl: 0, expected_date: null, leeway_days: 0, confidence: 60, status: "expected", received_date: null, note: null },
+    ],
+    commitments: [],
+    allocations: [],
+  },
 });
 
 /** Johan's 17 Nov phone: overdue finals were hidden inside Next 7 days and Next 30 days. */

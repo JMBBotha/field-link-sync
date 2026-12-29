@@ -1,11 +1,13 @@
 /** Phone list for the admin Home money card.
  *  Amounts are the figures already on the yard model. Nothing here is recomputed
  *  except the split of next-7 and next-30 into overdue, the next 7 days, and the
- *  rest of the 30 days. Those three add back to the existing totals.
- *  Projected stays cash plus money due in 30 days, including overdue.
+ *  rest of the 30 days. Those three invoice rows, plus expected money that is not
+ *  already an invoice, add back to the 30-day coming-in total.
+ *  Projected stays cash plus that 30-day total, including overdue.
  *  Liabilities are not subtracted. */
 import { fmtDay } from "@/lib/balanceDue";
 import { fmtHomeRand } from "@/lib/adminHomeCount";
+import { comingInMoney } from "@/lib/comingInMoney";
 import type { ExpectedRow } from "@/lib/expectedMoney";
 import type { LiabilityLineView } from "@/lib/liabilityLines";
 import type { HomeRowDetail } from "@/lib/homeRowPlace";
@@ -194,15 +196,14 @@ export function homeMoneyFigures(model: YardHomeModel): HomeMoneyFigure[] {
   const end7 = addDays(today, 6);
   const after7 = addDays(today, 7);
   const end30 = addDays(today, 29);
-  const rows = model.expected.rows;
-  const overdueRows = rows.filter((row) => row.overdue);
-  const due7Rows = rows.filter((row) => row.in7 && !row.overdue);
-  const due30Rows = rows.filter((row) => row.in30 && !row.in7);
-  const outside = rows.filter((row) => !row.in30);
-  const sum = (list: ExpectedRow[]) => round2(list.reduce((total, row) => total + row.amount, 0));
-  const overdue = sum(overdueRows);
-  const due7 = sum(due7Rows);
-  const due30 = sum(due30Rows);
+  const coming = comingInMoney(model);
+  const overdueRows = coming.overdueRows;
+  const due7Rows = coming.due7Rows;
+  const due30Rows = coming.due30Rows;
+  const outside = [...coming.invoices.filter((row) => !row.in30), ...coming.extraLaterRows, ...coming.extraUndatedRows];
+  const overdue = coming.overdue;
+  const due7 = coming.due7;
+  const due30 = coming.due30;
   const window = (key: string, label: string, amount: number, list: ExpectedRow[], explain: string, info: string, testId: string): HomeMoneyFigure => {
     const focus = focusOf(list);
     return {
@@ -306,9 +307,14 @@ export function homeMoneyFigures(model: YardHomeModel): HomeMoneyFigure[] {
     ];
   }
 
-  const in30 = rows.filter((row) => row.in30);
+  const in30 = [...coming.invoices.filter((row) => row.in30), ...coming.extraIn30Rows];
   const projectedFocus = focusOf(in30);
-  const projectedBlank = model.expected.projected == null;
+  const projectedBlank = coming.projected == null;
+  const extraIn30Focus = focusOf(coming.extraIn30Rows);
+  const extraUndatedFocus = focusOf(coming.extraUndatedRows);
+  const extraLaterNote = coming.extraLaterRows.length
+    ? ` ${coming.extraLaterRows.length} dated amount${coming.extraLaterRows.length === 1 ? "" : "s"} fall${coming.extraLaterRows.length === 1 ? "s" : ""} after ${fmtDay(end30)}, so ${coming.extraLaterRows.length === 1 ? "it is" : "they are"} left out of the 30-day total.`
+    : "";
 
   const figures: HomeMoneyFigure[] = [
     cash,
@@ -337,9 +343,39 @@ export function homeMoneyFigures(model: YardHomeModel): HomeMoneyFigure[] {
       due30,
       due30Rows,
       due30Phrase ? `${due30Phrase} due from ${fmtDay(after7)} to ${fmtDay(end30)}.` : `No invoices due from ${fmtDay(after7)} to ${fmtDay(end30)}.`,
-      "This is the rest of the 30 days, after the next 7. Add the three rows for the 30-day total used in Projected.",
+      "This is the rest of the 30 days, after the next 7. Add the three invoice rows and any expected money not yet invoiced for the 30-day total used in Projected.",
       "money-due-30",
     ),
+    {
+      key: "expected-extra",
+      label: "Expected, not yet invoiced",
+      amount: coming.extraIn30,
+      amountLabel: fmtHomeRand(coming.extraIn30),
+      explain: coming.extraIn30Rows.length
+        ? `${counted(coming.extraIn30Rows)} expected in the next 30 days, including overdue.`
+        : "No expected money waiting on an invoice in the next 30 days.",
+      info: `Hand-added amounts, WALDA rows, and deposits on accepted quotes that are not invoiced yet. An entry linked to an invoice already in the rows above is left out, so nothing is counted twice.${extraLaterNote}`,
+      href: "/admin/cash-health",
+      action: "Open the list",
+      testId: "money-expected-extra",
+      panel: { kind: "window", ...extraIn30Focus },
+      lines: [],
+    },
+    {
+      key: "expected-undated",
+      label: "Expected, no date",
+      amount: coming.extraUndated,
+      amountLabel: fmtHomeRand(coming.extraUndated),
+      explain: coming.extraUndatedRows.length
+        ? `${counted(coming.extraUndatedRows)} with no expected date.`
+        : "No expected amounts without a date.",
+      info: "Expected money that is not an invoice and has no date. It is shown here and left out of the 30-day donut until a date is set.",
+      href: "/admin/cash-health",
+      action: "Open the list",
+      testId: "money-expected-undated",
+      panel: { kind: "window", ...extraUndatedFocus },
+      lines: [],
+    },
     {
       key: "deposits",
       label: "Expected deposits",
@@ -372,12 +408,12 @@ export function homeMoneyFigures(model: YardHomeModel): HomeMoneyFigure[] {
     {
       key: "projected",
       label: "Projected in 30 days",
-      amount: model.expected.projected,
-      amountLabel: model.expected.projectedLabel,
+      amount: coming.projected,
+      amountLabel: coming.projectedLabel,
       explain: projectedBlank
         ? "Cash on hand + money due in 30 days, including overdue. Enter the bank balance before this can be added up. Liabilities are not subtracted."
         : "Cash on hand + money due in 30 days, including overdue. Liabilities are not subtracted.",
-      info: `Money due in 30 days is overdue plus the next 7 days plus the rest of the 30 days.${outsideNote}`,
+      info: `Money due in 30 days is overdue plus the next 7 days plus the rest of the 30 days, plus expected money not yet invoiced.${outsideNote}`,
       href: "/admin/cash-health",
       action: "Open the list",
       testId: "money-projected",

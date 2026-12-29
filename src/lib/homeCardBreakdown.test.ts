@@ -53,9 +53,10 @@ describe("home card breakdowns", () => {
       today: "2026-12-20",
       expected: {
         next30Label: "R 30",
+        cash: 0,
         rows: [
-          { id: "a", label: "Late", amount: 10, amountLabel: "R 10", dateLabel: "", overdue: true, in7: false, in30: true },
-          { id: "b", label: "Soon", amount: 20, amountLabel: "R 20", dateLabel: "", overdue: false, in7: true, in30: true },
+          { id: "inv:a:final", label: "Late", amount: 10, amountLabel: "R 10", dateLabel: "", overdue: true, in7: false, in30: true },
+          { id: "inv:b:final", label: "Soon", amount: 20, amountLabel: "R 20", dateLabel: "", overdue: false, in7: true, in30: true },
         ],
       },
     } as never);

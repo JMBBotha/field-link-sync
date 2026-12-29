@@ -14,6 +14,15 @@
 }
 .cf-title { margin: 0; font-size: 16px; font-weight: 700; color: #12324a; letter-spacing: -.2px; }
 .cf-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.cf-title-row .rh-count { margin-left: auto; }
+.cf-expected-add { margin-top: 12px; }
+.cf-expected-add .money-figure-actions { margin-top: 0; }
+.cf-expected-add .money-add { width: 100%; min-width: 0; border-radius: 12px; }
+.cf-expected-add .money-list { margin-top: 10px; }
+.cf-expected-add .money-form { grid-template-columns: 1fr; }
+@media (min-width: 801px) {
+  .cf-expected-add .money-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .cf-heads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .cf-head { min-width: 0; border-radius: var(--radius-home-inner, 8px); padding: 6px 6px 8px 12px; background: rgba(226, 236, 244, .7); }
@@ -85,6 +94,7 @@
 .cf-donut-seg.cf-seg-over { stroke: #E0A100; }
 .cf-donut-seg.cf-seg-soon { stroke: #1689C4; }
 .cf-donut-seg.cf-seg-later { stroke: #8CC8E8; }
+.cf-donut-seg.cf-seg-plain { stroke: #9AA7B4; }
 .cf-donut-centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 18px; }
 .cf-donut-k { font-size: 11px; font-weight: 700; color: #3d5a72; }
 .cf-donut-amt { font-size: 17px; font-weight: 800; letter-spacing: -.3px; color: #0F1A24; white-space: nowrap; }
@@ -136,6 +146,11 @@
 .dark .cf-legend-row, .dark .cf-counts > li + li { border-top-color: rgba(255, 255, 255, .1); }
 .dark .cf-seg-later { background: #5E8BAA; }
 .dark .cf-donut-seg.cf-seg-later { stroke: #5E8BAA; }
+.dark .cf-donut-seg.cf-seg-plain { stroke: #7C8B99; }
+.dark .cf-expected-add .money-form label { color: #d5e4f2; }
+.dark .cf-expected-add .money-form input,
+.dark .cf-expected-add .money-form select { background: #102033; color: #f2f7fc; border-color: rgba(186, 214, 236, .35); }
+.dark .cf-expected-add .money-taps button { background: #16324e; color: #f4f8fc; }
 .cf-kind-sub { grid-column: 2 / -1; }
 .cf-legend-btn.cf-liab-btn .cf-legend-sub { grid-column: auto; }
 

@@ -1,10 +1,12 @@
 import { useId, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { fmtHomeRand } from "@/lib/adminHomeCount";
+import { comingInMoney } from "@/lib/comingInMoney";
 import type { ExpectedRow } from "@/lib/expectedMoney";
 import { comingInBreakdown, expectedRowsBreakdown, figureBreakdown, liabilitiesBarBreakdown, simpleBreakdown } from "@/lib/homeCardBreakdown";
 import type { HomeMoneyFigure } from "@/lib/homeMoneyList";
 import type { YardHomeModel } from "@/lib/yardView";
+import { ExpectedMoneyBand, type ExpectedDraft, type InvoiceChoice } from "./ExpectedMoneyBand";
 import { HomeCardPeek } from "./HomeCardPeek";
 import "./cashflowCards.css";
 
@@ -56,12 +58,14 @@ function randValue(label: string | null | undefined): number {
   return neg ? -n : n;
 }
 
-function simpleKindBreakdown(deposits: HomeMoneyFigure, finals: HomeMoneyFigure, kindTotal: number) {
-  return simpleBreakdown("Deposits vs finals", [
+function simpleKindBreakdown(deposits: HomeMoneyFigure, finals: HomeMoneyFigure, kindTotal: number, extraOther = 0) {
+  const lines = [
     { label: deposits.label, value: deposits.amountLabel },
     { label: finals.label, value: finals.amountLabel },
-    { label: "Total", value: fmtHomeRand(kindTotal) },
-  ]);
+  ];
+  if (extraOther > 0) lines.push({ label: "Other expected", value: fmtHomeRand(extraOther) });
+  lines.push({ label: "Total", value: fmtHomeRand(kindTotal) });
+  return simpleBreakdown("Deposits vs finals", lines);
 }
 
 function cashSub(model: YardHomeModel): string {
@@ -154,11 +158,22 @@ export function CashflowCards({
   figures,
   openKey,
   onToggle,
+  invoices,
+  expectOpen,
+  onAddExpected,
+  onExpectedStatus,
+  showExpectedAdd = false,
 }: {
   model: YardHomeModel;
   figures: HomeMoneyFigure[];
   openKey: string | null;
   onToggle: (key: string) => void;
+  invoices?: InvoiceChoice[];
+  expectOpen?: boolean;
+  onAddExpected?: (draft: ExpectedDraft) => Promise<void>;
+  onExpectedStatus?: (id: string, status: "received" | "cancelled") => Promise<void>;
+  /** Frosted Admin Home: Add expected money lives in this card. */
+  showExpectedAdd?: boolean;
 }) {
   const [view, setView] = useState<"due" | "kind">("due");
   const [liabOpen, setLiabOpen] = useState(false);
@@ -169,21 +184,24 @@ export function CashflowCards({
   const overdue = by("overdue")!;
   const due7 = by("due7")!;
   const due30 = by("due30")!;
+  const extra = by("expected-extra");
+  const undated = by("expected-undated");
   const deposits = by("deposits")!;
   const finals = by("finals")!;
   const liabOver = by("liabilities-overdue");
   const liabUp = by("liabilities-upcoming");
   const liabAll = by("liabilities");
 
-  const rows = model.expected.rows;
-  const overdueRows = rows.filter((row) => row.overdue);
-  const due7Rows = rows.filter((row) => row.in7 && !row.overdue);
-  const due30Rows = rows.filter((row) => row.in30 && !row.in7);
-  const coming = round2((overdue.amount || 0) + (due7.amount || 0) + (due30.amount || 0));
-  const comingUpcoming = round2((due7.amount || 0) + (due30.amount || 0));
-  const depositValue = Math.max(0, randValue(deposits.amountLabel));
-  const finalValue = Math.max(0, randValue(finals.amountLabel));
-  const kindTotal = round2(depositValue + finalValue);
+  const comingPic = comingInMoney(model);
+  const overdueRows = comingPic.overdueRows;
+  const due7Rows = comingPic.due7Rows;
+  const due30Rows = comingPic.due30Rows;
+  const coming = comingPic.coming30;
+  const comingUpcoming = comingPic.comingUpcoming;
+  const depositValue = Math.max(0, randValue(deposits.amountLabel)) + comingPic.extraDeposits;
+  const finalValue = Math.max(0, randValue(finals.amountLabel)) + comingPic.extraFinals;
+  const kindTotal = round2(depositValue + finalValue + comingPic.extraOther);
+  const extraCount = comingPic.extras.length;
 
   const liabReady = !!liabOver && !!liabUp;
   const liabTotal = liabReady
@@ -210,13 +228,13 @@ export function CashflowCards({
     );
   };
 
-  const kindRow = (fig: HomeMoneyFigure, cls: string, n: number) => (
+  const kindRow = (fig: HomeMoneyFigure, cls: string, n: number, unit = "inv.") => (
     <li key={fig.key} className="cf-legend-row">
       <HomeCardPeek breakdown={figureBreakdown(fig)}>
         <button type="button" className="cf-legend-btn" data-testid={fig.testId} aria-expanded={openKey === fig.key} onClick={() => onToggle(fig.key)}>
           <span className={`cf-dot ${cls}`} aria-hidden="true" />
           <span className="cf-legend-label">{fig.label}</span>
-          <span className="cf-legend-count">{n ? `${n} inv.` : ""}</span>
+          <span className="cf-legend-count">{n ? `${n} ${unit}` : ""}</span>
           <b className="cf-legend-amt">{fig.amountLabel}</b>
           <span className="cf-legend-sub cf-kind-sub" data-testid={fig.dateTestId}>{fig.explain}</span>
         </button>
@@ -265,7 +283,7 @@ export function CashflowCards({
             </div>
             <HomeCardPeek breakdown={figureBreakdown(projected, [
               { label: "Cash on hand", value: model.expected.cashLabel },
-              { label: "Due in 30 days", value: model.expected.next30Label },
+              { label: "Due in 30 days", value: comingPic.coming30Label },
             ])}>
               <button type="button" className="cf-head-btn" data-testid={projected.testId} aria-expanded={openKey === projected.key} onClick={() => onToggle(projected.key)}>
                 <b className="cf-big">{projected.amountLabel}</b>
@@ -334,6 +352,7 @@ export function CashflowCards({
       <section className="cf-card" data-testid="cf-coming-card" aria-label="Money coming in">
         <div className="cf-title-row">
           <h2 className="cf-title">Money coming in</h2>
+          {extraCount > 0 ? <span className="rh-count" data-testid="expected-money-count">{extraCount}</span> : null}
           <div className="cf-toggle" role="group" aria-label="Show money coming in by">
             <button type="button" aria-pressed={view === "due"} data-testid="cf-view-due" onClick={() => setView("due")}>By due date</button>
             <button type="button" aria-pressed={view === "kind"} data-testid="cf-view-kind" onClick={() => setView("kind")}>Deposits vs finals</button>
@@ -347,16 +366,22 @@ export function CashflowCards({
                 view="due"
                 label="In 30 days"
                 total={coming}
+                totalLabel={comingPic.coming30Label}
                 parts={[
-                  { key: "o", value: overdue.amount || 0, cls: "cf-seg-over" },
-                  { key: "7", value: due7.amount || 0, cls: "cf-seg-soon" },
-                  { key: "30", value: due30.amount || 0, cls: "cf-seg-later" },
+                  { key: "o", value: (overdue.amount || 0) + comingPic.extraIn30Rows.filter((row) => row.overdue).reduce((sum, row) => sum + row.amount, 0), cls: "cf-seg-over" },
+                  { key: "7", value: (due7.amount || 0) + comingPic.extraIn30Rows.filter((row) => row.in7 && !row.overdue).reduce((sum, row) => sum + row.amount, 0), cls: "cf-seg-soon" },
+                  { key: "30", value: (due30.amount || 0) + comingPic.extraIn30Rows.filter((row) => row.in30 && !row.in7).reduce((sum, row) => sum + row.amount, 0), cls: "cf-seg-later" },
                 ]}
               />
             </button>
           </HomeCardPeek>
           ) : (
-          <HomeCardPeek breakdown={simpleKindBreakdown(deposits, finals, kindTotal)}>
+          <HomeCardPeek breakdown={simpleKindBreakdown(
+            { ...deposits, amountLabel: fmtHomeRand(depositValue) },
+            { ...finals, amountLabel: fmtHomeRand(finalValue) },
+            kindTotal,
+            comingPic.extraOther,
+          )}>
             <button type="button" className="cf-donut-open" data-testid="cf-donut-open" onClick={() => onToggle(deposits.key)} aria-label={`Deposits and finals ${fmtHomeRand(kindTotal)}`}>
               <Donut
                 view="kind"
@@ -366,6 +391,7 @@ export function CashflowCards({
                 parts={[
                   { key: "d", value: depositValue, cls: "cf-seg-soon" },
                   { key: "f", value: finalValue, cls: "cf-seg-later" },
+                  { key: "o", value: comingPic.extraOther, cls: "cf-seg-plain" },
                 ]}
               />
             </button>
@@ -376,14 +402,29 @@ export function CashflowCards({
               {legend(overdue, countShort(overdueRows), "cf-seg-over")}
               {legend(due7, countShort(due7Rows), "cf-seg-soon")}
               {legend(due30, countShort(due30Rows), "cf-seg-later")}
+              {extra && comingPic.extras.length > 0 ? legend(extra, countShort(comingPic.extraIn30Rows), "cf-seg-later") : null}
+              {undated && comingPic.extraUndatedRows.length > 0 ? legend(undated, countShort(comingPic.extraUndatedRows), "cf-seg-plain") : null}
             </ul>
           ) : (
             <ul className="cf-legend" data-testid="cf-legend-kind">
-              {kindRow(deposits, "cf-seg-soon", model.deposits.lines.length)}
-              {kindRow(finals, "cf-seg-later", model.finals.lines.length)}
+              {kindRow({ ...deposits, amountLabel: fmtHomeRand(depositValue) }, "cf-seg-soon", model.deposits.lines.length + comingPic.extras.filter((row) => row.kind === "deposit").length, comingPic.extraDeposits ? "items" : "inv.")}
+              {kindRow({ ...finals, amountLabel: fmtHomeRand(finalValue) }, "cf-seg-later", model.finals.lines.length + comingPic.extras.filter((row) => row.kind === "final").length, comingPic.extraFinals ? "items" : "inv.")}
+              {comingPic.extraOther > 0 && extra ? legend(extra, `${comingPic.extras.filter((row) => row.kind === "other").length} added`, "cf-seg-plain") : null}
             </ul>
           )}
         </div>
+        {showExpectedAdd ? (
+          <div className="cf-expected-add expected-money-card-body">
+            <ExpectedMoneyBand
+              picture={model.expected}
+              invoices={invoices}
+              startOpen={expectOpen}
+              onAdd={onAddExpected}
+              onStatus={onExpectedStatus}
+              showTiles={false}
+            />
+          </div>
+        ) : null}
       </section>
     </div>
   );
