@@ -77,7 +77,10 @@ const UTTERANCE_TOOLS = new Set(["set_labour_hours", "edit_install"]);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /* ───────────── global (non-quote) actions ───────────── */
-function useGlobalMandyActions() {
+function useGlobalMandyActions(refs: {
+  designJobRef: { current: string | null };
+  pendingAttachRef: { current: PendingAttachment[] };
+}) {
   const go = useMandyGo();
   const navigate = go;
   const { user } = useAuth();
@@ -196,7 +199,7 @@ function useGlobalMandyActions() {
         const id = await createDraftQuoteForCustomer(user.id, c.id, c.name || c.company_name);
         return openQuoteInChat({ id, customer_name: c.name || c.company_name });
       };
-      if (designJobRef.current || pendingAttachRef.current.length) {
+      if (refs.designJobRef.current || refs.pendingAttachRef.current.length) {
         return {
           ok: true,
           message: `Awaiting confirmation to create a draft quote for ${c.name || c.company_name}.`,
@@ -313,7 +316,9 @@ export default function MandyDock() {
   const go = useMandyGo();
   const registry = useMandyRegistry();
   const { companyId, cfg: assistantCfg } = useAssistantConfig();
-  useGlobalMandyActions();
+  const pendingAttachRef = useRef<PendingAttachment[]>([]);
+  const designJobRef = useRef<string | null>(null);
+  useGlobalMandyActions({ designJobRef, pendingAttachRef });
   useWorkflowMandyActions();
 
   const [phase, setPhase] = useState<Phase>("idle");
@@ -339,9 +344,7 @@ export default function MandyDock() {
   const [attachError, setAttachError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [designBadge, setDesignBadge] = useState(false);
-  const pendingAttachRef = useRef<PendingAttachment[]>([]);
   pendingAttachRef.current = attachments;
-  const designJobRef = useRef<string | null>(null);
   const chatAttachRef = useRef<PendingAttachment[]>([]);
   useRegisterMandyActions(makeAttachmentHandlers({
     companyId,
