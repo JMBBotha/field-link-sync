@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/Layout";
+import { InvoicesPageSkeleton } from "@/components/ui/skeletons";
 import InvoiceListPage from "@/components/invoicing/InvoiceListPage";
 import CreateInvoicePage from "@/components/invoicing/CreateInvoicePage";
 import InvoiceDetailPage from "@/components/invoicing/InvoiceDetailPage";
@@ -50,11 +51,7 @@ const Invoices = () => {
   }, [prefillLead, loading]);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-lg">Loading...</div>
-      </div>
-    );
+    return <InvoicesPageSkeleton />;
   }
 
   return (
@@ -63,7 +60,7 @@ const Invoices = () => {
         {/* Header */}
         <header className="border-b px-4 py-3 flex items-center justify-between shrink-0" style={{ backgroundColor: '#29A9E1', borderColor: '#006699' }}>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="text-white hover:bg-blue-500 h-9 w-9" onClick={() => navigate(isAdmin ? "/admin" : "/field")}>
+            <Button variant="ghost" size="icon" className="text-white hover:bg-blue-500 h-11 w-11" onClick={() => navigate(isAdmin ? "/admin" : "/field")}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <img src={logo} alt="Logo" className="h-10" />

@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PortalPageSkeleton } from "@/components/ui/skeletons";
+import { StatusIcon } from "@/components/shared/StatusPill";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -210,14 +212,7 @@ const CustomerPortal = () => {
   const totalOutstanding = Math.round(invoices.reduce((sum, inv) => sum + invoiceBalance(inv), 0) * 100) / 100;
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary mb-4" />
-          <p className="text-muted-foreground">Loading your portal...</p>
-        </div>
-      </div>
-    );
+    return <PortalPageSkeleton />;
   }
 
   if (error) {
@@ -409,7 +404,8 @@ const CustomerPortal = () => {
                             </div>
 
                             <div className="flex flex-col items-end gap-1.5 shrink-0">
-                              <Badge variant="secondary" className={`text-xs ${statusConf.color}`}>
+                              <Badge variant="secondary" className={`inline-flex items-center gap-1 text-xs ${statusConf.color}`}>
+                                <StatusIcon status={job.status} className="h-3 w-3" />
                                 {statusConf.label}
                               </Badge>
                               {inv && (

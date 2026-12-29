@@ -51,23 +51,25 @@ describe("Cancel job", () => {
     expect(cancelJobErrorMessage("This job has a paid invoice (INV-9), so it can't be cancelled")).toMatch(/^This job has a paid invoice/);
   });
 
-  it("dialog: Confirm stays off until a reason is picked, then calls cancel_job", async () => {
+  it("dialog: Cancel job stays tappable, blocks until a reason is picked, then calls cancel_job", async () => {
     wrap(<CancelJobDialog jobId="j1" jobTitle="Technical Service Call — Adele" open onOpenChange={() => {}} />);
     const confirm = screen.getByTestId("cancel-job-confirm") as HTMLButtonElement;
-    expect(confirm.disabled).toBe(true);
-    fireEvent.click(screen.getByLabelText("Admin call only"));
     expect(confirm.disabled).toBe(false);
+    fireEvent.click(confirm);
+    expect(rpc).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText("Admin call only"));
     fireEvent.click(confirm);
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("cancel_job", { p_job: "j1", p_reason: "admin_call", p_note: null }));
   });
 
-  it("dialog: Other needs a short typed reason", async () => {
+  it("dialog: Other needs a short typed reason before calling cancel_job", async () => {
     wrap(<CancelJobDialog jobId="j1" open onOpenChange={() => {}} />);
     fireEvent.click(screen.getByLabelText("Other"));
     const confirm = screen.getByTestId("cancel-job-confirm") as HTMLButtonElement;
-    expect(confirm.disabled).toBe(true);
-    fireEvent.change(screen.getByTestId("cancel-job-note"), { target: { value: "Wrong address" } });
     expect(confirm.disabled).toBe(false);
+    fireEvent.click(confirm);
+    expect(rpc).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByTestId("cancel-job-note"), { target: { value: "Wrong address" } });
     fireEvent.click(confirm);
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("cancel_job", { p_job: "j1", p_reason: "other", p_note: "Wrong address" }));
   });

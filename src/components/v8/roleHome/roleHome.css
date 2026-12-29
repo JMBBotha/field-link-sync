@@ -105,7 +105,9 @@ a.home-jobs-today-figure.home-card-open { display: flex; width: auto; }
 .dark .home-jobs-today-figure b,
 .dark .home-open-leads-summary b { color: #f2f7fc; }
 .dark .home-open-leads-summary { border-top-color: rgba(186, 214, 236, .28); }
-.home-yard-link { color: #157098; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.home-yard-link { color: #157098; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 999px; background: rgba(21, 112, 152, 0.08); cursor: pointer; transition: background-color 150ms ease, transform 150ms ease; }
+.home-yard-link:hover { background: rgba(21, 112, 152, 0.16); }
+.home-yard-link:active { transform: scale(0.97); }
 .open-lead-line { align-items: flex-start; }
 .open-lead-main { min-width: 0; flex: 1; overflow: hidden; color: inherit; text-decoration: none; }
 .rh-peek { display: block; min-width: 0; max-width: 100%; outline: none; }
@@ -176,11 +178,13 @@ a.home-jobs-today-figure.home-card-open { display: flex; width: auto; }
 .yard-jobline a { color: inherit; text-decoration: none; white-space: nowrap; }
 .yard-jobline b { font-size: 18px; font-weight: 700; color: #157098; }
 .yard-jobline span { font-size: 11px; color: #4e6d86; }
-.yard-work-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.yard-work-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .yard-work-head h2 { margin: 0; font-size: 18px; }
 .yard-work-head span { color: #4e6d86; font-size: 13px; }
-.yard-work-links { display: flex; align-items: center; gap: 12px; }
-.yard-work-links a { color: #157098; font-size: 13px; font-weight: 700; text-decoration: none; }
+.yard-work-links { display: flex; align-items: center; gap: 8px; }
+.yard-work-links a { color: #157098; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 999px; background: rgba(21, 112, 152, 0.08); cursor: pointer; transition: background-color 150ms ease, transform 150ms ease; }
+.yard-work-links a:hover { background: rgba(21, 112, 152, 0.16); }
+.yard-work-links a:active { transform: scale(0.97); }
 .yard-scene { position: relative; margin-top: 6px; overflow: visible; }
 .yard-road { position: absolute; left: 2%; right: 2%; bottom: 46px; width: 96%; height: 78px; overflow: visible; pointer-events: none; }
 .yard-bays { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; overflow: visible; }
@@ -556,4 +560,23 @@ a.home-jobs-today-figure.home-card-open { display: flex; width: auto; }
 .expected-money-card-body .money-form { grid-template-columns: 1fr; }
 @media (min-width: 801px) {
   .expected-money-card-body .money-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* UI 10-fixes: spacing + tabular numbers */
+.rh-card { margin-bottom: 20px; }
+.rh-cashrow b, .rh-count, .rh-amt, .rh-big, .rh-num, .rh-row b, .rh-row strong { font-variant-numeric: tabular-nums; }
+.rh-row { min-height: 44px; cursor: pointer; }
+
+/* UI 10-fixes: 44px mobile links */
+.rh-head a,
+.yard-jobline a,
+.money-slot-body a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.yard-lines a {
+  min-height: 44px;
+  align-items: center;
 }

@@ -496,14 +496,24 @@ All colors MUST be HSL.
 
 
 
-/* Mobile touch-target minimums (WCAG AAA ≈ 44px) */
+/* Mobile touch-target minimums (WCAG AAA ≈ 44x44px) */
 @media (max-width: 767px) {
 
-  button:not([data-no-min]),
+  button:not([data-no-min]):not([role="checkbox"]):not([role="switch"]),
   a[role="button"]:not([data-no-min]),
-  [role="tab"],
+  select:not([data-no-min]),
+  [role="tab"]:not([data-no-min]),
   .touch-target {
     min-height: 44px;
+    min-width: 44px;
+  }
+  input:not([data-no-min]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  summary:not([data-no-min]) {
+    min-height: 44px;
+  }
+  summary:not([data-no-min]) {
+    display: flex;
+    align-items: center;
   }
   /* Slightly tighter page titles on small screens */
   h1 { @apply text-xl; }
@@ -512,8 +522,40 @@ All colors MUST be HSL.
   .page-shell { @apply p-3 space-y-4; }
 }
 
-/* Sliding pill for every on/off. Must follow the 44px rule so a switch stays a capsule (wider than tall), never a circle. */
+/* Expand hit area to >= 44x44 without growing the visible icon or shifting layout */
+.fl-hit-44 {
+  position: relative;
+}
+.fl-hit-44::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 44px;
+  min-height: 44px;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* Tabular figures across every changing number (money, counts, quantities, dates, times) */
+body,
+.fl-num,
+[data-tabular="true"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clickable affordance: clear cursor and press feedback */
+button:not(:disabled),
+a[href],
+select:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+/* Sliding pill for every on/off. Keeps 52x28 visual capsule while extending touch hit area vertically to 44px. */
 button[role="switch"] {
+  position: relative;
   box-sizing: border-box;
   width: 52px;
   min-width: 52px;
@@ -522,6 +564,11 @@ button[role="switch"] {
   max-height: 28px;
   border-radius: 999px;
   padding: 3px;
+}
+button[role="switch"]::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
 }
 button[role="switch"] > span {
   width: 22px;

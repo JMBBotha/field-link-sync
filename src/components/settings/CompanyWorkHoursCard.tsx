@@ -54,7 +54,7 @@ export default function CompanyWorkHoursCard() {
           <TimeInput24 value={end} onChange={(e) => setEnd(e.target.value)} className="w-28" />
         </div>
         <AddressMapField label="Office address" value={office.address} lat={office.lat} lng={office.lng} onSave={async (v) => setOffice(v)} />
-        <Button onClick={save} disabled={saving || !companyId}>Save</Button>
+        <Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Save work hours"}</Button>
       </CardContent>
     </Card>
   );

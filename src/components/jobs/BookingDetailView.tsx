@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { MapPin, Phone } from "lucide-react";
+import { StatusIcon } from "@/components/shared/StatusPill";
 import JobInfoBlock from "@/components/jobs/JobInfoBlock";
 import CallNotes from "@/components/jobs/CallNotes";
 import StaffMoreMenu from "@/components/jobs/StaffMoreMenu";
@@ -70,11 +71,11 @@ export default function BookingDetailView({
   const quotes = b.quotes ?? [];
   const pillCls = `inline-block rounded-full px-2.5 py-1 text-left text-xs font-semibold ${assigned ? "bg-[#E8F5E9] text-[#1B5E20] dark:bg-emerald-500/15 dark:text-emerald-200" : "bg-[#FFF3E0] text-[#8A3B00] dark:bg-amber-500/15 dark:text-amber-100"}`;
   return (
-    <div className="v8-scope mx-auto max-w-3xl space-y-3 p-3 sm:p-6" data-testid="booking-detail">
+    <div className="v8-scope mx-auto max-w-3xl space-y-5 p-3 sm:p-6" data-testid="booking-detail">
       <div className="space-y-3 rounded-2xl border bg-white p-4 dark:bg-card dark:text-card-foreground" data-testid="booking-header">
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#475569] dark:text-muted-foreground">Booking{b.service_type ? ` · ${b.service_type}` : ""}</p>
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${stCls}`} data-testid="booking-status">{st.label}</span>
+          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${stCls}`} data-testid="booking-status"><StatusIcon status={st.label} tone={st.tone} className="h-3 w-3" />{st.label}</span>
         </div>
         <h1 className="break-words text-[24px] font-semibold leading-tight text-[#0F1B2A] dark:text-foreground">{b.customer_name || "Client"}</h1>
         {b.customer_address && <p className="flex items-start gap-1 text-sm text-[#334155] dark:text-muted-foreground"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{b.customer_address}</p>}
@@ -143,7 +144,7 @@ export default function BookingDetailView({
           <div className="w-full max-w-md space-y-3 rounded-2xl border bg-white p-4 dark:bg-card dark:text-card-foreground">
             <p className="text-lg font-semibold text-[#0F1B2A] dark:text-foreground">Confirm booking</p>
             <p className="text-sm text-[#334155] dark:text-muted-foreground">This visit stays booked. No call-out fee and no invoice are created.</p>
-            <button type="button" className="fl-btn-primary px-4" onClick={() => onConfirmOpen(false)}>OK</button>
+            <button type="button" className="fl-btn-primary px-4" onClick={() => onConfirmOpen(false)}>Keep booking</button>
           </div>
         </div>
       )}

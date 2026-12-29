@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/ui/skeletons";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,7 +45,7 @@ const CompanyProfileTab = () => {
 
   const handleSave = () => saveSettings(form);
 
-  if (isLoading) return <div className="flex justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  if (isLoading) return <div className="p-2"><ListSkeleton rows={3} /></div>;
 
   return (
     <div className="space-y-6">
@@ -94,7 +95,7 @@ const CompanyProfileTab = () => {
       <div className="flex justify-end">
         <Button onClick={handleSave} disabled={isSaving}>
           {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-          Save Changes
+          Save company profile
         </Button>
       </div>
 

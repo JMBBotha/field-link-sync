@@ -1,3 +1,4 @@
+import { AlertCircle, Calendar } from "lucide-react";
 import { useId, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { fmtHomeRand } from "@/lib/adminHomeCount";
@@ -297,8 +298,8 @@ export function CashflowCards({
           <div className="cf-compare-head">
             <span>Coming in vs liabilities</span>
             <span className="cf-legend-inline">
-              <span><i className="cf-dot cf-seg-over" />Overdue</span>
-              <span><i className="cf-dot cf-seg-soon" />Coming up</span>
+              <span className="inline-flex items-center gap-1"><AlertCircle className="h-3.5 w-3.5 text-[#D97706] shrink-0" aria-hidden="true" />Overdue</span>
+              <span className="inline-flex items-center gap-1"><Calendar className="h-3.5 w-3.5 text-[#1689C4] shrink-0" aria-hidden="true" />Coming up</span>
             </span>
           </div>
           <HomeCardPeek breakdown={comingInBreakdown(model)}>

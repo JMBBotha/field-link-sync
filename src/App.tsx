@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/chunkReload";
 import { Toaster } from "@/components/ui/toaster";
+import { RoutePageSkeleton } from "@/components/ui/skeletons";
 import LiquidGlassFilters from "@/components/shared/LiquidGlassFilters";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -190,7 +191,7 @@ const App = () => (
               <ZoomableViewport />
               <IdleLogoutGate />
               <LocationShareRuntime />
-              <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-muted-foreground text-sm">Loading…</div>}>
+              <Suspense fallback={<RoutePageSkeleton />}>
               <Routes>
                 {/* Public routes */}
                 <Route path="/" element={<Index />} />

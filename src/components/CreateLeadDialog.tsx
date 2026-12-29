@@ -1,3 +1,4 @@
+import { focusFirstInvalidField } from "@/lib/formValidation";
 import { useRef, useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getUserCompanyId } from "@/lib/tenantUtils";
@@ -351,8 +352,32 @@ const CreateLeadDialog = ({ open, onOpenChange, customerId: prefillCustomerId }:
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!latitude || !longitude) return;
+    if (!formData.customer_name.trim()) {
+      focusFirstInvalidField(["customer_name", "lead-customer-name"]);
+      toast({ title: "Enter the client's name", description: "Add a client name before creating the lead.", variant: "destructive" });
+      return;
+    }
+    if (!formData.customer_phone.trim()) {
+      focusFirstInvalidField(["customer_phone", "lead-customer-phone"]);
+      toast({ title: "Enter a phone number", description: "Add a contact number for this client.", variant: "destructive" });
+      return;
+    }
+    if (!formData.customer_address.trim()) {
+      focusFirstInvalidField(["customer_address", "lead-customer-address"]);
+      toast({ title: "Add the site address", description: "Enter the address where the work is needed.", variant: "destructive" });
+      return;
+    }
+    if (!formData.service_type.trim()) {
+      focusFirstInvalidField(["service_type"]);
+      toast({ title: "Choose a service type", description: "Select what kind of job this is.", variant: "destructive" });
+      return;
+    }
+    if (!latitude || !longitude) {
+      toast({ title: "Drop a pin on the map", description: "Pick an address or place the map pin before creating the lead.", variant: "destructive" });
+      return;
+    }
     if (!hasAppointment) {
+      focusFirstInvalidField(["scheduled_date", "scheduled_time"]);
       toast({ title: "Add the appointment date and time", description: "A lead can't be saved without them.", variant: "destructive" });
       return;
     }
@@ -933,9 +958,9 @@ const CreateLeadDialog = ({ open, onOpenChange, customerId: prefillCustomerId }:
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={loading || !isFormValid} className="flex-1">
+            <Button type="submit" disabled={loading} className="flex-1">
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Create Lead
+              {loading ? "Creating…" : "Create Lead"}
             </Button>
           </div>
         </form>

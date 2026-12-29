@@ -32,7 +32,7 @@ export function RequestAlertsSettingsView({ value = DEFAULT_REQUEST_ALERTS, onSa
         <label className="flex flex-wrap items-center gap-2"><span className="w-full font-medium sm:w-56">Admin task overdue by</span>
           <Input type="number" min={0} max={10} value={v.task_overdue_wdays} onChange={(e) => setV({ ...v, task_overdue_wdays: Math.max(0, Math.min(10, Math.round(Number(e.target.value)))) })} className="h-11 w-24" data-testid="ra-task" />
           <span className="text-muted-foreground">working days</span></label>
-        <Button className="fl-btn-primary min-h-11" onClick={() => onSave?.(v)}>Save</Button>
+        <Button className="fl-btn-primary min-h-11" onClick={() => onSave?.(v)}>Save request alerts</Button>
       </CardContent>
     </Card>
   );

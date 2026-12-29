@@ -27,13 +27,17 @@ export function InfoMark({ label, onClick, className }: { label: string; onClick
       data-no-min
       data-testid={`info-${label.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")}`}
       onClick={(e) => { e.stopPropagation(); onClick(); }}
-      style={{ width: 18, height: 18, minWidth: 18, minHeight: 18, maxWidth: 18, maxHeight: 18 }}
       className={cn(
-        "ml-1 inline-flex shrink-0 items-center justify-center self-center rounded-full border border-current p-0 align-middle text-[11px] font-bold not-italic leading-none",
+        "ml-1 -m-[13px] inline-flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center self-center rounded-full border-0 bg-transparent p-0 align-middle transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     >
-      i
+      <span
+        aria-hidden="true"
+        className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full border border-current text-[11px] font-bold not-italic leading-none"
+      >
+        i
+      </span>
     </button>
   );
 }

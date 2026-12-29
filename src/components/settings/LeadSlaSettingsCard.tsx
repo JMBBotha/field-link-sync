@@ -57,7 +57,7 @@ export default function LeadSlaSettingsCard() {
             <Input type="number" min={1} max={240} value={f.contactMinutes} onChange={(e) => setF({ ...f, contactMinutes: Math.max(1, Number(e.target.value) || 5) })} className="h-8" /></div>
         </div>
         <p className="text-xs text-muted-foreground">Leads that arrive after hours start their clock at the next opening. An unanswered call is logged as an attempt and does not stop the clock.</p>
-        <Button size="sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save"}</Button>
+        <Button size="sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save response targets"}</Button>
       </CardContent>
     </Card>
   );

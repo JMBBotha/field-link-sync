@@ -50,7 +50,7 @@ export default function JobWatchSettingsCard() {
             <span className="text-muted-foreground">min {f.help}</span>
           </label>
         ))}
-        <Button size="sm" onClick={save} disabled={saving || !companyId}>Save</Button>
+        <Button size="sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save job alerts"}</Button>
       </CardContent>
     </Card>
   );

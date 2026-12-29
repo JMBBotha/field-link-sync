@@ -91,8 +91,18 @@ export default function CancelJobDialog({ jobId, jobTitle, open, onOpenChange, o
         <DialogFooter>
           <button type="button" className="fl-btn-secondary px-4" onClick={() => onOpenChange(false)} disabled={busy}>Back</button>
           {!blocked && (
-            <button type="button" className="fl-btn-primary px-4" data-testid="cancel-job-confirm" disabled={!canConfirm} onClick={() => void confirm()}>
-              {busy ? "Cancelling…" : "Confirm"}
+            <button type="button" className="fl-btn-primary px-4" data-testid="cancel-job-confirm" disabled={busy} onClick={() => {
+              if (!reason) {
+                toast({ title: "Choose a cancellation reason first", variant: "destructive" });
+                return;
+              }
+              if (needNote && note.trim().length < 2) {
+                toast({ title: "Add a short reason note", variant: "destructive" });
+                return;
+              }
+              void confirm();
+            }}>
+              {busy ? "Cancelling…" : "Cancel job"}
             </button>
           )}
         </DialogFooter>

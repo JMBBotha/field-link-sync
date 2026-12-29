@@ -1,3 +1,4 @@
+import { RoutePageSkeleton } from "@/components/ui/skeletons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate, useLocation, Navigate } from "react-router-dom";
@@ -68,7 +69,7 @@ export default function AdminJobsHubPage() {
   const [dispatchHost, setDispatchHost] = useState(false);
   useEffect(() => { if (lead) setDispatchHost(true); }, [lead]);
   useEffect(() => { clearOldJobsFlags(typeof localStorage === "undefined" ? null : localStorage); }, []);
-  if (loading || repLoading) return null;
+  if (loading || repLoading) return <RoutePageSkeleton />;
   const date = sp.get("date");
   const initialDay = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
   return (
@@ -89,7 +90,7 @@ export function LegacyJobsHubPage() {
   const { isSalesRep, loading: repLoading } = useSalesRep();
   const pipe = usePipelineData();
   const [showCreate, setShowCreate] = useState(false);
-  if (loading || repLoading) return null;
+  if (loading || repLoading) return <RoutePageSkeleton />;
 
   const defTab: Tab = isSalesRep || isAdmin || !isDispatcher ? "pipeline" : "dispatch";
   const defViewFor = (t: Tab): View => (t === "pipeline" ? (isSalesRep ? "cards" : "stages") : "cards");

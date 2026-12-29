@@ -42,7 +42,7 @@ export default function InvoiceAutoSendCard() {
         <label className="flex items-center gap-2"><span>Auto-send after</span>
           <Input type="number" min={0} max={1440} value={m} onChange={(e) => setM(clampMinutes(e.target.value))} className="h-8 w-20" data-testid="invoice-auto-send-minutes" />
           <span className="text-muted-foreground">min</span></label>
-        <Button size="sm" onClick={save} disabled={saving || !companyId}>Save</Button>
+        <Button size="sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save invoice rule"}</Button>
       </CardContent>
     </Card>
   );

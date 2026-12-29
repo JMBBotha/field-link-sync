@@ -11,6 +11,7 @@ import { AuthOrb, AuthSamsungFooter, PwBars, AUTH_TITLE, signInSuccessBeatMs } f
 import { withTimeout } from "@/lib/withTimeout";
 import { resolvePostLoginPath } from "@/lib/postLoginRedirect";
 import { SIGNUP_ROLES, signupMetadata, type SignupRole } from "@/lib/signupRoles";
+import { useBlurValidation } from "@/lib/formValidation";
 import "./auth.css";
 
 /** Covers post-login profile lookup (8s + one retry) and a stuck same-page redirect. */
@@ -38,6 +39,20 @@ const Auth = () => {
   const [indKind, setIndKind] = useState<"tech" | "sales">("tech");
   const [companyName, setCompanyName] = useState("");
   const [phone, setPhone] = useState("");
+  const authValidation = useBlurValidation<"email" | "password">({
+    email: (v) => {
+      const trimmed = v.trim();
+      if (!trimmed) return "Enter your email address.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return "Enter a valid email address (for example name@company.co.za).";
+      return undefined;
+    },
+    password: (v) => {
+      if (!v) return "Enter your password.";
+      const minLen = isLogin ? 6 : 8;
+      if (v.length < minLen) return `Password must be at least ${minLen} characters.`;
+      return undefined;
+    },
+  });
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const rawNext = searchParams.get("next") ?? "";
@@ -332,8 +347,11 @@ const Auth = () => {
               <div className="f">
                 <Mail size={18} />
                 <input id="email" name="email" type="email" autoComplete="username" inputMode="email"
-                  placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  placeholder="you@example.com" value={email} aria-invalid={!!authValidation.errors.email}
+                  onBlur={(e) => authValidation.handleBlur("email", e.target.value)}
+                  onChange={(e) => { setEmail(e.target.value); authValidation.handleChange("email", e.target.value); }} required />
               </div>
+              {authValidation.errors.email && <p role="alert" data-testid="auth-email-error" className="mt-1 text-xs font-medium text-destructive">{authValidation.errors.email}</p>}
 
               <div className="lab">
                 <label htmlFor="password">Password</label>
@@ -348,11 +366,14 @@ const Auth = () => {
                 <input id="password" name="password" type={showPw ? "text" : "password"}
                   autoComplete={isLogin ? "current-password" : "new-password"}
                   placeholder={isLogin ? "Your password" : "Create a password"}
-                  value={password} onChange={(e) => setPassword(e.target.value)} required minLength={isLogin ? 6 : 8} />
+                  value={password} aria-invalid={!!authValidation.errors.password}
+                  onBlur={(e) => authValidation.handleBlur("password", e.target.value)}
+                  onChange={(e) => { setPassword(e.target.value); authValidation.handleChange("password", e.target.value); }} required minLength={isLogin ? 6 : 8} />
                 <button type="button" className="eye" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? "Hide password" : "Show password"}>
                   {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
+              {authValidation.errors.password && <p role="alert" data-testid="auth-password-error" className="mt-1 text-xs font-medium text-destructive">{authValidation.errors.password}</p>}
               {!isLogin && <PwBars value={password} />}
 
               {!isLogin && role !== "independent" && (

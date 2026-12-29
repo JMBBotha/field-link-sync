@@ -37,7 +37,7 @@ export default function SalesStageLimitsCard() {
               <span className="flex items-center gap-1"><Input type="number" min={1} value={f[l.key]} onChange={(e) => setF({ ...f, [l.key]: Math.max(1, Number(e.target.value) || DEFAULT_LIMITS[l.key]) })} className="h-8 w-20" /><span className="w-8 text-muted-foreground">{l.unit}</span></span>
             </label>))}
         </div>
-        <Button size="sm" onClick={save} disabled={saving || !companyId}>Save limits</Button>
+        <Button size="sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save limits"}</Button>
       </CardContent>
     </Card>
   );

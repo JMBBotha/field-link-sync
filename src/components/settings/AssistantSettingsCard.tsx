@@ -49,13 +49,13 @@ export default function AssistantSettingsCard() {
             {ASSISTANT_VOICES.map((v) => (
               <div key={v.id} className={`flex items-center justify-between rounded-md border px-2 py-1.5 text-sm ${cfg.voice_id === v.id ? "border-primary bg-primary/5" : "border-border"}`}>
                 <button type="button" className="flex-1 text-left" onClick={() => setCfg({ ...cfg, voice_id: v.id })} aria-pressed={cfg.voice_id === v.id}>{v.label}</button>
-                <Button type="button" variant="ghost" size="icon" className="h-6 w-6" disabled={!!playing} onClick={() => preview(v.id)} aria-label={`Play ${v.label}`}><Play className="h-3 w-3" /></Button>
+                <Button type="button" variant="ghost" size="icon" className="h-11 w-11 -my-2" disabled={!!playing} onClick={() => preview(v.id)} aria-label={`Play ${v.label}`}><Play className="h-3 w-3" /></Button>
               </div>
             ))}
           </div>
         </div>
         <p className="text-xs text-muted-foreground">Tone, tools and rules are the same for every company and come from the main system. The assistant can't change settings, pricing, the catalogue, templates or users, and asks "Send this?" before anything goes to a client.</p>
-        <Button onClick={save} disabled={saving || !companyId}>{saving ? "Saving…" : "Save assistant"}</Button>
+        <Button onClick={() => { if (!companyId) { toast.error("Company details are still loading — try again in a moment"); return; } void save(); }} disabled={saving}>{saving ? "Saving…" : "Save assistant"}</Button>
       </CardContent>
     </Card>
   );

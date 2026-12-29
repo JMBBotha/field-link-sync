@@ -40,6 +40,7 @@ import { format, subMonths, startOfMonth } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import StatusPill from "@/components/shared/StatusPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -677,8 +678,8 @@ const AdminCustomerDetailPage = () => {
                             <TableCell className="min-w-[160px] max-w-[320px] text-muted-foreground text-xs">{invoiceHouseLabel(inv) && <div data-testid="invoice-house" className="font-bold text-sm text-foreground">{invoiceHouseHref(inv) ? <Link to={invoiceHouseHref(inv)!} onClick={(e) => e.stopPropagation()} data-testid="invoice-house-link" className="text-[#157098] hover:underline">{invoiceHouseLabel(inv)} ↗</Link> : invoiceHouseLabel(inv)}</div>}<div className="line-clamp-2 break-words" title={inv.notes || undefined}>{inv.notes || "—"}</div></TableCell>
                             <TableCell className="text-xs">{inv.issue_date ? format(new Date(inv.issue_date), "dd MMM yyyy") : "—"}</TableCell>
                             <TableCell className="text-xs">{inv.due_date ? format(new Date(inv.due_date), "dd MMM yyyy") : "—"}</TableCell>
-                            <TableCell className="text-right font-medium">{formatRand(Number(inv.grand_total || 0))}</TableCell>
-                            <TableCell><div className="flex flex-wrap items-center gap-1"><Badge variant="outline" className={cn("text-xs", statusBadge(inv.status))}>{inv.status || "draft"}</Badge>{dueBy.get(inv.id) && <InvoiceDueChip row={dueBy.get(inv.id)!} onClick={() => setReviewInv(reviewInv === inv.id ? null : inv.id)} />}{(isAdmin || isDispatcher) && !isSalesRep && ["void", "cancelled"].includes((inv.status || "").toLowerCase()) && <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={(e) => { e.stopPropagation(); archiveInvoice(inv, !inv.archived_at); }}>{inv.archived_at ? "Restore" : "Archive"}</Button>}</div></TableCell>
+                            <TableCell className="text-right font-medium tabular-nums">{formatRand(Number(inv.grand_total || 0))}</TableCell>
+                            <TableCell><div className="flex flex-wrap items-center gap-1"><StatusPill status={inv.status || "draft"} />{dueBy.get(inv.id) && <InvoiceDueChip row={dueBy.get(inv.id)!} onClick={() => setReviewInv(reviewInv === inv.id ? null : inv.id)} />}{(isAdmin || isDispatcher) && !isSalesRep && ["void", "cancelled"].includes((inv.status || "").toLowerCase()) && <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={(e) => { e.stopPropagation(); archiveInvoice(inv, !inv.archived_at); }}>{inv.archived_at ? "Restore" : "Archive"}</Button>}</div></TableCell>
                           </TableRow>
                           {reviewInv === inv.id && dueBy.get(inv.id) && <TableRow key={inv.id + "-review"}><TableCell colSpan={6}><FollowupReview row={dueBy.get(inv.id)!} onDone={() => setReviewInv(null)} />{isAdmin && !isSalesRep && <InvoiceTermsOverride invoice={inv} />}</TableCell></TableRow>}
                           </Fragment>
@@ -724,7 +725,7 @@ const AdminCustomerDetailPage = () => {
                           </div>
                         </div>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                          <Badge variant="outline" className={cn("text-xs", statusBadge(q.status))}>{q.status || "draft"}</Badge>
+                          <StatusPill status={q.status || "draft"} />
                           <ArchivedTag at={q.archived_at} reason={q.archive_reason} />
                           {q.archived_at && isAdmin && <Button size="sm" variant="outline" data-testid="client-quote-restore" onClick={(e) => { e.stopPropagation(); void quoteDeleteArchive.unarchive(q); }}>Restore</Button>}
                           <DraftNeedsChip needs={draftNeeds[q.id]} />
@@ -755,8 +756,8 @@ const AdminCustomerDetailPage = () => {
                             </TableCell>
                             <TableCell className="font-medium">{q.quote_number || "—"}</TableCell>
                             <TableCell className="min-w-[160px] max-w-[320px] text-muted-foreground text-xs"><div className="line-clamp-2 break-words" title={q.client_summary || q.notes || undefined}>{q.client_summary || q.notes || "—"}</div></TableCell>
-                            <TableCell className="text-xs">{q.created_at ? format(new Date(q.created_at), "dd MMM yyyy") : "—"}</TableCell>
-                            <TableCell className="text-right font-medium">{formatRand(Number(q.total || 0))}</TableCell>
+                            <TableCell className="text-xs tabular-nums">{q.created_at ? format(new Date(q.created_at), "dd MMM yyyy") : "—"}</TableCell>
+                            <TableCell className="text-right font-medium tabular-nums">{formatRand(Number(q.total || 0))}</TableCell>
                             <TableCell><div className="flex flex-wrap items-center gap-1"><Badge variant="outline" className={cn("text-xs", statusBadge(q.status))}>{q.status || "draft"}</Badge><ArchivedTag at={q.archived_at} reason={q.archive_reason} />{q.archived_at && isAdmin && <Button size="sm" variant="outline" data-testid="client-quote-restore" onClick={(e) => { e.stopPropagation(); void quoteDeleteArchive.unarchive(q); }}>Restore</Button>}<DraftNeedsChip needs={draftNeeds[q.id]} /></div></TableCell>
                             {isAdmin && <TableCell className="w-10 p-1 text-right"><RowMenu label={`Actions for ${q.quote_number || "quote"}`} items={quoteDeleteArchive.itemsFor(q).map((i) => ({ ...i, separatorBefore: false }))} /></TableCell>}
                           </TableRow>
@@ -795,7 +796,7 @@ const AdminCustomerDetailPage = () => {
                             <TableCell className="font-medium">{j.title || "Untitled"}</TableCell>
                             <TableCell className="min-w-[160px] max-w-[320px] text-muted-foreground text-xs"><div className="line-clamp-2 break-words" title={j.description || undefined}>{j.description || "—"}</div></TableCell>
                             <TableCell className="text-xs">{(j.scheduled_for || j.created_at) ? format(new Date((j.scheduled_for || j.created_at)!), "dd MMM yyyy") : "—"}</TableCell>
-                            <TableCell><Badge variant="outline" className={cn("text-xs", statusBadge(j.status))}>{j.status || "pending"}</Badge></TableCell>
+                            <TableCell><StatusPill status={j.status || "pending"} /></TableCell>
                           </TableRow>
                         ))}
                         {fJobs.length === 0 && <EmptyRow cols={4} text="No jobs yet." />}
@@ -993,7 +994,7 @@ const MoneyTile = ({ label, value, sub, sub2, hot, onClick, action, action2, tes
   <div data-testid={testId} className="flex min-w-0 flex-col rounded-xl border border-white/25 hover:bg-white/10">
     <button type="button" onClick={onClick} className="min-w-0 flex-1 px-2.5 py-2 text-left sm:px-3">
       <span className="block truncate text-xs text-[#EAF6FC]">{label}</span>
-      <span className={cn("block truncate font-semibold leading-tight text-sm sm:text-lg", hot && "text-[#FFB4B6]")}>{value}</span>
+      <span className={cn("block truncate font-semibold leading-tight text-sm sm:text-lg tabular-nums", hot && "text-[#FFB4B6]")}>{value}</span>
       {sub && <span className="mt-0.5 inline-block rounded-full bg-[#E5484D]/30 px-2 text-[11px]">{sub}</span>}
       {sub2 && <span className="mt-0.5 block text-[11px] text-[#EAF6FC]">{sub2}</span>}
     </button>

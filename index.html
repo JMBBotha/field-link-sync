@@ -47,7 +47,40 @@
     <!-- Opaque strip at the top edge. iOS 27 blurs the status-bar zone unless a real
          full-width fixed element sits there; a body::before pseudo-element is ignored. -->
     <div id="fl-status-fill" aria-hidden="true"></div>
-    <div id="root"></div>
+    <div id="root">
+      <div class="fl-boot-shell" aria-busy="true" aria-label="Loading Field Lynk">
+        <style>
+          .fl-boot-shell{min-height:100dvh;background:#EEF3F8;padding:12px 14px 88px;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box}
+          @media(prefers-color-scheme:dark){.fl-boot-shell{background:#1F2730}.fl-boot-card{background:#2A3440;border-color:rgba(255,255,255,.08)}.fl-boot-bar{background:rgba(255,255,255,.12)}}
+          .fl-boot-hero{height:84px;border-radius:18px;background:linear-gradient(135deg,#136386 0%,#0E4B68 100%);padding:16px;box-sizing:border-box;margin-bottom:16px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+          .fl-boot-card{background:#fff;border:1px solid rgba(15,42,68,.08);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,42,68,.05)}
+          .fl-boot-bar{height:12px;border-radius:999px;background:rgba(15,42,68,.10);animation:fl-boot-pulse 1.5s ease-in-out infinite}
+          .fl-boot-hero .fl-boot-bar{background:rgba(255,255,255,.25)}
+          .fl-boot-row{display:flex;gap:10px;margin-top:12px}
+          .fl-boot-tile{flex:1;height:64px;border-radius:12px;background:rgba(15,42,68,.06);animation:fl-boot-pulse 1.5s ease-in-out infinite}
+          @keyframes fl-boot-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+          @media(prefers-reduced-motion:reduce){.fl-boot-bar,.fl-boot-tile{animation:none;opacity:.75}}
+        </style>
+        <div class="fl-boot-hero">
+          <div class="fl-boot-bar" style="width:42%;height:16px"></div>
+          <div class="fl-boot-bar" style="width:28%;height:10px"></div>
+        </div>
+        <div class="fl-boot-card">
+          <div class="fl-boot-bar" style="width:55%;height:14px;margin-bottom:12px"></div>
+          <div class="fl-boot-bar" style="width:82%;margin-bottom:14px"></div>
+          <div class="fl-boot-bar" style="width:100%;height:44px;border-radius:12px"></div>
+        </div>
+        <div class="fl-boot-card">
+          <div class="fl-boot-bar" style="width:38%;height:14px"></div>
+          <div class="fl-boot-row">
+            <div class="fl-boot-tile"></div>
+            <div class="fl-boot-tile"></div>
+          </div>
+          <div class="fl-boot-bar" style="width:92%;margin-top:14px"></div>
+          <div class="fl-boot-bar" style="width:68%;margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

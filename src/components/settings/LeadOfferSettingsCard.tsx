@@ -37,7 +37,7 @@ export function LeadOfferSettingsView({ value = DEFAULT_LEAD_OFFERS, onSave }: P
             <span className="text-muted-foreground">{f.unit}</span>
           </label>
         ))}
-        <Button className="fl-btn-primary min-h-11" onClick={() => onSave?.(v)}>Save</Button>
+        <Button className="fl-btn-primary min-h-11" onClick={() => onSave?.(v)}>Save lead offers</Button>
       </CardContent>
     </Card>
   );
