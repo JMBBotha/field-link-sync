@@ -109,8 +109,9 @@ export function NeedsYouLive() {
       case "decline_followup": {
         // Same RPC as Payment follow-ups / the due chip review. Approving sends nothing.
         const approve = action.key === "approve_followup";
-        const { error } = await db.rpc("pf_decide", { p_id: item.ref.followupId, p_approve: approve, p_message: null });
+        const { data, error } = await db.rpc("pf_decide", { p_id: item.ref.followupId, p_approve: approve, p_message: null });
         if (error) { toast.error(error.message); return false; }
+        if (data !== (approve ? "approved" : "declined")) { toast.error(String(data || "This reminder could not be saved.")); return false; }
         toast.success(approve ? "Approved. Use Send reminder to send it once." : "Declined. Nothing will be sent.");
         ok = approve ? false : true; // approved reminders stay listed as "ready to send"
         break;

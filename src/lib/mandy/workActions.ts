@@ -11,6 +11,7 @@ import type { MandyResult } from "./actions";
 import { invoicePickerLabel, jobPickerLabel, quotePickerLabel, searchCompanyInvoices, searchCompanyJobs, searchCompanyQuotes, spokenDocQuery } from "./documentLookup";
 import { retentionAttention, retentionExpectedDate } from "@/lib/retentionAttention";
 import { paidByInvoice } from "@/lib/invoiceMoney";
+import { filterFollowupsStillDue } from "@/lib/paymentFollowupList";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Db = any;
@@ -258,10 +259,16 @@ export function makeWorkHandlers(d: WorkDeps) {
     },
 
     list_payment_followups: async (): Promise<MandyResult> => {
-      const { data, error } = await d.db.from("payment_followups").select("id, customer_name, invoice_number, amount_due, days_late, status").in("status", ["pending", "approved"]).order("created_at", { ascending: false }).limit(20);
+      const { data, error } = await d.db.from("payment_followups").select("id, invoice_id, company_id, customer_name, invoice_number, amount_due, days_late, status").in("status", ["pending", "approved"]).order("created_at", { ascending: false }).limit(100);
       if (error) return { ok: false, message: `Could not load follow-ups: ${error.message}` };
-      if (!data?.length) return { ok: true, message: "No payment follow-ups are waiting." };
-      const pending = data.filter((f: any) => f.status === "pending"), approved = data.filter((f: any) => f.status === "approved");
+      let open: any[] = [];
+      try {
+        open = (await filterFollowupsStillDue(d.db, data || [])).slice(0, 20);
+      } catch (e: any) {
+        return { ok: false, message: `Could not load follow-ups: ${e?.message || e}` };
+      }
+      if (!open.length) return { ok: true, message: "No payment follow-ups are waiting." };
+      const pending = open.filter((f: any) => f.status === "pending"), approved = open.filter((f: any) => f.status === "approved");
       const name = (f: any) => `${f.customer_name} ${d.fmtRand(Number(f.amount_due))}${f.days_late != null ? `, ${f.days_late} days late` : ""}`;
       return { ok: true, message: `${pending.length} waiting for the owner's decision${pending.length ? ` (${pending.slice(0, 3).map(name).join("; ")})` : ""}; ${approved.length} approved and ready to send.` };
     },

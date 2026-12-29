@@ -44,9 +44,10 @@ export function FollowupReview({ row, onDone }: { row: DueRow; onDone?: () => vo
     <div onClick={stop} className="mt-2 rounded-xl border bg-[#F3FAFE] p-3 text-sm text-muted-foreground">No reminder waiting. The next friendly draft appears at the next step.</div>);
   const decide = async (approve: boolean) => {
     setBusy(true);
-    const { error } = await (supabase as any).rpc("pf_decide", { p_id: row.followup_id, p_approve: approve, p_message: body, p_subject: subject });
+    const { data, error } = await (supabase as any).rpc("pf_decide", { p_id: row.followup_id, p_approve: approve, p_message: body, p_subject: subject });
     setBusy(false);
     if (error) return toast.error(error.message);
+    if (data !== (approve ? "approved" : "declined")) return toast.error(String(data || "This reminder could not be saved."));
     toast.success(approve ? "Approved. Press Send email to send it once." : "Declined. Nothing will be sent.");
     refresh();
   };

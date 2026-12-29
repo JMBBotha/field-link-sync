@@ -49,6 +49,24 @@ describe("work actions", () => {
     expect(done.ok).toBe(true);
     expect(calls[0].patch).toMatchObject({ sent_method: "whatsapp", status: "sent" });
   });
+  it("list_payment_followups hides drafts whose invoice is paid or has nothing due", async () => {
+    const { db } = fakeDb({
+      payment_followups: [
+        { id: "f-paid", invoice_id: "inv-paid", company_id: "co-ct", customer_name: "WildePaardeJacht", invoice_number: "0010024", amount_due: 100, days_late: 20, status: "pending" },
+        { id: "f-open", invoice_id: "inv-open", company_id: "co-ct", customer_name: "Cape Estates", invoice_number: "0010099", amount_due: 500, days_late: 4, status: "pending" },
+      ],
+      invoices: [
+        { id: "inv-paid", status: "paid", grand_total: 100, archived_at: null, company_id: "co-ct" },
+        { id: "inv-open", status: "sent", grand_total: 500, archived_at: null, company_id: "co-ct" },
+      ],
+      payments: [{ invoice_id: "inv-paid", amount: 100, status: "paid" }],
+    });
+    const r = await makeWorkHandlers(deps(db)).list_payment_followups();
+    expect(r.ok).toBe(true);
+    expect(r.message).toMatch(/Cape Estates/);
+    expect(r.message).not.toMatch(/WildePaardeJacht/);
+    expect(r.message).toMatch(/1 waiting/);
+  });
   it("send_approved_followup without approval sends nothing", async () => {
     const { db } = fakeDb({ payment_followups: [] });
     const r = await makeWorkHandlers(deps(db)).send_approved_followup({ client: "Cape Estates" });

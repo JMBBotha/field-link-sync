@@ -11,10 +11,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatRand } from "@/utils/formatRand";
+import { filterFollowupsStillDue } from "@/lib/paymentFollowupList";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const db = supabase as any;
-type Row = { id: string; customer_name: string | null; customer_phone: string | null; invoice_number: string | null; amount_due: number; due_date: string | null;
+type Row = { id: string; invoice_id: string; company_id?: string | null; customer_name: string | null; customer_phone: string | null; invoice_number: string | null; amount_due: number; due_date: string | null;
   days_late: number | null; stage: number; status: string; proposed_message: string; approved_message: string | null; subject?: string | null; created_at: string; decided_at: string | null; sent_at: string | null };
 
 const STATUS: Record<string, string> = { pending: "Waiting for owner", approved: "Approved", declined: "Declined", sent: "Sent", cancelled: "Cancelled" };
@@ -31,14 +32,17 @@ export default function AdminPaymentFollowupsPage() {
     queryFn: async () => {
       const { data, error } = await db.from("payment_followups").select("*").order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
-      return data as Row[];
+      const rows = (data || []) as Row[];
+      const stillDue = new Set((await filterFollowupsStillDue(db, rows as any)).map((r) => r.id));
+      return rows.filter((r) => (r.status !== "pending" && r.status !== "approved") || stillDue.has(r.id));
     },
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["payment-followups"] });
 
   const decide = async (r: Row, approve: boolean) => {
-    const { error } = await db.rpc("pf_decide", { p_id: r.id, p_approve: approve, p_message: edit[r.id] ?? null });
-    toast(error ? { title: "Not saved", description: error.message, variant: "destructive" } : { title: approve ? "Approved" : "Declined", description: approve ? `A reminder to ${r.customer_name} can now be sent once.` : "Nothing will be sent." });
+    const { data, error } = await db.rpc("pf_decide", { p_id: r.id, p_approve: approve, p_message: edit[r.id] ?? null });
+    const refused = !error && data !== (approve ? "approved" : "declined");
+    toast(error || refused ? { title: "Not saved", description: error?.message || String(data || "This reminder could not be saved."), variant: "destructive" } : { title: approve ? "Approved" : "Declined", description: approve ? `A reminder to ${r.customer_name} can now be sent once.` : "Nothing will be sent." });
     refresh();
   };
 
