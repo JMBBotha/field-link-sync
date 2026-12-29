@@ -18,6 +18,7 @@ import { usePlatformOwner } from "@/components/RequirePlatformOwner";
 import { WavRecorder } from "@/lib/wavRecorder";
 import { getAssistantContext, setAssistantContext } from "@/stores/assistantContextStore";
 import { armUtteranceEnd, getMandyAudioContext, getMandyMicStream, playOnSharedAudio, releaseMandyMic, stopSharedAudio, unlockMandyVoiceFromTap, type SharedPlayback } from "@/lib/mandy/voiceUnlock";
+import { playStartupChime, shouldPlayStartupChime } from "@/lib/mandy/startupChime";
 import { openMandyVoice, useMandyDock, useMandyRegistry, useRegisterMandyActions } from "@/lib/mandy/registry";
 import { clearMandyConversation, loadMandyConversation, saveMandyConversation } from "@/lib/mandy/conversationMemory";
 import { firstNameFrom, greetingForOpen, isSignOffUtterance, markSignedOff, signOffLine, topicFromLastTurn, type GreetingHook } from "@/lib/mandy/openGreeting";
@@ -298,16 +299,6 @@ function prefetchGreeting(cacheKey: string, text: string): Promise<ArrayBuffer> 
     p.catch(() => { if (greetingCache.get(cacheKey) === p) greetingCache.delete(cacheKey); }); // retry on next open
   }
   return bytes;
-}
-/** Soft ~120 ms 880 Hz ready beep. */
-function playReadyBeep(ctx: AudioContext | null) {
-  if (!ctx) return;
-  try {
-    const t = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.type = "sine"; osc.frequency.value = 880;
-    g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-    osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.13);
-  } catch { /* no beep */ }
 }
 
 export default function MandyDock() {
@@ -1004,6 +995,10 @@ export default function MandyDock() {
     unlockMandyVoiceFromTap(); // synchronous, inside the tap (idempotent)
     if (greetingRef.current || recRef.current || busyRef.current || realtimeRef.current) return; // double-start guard
     greetingRef.current = true;
+    if (shouldPlayStartupChime({ muted: mutedRef.current, userId: user?.id })) {
+      await playStartupChime(getMandyAudioContext());
+      if (!openRef.current) { greetingRef.current = false; return; }
+    }
     const clearGreet = () => setPhase((p) => (p === "greeting" || p === "starting" ? "idle" : p));
     const quoteMode = useMandyDock.getState().mode === "quote";
     try {
@@ -1014,7 +1009,7 @@ export default function MandyDock() {
       await greetThenListen({
         greeted: greetedRef,
         isCancelled: () => !openRef.current,
-        beep: () => playReadyBeep(getMandyAudioContext()),
+        beep: () => undefined,
         startListening: () => startListening(),
         speak: async (onStarted, shouldPlay) => {
           if (muted) throw new Error("muted");
