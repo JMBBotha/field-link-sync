@@ -76,9 +76,15 @@ export function phaseAfterResponseDone(input: { hadAudio: boolean; pendingTools:
 }
 
 /** Stop local audio the moment server VAD hears him over her. */
-export function bargeIn(phase: MandyPhase): { phase: MandyPhase; stopPlayback: boolean } {
+export function bargeIn(phase: MandyPhase, waitForFinish = false): { phase: MandyPhase; stopPlayback: boolean } {
+  if (waitForFinish && (phase === "speaking" || phase === "greeting" || phase === "thinking")) {
+    return { phase, stopPlayback: false };
+  }
   return { phase: "listening", stopPlayback: phase === "speaking" || phase === "thinking" || phase === "greeting" };
 }
+
+/** Extra client wait after speech_stopped when Don't interrupt me is on. */
+export const WAIT_FOR_FINISH_GRACE_MS = 800;
 
 const OPEN_QUOTE = new Set(["open_quote", "open_last_quote", "open_latest_quote", "open_top_quote", "create_quote_for_client"]);
 const MORE_WORK = /\b(add|set|change|remove|make|put|delete|update|rename|describe|duplicate|hours|labou?r|kit|price|note|total|qty|quantity|read)\b/i;
@@ -240,8 +246,9 @@ export const REALTIME_SAMPLE_RATE = 24000;
  */
 export const BARGE_IN_LEVEL = 0.2;
 
-export function shouldForwardMic(input: { speaking: boolean; level: number; latched: boolean }): { forward: boolean; latched: boolean } {
+export function shouldForwardMic(input: { speaking: boolean; level: number; latched: boolean; waitForFinish?: boolean }): { forward: boolean; latched: boolean } {
   if (!input.speaking) return { forward: true, latched: false };
+  if (input.waitForFinish) return { forward: false, latched: false };
   if (input.latched || input.level >= BARGE_IN_LEVEL) return { forward: true, latched: true };
   return { forward: false, latched: false };
 }

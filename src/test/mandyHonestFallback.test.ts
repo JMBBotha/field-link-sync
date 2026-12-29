@@ -103,5 +103,6 @@ describe("prompts and mic", () => {
     expect(shouldForwardMic({ speaking: true, level: 0.45, latched: false })).toEqual({ forward: true, latched: true });
     expect(shouldForwardMic({ speaking: true, level: 0.05, latched: true })).toEqual({ forward: true, latched: true });
     expect(shouldForwardMic({ speaking: false, level: 0.01, latched: true })).toEqual({ forward: true, latched: false });
+    expect(shouldForwardMic({ speaking: true, level: 0.45, latched: false, waitForFinish: true })).toEqual({ forward: false, latched: false });
   });
 });

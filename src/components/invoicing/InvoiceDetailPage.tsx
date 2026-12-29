@@ -47,6 +47,8 @@ import DocumentStyleSwitch from "@/components/quoting/DocumentStyleSwitch";
 import { formatRand } from "@/utils/formatRand";
 import { ArchivedRecordBanner } from "@/components/archive/ArchivedRecordBanner";
 import { useRole } from "@/hooks/useRole";
+import VoidInvoiceDialog from "@/components/invoicing/VoidInvoiceDialog";
+import { invoiceIsVoid } from "@/lib/voidInvoice";
 
 interface LineItem {
   description: string;
@@ -83,6 +85,8 @@ const getStatusBadge = (status: string) => {
     partially_paid: { bg: "bg-amber-500", text: "text-white", label: "Partially Paid" },
     paid: { bg: "bg-green-500", text: "text-white", label: "Paid" },
     overdue: { bg: "bg-red-500", text: "text-white", label: "Overdue" },
+    void: { bg: "bg-muted", text: "text-muted-foreground", label: "Void" },
+    cancelled: { bg: "bg-muted", text: "text-muted-foreground", label: "Cancelled" },
   };
   const c = config[status] || { bg: "bg-muted", text: "text-muted-foreground", label: status };
   return <Badge className={`${c.bg} ${c.text} text-xs px-3 py-1`}>{c.label}</Badge>;
@@ -114,6 +118,7 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
         invoice: invoiceResult.data,
         items: (itemsResult.data as unknown as InvoiceItem[]) || [],
         amountPaid: sumSettled((paymentsResult.data as any[]) || []),
+        paymentCount: ((paymentsResult.data as any[]) || []).filter((p: { amount?: number | string | null }) => Number(p.amount) > 0).length,
         payRows,
         credits: await fetchCreditNotes([invoiceId]),
       };
@@ -131,6 +136,7 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
   const invoice = detail.data?.invoice ?? null;
   const invoiceItems = detail.data?.items ?? [];
   const amountPaid = detail.data?.amountPaid ?? 0;
+  const paymentCount = detail.data?.paymentCount ?? 0;
   const payRows = detail.data?.payRows ?? [];
   const credits = detail.data?.credits ?? [];
   const loading = detail.isPending;
@@ -402,6 +408,15 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
         } : undefined}
       />
       <InvoiceCoversLine houses={covers.data || []} />
+      {invoiceIsVoid(invoice.status) && (
+        <div className="rounded-lg border bg-muted/40 px-3 py-2 text-sm" data-testid="invoice-voided-banner">
+          <p className="font-medium">Void invoice {invoice.invoice_number}</p>
+          <p className="text-muted-foreground">
+            {(invoice as { void_reason?: string | null }).void_reason || "No reason recorded"}
+            {(invoice as { voided_at?: string | null }).voided_at ? ` · ${formatDate(String((invoice as { voided_at?: string | null }).voided_at))}` : ""}
+          </p>
+        </div>
+      )}
       <BalanceDueBlock ownerStrip invoiceId={invoice.id} onRecordPayment={() => {
         const box = document.getElementById("invoice-payment-recorder");
         const form = box?.querySelector<HTMLElement>('[data-testid="record-payment-form"]');
@@ -513,6 +528,14 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
               {duplicating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Copy className="h-4 w-4 mr-2" />} Duplicate
             </Button>
           </div>
+          {isAdmin && companyWrite.allowsEdit && !invoiceIsVoid(invoice.status) && (
+            <VoidInvoiceDialog
+              invoice={invoice}
+              amountPaid={amountPaid}
+              paymentCount={paymentCount}
+              onVoided={() => { refreshInvoice(); onUpdate?.(); }}
+            />
+          )}
           {/* Primary action based on status */}
           {/* Final balance due -> Send final invoice is the one orange button; Record payment is secondary (Johan simpler rule, 1 Nov). */}
           {/* Mark as sent without emailing: dialog asks how (WhatsApp / handed over / other), server logs + notifies the owner. */}

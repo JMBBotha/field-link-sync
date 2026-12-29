@@ -34,7 +34,7 @@ export interface MandyResult {
 export type MandyHandler = (args: Record<string, any>) => Promise<MandyResult>;
 
 /** Never executed on voice alone — always an on-screen Confirm card. */
-export const CONFIRM_REQUIRED = new Set(["remove_item", "remove_note", "remove_labour", "clear_quote", "run_plan", "send_quote", "email_quote", "whatsapp_quote", "delete_quote", "accept_quote", "create_deposit_invoice", "record_payment", "whatsapp_invoice", "create_purchase_orders", "start_job", "request_payment_followup", "send_approved_followup", "update_invoice", "set_quote_followup", "set_quote_summary", "attach_chat_file", "draft_expense", ...DAY_WRITES]);
+export const CONFIRM_REQUIRED = new Set(["remove_item", "remove_note", "remove_labour", "clear_quote", "run_plan", "send_quote", "email_quote", "whatsapp_quote", "delete_quote", "accept_quote", "create_deposit_invoice", "record_payment", "whatsapp_invoice", "create_purchase_orders", "start_job", "request_payment_followup", "send_approved_followup", "update_invoice", "void_invoice", "set_quote_followup", "set_quote_summary", "attach_chat_file", "draft_expense", ...DAY_WRITES]);
 
 const str = (description: string) => ({ type: "string", description });
 const num = (description: string) => ({ type: "number", description });
@@ -206,6 +206,10 @@ export const MANDY_ACTION_SCHEMAS: Record<string, { description: string; paramet
   update_invoice: {
     description: "Change an invoice note or due date. Always shows a Confirm card first. Nothing is written until the user taps Confirm.",
     parameters: { type: "object", properties: { invoice_id: str("Invoice uuid, or omit for the invoice open in chat"), notes: str("New invoice note"), due_date: str("Due date YYYY-MM-DD") }, additionalProperties: false },
+  },
+  void_invoice: {
+    description: "Void a draft or sent invoice that has no payments. Admin only. Keeps the invoice number. Always shows a Confirm card first. If the invoice has payments, say to use a credit note instead. Never delete or renumber.",
+    parameters: { type: "object", properties: { invoice_id: str("Invoice uuid, or omit for the invoice open in chat"), reason: str("Why the invoice is being voided") }, required: ["reason"], additionalProperties: false },
   },
   set_quote_followup: {
     description: "Set the quote follow-up date. Always shows a Confirm card first.",

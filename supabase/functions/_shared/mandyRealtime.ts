@@ -16,7 +16,7 @@ export const NAVIGATE_RULE =
   "To open a page, call navigate_to with the user's words (dashboard, leads, quotes list, invoices list, jobs, dispatch, calendar, clients, stock, reports, team, settings, yard). To open one quote or invoice, call open_quote, open_last_quote, open_latest_quote, open_invoice, open_last_invoice or open_latest_invoice. 'The last invoice we did', 'latest invoice', 'last invoice we sent' => open_last_invoice with no name or number. 'The last quote', 'latest quote', 'latest estimate' => open_last_quote. 'Last job' => open_last_job. 'Most recent client' => open_last_client. Never ask for a client name or document number when they asked for the last or latest one. That drops a card in the chat with PDF and share buttons and keeps the user in Mandy. Never say a page is open unless a tool returned a route. If it says they can't open that page, say so. Never invent a web address.";
 
 export const DOCUMENT_SEARCH_RULE =
-  "You CAN search inside invoice, quote and job details. open_invoice, open_quote, open_job and navigate_to match number and client, and also title, project, site, house number, address, reference, notes, internal notes and line items. \"house number 18\", \"house 18\", \"H18\" and \"unit 18\" all match House 18, including drafts and documents older than the newest few. When the user refines a previous search — first \"Cape Estates invoices\", then \"look for one that says house number 18\" — call the same tool again with the new detail query. Never say you cannot search inside invoice or quote details. Picker buttons already show the house or site so the user can tell repeat clients apart.";
+  "You CAN search inside invoice, quote and job details. open_invoice, open_quote, open_job and navigate_to match number and client, and also title, project, site, house number, address, reference, notes, internal notes and line items. Client names are closest-match: 'Build' or 'Bolt Construction' still finds Built Construction, and a misheard name offers the closest documents instead of saying none were found. \"house number 18\", \"house 18\", \"H18\" and \"unit 18\" all match House 18, including drafts and documents older than the newest few. When the user refines a previous search — first \"Cape Estates invoices\", then \"look for one that says house number 18\" — call the same tool again with the new detail query. Never say you cannot search inside invoice or quote details. Picker buttons already show the house or site so the user can tell repeat clients apart.";
 
 /** xAI Realtime lists carina as a built-in Speech to Speech voice (soft, warm, natural). */
 export const MANDY_REALTIME_VOICE = "carina";
@@ -108,7 +108,14 @@ export function realtimeInstructions(p: {
 export interface RealtimeSessionBody {
   voice: string;
   instructions: string;
-  turn_detection: { type: "server_vad" };
+  turn_detection: {
+    type: "server_vad";
+    silence_duration_ms?: number;
+    prefix_padding_ms?: number;
+    interrupt_response?: boolean;
+    create_response?: boolean;
+    threshold?: number;
+  };
   audio: {
     input: { format: { type: "audio/pcm"; rate: number }; transcription: { model: string; language_hint: string; keyterms: string[] } };
     output: { format: { type: "audio/pcm"; rate: number }; speed: number };
@@ -118,6 +125,19 @@ export interface RealtimeSessionBody {
 }
 
 /** Role-filtered, screen-supplied tools plus the voice session. No API key. */
+/** Default keeps today's barge-in. Wait-for-finish lengthens the pause and stops Mandy cutting in. */
+export function turnDetectionFor(waitForFinish: boolean): RealtimeSessionBody["turn_detection"] {
+  if (!waitForFinish) return { type: "server_vad" };
+  return {
+    type: "server_vad",
+    threshold: 0.5,
+    prefix_padding_ms: 400,
+    silence_duration_ms: 1400,
+    create_response: true,
+    interrupt_response: false,
+  };
+}
+
 export function prepareRealtimeSession(input: {
   tier: MandyTier;
   parent: boolean;
@@ -126,13 +146,14 @@ export function prepareRealtimeSession(input: {
   tools: unknown[];
   context: unknown;
   playbook?: string;
+  waitForFinish?: boolean;
 }): { url: string; session: RealtimeSessionBody; dropped: string[] } {
   const { kept, dropped } = filterTools(input.tier, Array.isArray(input.tools) ? input.tools.slice(0, 60) : [], input.parent);
   const tools = kept.map(toRealtimeTool).filter((t): t is NonNullable<typeof t> => !!t);
   const session: RealtimeSessionBody = {
     voice: MANDY_REALTIME_VOICE,
     instructions: realtimeInstructions(input),
-    turn_detection: { type: "server_vad" },
+    turn_detection: turnDetectionFor(input.waitForFinish === true),
     audio: {
       input: {
         format: { type: "audio/pcm", rate: MANDY_REALTIME_SAMPLE_RATE },

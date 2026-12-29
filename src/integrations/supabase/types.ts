@@ -5698,6 +5698,9 @@ export type Database = {
           tax_rate: number
           template_id: string | null
           updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -5765,6 +5768,9 @@ export type Database = {
           tax_rate?: number
           template_id?: string | null
           updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Update: {
           agent_id?: string
@@ -5831,6 +5837,9 @@ export type Database = {
           tax_rate?: number
           template_id?: string | null
           updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Relationships: [
           {
@@ -10643,6 +10652,7 @@ export type Database = {
           workshop_address: string | null
           workshop_lat: number | null
           workshop_lng: number | null
+          mandy_wait_for_finish: boolean
         }
         ComputedFields: never
         Insert: {
@@ -10696,6 +10706,7 @@ export type Database = {
           workshop_address?: string | null
           workshop_lat?: number | null
           workshop_lng?: number | null
+          mandy_wait_for_finish?: boolean
         }
         Update: {
           archived_at?: string | null
@@ -10748,6 +10759,7 @@ export type Database = {
           workshop_address?: string | null
           workshop_lat?: number | null
           workshop_lng?: number | null
+          mandy_wait_for_finish?: boolean
         }
         Relationships: [
           {
@@ -20010,6 +20022,14 @@ export type Database = {
       archive_void_invoice: {
         Args: { p_archive?: boolean; p_invoice_id: string }
         Returns: boolean
+      }
+      set_mandy_wait_for_finish: {
+        Args: { p_on: boolean }
+        Returns: boolean
+      }
+      void_invoice: {
+        Args: { p_invoice_id: string; p_reason: string }
+        Returns: Json
       }
       archived_invoice_payment_ok: {
         Args: { p_company: string; p_invoice: string }

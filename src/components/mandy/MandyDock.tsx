@@ -58,13 +58,14 @@ import { MandyDockView, MandyFab } from "@/components/mandy/MandyDockView";
 import type { MandyCard, MandyChatTurn, MandyNudge, MandyPending, MandyToday } from "@/lib/mandy/assistantUi";
 import { fallbackRoute } from "@/lib/mandy/honestFallback";
 import { applyVoiceConfirm, isStopUtterance, matchSpokenChoice, noteMandyTurn } from "@/lib/mandy/dayVoice";
+import { loadWaitForFinish, readWaitForFinishCache, saveWaitForFinish, waitForFinishUtterance } from "@/lib/mandy/waitForFinish";
 import { APP_ROUTES } from "@/lib/mandy/appRoutes";
 import { parseNavigateUtterance, runNavigateTo } from "@/lib/mandy/navigateTo";
 import { makeNavSearch } from "@/lib/mandy/navigateSearch";
 import { quotePickerLabel, searchCompanyQuotes, spokenDocQuery } from "@/lib/mandy/documentLookup";
 import { attachAssistantCards, attachWorkingFiller, commitUserTurn, dropWorkingFillers } from "@/lib/mandy/chatTurns";
 import {
-  chatAddItem, chatAddNote, chatEditNote, chatSetLinePrice, chatSetQty, chatSetQuoteFollowup, chatSetQuoteSummary, chatUpdateInvoice,
+  chatAddItem, chatAddNote, chatEditNote, chatSetLinePrice, chatSetQty, chatSetQuoteFollowup, chatSetQuoteSummary, chatUpdateInvoice, chatVoidInvoice,
   isQuoteOrInvoiceRoute, openInvoiceInChat, openQuoteInChat, recordIdFromRoute, shareQuoteOrInvoicePdf,
 } from "@/lib/mandy/chatDocument";
 
@@ -217,6 +218,7 @@ function useGlobalMandyActions(refs: {
     set_quote_followup: async (args) => chatSetQuoteFollowup(args || {}),
     set_quote_summary: async (args) => chatSetQuoteSummary(args || {}),
     update_invoice: async (args) => chatUpdateInvoice(args || {}),
+    void_invoice: async (args) => chatVoidInvoice(args || {}),
     generate_quote_pdf: async () => {
       const id = getAssistantContext().open_quote_id;
       if (!id) return { ok: false, message: "Open the quote in chat first." };
@@ -320,6 +322,8 @@ export default function MandyDock() {
   const [typed, setTyped] = useState("");
   const [muted, setMuted] = useState(false);
   const [micMuted, setMicMuted] = useState(false);
+  const [waitForFinish, setWaitForFinish] = useState(false);
+  const waitForFinishRef = useRef(false);
   const [choices, setChoices] = useState<MandyChoice[]>([]);
   const [step, setStep] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ summary: string; lines?: string[]; danger?: boolean; run: () => Promise<MandyResult> } | null>(null);
@@ -818,7 +822,7 @@ export default function MandyDock() {
 
   const fetchGrant = async (kind: "session" | "tools"): Promise<RealtimeGrant> => {
     const { data, error } = await supabase.functions.invoke("mandy-realtime", {
-      body: { action: kind, tools: toolsFor(registry?.names() || []), context: getAssistantContext(), client_build: BUILD_ID },
+      body: { action: kind, tools: toolsFor(registry?.names() || []), context: getAssistantContext(), client_build: BUILD_ID, wait_for_finish: waitForFinishRef.current },
     });
     const d = (data ?? {}) as RealtimeGrant & { error?: string; off?: boolean; stale_client?: boolean; text?: string };
     if (d.off || d.stale_client) {
@@ -869,6 +873,19 @@ export default function MandyDock() {
         if (isSignOffUtterance(text)) {
           realtimeRef.current?.interrupt();
           void signOffAndClose(text);
+          return;
+        }
+        const waitToggle = waitForFinishUtterance(text);
+        if (waitToggle != null && user?.id) {
+          realtimeRef.current?.interrupt();
+          void saveWaitForFinish(user.id, waitToggle).then(() => {
+            waitForFinishRef.current = waitToggle;
+            setWaitForFinish(waitToggle);
+            realtimeRef.current?.setWaitForFinish(waitToggle);
+            const line = waitToggle ? "I'll wait until you finish speaking." : "I'll go back to the usual turn-taking.";
+            setReply(line);
+            realtimeRef.current?.speakLine(line);
+          }).catch(() => undefined);
           return;
         }
         if (pendingAttachRef.current.length || (chatAttachRef.current.length && /\b(photo|picture|plan|drawing|look|this)\b/i.test(text))) {
@@ -958,10 +975,11 @@ export default function MandyDock() {
       },
       audioContext: getMandyAudioContext,
       mic: getMandyMicStream,
-    });
+    }, { waitForFinish: waitForFinishRef.current });
     realtimeRef.current = session;
     session.setSpeakerMuted(mutedRef.current);
     session.setMicMuted(micMutedRef.current);
+    session.setWaitForFinish(waitForFinishRef.current);
     try {
       const saved = user?.id ? loadMandyConversation(user.id, companyIdRef.current) : { turns: [], greeted: false, updatedAt: 0 };
       const history = (turnsRef.current.length ? turnsRef.current : saved.turns).map((t) => ({ role: t.role, text: t.text }));
@@ -1050,6 +1068,29 @@ export default function MandyDock() {
   }, [setOnReplyEnded]);
 
   useEffect(() => () => { recRef.current?.cancel(); realtimeRef.current?.stop(); cancel(); stopSharedAudio(); releaseMandyMic(); }, [cancel]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const cached = readWaitForFinishCache(user.id);
+    waitForFinishRef.current = cached;
+    setWaitForFinish(cached);
+    void loadWaitForFinish(user.id).then((on) => {
+      waitForFinishRef.current = on;
+      setWaitForFinish(on);
+      realtimeRef.current?.setWaitForFinish(on);
+    }).catch(() => undefined);
+  }, [user?.id]);
+
+  const toggleWaitForFinish = (on: boolean) => {
+    if (!user?.id) return;
+    waitForFinishRef.current = on;
+    setWaitForFinish(on);
+    realtimeRef.current?.setWaitForFinish(on);
+    void saveWaitForFinish(user.id, on).catch(() => undefined);
+    void fetchGrant("tools").then((grant) => {
+      if (grant.session) realtimeRef.current?.applySession(grant.session);
+    }).catch(() => undefined);
+  };
   // "Ask Mandy" / ops-panel "Voice": open + greet once + listen.
   const listenRequest = useMandyDock((s) => s.listenRequest);
   const startRef = useRef(startListening);
@@ -1330,6 +1371,8 @@ export default function MandyDock() {
       typed={typed}
       muted={muted}
       micMuted={micMuted}
+      waitForFinish={waitForFinish}
+      onToggleWaitForFinish={toggleWaitForFinish}
       live={live}
       step={step}
       today={today}

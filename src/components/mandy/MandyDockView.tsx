@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type UIEvent } from "react";
 import { Camera, Check, FolderOpen, ImagePlus, Loader2, MessageSquarePlus, Mic, MicOff, Paperclip, Send, Volume2, VolumeX, X } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
 import { isMandyBusy, mandyStatusLabel, type MandyPhase } from "@/lib/mandy/realtimeTurn";
 import { MANDY_CHIPS, type MandyCard, type MandyChatTurn, type MandyNudge, type MandyPending, type MandyShare, type MandyToday } from "@/lib/mandy/assistantUi";
@@ -59,6 +60,7 @@ export function MandyDockView({
   onTyped, onClose, onNewChat, onToggleMute, onMic, onSend, onChoice, onConfirm, onCancelConfirm, onStop, onReconnect,
   onChip, onNudge, onDismissNudge, onTodayStat, onPendingConfirm, onPendingCancel, onOpenCard,
   onAttachFiles, onRemoveAttachment, onAttachDrawing,
+  waitForFinish = false, onToggleWaitForFinish,
 }: {
   botName: string;
   mode: "default" | "quote";
@@ -106,6 +108,8 @@ export function MandyDockView({
   onAttachFiles?: (files: File[]) => void;
   onRemoveAttachment?: (id: string) => void;
   onAttachDrawing?: (card: MandyCard) => void;
+  waitForFinish?: boolean;
+  onToggleWaitForFinish?: (on: boolean) => void;
 }) {
   const label = mandyStatusLabel(phase);
   const listening = phase === "listening" && live && !micMuted;
@@ -255,6 +259,15 @@ export function MandyDockView({
             <h2 className="mandy-home-title">
               Your day, handled by your <span className="italic font-medium">own AI agent.</span>
             </h2>
+            {onToggleWaitForFinish && (
+              <label className="mandy-glass flex items-center justify-between gap-3 p-3" data-testid="mandy-wait-for-finish">
+                <span>
+                  <span className="block text-sm font-medium">Don't interrupt me</span>
+                  <span className="mandy-muted block text-xs">Mandy waits until you finish speaking. Off keeps the current barge-in.</span>
+                </span>
+                <Switch checked={waitForFinish} onCheckedChange={(v) => onToggleWaitForFinish(v === true)} aria-label="Don't interrupt me" />
+              </label>
+            )}
             <div className="mandy-glass p-3" data-testid="mandy-today">
               <p className="mandy-kicker">Today</p>
               <div className="mt-2 grid grid-cols-2 gap-2 text-sm">

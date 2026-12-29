@@ -6,8 +6,9 @@
 import {
   HOUSE_EMBED,
   contentTokens,
-  documentMatches,
+  documentMatchScore,
   extractHouseNo,
+  fuzzySearchNeedles,
   invoiceHaystack,
   invoicePickerLabel,
   jobHaystack,
@@ -186,6 +187,34 @@ function nameNeedle(query: string): string {
   return contentTokens(query).join(" ");
 }
 
+function rankHits(
+  list: Record<string, unknown>[],
+  extra: Map<string, string[]>,
+  haystack: (row: Record<string, unknown>, extra: string[]) => string,
+  query: string,
+  limit: number,
+): Record<string, unknown>[] {
+  return list
+    .map((row) => ({ row, score: documentMatchScore(haystack(row, extra.get(String(row.id)) || []), query) }))
+    .filter((hit) => hit.score >= 0.55)
+    .sort((a, b) => b.score - a.score || String(b.row.created_at || "").localeCompare(String(a.row.created_at || "")))
+    .slice(0, limit)
+    .map((hit) => hit.row);
+}
+
+async function recentRows(db: Db, table: string, cols: string, companyId: string | undefined, extraEq?: (q: any) => any): Promise<Record<string, unknown>[]> {
+  let q = scoped(db.from(table).select(cols).order("created_at", { ascending: false }).limit(DOCUMENT_HIT_LIMIT), companyId);
+  if (extraEq) q = extraEq(q);
+  return unwrap(q, `Could not load recent ${table}.`);
+}
+
+async function rowsByNeedles(db: Db, table: string, cols: string, columns: string[], needles: string[], companyId: string | undefined, extraEq?: (q: any) => any): Promise<Record<string, unknown>[]> {
+  if (!needles.length) return [];
+  let q = scoped(db.from(table).select(cols).or(orIlike(columns, needles)).limit(DOCUMENT_HIT_LIMIT), companyId);
+  if (extraEq) q = extraEq(q);
+  return unwrap(q, `Could not search ${table}.`);
+}
+
 export async function searchCompanyInvoices(db: Db, query: string, limit = PICK, companyId?: string): Promise<Record<string, unknown>[]> {
   const q = safeSearch(query);
   if (q.length < 2) return [];
@@ -223,10 +252,22 @@ export async function searchCompanyInvoices(db: Db, query: string, limit = PICK,
   }
   const list = [...merged.values()].slice(0, DOCUMENT_HIT_LIMIT);
   const extra = await extraInvoiceText(db, list);
-  return list
-    .filter((inv) => documentMatches(invoiceHaystack(inv, extra.get(String(inv.id)) || []), q))
-    .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
-    .slice(0, limit);
+  const exact = rankHits(list, extra, invoiceHaystack, q, limit);
+  if (exact.length) return exact;
+  const fuzzyNeedles = fuzzySearchNeedles(q);
+  const live = (query: any) => query.is("archived_at", null);
+  const [fuzzyNamed, recent] = await Promise.all([
+    rowsByNeedles(db, "invoices", INVOICE_COLS, ["customer_name", "invoice_number", "notes", "customer_address"], fuzzyNeedles, companyId, live),
+    recentRows(db, "invoices", INVOICE_COLS, companyId, live),
+  ]);
+  const fuzzyMerged = new Map<string, Record<string, unknown>>();
+  for (const row of [...fuzzyNamed, ...recent]) {
+    if (row.archived_at) continue;
+    fuzzyMerged.set(String(row.id), row);
+  }
+  const fuzzyList = [...fuzzyMerged.values()].slice(0, DOCUMENT_HIT_LIMIT);
+  const fuzzyExtra = await extraInvoiceText(db, fuzzyList);
+  return rankHits(fuzzyList, fuzzyExtra, invoiceHaystack, q, limit);
 }
 
 export async function searchCompanyQuotes(db: Db, query: string, limit = PICK, companyId?: string): Promise<Record<string, unknown>[]> {
@@ -260,10 +301,22 @@ export async function searchCompanyQuotes(db: Db, query: string, limit = PICK, c
   }
   const list = [...merged.values()].slice(0, DOCUMENT_HIT_LIMIT);
   const extra = await extraQuoteText(db, list);
-  return list
-    .filter((quote) => documentMatches(quoteHaystack(quote, extra.get(String(quote.id)) || []), q))
-    .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
-    .slice(0, limit);
+  const exact = rankHits(list, extra, quoteHaystack, q, limit);
+  if (exact.length) return exact;
+  const fuzzyNeedles = fuzzySearchNeedles(q);
+  const liveQuote = (query: any) => query.is("archived_at", null).neq("status", "superseded");
+  const [fuzzyNamed, recent] = await Promise.all([
+    rowsByNeedles(db, "quotes", QUOTE_COLS, ["customer_name", "quote_number", "notes", "reference_text"], fuzzyNeedles, companyId, liveQuote),
+    recentRows(db, "quotes", QUOTE_COLS, companyId, liveQuote),
+  ]);
+  const fuzzyMerged = new Map<string, Record<string, unknown>>();
+  for (const row of [...fuzzyNamed, ...recent]) {
+    if (row.archived_at || String(row.status || "") === "superseded") continue;
+    fuzzyMerged.set(String(row.id), row);
+  }
+  const fuzzyList = [...fuzzyMerged.values()].slice(0, DOCUMENT_HIT_LIMIT);
+  const fuzzyExtra = await extraQuoteText(db, fuzzyList);
+  return rankHits(fuzzyList, fuzzyExtra, quoteHaystack, q, limit);
 }
 
 export async function searchCompanyJobs(db: Db, query: string, limit = PICK, companyId?: string): Promise<Record<string, unknown>[]> {
@@ -297,10 +350,18 @@ export async function searchCompanyJobs(db: Db, query: string, limit = PICK, com
   }
   const list = [...merged.values()].slice(0, DOCUMENT_HIT_LIMIT);
   const extra = await extraJobText(db, list);
-  return list
-    .filter((job) => documentMatches(jobHaystack(job, extra.get(String(job.id)) || []), q))
-    .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
-    .slice(0, limit);
+  const exact = rankHits(list, extra, jobHaystack, q, limit);
+  if (exact.length) return exact;
+  const fuzzyNeedles = fuzzySearchNeedles(q);
+  const [fuzzyNamed, recent] = await Promise.all([
+    rowsByNeedles(db, "jobs", JOB_COLS, ["title", "address", "description"], fuzzyNeedles, companyId),
+    recentRows(db, "jobs", JOB_COLS, companyId),
+  ]);
+  const fuzzyMerged = new Map<string, Record<string, unknown>>();
+  for (const row of [...fuzzyNamed, ...recent]) fuzzyMerged.set(String(row.id), row);
+  const fuzzyList = [...fuzzyMerged.values()].slice(0, DOCUMENT_HIT_LIMIT);
+  const fuzzyExtra = await extraJobText(db, fuzzyList);
+  return rankHits(fuzzyList, fuzzyExtra, jobHaystack, q, limit);
 }
 
 export { invoicePickerLabel, quotePickerLabel, jobPickerLabel };

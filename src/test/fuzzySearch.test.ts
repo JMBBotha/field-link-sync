@@ -20,7 +20,7 @@ const refs = (q: string) => fuzzyFilter(rows, q, quoteDocSearchFields).map((r) =
 
 describe("fuzzy list search (Johan 15 Dec 2026)", () => {
   it("finds Q-2026-0047 by company, typo and contact", () => {
-    for (const q of ["built", "biult", "wane", "wayne", "BUILT", "Built Construction", "builtconstruction"]) expect(refs(q), q).toContain("Q-2026-0047");
+    for (const q of ["built", "biult", "build", "wane", "wayne", "BUILT", "Built Construction", "Bolt Construction", "builtconstruction"]) expect(refs(q), q).toContain("Q-2026-0047");
   });
   it("does not flood the list with junk", () => {
     expect(refs("xyzzy")).toEqual([]);
