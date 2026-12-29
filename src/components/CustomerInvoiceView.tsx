@@ -291,7 +291,7 @@ const CustomerInvoiceView = () => {
 
   // Invoice List View
   return (
-    <div className="min-h-screen bg-[#F3F6FA] pb-6">
+    <div className="min-h-screen bg-[#F3F6FA] flex flex-col"><div className="flex-1">
       {/* Header */}
       <header className="bg-primary text-white p-4 shadow-md border-b-4 border-accent-yellow">
         <div className="max-w-2xl mx-auto flex items-center gap-4">
@@ -358,6 +358,7 @@ const CustomerInvoiceView = () => {
           ))
         )}
       </main>
+      </div>
       <Footer />
     </div>
   );
