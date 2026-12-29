@@ -69,6 +69,27 @@ async function loadJobs(companyId: string): Promise<{ jobs: YardJob[]; presence:
 }
 
 const LEAD_COLS = "id, company_id, status, customer_name, customer_address, job_info, notes, primary_intent, service_type, deleted_at, merged_into_id, assigned_agent_id, created_at, last_activity_at";
+const LEAD_PLAN_COLS = "open_lead_followup_at, open_lead_archive_at";
+const QUOTE_COLS = "id, company_id, status, total, created_at, sent_at, viewed_at, accepted_at, declined_at, updated_at, valid_until, lead_id, sales_engineer_id, quote_number, customer_name, customer_id, archived_at, option_group_id, option_label, option_chosen_id, payment_plan, project_house_id, location_id, client_summary, reference_text, notes, sent_channel, sent_method";
+const QUOTE_PLAN_COLS = "open_lead_followup_at, open_lead_archive_at";
+
+function missingColumn(error: { message?: string; details?: string } | null | undefined, name: string): boolean {
+  return new RegExp(name, "i").test(String(error?.message || error?.details || ""));
+}
+
+async function sweepDueOpenLeadArchives() {
+  const { error } = await db.rpc("open_lead_due_archive_sweep");
+  if (error && !/open_lead_due_archive_sweep|schema cache|could not find/i.test(String(error.message || ""))) {
+    console.warn("Open leads archive sweep skipped", error.message);
+  }
+}
+
+async function notifyDueOpenLeadFollowUps() {
+  const { error } = await db.rpc("open_lead_followup_notify");
+  if (error && !/open_lead_followup_notify|schema cache|could not find/i.test(String(error.message || ""))) {
+    console.warn("Open leads follow-up notice skipped", error.message);
+  }
+}
 
 type QuotePlaceRow = { id: string; project_house_id?: string | null; location_id?: string | null };
 
@@ -95,6 +116,8 @@ export async function enrichQuotesFromDb<T extends QuotePlaceRow>(quotes: T[]): 
 
 /** Pending leads. archived_at is optional until the lead-archive migration is applied. */
 async function loadPendingLeads(companyId: string): Promise<YardLead[]> {
+  const withPlan = await db.from("leads").select(`${LEAD_COLS}, archived_at, ${LEAD_PLAN_COLS}`).eq("company_id", companyId).eq("status", "pending").is("deleted_at", null).is("merged_into_id", null).is("archived_at", null).limit(1000);
+  if (!withPlan.error) return (withPlan.data || []) as YardLead[];
   const withArchive = await db.from("leads").select(`${LEAD_COLS}, archived_at`).eq("company_id", companyId).eq("status", "pending").is("deleted_at", null).is("merged_into_id", null).is("archived_at", null).limit(1000);
   if (!withArchive.error) return (withArchive.data || []) as YardLead[];
   const missing = /archived_at/i.test(String(withArchive.error.message || withArchive.error.details || ""));
@@ -104,11 +127,23 @@ async function loadPendingLeads(companyId: string): Promise<YardLead[]> {
   return (plain.data || []) as YardLead[];
 }
 
+async function loadOpenQuotes(companyId: string) {
+  const withPlan = await db.from("quotes").select(`${QUOTE_COLS}, ${QUOTE_PLAN_COLS}`).eq("company_id", companyId).is("archived_at", null).neq("status", "superseded").limit(1000);
+  if (!withPlan.error) return withPlan;
+  if (!missingColumn(withPlan.error, "open_lead_")) {
+    const withoutChannel = await db.from("quotes").select("id, company_id, status, total, created_at, sent_at, viewed_at, accepted_at, declined_at, updated_at, valid_until, lead_id, sales_engineer_id, quote_number, customer_name, customer_id, archived_at, option_group_id, option_label, option_chosen_id, payment_plan, project_house_id, location_id, client_summary, reference_text, notes").eq("company_id", companyId).is("archived_at", null).neq("status", "superseded").limit(1000);
+    return withoutChannel;
+  }
+  return db.from("quotes").select(QUOTE_COLS).eq("company_id", companyId).is("archived_at", null).neq("status", "superseded").limit(1000);
+}
+
 async function loadSales(companyId: string): Promise<{ leads: YardLead[]; quotes: HomeQuote[]; quoteJobs: { quote_id: string | null; lead_id: string | null; invoice_id: string | null; status: string | null; company_id: string; created_at?: string | null }[]; leadInvoices: OpenLeadInvoice[]; leadIntent: Record<string, string | null>; leadService: Record<string, string | null>; leadClosure: Record<string, { closed_at: string | null; dismissed_at: string | null }> }> {
   const jobCols = "id, quote_id, lead_id, invoice_id, status, company_id, created_at";
   const invCols = "id, quote_id, lead_id, status, archived_at";
+  await sweepDueOpenLeadArchives();
+  await notifyDueOpenLeadFollowUps();
   const [quotesRes, leads, jobsByQuote, jobsByInvoice, invByQuote, invByLead] = await Promise.all([
-    db.from("quotes").select("id, company_id, status, total, created_at, sent_at, viewed_at, accepted_at, declined_at, updated_at, valid_until, lead_id, sales_engineer_id, quote_number, customer_name, customer_id, archived_at, option_group_id, option_label, option_chosen_id, payment_plan, project_house_id, location_id, client_summary, reference_text, notes").eq("company_id", companyId).is("archived_at", null).neq("status", "superseded").limit(1000),
+    loadOpenQuotes(companyId),
     loadPendingLeads(companyId),
     db.from("jobs").select(jobCols).eq("company_id", companyId).not("quote_id", "is", null).limit(2000),
     db.from("jobs").select(jobCols).eq("company_id", companyId).not("invoice_id", "is", null).limit(2000),

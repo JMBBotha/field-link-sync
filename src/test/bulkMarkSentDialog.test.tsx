@@ -17,6 +17,10 @@ describe("Bulk mark sent dialog", () => {
     rerender(
       <BulkMarkSentDialog open markCount={0} already={2} other={0} channel="email" onChannel={() => {}} onOpenChange={() => {}} onConfirm={onConfirm} />,
     );
-    expect(screen.getByTestId("bulk-mark-confirm")).toBeDisabled();
+    expect(screen.getByTestId("bulk-mark-dialog")).toHaveTextContent("Nothing to mark as sent");
+    expect(screen.getByTestId("bulk-mark-dialog")).toHaveTextContent("None of the selected quotes are drafts. They are already sent, accepted, or paid.");
+    expect(screen.queryByTestId("bulk-mark-confirm")).not.toBeInTheDocument();
+    expect(screen.queryByText("How was it sent?")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Mark 0/)).not.toBeInTheDocument();
   });
 });

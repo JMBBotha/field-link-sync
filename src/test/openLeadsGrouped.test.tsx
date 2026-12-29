@@ -130,9 +130,9 @@ describe("Open leads grouped by client", () => {
     const items = screen.getAllByTestId("open-lead-item");
     const draft = items.find((i) => (i.textContent || "").includes("Q-2026-0043"))!;
     const sent = items.find((i) => (i.textContent || "").includes("Q-2026-0044"))!;
-    // Already sent: a status badge, no Mark as sent button.
+    // Already sent: a status mark, no Mark as sent button.
     expect(within(sent).queryByTestId("open-lead-mark-sent")).toBeNull();
-    expect(within(sent).getByTestId("open-lead-sent-badge")).toHaveTextContent("Sent");
+    expect(within(sent).getByTestId("open-lead-status")).toHaveTextContent("Sent");
 
     fireEvent.click(within(draft).getByTestId("open-lead-mark-sent"));
     const choice = screen.getByTestId("open-lead-mark-choice");
@@ -178,7 +178,8 @@ describe("Open leads grouped by client", () => {
     fireEvent.click(clientButton("Cobus de Jager"));
     fireEvent.click(clientButton("Walda"));
     expect(screen.queryByTestId("open-lead-mark-sent")).toBeNull();
-    expect(screen.getByTestId("open-lead-sent-badge")).toHaveTextContent("Accepted");
+    expect(screen.getByText("Accepted")).toBeInTheDocument();
+    expect(screen.getByText("Needs a quote")).toBeInTheDocument();
   });
 });
 
