@@ -345,7 +345,11 @@ describe("handoff function and migration", () => {
     const cron = readFileSync("supabase/manual/20261229200000_mandy_handoff_retry_cron.sql", "utf8");
     expect(cron).toContain("mandy-handoff-retry");
     expect(cron).toContain("resend_undelivered");
+    expect(cron).toContain("x-cron-key");
+    expect(cron).toContain("Authorization");
     expect(cron).toContain("Do not apply from the preview PR");
+    const config = readFileSync("supabase/config.toml", "utf8");
+    expect(config).toMatch(/\[functions\.mandy-handoff\]\nverify_jwt = true/);
   });
 });
 

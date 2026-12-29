@@ -10,6 +10,8 @@
 --     url := 'https://rvzapfbifggovccebrjp.supabase.co/functions/v1/mandy-handoff',
 --     headers := jsonb_build_object(
 --       'Content-Type', 'application/json',
+--       'Authorization', 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ2emFwZmJpZmdnb3ZjY2VicmpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk5NTUxNTgsImV4cCI6MjA3NTUzMTE1OH0.RE6qYCpqtYVDDm-7xC7NHMYhRdn9WegzSMRId3WT_I4',
+--       'apikey', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ2emFwZmJpZmdnb3ZjY2VicmpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk5NTUxNTgsImV4cCI6MjA3NTUzMTE1OH0.RE6qYCpqtYVDDm-7xC7NHMYhRdn9WegzSMRId3WT_I4',
 --       'x-cron-key', (SELECT cron_token::text FROM public.app_webhook_config ORDER BY id LIMIT 1)
 --     ),
 --     body := jsonb_build_object('action', 'resend_undelivered')
