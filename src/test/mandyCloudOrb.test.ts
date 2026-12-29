@@ -71,8 +71,11 @@ describe("Mandy pink cloud orb", () => {
     expect(cloud).toContain("lumpNoise");
     expect(cloud).toContain("wobble");
     expect(cloud).toContain("spill");
-    expect(cloud).toContain("mix(0.68, 0.76, rim)");
+    expect(cloud).toContain("mix(0.64, 0.80, limbHaze)");
     expect(cloud).toContain("mix(0.074, 0.042, 1.0 - shell)");
+    expect(cloud).toContain("float fresnel");
+    expect(cloud).toContain("mix(0.986, 0.960, vLimb)");
+    expect(cloud).toContain("vSpeck * 0.64");
     expect(cloudParticleCount({ mobile: false, reducedMotion: false })).toBeGreaterThanOrEqual(22000);
     expect(cloudParticleCount({ mobile: true, reducedMotion: false })).toBeGreaterThanOrEqual(16000);
     expect(cloud).toContain("precision highp float");
