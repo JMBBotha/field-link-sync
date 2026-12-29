@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUser } from "../_shared/auth.ts";
 import { renderSignatureHtml, renderReminderSignatureHtml, renderSignatureText, isDesignedCompany, SIGNATURE_IMAGE_BASE, type SignatureCompany } from "../_shared/emailSignature.ts";
 import { loadSignaturePerson, loadSignatureCompany, replyToFor } from "../_shared/signaturePerson.ts";
-import { brandedTopStrip, brandedSummaryTable, brandedButton, renderBrandedEmail, type EmailBrand } from "../_shared/brandedEmail.ts";
+import { brandedTopStrip, brandedSummaryTable, brandedButton, renderBrandedEmail, portalAccountLineHtml, type EmailBrand } from "../_shared/brandedEmail.ts";
 import { inlineEmailImages } from "../_shared/inlineEmailImages.ts";
 import { loadUnitCardsStripHtml } from "../_shared/unitCardsEmail.ts";
 import { companyIsActive } from "../_shared/companyActive.ts";
@@ -68,7 +68,30 @@ const emailBrand = (brand: Brand): EmailBrand => ({
 function topStrip(brand: Brand): string { return brandedTopStrip(emailBrand(brand)); }
 
 // Quote + deposit invoice: the shared latest-approved layout (_shared/brandedEmail.ts, Johan 30 Oct 20:47).
-function buildHtmlEmail(brand: Brand, clientName: string, quoteNumber: string, date: string, totalAmount: number, unsubscribeUrl: string, quoteUrl?: string | null, depositRequest = false, signatureHtml = "", unitCardsHtml = "", customMessage = ""): string {
+// Client's personal portal link ("Your account"). Reuses a valid token or creates one with no expiry,
+// the same way invoice emails do. Any failure returns null so the email still sends without the line.
+async function portalAccountUrl(sb: any, customerId: string | null | undefined, quoteId?: string | null): Promise<string | null> {
+  try {
+    let cid = customerId || null;
+    if (!cid && quoteId) {
+      const { data: q } = await sb.from("quotes").select("customer_id").eq("id", quoteId).maybeSingle();
+      cid = q?.customer_id || null;
+    }
+    if (!cid) return null;
+    const { data: rows } = await sb.from("customer_tokens").select("token, expires_at, created_at")
+      .eq("customer_id", cid).order("created_at", { ascending: false }).limit(5);
+    const now = Date.now();
+    const valid = (rows || []).find((r: any) => !r.expires_at || new Date(r.expires_at).getTime() > now);
+    if (valid?.token) return `https://field-link-sync.lovable.app/customer/${valid.token}`;
+    const { data: ins, error } = await sb.from("customer_tokens").insert({ customer_id: cid }).select("token").single();
+    if (error || !ins?.token) return null;
+    return `https://field-link-sync.lovable.app/customer/${ins.token}`;
+  } catch (_e) {
+    return null;
+  }
+}
+
+function buildHtmlEmail(brand: Brand, clientName: string, quoteNumber: string, date: string, totalAmount: number, unsubscribeUrl: string, quoteUrl?: string | null, depositRequest = false, signatureHtml = "", unitCardsHtml = "", customMessage = "", accountUrl: string | null = null): string {
   const formattedTotal = formatZAR(totalAmount);
   const currentYear = new Date().getFullYear();
   const company = escH(brand.name || "Your installer");
@@ -82,7 +105,8 @@ function buildHtmlEmail(brand: Brand, clientName: string, quoteNumber: string, d
     ${quoteUrl ? brandedButton(quoteUrl, depositRequest ? "View &amp; pay deposit" : "View quote", depositRequest ? "" : "Open the quote to see every line, then accept it or ask for changes there.<br>The full quote PDF is attached.")
     : `<p style="text-align:center;font-size:13px;color:#6b7a8c;">To accept, ${contact}.</p>`}
     <div style="margin-top:22px;">${unitCardsHtml}</div>
-    ${depositRequest ? "" : `<p style="margin:0 0 8px;font-size:12px;color:#6b7a8c;">⏱ ${validity}${deposit ? " " + deposit : ""}</p>`}`;
+    ${depositRequest ? "" : `<p style="margin:0 0 8px;font-size:12px;color:#6b7a8c;">⏱ ${validity}${deposit ? " " + deposit : ""}</p>`}
+    ${portalAccountLineHtml(accountUrl)}`;
   return renderBrandedEmail({
     brand: emailBrand(brand), title: `Your quotation from ${brand.name || "Your installer"}`,
     kicker: depositRequest ? "Your deposit invoice is ready" : "Your quotation is ready",
@@ -94,7 +118,7 @@ function buildHtmlEmail(brand: Brand, clientName: string, quoteNumber: string, d
 
 // Several quotes for one client in ONE email with ONE "View all quotes" button (Johan 13 Oct 14:58).
 type BundleRow = { quote_number: string | null; summary: string | null; total: number | null; valid_until: string | null };
-function buildBundleHtml(brand: Brand, clientName: string, rows: BundleRow[], url: string, unsubscribeUrl: string, signatureHtml: string): string {
+function buildBundleHtml(brand: Brand, clientName: string, rows: BundleRow[], url: string, unsubscribeUrl: string, signatureHtml: string, accountUrl: string | null = null): string {
   const company = escH(brand.name || "Your installer");
   const hi = firstName(clientName);
   const fd = (d: string | null) => d ? new Date(d).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) : "";
@@ -120,6 +144,7 @@ function buildBundleHtml(brand: Brand, clientName: string, rows: BundleRow[], ur
     <div style="text-align:center;margin:22px 0 8px;"><a href="${escH(url)}" style="display:inline-block;background:#F7941D;color:#ffffff;text-decoration:none;font-size:17px;font-weight:800;padding:16px 48px;border-radius:8px;">View all quotes</a></div>
     <div style="text-align:center;font-size:12px;color:#6b7a8c;">Open each quote to see every line, then accept it or ask for changes there.</div>
     <div style="text-align:center;font-size:11px;color:#9aa7b5;margin-top:8px;word-break:break-all;">If the button does not work, copy this link: ${escH(url)}</div>
+    ${portalAccountLineHtml(accountUrl)}
     <div style="margin-top:18px;border-top:1px solid #e3eaf2;padding-top:16px;">${signatureHtml || renderSignatureHtml(null)}</div>
   </td></tr>
   <tr><td style="background:#f2f9fe;padding:12px 28px;font-size:10px;color:#9aa7b5;line-height:1.5;">
@@ -294,7 +319,7 @@ serve(async (req) => {
       const unsubToken = bundlePref?.unsubscribe_token || crypto.randomUUID();
       const fnUrl = Deno.env.get("SUPABASE_URL")!.replace(".supabase.co", ".supabase.co/functions/v1");
       const unsubscribeUrl = `${fnUrl}/unsubscribe?token=${unsubToken}&email=${encodeURIComponent(dest)}`;
-      const html = buildBundleHtml(brand, clientName, rows, url, unsubscribeUrl, renderSignatureHtml(sender, undefined, brand.sig));
+      const html = buildBundleHtml(brand, clientName, rows, url, unsubscribeUrl, renderSignatureHtml(sender, undefined, brand.sig), await portalAccountUrl(sb, b.customer_id));
       if (reqBody.previewOnly === true) return J({ success: true, preview: true, html, url });
       const bundlePhotos = await unitImageBlock(sb, b.quote_ids || []);
       if (bundlePhotos) return J({ success: false, skipped: true, reason: bundlePhotos });
@@ -465,7 +490,7 @@ serve(async (req) => {
     // Signature + reply-to: the person who clicked Send (Johan 12 Oct: replies go to the sender's own address).
     const sender = await loadSignaturePerson(supabase, auth.userId);
     const customMessage = typeof message === "string" ? message.trim().slice(0, 4000) : "";
-    const htmlBody = buildHtmlEmail(brand, clientName, quoteNumber, date, totalAmount || 0, unsubscribeUrl, quoteUrl || null, Boolean(depositRequest), renderSignatureHtml(sender, undefined, brand.sig), depositRequest ? "" : await loadUnitCardsStripHtml(supabase, quoteId), depositRequest ? "" : customMessage);
+    const htmlBody = buildHtmlEmail(brand, clientName, quoteNumber, date, totalAmount || 0, unsubscribeUrl, quoteUrl || null, Boolean(depositRequest), renderSignatureHtml(sender, undefined, brand.sig), depositRequest ? "" : await loadUnitCardsStripHtml(supabase, quoteId), depositRequest ? "" : customMessage, await portalAccountUrl(supabase, customerId, quoteId));
     const hiTxt = firstName(clientName) ? `Hi ${firstName(clientName)},` : "Hello,";
     const textFallback = depositRequest
       ? `${hiTxt}\n\nThank you for accepting quote ${quoteRef}. Your ${brand.depositPct ? brand.depositPct + "% " : ""}deposit invoice is ready.${quoteUrl ? `\n\nView and pay it here: ${quoteUrl}` : ""}\n\nKind regards,\n\n${renderSignatureText(sender, brand.sig)}`
