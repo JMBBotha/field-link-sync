@@ -9,7 +9,7 @@ import { isMandyBusy, mandyStatusLabel, type MandyPhase } from "@/lib/mandy/real
 import { MANDY_CHIPS, type MandyCard, type MandyChatTurn, type MandyNudge, type MandyPending, type MandyShare, type MandyToday } from "@/lib/mandy/assistantUi";
 import type { MandyHomeStat } from "@/lib/mandy/homeActions";
 import { liveInputValue, mandyOverlayStatus, mandyStopActive } from "@/lib/mandy/overlayStatus";
-import { chatDistanceFromBottom, nextChatStick, orbParallax } from "@/lib/mandy/chatScroll";
+import { chatDistanceFromBottom, nextChatStick } from "@/lib/mandy/chatScroll";
 import { clientShareUrl, copyShareText, emailFromCard, whatsappHref } from "@/lib/mandy/shareCards";
 import { shareQuoteOrInvoicePdf } from "@/lib/mandy/chatDocument";
 import { MandyDial } from "@/components/mandy/MandyDial";
@@ -160,30 +160,18 @@ export function MandyDockView({
     };
   }, [attachOpen]);
 
-  const applyParallax = (scrollTop: number) => {
-    const body = bodyRef.current;
-    if (!body) return;
-    const reduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const next = orbParallax(scrollTop, reduced || showHome);
-    body.style.setProperty("--mandy-orb-scale", String(next.scale));
-    body.style.setProperty("--mandy-orb-shift", `${next.shift}px`);
-    body.style.setProperty("--mandy-orb-fade", String(next.fade));
-  };
-
   const scrollChatToBottom = (smooth: boolean) => {
     const body = bodyRef.current;
     if (!body || showHome || !stickRef.current) return;
     const reduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (typeof body.scrollTo === "function") body.scrollTo({ top: body.scrollHeight, behavior: smooth && !reduced ? "smooth" : "auto" });
     else body.scrollTop = body.scrollHeight;
-    applyParallax(body.scrollTop);
   };
 
   const onBodyScroll = (event: UIEvent<HTMLDivElement>) => {
     const body = event.currentTarget;
     const distance = chatDistanceFromBottom(body);
     stickRef.current = nextChatStick({ stick: stickRef.current, distance, userScroll: true, newTurn: false });
-    applyParallax(body.scrollTop);
   };
 
   useEffect(() => {
@@ -193,7 +181,6 @@ export function MandyDockView({
     heardWasEmpty.current = !heard.trim();
     if (newTurn) stickRef.current = nextChatStick({ stick: stickRef.current, distance: 0, userScroll: false, newTurn: true });
     scrollChatToBottom(true);
-    applyParallax(bodyRef.current?.scrollTop || 0);
   }, [turns, heard, reply, cards, choices, confirm, pending, step, statusLine, showHome]);
 
   const sheet = (
@@ -238,18 +225,18 @@ export function MandyDockView({
         </div>
       </div>
 
-      <div className="mandy-body" ref={bodyRef} onScroll={onBodyScroll} data-testid="mandy-body">
-        <div className="mandy-dial-stage" data-testid="mandy-dial-stage">
-          <MandyDial
-            phase={phase}
-            level={level}
-            micMuted={micMuted}
-            live={live}
-            designerBusy={[...(turns || []).flatMap((turn) => turn.cards || []), ...(cards || [])].some((card) => card.kind === "design_handoff" && card.designStatus !== "ready" && card.designStatus !== "failed")}
-          />
-        </div>
-        {mode === "quote" && <p className="mandy-quote-mode">Quote mode</p>}
+      <div className="mandy-dial-stage" data-testid="mandy-dial-stage">
+        <MandyDial
+          phase={phase}
+          level={level}
+          micMuted={micMuted}
+          live={live}
+          designerBusy={[...(turns || []).flatMap((turn) => turn.cards || []), ...(cards || [])].some((card) => card.kind === "design_handoff" && card.designStatus !== "ready" && card.designStatus !== "failed")}
+        />
+      </div>
+      {mode === "quote" && <p className="mandy-quote-mode">Quote mode</p>}
 
+      <div className="mandy-body" ref={bodyRef} onScroll={onBodyScroll} data-testid="mandy-body">
         {showHome && (
           <div className="space-y-3" data-testid="mandy-home">
             <h2 className="mandy-home-title">
