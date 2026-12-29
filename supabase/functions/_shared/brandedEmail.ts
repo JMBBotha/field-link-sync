@@ -96,6 +96,7 @@ export function renderBrandedEmail(o: BrandedEmailOptions): string {
 export interface FinalInvoiceEmailData {
   invoiceNumber: string; dueDate?: string | null; total: string; paid: string; balance: string;
   link?: string | null; companyLines?: string[]; termsHtml?: string | null;
+  accountLink?: string | null;
 }
 /** Standard confidentiality footer used on transactional (non-marketing) client emails. */
 export function brandedTransactionalFooter(companyName: string, year = new Date().getFullYear()): string {
@@ -106,6 +107,7 @@ export function finalInvoiceBodyHtml(d: FinalInvoiceEmailData): string {
   return `Thank you, the work is done. Here is your final invoice for the balance. Use the button below to view and pay it.
     ${brandedSummaryTable([["Invoice", `<b>${escEmail(d.invoiceNumber)}</b>`], ...(d.dueDate ? [["Due", escEmail(d.dueDate)] as [string, string]] : []), ["Invoice total", escEmail(d.total)], ["Already paid", escEmail(d.paid)]], ["Balance due incl. VAT", escEmail(d.balance)])}
     ${d.link ? brandedButton(d.link, "View &amp; pay invoice") : ""}
+    ${portalAccountLineHtml(d.accountLink)}
     ${lines ? `<p style="margin:18px 0 8px;font-size:12px;color:${EMAIL_BRAND.muted};">${lines}</p>` : ""}
     ${d.termsHtml ? `<p style="margin:0 0 8px;font-size:11px;color:${EMAIL_BRAND.muted};"><b>Terms</b><br>${d.termsHtml}</p>` : ""}`;
 }
@@ -122,5 +124,12 @@ export function paymentReminderBodyHtml(d: PaymentReminderEmailData): string {
   return `${paras}
     ${brandedSummaryTable([["Invoice", `<b>${escEmail(d.invoiceNumber)}</b>`], ...(d.dueDate ? [["Due", escEmail(d.dueDate)] as [string, string]] : []), ["Invoice total", escEmail(d.total)], ["Already paid", escEmail(d.paid)]], ["Balance due incl. VAT", escEmail(d.balance)])}
     ${d.link ? brandedButton(d.link, "View &amp; pay invoice") : ""}
+    ${portalAccountLineHtml(d.accountLink)}
     ${lines ? `<p style="margin:18px 0 8px;font-size:12px;color:${EMAIL_BRAND.muted};">${lines}</p>` : ""}`;
+}
+
+/** "Your account" line (Johan 29 Dec 2026): link to the client's personal portal page. Empty when there is no link. */
+export function portalAccountLineHtml(url?: string | null): string {
+  if (!url) return "";
+  return `<p style="margin:18px 0 4px;font-size:13px;color:#374151;text-align:center;">View all your quotes, invoices and payments: <a href="${escEmail(url)}" style="color:#0B4FA8;font-weight:700;">Your account</a></p>`;
 }
