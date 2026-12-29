@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { MaterialCheck, MaterialLine, StockLevel, StockOrder } from "@/lib/materialCheck";
 import { checkSummary } from "@/lib/materialCheck";
@@ -411,6 +411,7 @@ export function AdminHomeScreen({
   kpis,
   hideGreeting = false,
   hideJobsBeingDone = false,
+  needsYou,
 }: {
   eyebrow: string;
   title: string;
@@ -449,6 +450,8 @@ export function AdminHomeScreen({
   hideGreeting?: boolean;
   /** v7 frosted Home already shows the compact Jobs row, so the "Jobs being done" list is left out. */
   hideJobsBeingDone?: boolean;
+  /** "Needs you" queue, shown at the top of Admin Home. */
+  needsYou?: ReactNode;
 }) {
   const jobsKpi = kpis?.find((k) => k.key === "jobs");
   const stripKpis = kpis?.filter((k) => k.key !== "jobs") ?? [];
@@ -457,6 +460,7 @@ export function AdminHomeScreen({
     <div data-testid="role-admin-home" className="home-fit">
       {!hideGreeting && <CompanyGreeting eyebrow={eyebrow} title={title} companyName={companyName} summary={kpis ? homeDaySummary(kpis) : undefined} />}
       {/* Jobs today lives on the Jobs being done today card, so the small tile is left out of the strip. */}
+      {needsYou}
       {stripKpis.length > 0 && <HomeKpiStrip kpis={stripKpis} />}
       {/* Frosted Home: the orange ready-to-invoice banner repeated the "Ready to invoice" KPI tile, which opens the same draft list (Johan 19 Dec 2026). */}
       {!hideJobsBeingDone && invoice && invoice.count > 0 && <InvoiceBanner count={invoice.count} total={invoice.total} onReview={onReview} onOpen={onInvoice} />}

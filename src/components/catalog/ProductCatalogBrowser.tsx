@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
+import { showUndo } from "@/lib/undoableAction";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { offlineDb } from "@/lib/offlineDb";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -204,16 +205,23 @@ const ProductCatalogBrowser = ({ onAddToQuote, supplierId, productCategoryFilter
       bulkDeleteCountRef.current = ids.length;
       await archiveProductIds(ids);
     },
-    onSuccess: () => {
+    onSuccess: (_r: unknown, ids: string[]) => {
       queryClient.invalidateQueries({ queryKey: ["supplier-products-all"] });
       queryClient.invalidateQueries({ queryKey: ["product-category-counts"] });
       queryClient.invalidateQueries({ queryKey: ["supplier-product-counts"] });
       queryClient.invalidateQueries({ queryKey: ["quote-builder-products"] });
       const count = bulkDeleteCountRef.current;
+      showUndo(`${count} product${count !== 1 ? "s" : ""} archived`, async () => {
+        for (let i = 0; i < ids.length; i += 500) {
+          const { error } = await supabase.from("supplier_products" as any)
+            .update({ archived: false, archived_at: null, is_active: true } as any).in("id", ids.slice(i, i + 500));
+          if (error) throw error;
+        }
+        ["supplier-products-all", "product-category-counts", "supplier-product-counts", "quote-builder-products"].forEach((k) => queryClient.invalidateQueries({ queryKey: [k] }));
+      }, { description: "Existing quotes are not changed.", undoneMessage: "Products restored" });
       setBulkSelected(new Set());
       setBulkConfirmOpen(false);
       setBulkAction(null);
-      toast({ title: `${count} product${count !== 1 ? "s" : ""} archived`, description: "Existing quotes are not changed. Archived products can't be quoted." });
     },
     onError: (err: any) => toast({ title: "Archive failed", description: err.message, variant: "destructive" }),
   });
@@ -801,7 +809,7 @@ const ProductCatalogBrowser = ({ onAddToQuote, supplierId, productCategoryFilter
 
           {/* Delete */}
           <Button size="sm" variant="destructive" className="gap-1.5 text-xs"
-            onClick={() => { setBulkAction("delete"); setBulkConfirmOpen(true); }}>
+            onClick={() => { setBulkAction("delete"); bulkDeleteMutation.mutate([...bulkSelected]); }}>
             <Trash2 className="h-3 w-3" /> Archive
           </Button>
 

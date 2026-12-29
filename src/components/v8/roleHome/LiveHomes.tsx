@@ -30,6 +30,7 @@ import { useOpenLeadActions } from "./openLeadActions";
 import { AdminHomeScreen, SalesHomeScreen, YardViewScreen } from "./screens";
 import { PurchaseOrderPreview } from "@/components/purchasing/PurchaseOrderPreview";
 import { useUnitPurchaseOrder } from "@/components/purchasing/useUnitPurchaseOrder";
+import { NeedsYouLive } from "./NeedsYouLive";
 
 const db = supabase as unknown as {
   from: (t: string) => {
@@ -127,6 +128,7 @@ export function AdminLiveHome({ hideGreeting = false, hideJobsBeingDone = false 
   return (
     <>
       <AdminHomeScreen
+        needsYou={<NeedsYouLive />}
         hideGreeting={hideGreeting}
         hideJobsBeingDone={hideJobsBeingDone}
         kpis={kpis}

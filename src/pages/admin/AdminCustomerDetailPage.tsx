@@ -30,6 +30,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { refreshOnVisit } from "@/lib/queryDefaults";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { showUndo } from "@/lib/undoableAction";
 import { useRole } from "@/hooks/useRole";
 import RowMenu from "@/components/shared/RowMenu";
 import CreateLeadDialog from "@/components/CreateLeadDialog";
@@ -182,7 +183,7 @@ const AdminCustomerDetailPage = () => {
   const [removing, setRemoving] = useState(false);
   const clientAction = async (mode: "archive" | "restore" | "delete") => {
     if (!id) return;
-    if (mode === "archive" && !window.confirm("Archive this client? They disappear from the client list but all quotes, invoices and jobs are kept. You can restore them later.")) return;
+    // Archive is reversible: it applies straight away and offers Undo for 5 s (no confirm pop-up).
     if (mode === "delete" && !window.confirm("Delete this client permanently? This cannot be undone.")) return;
     setRemoving(true);
     const { data, error } = await (supabase as any).rpc("delete_or_archive_client", { p_customer_id: id, p_mode: mode });
@@ -196,7 +197,16 @@ const AdminCustomerDetailPage = () => {
     qc.invalidateQueries({ queryKey: ["all-customers-fb"] });
     if (res?.status === "deleted") { toast({ title: "Client deleted" }); navigate("/admin/customers"); return; }
     qc.invalidateQueries({ queryKey: ["customer-detail", id] });
-    toast({ title: res?.status === "archived" ? "Client archived" : "Client restored" });
+    if (res?.status === "archived") {
+      showUndo("Client archived", async () => {
+        const { error: undoError } = await (supabase as any).rpc("delete_or_archive_client", { p_customer_id: id, p_mode: "restore" });
+        if (undoError) throw undoError;
+        qc.invalidateQueries({ queryKey: ["all-customers-fb"] });
+        qc.invalidateQueries({ queryKey: ["customer-detail", id] });
+      }, { description: "Hidden from the client list. Quotes, invoices and jobs are kept.", undoneMessage: "Client restored" });
+      return;
+    }
+    toast({ title: "Client restored" });
   };
 
   const [savingType, setSavingType] = useState(false);

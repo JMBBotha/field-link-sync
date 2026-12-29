@@ -1,0 +1,58 @@
+/* "Needs you" queue on Admin Home. Same glass card, count pill and orange main button as the rest of Home. */
+.ny-card .ny-count { min-width: 30px; text-align: center; overflow: hidden; }
+.ny-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ny-item {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  padding: 12px; border-radius: 14px; overflow: hidden;
+  background: rgba(255, 255, 255, .62); border: 1px solid rgba(140, 180, 210, .42);
+}
+.ny-text { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ny-tag { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #125C7D; }
+.ny-item[data-kind="invoice_overdue"] .ny-tag { color: #9A3412; }
+.ny-title { font-size: 15px; font-weight: 700; color: #1d3a54; text-decoration: none; overflow-wrap: anywhere; }
+.ny-title:hover { text-decoration: underline; }
+.ny-detail { font-size: 13px; color: #4e6d86; }
+.ny-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.ny-btn {
+  min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 12px;
+  font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color .15s ease, transform .1s ease;
+}
+.ny-btn:active { transform: scale(.98); }
+.ny-btn:disabled { cursor: default; }
+.ny-primary { background: #C2410C; color: #fff; border: 1px solid #C2410C; box-shadow: 0 3px 10px rgba(194, 65, 12, .22); }
+.ny-primary:hover { background: #9A3412; }
+.ny-primary.ny-ticked { background: #15803D; border-color: #15803D; opacity: 1; }
+.ny-check { width: 22px; height: 22px; animation: ny-pop .3s ease-out; }
+.ny-secondary { background: #fff; color: #1d3a54; border: 1px solid rgba(140, 180, 210, .7); }
+.ny-secondary:hover { background: #F3FAFE; }
+.ny-empty { padding: 6px 0 2px; }
+@keyframes ny-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (max-width: 480px) {
+  .ny-actions { width: 100%; margin-left: 0; }
+  .ny-actions .ny-btn { flex: 1 1 0; }
+}
+:root.dark .ny-item, .dark .ny-item { background: rgba(15, 42, 68, .72); border-color: rgba(140, 180, 210, .28); }
+:root.dark .ny-title, .dark .ny-title { color: #E6F1FA; }
+:root.dark .ny-detail, .dark .ny-detail { color: #B7CCDD; }
+:root.dark .ny-tag, .dark .ny-tag { color: #8FD0F2; }
+:root.dark .ny-secondary, .dark .ny-secondary { background: rgba(255, 255, 255, .08); color: #E6F1FA; border-color: rgba(140, 180, 210, .4); }
+@media (prefers-reduced-motion: reduce) {
+  .ny-btn, .ny-check { transition: none; animation: none; }
+  .ny-btn:active { transform: none; }
+}
+
+/* One Undo look everywhere: outlined Undo button on the undo toast. */
+.toaster [data-sonner-toast].fl-undo-toast [data-button][data-action] {
+  background: transparent !important;
+  color: #1d3a54 !important;
+  border: 1.5px solid #1d3a54 !important;
+  border-radius: 10px !important;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 700;
+}
+.dark .toaster [data-sonner-toast].fl-undo-toast [data-button][data-action] {
+  color: #E6F1FA !important;
+  border-color: #E6F1FA !important;
+}
