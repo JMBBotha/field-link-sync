@@ -59,6 +59,7 @@ describe("home cash-flow cards", () => {
     expect(total).toBe(m.expected.next30);
     expect(screen.getByTestId("cf-coming-total")).toHaveTextContent(fmtHomeRand(total));
     expect(screen.getByTestId("cf-bar-coming")).toHaveTextContent(fmtHomeRand(total));
+    expect(within(cashCard).getByTestId("money-projected")).toHaveTextContent(fmtHomeRand((m.expected.cash || 0) + total));
     // Old stacked list and inline (i) paragraphs are gone.
     expect(screen.queryByTestId("money-figures")).toBeNull();
     expect(document.querySelector(".money-figure-info")).toBeNull();
@@ -161,5 +162,39 @@ describe("home cash-flow cards", () => {
     show();
     fireEvent.click(screen.getByTestId("money-info-cash"));
     expect(await screen.findByTestId("money-info-cash-pop")).toHaveClass("cf-pop");
+  });
+
+  it("adds expected money that is not an invoice, and leaves a linked invoice entry out", () => {
+    const m = buildYardHome({
+      companyId: CT,
+      now: NOW,
+      invoices: [invoice({ id: "late1", grand_total: 300000, expected_final_date: "2026-11-20" })],
+      bankState: "ready",
+      bank: {
+        accounts: [{ id: "a", label: "FNB Business", account_ref: null, include: true, sort: 1 }],
+        balances: [{ id: "b", account_id: "a", balance: 9631, as_of: "2026-12-17", created_at: "2026-12-17T08:00:00Z" }],
+      },
+      booksState: "ready",
+      books: {
+        receipts: [
+          { id: "linked", source: "manual", invoice_id: "late1", quote_id: null, ref: "late1", client: "Client", part: "final", amount_incl: 300000, vat_incl: 0, expected_date: "2026-11-20", leeway_days: 0, confidence: 60, status: "expected", received_date: null, note: null },
+          { id: "open", source: "manual", invoice_id: null, quote_id: null, ref: "OPEN", client: "Harbour", part: "other", amount_incl: 2500, vat_incl: 0, expected_date: "2026-12-20", leeway_days: 0, confidence: 60, status: "expected", received_date: null, note: null },
+        ],
+        commitments: [],
+        allocations: [],
+      },
+    });
+    show(m);
+    expect(screen.getByTestId("money-overdue")).toHaveTextContent(fmtHomeRand(300000));
+    expect(screen.getByTestId("money-expected-extra")).toHaveTextContent(fmtHomeRand(2500));
+    expect(screen.getByTestId("expected-money-count")).toHaveTextContent("1");
+    expect(screen.getByTestId("cf-coming-total")).toHaveTextContent(fmtHomeRand(302500));
+    expect(screen.getByTestId("cf-bar-coming")).toHaveTextContent(fmtHomeRand(302500));
+    expect(screen.getByTestId("money-projected")).toHaveTextContent(fmtHomeRand(9631 + 302500));
+    fireEvent.click(screen.getByTestId("money-info-expected-extra"));
+    expect(screen.getByTestId("money-info-expected-extra-pop")).toHaveTextContent("counted twice");
+    fireEvent.click(screen.getByTestId("cf-view-kind"));
+    expect(screen.getByTestId("cf-coming-total")).toHaveTextContent(fmtHomeRand(302500));
+    expect(screen.getByTestId("money-expected-extra")).toHaveTextContent(fmtHomeRand(2500));
   });
 });

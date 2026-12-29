@@ -1,6 +1,7 @@
 /** Short hover / tap-and-hold breakdowns for Home summary cards. Pure: figures already on the card. */
 import { fmtHomeRand } from "@/lib/adminHomeCount";
 import type { HomeKpi } from "@/lib/homeKpis";
+import { comingInMoney } from "@/lib/comingInMoney";
 import type { HomeMoneyFigure } from "@/lib/homeMoneyList";
 import type { ExpectedRow } from "@/lib/expectedMoney";
 import type { OpenLeadRow, YardHomeModel } from "@/lib/yardView";
@@ -64,20 +65,18 @@ export function expectedRowsBreakdown(title: string, rows: ExpectedRow[], totalL
 }
 
 export function comingInBreakdown(model: YardHomeModel): HomeCardBreakdown {
-  const rows = model.expected.rows.filter((row) => row.in30);
-  const overdue = rows.filter((row) => row.overdue);
-  const due7 = rows.filter((row) => row.in7 && !row.overdue);
-  const due30 = rows.filter((row) => row.in30 && !row.in7);
+  const coming = comingInMoney(model);
   const sum = (list: ExpectedRow[]) => fmtHomeRand(list.reduce((total, row) => total + row.amount, 0));
-  return {
-    title: "Coming in (30 days)",
-    lines: [
-      { label: "Overdue now", value: `${overdue.length} · ${sum(overdue)}` },
-      { label: "Due next 7 days", value: `${due7.length} · ${sum(due7)}` },
-      { label: "Rest of the 30 days", value: `${due30.length} · ${sum(due30)}` },
-      { label: "Total", value: model.expected.next30Label },
-    ],
-  };
+  const lines = [
+    { label: "Overdue now", value: `${coming.overdueRows.length} · ${sum(coming.overdueRows)}` },
+    { label: "Due next 7 days", value: `${coming.due7Rows.length} · ${sum(coming.due7Rows)}` },
+    { label: "Rest of the 30 days", value: `${coming.due30Rows.length} · ${sum(coming.due30Rows)}` },
+  ];
+  if (coming.extraIn30Rows.length) {
+    lines.push({ label: "Expected, not yet invoiced", value: `${coming.extraIn30Rows.length} · ${sum(coming.extraIn30Rows)}` });
+  }
+  lines.push({ label: "Total", value: coming.coming30Label });
+  return { title: "Coming in (30 days)", lines };
 }
 
 export function liabilitiesBarBreakdown(model: YardHomeModel): HomeCardBreakdown {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { MaterialCheck, MaterialLine, StockLevel, StockOrder } from "@/lib/materialCheck";
 import { checkSummary } from "@/lib/materialCheck";
@@ -10,14 +10,12 @@ import { HomeRowPeek } from "./HomeRowPeek";
 import type { HomeRowDetail } from "@/lib/homeRowPlace";
 import { OpenLeadsCard, type OpenLeadActions } from "./OpenLeadsCard";
 import { YardHome, YardMoneyStrip, YardWork } from "./YardHome";
-import { ExpectedMoneyBand, type ExpectedDraft, type InvoiceChoice } from "./ExpectedMoneyBand";
-import type { ExpectedPicture } from "@/lib/expectedMoney";
-import { fmtHomeRand } from "@/lib/adminHomeCount";
+import { type ExpectedDraft, type InvoiceChoice } from "./ExpectedMoneyBand";
 import type { UnitShortageRow } from "@/lib/jobPurchaseOrder";
 import { StockOrdersCard } from "@/components/purchasing/StockOrdersCard";
 import { HomeKpiStrip } from "./HomeKpiStrip";
 import { homeDaySummary, type HomeKpi } from "@/lib/homeKpis";
-import { expectedMoneyBreakdown, openLeadsBreakdown, simpleBreakdown, stockBreakdown } from "@/lib/homeCardBreakdown";
+import { openLeadsBreakdown, simpleBreakdown, stockBreakdown } from "@/lib/homeCardBreakdown";
 import { HomeCardPeek } from "./HomeCardPeek";
 import { HomeSourceSheet } from "./HomeSourceSheet";
 
@@ -397,56 +395,6 @@ function openLeadsSummary(count: number): string {
   return count === 1 ? "1 lead still open" : `${count} leads still open`;
 }
 
-/** Frosted Admin Home: Expected money as a card in the grid, beside Stock orders this week. Same add form and Received / Cancel controls as before. */
-function ExpectedMoneyCard({
-  picture, invoices, startOpen, onAdd, onStatus,
-}: {
-  picture: ExpectedPicture;
-  invoices?: InvoiceChoice[];
-  startOpen?: boolean;
-  onAdd?: (draft: ExpectedDraft) => Promise<void>;
-  onStatus?: (id: string, status: "received" | "cancelled") => Promise<void>;
-}) {
-  const rows = picture.rows;
-  const total = rows.reduce((sum, row) => sum + row.amount, 0);
-  const [listOpen, setListOpen] = useState(!!startOpen);
-  useEffect(() => {
-    if (!listOpen) return;
-    const list = document.querySelector("[data-testid='expected-list']");
-    if (list && typeof list.scrollIntoView === "function") list.scrollIntoView({ block: "nearest" });
-  }, [listOpen]);
-  return (
-    <Glass testId="expected-money-card">
-      <div className="rh-head">
-        <HomeCardPeek breakdown={expectedMoneyBreakdown(rows, fmtHomeRand(total))}>
-          <button type="button" className="home-card-open" data-testid="expected-money-open" onClick={() => setListOpen(true)}>
-            <h2>Expected money</h2>
-          </button>
-        </HomeCardPeek>
-        <span className="rh-count" data-testid="expected-money-count">{rows.length}</span>
-      </div>
-      {rows.length > 0 ? (
-        <HomeCardPeek breakdown={expectedMoneyBreakdown(rows, fmtHomeRand(total))}>
-          <button type="button" className="pool-on-hand home-card-open" data-testid="expected-money-summary" onClick={() => setListOpen(true)}>Expected in <b>{fmtHomeRand(total)}</b></button>
-        </HomeCardPeek>
-      ) : null}
-      <div className="rh-muted">Deposits, finals and other money you expect to come in</div>
-      {rows.length === 0 && <p className="rh-muted" data-testid="expected-money-empty">Nothing expected yet.</p>}
-      <div className="expected-money-card-body">
-        <ExpectedMoneyBand
-          key={listOpen ? "expected-open" : "expected-shut"}
-          picture={picture}
-          invoices={invoices}
-          startOpen={listOpen}
-          onAdd={onAdd}
-          onStatus={onStatus}
-          showTiles={false}
-        />
-      </div>
-    </Glass>
-  );
-}
-
 export function AdminHomeScreen({
   eyebrow, title, companyName, invoice, crew, levels, orders, unitRows, stockCount, onCreatePo, onReviewPo, busyJobId,
   slices, model, modelLoading, onSlice, onSliceInfo, onReview, onInvoice, leadActions,
@@ -592,16 +540,7 @@ export function AdminHomeScreen({
           busyJobId={busyJobId}
         />
         {/* "Cash flow projection" repeated the deposits, finals and waiting money already shown in the two cash-flow cards above (Johan 19 Dec 2026: no duplication on Home). */}
-        {/* Frosted Home: "Add expected money" sat alone above the grid; it now lives in its own card beside Stock orders this week (Johan 19 Dec 2026). */}
-        {hideJobsBeingDone && model && (
-          <ExpectedMoneyCard
-            picture={model.expected}
-            invoices={invoices}
-            startOpen={expectOpen}
-            onAdd={onAddExpected}
-            onStatus={onExpectedStatus}
-          />
-        )}
+        {/* Expected money now sits in the Money coming in card, so the grid ends on Stock orders this week. */}
       </div>
       {model && <YardWork model={model} yardPageHref={ADMIN_HOME_ROUTES.yard} hideSalesLeads={hideJobsBeingDone} />}
       {model && <FollowOnLists model={model} hideJobsBeingDone={hideJobsBeingDone} />}

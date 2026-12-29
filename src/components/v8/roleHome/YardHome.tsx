@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import brandedVan from "@/assets/branded-van.png";
 import type { YardHomeModel, YardMoneyTile, YardStage, YardStageView } from "@/lib/yardView";
+import { comingInMoney } from "@/lib/comingInMoney";
 import { homeMoneyFigures, type HomeMoneyFigure, type HomeMoneyLine } from "@/lib/homeMoneyList";
 import { comingInBreakdown, figureBreakdown, liabilitiesBarBreakdown, stageBreakdown } from "@/lib/homeCardBreakdown";
 import { HomeRowPeek } from "./HomeRowPeek";
@@ -92,6 +93,7 @@ function StageArt({ stage }: { stage: YardStage }) {
 }
 
 function comingFigure(model: YardHomeModel, figures: HomeMoneyFigure[]): HomeMoneyFigure {
+  const coming = comingInMoney(model);
   const projected = figures.find((row) => row.key === "projected")!;
   const panel = projected.panel.kind === "projected"
     ? { kind: "window" as const, depositIds: projected.panel.depositIds, finalIds: projected.panel.finalIds, extras: projected.panel.extras }
@@ -99,8 +101,8 @@ function comingFigure(model: YardHomeModel, figures: HomeMoneyFigure[]): HomeMon
   return {
     key: "coming",
     label: "Coming in (30 days)",
-    amount: model.expected.next30,
-    amountLabel: model.expected.next30Label,
+    amount: coming.coming30,
+    amountLabel: coming.coming30Label,
     explain: "Overdue now, due next 7 days, and the rest of the 30 days.",
     info: "The same money as the three coming-in rows. Projected still adds cash on hand.",
     href: "/admin/cash-health",
@@ -159,7 +161,7 @@ export function YardMoneyStrip({
   hideLeadsCount?: boolean;
   /** Frosted Admin Home: leave out the compact Jobs row too; today's jobs sit on the Jobs being done today card and Work in motion is below. */
   hideJobsCount?: boolean;
-  /** Frosted Admin Home: "Add expected money" moved into its own Expected money card in the grid below (Johan 19 Dec 2026). */
+  /** Frosted Admin Home: "Add expected money" lives in the Money coming in card. */
   hideExpectedAdd?: boolean;
 }) {
   const figures = homeMoneyFigures(model);
@@ -179,7 +181,17 @@ export function YardMoneyStrip({
   return (
     <>
       <div data-testid="yard-metrics">
-        <CashflowCards model={model} figures={figures} openKey={openKey} onToggle={toggle} />
+        <CashflowCards
+          model={model}
+          figures={figures}
+          openKey={openKey}
+          onToggle={toggle}
+          invoices={invoices}
+          expectOpen={expectOpen}
+          onAddExpected={onAddExpected}
+          onExpectedStatus={onExpectedStatus}
+          showExpectedAdd={hideExpectedAdd}
+        />
         {openKey && sheetTitle && (
           <HomeSourceSheet title={sheetTitle} breakdown={sheetBreakdown} onClose={() => setOpenKey(null)}>
             {openKey === "liabilities-all" && (
@@ -267,8 +279,8 @@ function MoneyPanel({
         {panel.kind === "projected" && (
           <ul className="yard-lines" data-testid="money-projected-formula">
             <li><span>Cash on hand</span><b>{model.expected.cashLabel}</b></li>
-            <li><span>Money due in 30 days, including overdue</span><b>{model.expected.next30Label}</b></li>
-            <li><span>Projected</span><b>{model.expected.projectedLabel}</b></li>
+            <li><span>Money due in 30 days, including overdue</span><b>{comingInMoney(model).coming30Label}</b></li>
+            <li><span>Projected</span><b>{comingInMoney(model).projectedLabel}</b></li>
             <li className="rh-muted">Liabilities are not subtracted.</li>
           </ul>
         )}
