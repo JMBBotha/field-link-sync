@@ -188,7 +188,7 @@ export default function V8Sidebar({ onCreateLead, onSignOut, onSearch, mobileOpe
     <div className="v8-side flex h-full flex-col" data-testid="v8-sidebar" data-role={role} data-variant={variant}>
       {exp ? (
         <div className="v8-band" data-testid="v8-logo-band">
-          <HomeLogoLink data-testid="v8-home-logo" onNavigate={() => onMobileClose?.()}>
+          <HomeLogoLink data-testid="v8-home-logo" className="min-w-0 flex-1" onNavigate={() => onMobileClose?.()}>
             <img src={logoWhite} alt="0800-BE-COOL! AC Super Service" className="v8-band-logo" />
           </HomeLogoLink>
           <button type="button" data-nav-toggle data-testid="v8-nav-collapse" onClick={() => toggleRail(true)} aria-label="Collapse menu" aria-expanded={true} aria-controls="v8-sidebar" title="Collapse menu" className="v8-rail-toggle">
