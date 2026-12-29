@@ -16,7 +16,6 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { OfflineProvider } from "@/contexts/OfflineContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { MandyActionsProvider } from "@/lib/mandy/registry";
-import MandyDock from "@/components/mandy/MandyDock";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import RequireRole from "@/components/RequireRole";
@@ -25,48 +24,59 @@ import RequireOwner from "@/components/RequireOwner";
 import RequirePlatformOwner from "@/components/RequirePlatformOwner";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import VersionBanner from "@/components/VersionBanner";
-import Index from "./pages/Index";
-import RoleHomeHarness from "./pages/RoleHomeHarness";
-import SidebarFitHarness from "./pages/SidebarFitHarness";
-import ClientDetailsHarness from "./pages/ClientDetailsHarness";
-import AdminHomePreviewFixture from "./pages/AdminHomePreviewFixture";
-import MobileHeaderFixture from "./pages/MobileHeaderFixture";
-import CashHealthPreviewFixture from "./pages/CashHealthPreviewFixture";
-import BookJobHarness from "./pages/BookJobHarness";
-import BookingDetailHarness from "./pages/BookingDetailHarness";
-import TeamNoLoginHarness from "./pages/TeamNoLoginHarness";
-import SalesTechHarness from "./pages/SalesTechHarness";
-import PriceListSheetHarness from "./pages/PriceListSheetHarness";
-import SignupNoticeHarness from "./pages/SignupNoticeHarness";
-import MandyDockHarness from "./pages/MandyDockHarness";
-import MandyNavHarness from "./pages/MandyNavHarness";
-import ArchiveGapsHarness from "./pages/ArchiveGapsHarness";
-import HangupFollowupHarness from "./pages/HangupFollowupHarness";
-import AssignRepHarness from "./pages/AssignRepHarness";
-import PoOrderHarness from "./pages/PoOrderHarness";
-import NewLeadsHarness from "./pages/NewLeadsHarness";
-import DocumentChoiceHarness from "./pages/DocumentChoiceHarness";
-import SuperAdminHarness from "./pages/SuperAdminHarness";
-import Auth from "./pages/Auth";
-import FieldAgent from "./pages/FieldAgent";
-import NotFound from "./pages/NotFound";
 import IdleLogoutGate from "@/components/IdleLogoutGate";
-import LocationShareRuntime from "@/components/availability/LocationShareRuntime";
-import { LocationShareCard } from "@/components/availability/LocationShareCard";
 
+// Lazy-loaded chrome overlays (non-blocking on initial paint)
+const MandyDock = lazyRetry(() => import("@/components/mandy/MandyDock"));
+const LocationShareRuntime = lazyRetry(() => import("@/components/availability/LocationShareRuntime"));
+const LocationShareCard = lazyRetry(() => import("@/components/availability/LocationShareCard").then((m) => ({ default: m.LocationShareCard })));
 
-// Admin layout + pages
-import { AdminHomePage, AdminYardPage, AdminMapPage, AdminQuotesPage, AdminEstimateDetailPage, AdminProposalsPage, AdminInvoicesPage, AdminImportPage, AdminHelpPage } from "./pages/admin";
-import AdminJobsHubPage, { JobsDispatchRedirect, DispatchCalendarRedirect } from "./pages/admin/AdminJobsHubPage";
-import { AdminVisitsPage, AdminVisitDetailPage } from "./pages/admin/AdminVisitsPage";
+// Lazy-loaded core & dev harness pages
+const Index = lazyRetry(() => import("./pages/Index"));
+const Auth = lazyRetry(() => import("./pages/Auth"));
+const FieldAgent = lazyRetry(() => import("./pages/FieldAgent"));
+const NotFound = lazyRetry(() => import("./pages/NotFound"));
+const RoleHomeHarness = lazyRetry(() => import("./pages/RoleHomeHarness"));
+const SidebarFitHarness = lazyRetry(() => import("./pages/SidebarFitHarness"));
+const ClientDetailsHarness = lazyRetry(() => import("./pages/ClientDetailsHarness"));
+const AdminHomePreviewFixture = lazyRetry(() => import("./pages/AdminHomePreviewFixture"));
+const MobileHeaderFixture = lazyRetry(() => import("./pages/MobileHeaderFixture"));
+const CashHealthPreviewFixture = lazyRetry(() => import("./pages/CashHealthPreviewFixture"));
+const BookJobHarness = lazyRetry(() => import("./pages/BookJobHarness"));
+const BookingDetailHarness = lazyRetry(() => import("./pages/BookingDetailHarness"));
+const TeamNoLoginHarness = lazyRetry(() => import("./pages/TeamNoLoginHarness"));
+const SalesTechHarness = lazyRetry(() => import("./pages/SalesTechHarness"));
+const PriceListSheetHarness = lazyRetry(() => import("./pages/PriceListSheetHarness"));
+const SignupNoticeHarness = lazyRetry(() => import("./pages/SignupNoticeHarness"));
+const MandyDockHarness = lazyRetry(() => import("./pages/MandyDockHarness"));
+const MandyNavHarness = lazyRetry(() => import("./pages/MandyNavHarness"));
+const ArchiveGapsHarness = lazyRetry(() => import("./pages/ArchiveGapsHarness"));
+const HangupFollowupHarness = lazyRetry(() => import("./pages/HangupFollowupHarness"));
+const AssignRepHarness = lazyRetry(() => import("./pages/AssignRepHarness"));
+const PoOrderHarness = lazyRetry(() => import("./pages/PoOrderHarness"));
+const NewLeadsHarness = lazyRetry(() => import("./pages/NewLeadsHarness"));
+const DocumentChoiceHarness = lazyRetry(() => import("./pages/DocumentChoiceHarness"));
+const SuperAdminHarness = lazyRetry(() => import("./pages/SuperAdminHarness"));
 
-// Lazy-loaded admin pages (simple wrappers)
+// Lazy-loaded admin pages
+const AdminHomePage = lazyRetry(() => import("./pages/admin/AdminHomePage"));
+const AdminYardPage = lazyRetry(() => import("./pages/admin/AdminYardPage"));
+const AdminMapPage = lazyRetry(() => import("./pages/admin/AdminMapPage"));
+const AdminQuotesPage = lazyRetry(() => import("./pages/admin/AdminQuotesPage"));
+const AdminEstimateDetailPage = lazyRetry(() => import("./pages/admin/AdminEstimateDetailPage"));
+const AdminProposalsPage = lazyRetry(() => import("./pages/admin/AdminProposalsPage"));
+const AdminInvoicesPage = lazyRetry(() => import("./pages/admin/AdminInvoicesPage"));
+const AdminImportPage = lazyRetry(() => import("./pages/admin/AdminImportPage"));
+const AdminHelpPage = lazyRetry(() => import("./pages/admin/AdminHelpPage"));
+const AdminJobsHubPage = lazyRetry(() => import("./pages/admin/AdminJobsHubPage"));
+const JobsDispatchRedirect = lazyRetry(() => import("./pages/admin/AdminJobsHubPage").then((m) => ({ default: m.JobsDispatchRedirect })));
+const DispatchCalendarRedirect = lazyRetry(() => import("./pages/admin/AdminJobsHubPage").then((m) => ({ default: m.DispatchCalendarRedirect })));
+const AdminVisitsPage = lazyRetry(() => import("./pages/admin/AdminVisitsPage").then((m) => ({ default: m.AdminVisitsPage })));
+const AdminVisitDetailPage = lazyRetry(() => import("./pages/admin/AdminVisitsPage").then((m) => ({ default: m.AdminVisitDetailPage })));
 
-
-
-// FreshBooks multi-tenant
-import { CompanyProvider } from "./providers/CompanyProvider";
-import V8SectionTabs from "./components/v8/V8SectionTabs";
+// FreshBooks multi-tenant & section tabs
+const CompanyProvider = lazyRetry(() => import("./providers/CompanyProvider").then((m) => ({ default: m.CompanyProvider })));
+const V8SectionTabs = lazyRetry(() => import("./components/v8/V8SectionTabs"));
 const CustomerPortal = lazyRetry(() => import("./pages/CustomerPortal"));
 const SiteSurveyPage = lazyRetry(() => import("./pages/admin/SiteSurveyPage"));
 const FieldHome = lazyRetry(() => import("./pages/FieldHome"));
@@ -187,10 +197,12 @@ const App = () => (
               <ScrollManager />
               <RubberBandManager />
               <MandyActionsProvider>
-              <MandyDock />
+              <Suspense fallback={null}>
+                <MandyDock />
+                <LocationShareRuntime />
+              </Suspense>
               <ZoomableViewport />
               <IdleLogoutGate />
-              <LocationShareRuntime />
               <Suspense fallback={<RoutePageSkeleton />}>
               <Routes>
                 {/* Public routes */}
