@@ -13,6 +13,7 @@ import { chatDistanceFromBottom, nextChatStick, orbParallax } from "@/lib/mandy/
 import { clientShareUrl, copyShareText, emailFromCard, whatsappHref } from "@/lib/mandy/shareCards";
 import { shareQuoteOrInvoicePdf } from "@/lib/mandy/chatDocument";
 import { MandyDial } from "@/components/mandy/MandyDial";
+import { MandyCloudOrb } from "@/components/mandy/MandyCloudOrb";
 import type { PendingAttachment } from "@/lib/mandy/attachments";
 import { signedMandyUrl } from "@/lib/mandy/attachments";
 import "./mandyOverlay.css";
@@ -21,9 +22,9 @@ type ConfirmCard = NonNullable<MandyResult["confirm"]>;
 
 export function MandyFab({ onOpen, badge }: { onOpen: () => void; badge?: boolean }) {
   return (
-    <button type="button" className="mandy-fab print:hidden" onClick={onOpen} aria-label={badge ? "Ask Mandy, design ready" : "Ask Mandy"} data-testid="mandy-fab">
+    <button type="button" className="mandy-fab is-cloud print:hidden" onClick={onOpen} aria-label={badge ? "Ask Mandy, design ready" : "Ask Mandy"} data-testid="mandy-fab">
       <span className="mandy-fab-orb" aria-hidden>
-        <span className="mandy-fab-orb-shine" />
+        <MandyCloudOrb mood="ready" level={0} mini />
       </span>
       {badge ? <span className="mandy-fab-badge" data-testid="mandy-fab-badge" /> : null}
       <span className="sr-only">Ask Mandy</span>
@@ -239,7 +240,13 @@ export function MandyDockView({
 
       <div className="mandy-body" ref={bodyRef} onScroll={onBodyScroll} data-testid="mandy-body">
         <div className="mandy-dial-stage" data-testid="mandy-dial-stage">
-          <MandyDial phase={phase} level={level} micMuted={micMuted} live={live} />
+          <MandyDial
+            phase={phase}
+            level={level}
+            micMuted={micMuted}
+            live={live}
+            designerBusy={[...(turns || []).flatMap((turn) => turn.cards || []), ...(cards || [])].some((card) => card.kind === "design_handoff" && card.designStatus !== "ready" && card.designStatus !== "failed")}
+          />
         </div>
         {mode === "quote" && <p className="mandy-quote-mode">Quote mode</p>}
 
