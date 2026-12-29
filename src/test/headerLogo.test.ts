@@ -48,6 +48,14 @@ describe("V8 top bar company logo", () => {
     const sidebar = src("src/components/v8/V8Sidebar.tsx");
     expect(sidebar).toContain("HomeLogoLink");
     expect(sidebar).toContain('data-testid="v8-home-logo"');
+    expect(sidebar).toContain('className="v8-band-logo"');
+    // Expanded sidebar mark fills the band beside the collapse button; height stays capped for tall company logos.
+    expect(css).toContain('.v8-richer-halo .v8-band > [data-testid="v8-home-logo"]');
+    expect(css).toMatch(/\.v8-richer-halo \.v8-band-logo \{[^}]*max-height: 56px/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-band-logo \{[^}]*max-width: 100%/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-band-logo \{[^}]*object-fit: contain/);
+    expect(css).not.toMatch(/\.v8-richer-halo \.v8-band-logo \{[^}]*height: 44px/);
+    expect(css).not.toContain("max-width: calc(100% - 48px)");
     const classic = src("src/components/admin/AdminSidebar.tsx");
     expect(classic).toContain('handleNav("/admin")');
     expect(classic).not.toContain('handleNav(isSalesRep ? "/admin" : "/admin/settings")');
