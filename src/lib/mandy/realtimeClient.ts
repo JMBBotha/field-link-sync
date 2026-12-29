@@ -613,6 +613,11 @@ export class MandyRealtimeSession {
     if (this.ignoreAudio || this.speakerMuted) return;
     this.hadAudio = true;
     this.player?.pushBase64(b64);
+    const floats = base64Pcm16ToFloat32(b64);
+    let sum = 0;
+    for (let i = 0; i < floats.length; i++) sum += floats[i] * floats[i];
+    const rms = floats.length ? Math.sqrt(sum / floats.length) : 0;
+    this.h.onLevel(Math.min(1, rms * 3.4));
     if (this.holdThinking) return;
     this.setPhase(nextMandyPhase(this.phase, { type: "audio_out" }));
   }

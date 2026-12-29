@@ -74,7 +74,7 @@ const SHOTS: Record<string, Shot> = {
     statusLine: "Checking Massair CT quotes and invoices…",
     turns: [{ role: "user", text: "Find Yaseen's quotes" }],
   },
-  speaking: { phase: "speaking", level: 0, heard: "", reply: "Opened Q-2026-0056 for Smith.", home: false, turns: [{ role: "user", text: "Open the last quote" }, { role: "assistant", text: "Opened Q-2026-0056 for Smith." }] },
+  speaking: { phase: "speaking", level: 0.62, heard: "", reply: "Opened Q-2026-0056 for Smith.", home: false, turns: [{ role: "user", text: "Open the last quote" }, { role: "assistant", text: "Opened Q-2026-0056 for Smith." }] },
   chat: {
     phase: "listening",
     level: 0.4,
