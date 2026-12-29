@@ -3,6 +3,7 @@ import { requireCronOrUser, callerCanUseCompany } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { renderReminderSignatureHtml, renderSignatureText } from "../_shared/emailSignature.ts";
 import { loadSignaturePerson, replyToFor } from "../_shared/signaturePerson.ts";
+import { cleanClientEmailPayload, cleanClientEmailHtml, asciiEmailSubject } from "../_shared/clientEmailDeliverability.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -257,14 +258,14 @@ serve(async (req) => {
       const resendRes = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify(cleanClientEmailPayload({
           from: "quotes@0800becool.co.za",
           ...(replyToFor(salesperson) ? { reply_to: replyToFor(salesperson) } : {}),
           to: [email],
           subject: `Your 0800BeCool quote ${est.estimate_number}: here if you need it`,
           html: htmlBody,
           text: textFallback,
-        }),
+        })),
       });
 
       const resendData = await resendRes.json();
