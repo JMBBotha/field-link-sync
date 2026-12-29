@@ -8430,6 +8430,58 @@ export type Database = {
           },
         ]
       }
+      mandy_design_jobs: {
+        Row: {
+          announced_at: string | null
+          brief: string
+          client_name: string | null
+          company_id: string
+          created_at: string
+          current_revision: string | null
+          error: string | null
+          id: string
+          inputs: NonNullable<Json>
+          questions: NonNullable<Json>
+          revisions: NonNullable<Json>
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          announced_at?: string | null
+          brief?: string
+          client_name?: string | null
+          company_id: string
+          created_at?: string
+          current_revision?: string | null
+          error?: string | null
+          id?: string
+          inputs?: NonNullable<Json>
+          questions?: NonNullable<Json>
+          revisions?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          announced_at?: string | null
+          brief?: string
+          client_name?: string | null
+          company_id?: string
+          created_at?: string
+          current_revision?: string | null
+          error?: string | null
+          id?: string
+          inputs?: NonNullable<Json>
+          questions?: NonNullable<Json>
+          revisions?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       mandy_handoffs: {
         Row: {
           company_id: string | null
@@ -21722,6 +21774,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      mandy_attachment_path_ok: { Args: { _name: string }; Returns: boolean }
       mandy_handoff_fingerprint: {
         Args: { p_summary: string }
         Returns: string
