@@ -141,7 +141,6 @@ export class MandyRealtimeSession {
       await this.openSocket(grant);
       this.opened = true;
       this.armRefresh(grant.expires_at);
-      await this.startMic();
       this.send(sessionUpdateMessage(grant.session));
       await this.waitForSession();
       if (this.stopped) return;
@@ -150,15 +149,19 @@ export class MandyRealtimeSession {
         for (const turn of opts.history) this.remember(turn.role, turn.text);
         for (const msg of historySeedMessages(this.memory)) this.send(msg);
       }
+      // Speak first as soon as the session is ready. Mic start used to sit
+      // in front of this, and on iOS PWA getUserMedia / a suspended context
+      // delayed or dropped the greeting.
       if (opts.greeting) {
         this.reply = opts.greeting;
         this.remember("assistant", opts.greeting);
         this.h.onReply(opts.greeting);
-        this.send(forceMessageItem(opts.greeting));
-        this.setPhase("speaking");
+        if (!this.speakerMuted) this.send(forceMessageItem(opts.greeting));
+        this.setPhase(this.speakerMuted ? "listening" : "speaking");
       } else {
         this.setPhase(nextMandyPhase(this.phase, { type: "session_live" }));
       }
+      try { await this.startMic(); } catch { /* greeting already spoken; typed chat still works */ }
     } finally {
       this.starting = false;
       this.connecting = false;

@@ -28,12 +28,15 @@ import {
 import { loadTodaySummary, runConfirmedWrite, type AssistantCtx, type UserDb } from "../_shared/mandyAssistant.ts";
 import { runAssistantChat, sanitizeChatMessages } from "../_shared/mandyAssistantRuntime.ts";
 import { isAssistantWriteTool } from "../_shared/mandyGuard.ts";
+import { hydrateVisionMessages } from "../_shared/mandyVision.ts";
+import { IMAGE_GUARD_RULE } from "../_shared/mandyAttachments.ts";
 
 const cors = authCorsHeaders;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const MODEL = Deno.env.get("XAI_CHAT_MODEL") || "grok-4.20-0309-non-reasoning";
+const VISION_MODEL = Deno.env.get("XAI_VISION_MODEL") || MODEL;
 const assistantRate = new Map<string, RateBucket>();
 
 function userJwtClient(req: Request) {
@@ -126,7 +129,11 @@ Disambiguation (strict):
 - ${NAVIGATE_RULE}
 - ${DOCUMENT_SEARCH_RULE}
 - ${HONEST_TOOL_RULE}
-- ${MISHEAR_RULE}`;
+- ${MISHEAR_RULE}
+- ${IMAGE_GUARD_RULE}
+- Photos and PDFs: describe what you see. Nameplates: read brand, model, serial and gas type. Receipts: read supplier, date and amounts, then offer draft_expense and wait for Confirm. Site photos: offer attach_chat_file to a job, quote or client, and wait for Confirm.
+- Floor plans, sketches and layout requests: collect the files, client and notes, then call handoff_to_designer. Say you have sent this to our designer and will let them know when it is back. Do not draw the plan yourself and do not invent prices. Revisions go through revise_design.
+- If a photo or plan is unclear, ask one short question.`;
 
 const PARENT_SYSTEM = `Top-level (Massair parent) mode is ON for this user (verified by the server).
 - parent_overview gives every company's numbers (leads, quotes waiting, outstanding, overdue, jobs, pending follow-ups). parent_overdue lists overdue invoices across companies. parent_company_report gives one company's numbers.
@@ -151,9 +158,9 @@ const reqMeta = (req: Request) => ({
 
 type Msg = Record<string, unknown>;
 
-async function xaiChat(key: string, messages: Msg[], tools: unknown[], forceText: boolean) {
+async function xaiChat(key: string, messages: Msg[], tools: unknown[], forceText: boolean, model = MODEL) {
   const body: Record<string, unknown> = {
-    model: MODEL,
+    model,
     temperature: 0,
     messages,
   };
@@ -208,8 +215,8 @@ function withConfidence(tools: unknown[]): unknown[] {
   });
 }
 
-async function routeWithGrok(key: string, messages: Msg[], tools: unknown[], forceText: boolean): Promise<RouteOut> {
-  const out = await xaiChat(key, messages, withConfidence(tools), forceText);
+async function routeWithGrok(key: string, messages: Msg[], tools: unknown[], forceText: boolean, model = MODEL): Promise<RouteOut> {
+  const out = await xaiChat(key, messages, withConfidence(tools), forceText, model);
   if ("error" in out) return { error: out.error!, status: out.status ?? 502 };
   const msg = out.data?.choices?.[0]?.message ?? {};
   const call = Array.isArray(msg.tool_calls) ? msg.tool_calls[0] : null;
@@ -230,7 +237,7 @@ async function routeWithGrok(key: string, messages: Msg[], tools: unknown[], for
   return { action: null, args: {}, confidence: 1, text: String(msg.content ?? "").trim(), model: MODEL };
 }
 
-const ROUTERS: Record<string, (key: string, messages: Msg[], tools: unknown[], forceText: boolean) => Promise<RouteOut>> = {
+const ROUTERS: Record<string, (key: string, messages: Msg[], tools: unknown[], forceText: boolean, model?: string) => Promise<RouteOut>> = {
   grok: routeWithGrok,
 };
 
@@ -420,14 +427,27 @@ Deno.serve(async (req) => {
     const { kept: tools, dropped } = filterTools(mctx.tier, rawTools, mctx.parent);
     if (!messages.length) return json({ error: "No messages." }, 400);
     const ctx = body.context && typeof body.context === "object" ? JSON.stringify(body.context).slice(0, 1500) : "{}";
+    let routed = messages;
+    let usedVision = false;
+    if (mctx.companyId && auth.userId && body.attachments) {
+      const hydrated = await hydrateVisionMessages({
+        db: userJwtClient(req),
+        messages,
+        attachments: body.attachments,
+        companyId: mctx.companyId,
+        userId: auth.userId,
+      });
+      routed = hydrated.messages;
+      usedVision = hydrated.usedVision;
+    }
     const full: Msg[] = [
       { role: "system", content: `${toneBlock(mctx.botName, mctx.companyName)}\n\n${SYSTEM}${mctx.parent ? `\n\n${PARENT_SYSTEM}` : ""}\n\nCurrent screen context (hint only): ${ctx}` },
-      ...messages,
+      ...routed,
     ];
     const provider = (Deno.env.get("MANDY_ROUTER_PROVIDER") || "grok").toLowerCase();
     const adapter = ROUTERS[provider];
     if (!adapter) return json({ error: `Unknown MANDY_ROUTER_PROVIDER "${provider}".` }, 500);
-    const out = await adapter(key, full, tools, body.force_text === true);
+    const out = await adapter(key, full, tools, body.force_text === true, usedVision ? VISION_MODEL : MODEL);
     await bumpUsage(mctx, auth.userId, 1, 0, 0);
     if ("error" in out) return json({ error: out.error }, out.status === 429 ? 429 : 502);
     if (!routedCallAllowed(mctx.tier, out.action, out.args ?? {}, mctx.parent)) {

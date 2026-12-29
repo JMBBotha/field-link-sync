@@ -47,6 +47,11 @@ export type MandyCard = {
   date?: string;
   lines?: string[];
   share?: MandyShare;
+  previewUrl?: string;
+  designJobId?: string;
+  designStatus?: string;
+  pdfPath?: string;
+  pngPath?: string;
 };
 
 export type MandyPending = {
@@ -56,10 +61,22 @@ export type MandyPending = {
   args: Record<string, unknown>;
 };
 
+export type MandyAttachmentCard = {
+  id: string;
+  path: string;
+  name: string;
+  mime: string;
+  kind: "image" | "pdf";
+  previewPath?: string;
+  pagePaths?: string[];
+  pdfText?: string;
+};
+
 export type MandyChatTurn = {
   role: "user" | "assistant";
   text: string;
   cards?: MandyCard[];
+  attachments?: MandyAttachmentCard[];
   /** Working filler such as "Still on it…". Dropped when the real answer arrives. */
   filler?: boolean;
 };

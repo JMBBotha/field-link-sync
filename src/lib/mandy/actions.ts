@@ -34,7 +34,7 @@ export interface MandyResult {
 export type MandyHandler = (args: Record<string, any>) => Promise<MandyResult>;
 
 /** Never executed on voice alone — always an on-screen Confirm card. */
-export const CONFIRM_REQUIRED = new Set(["remove_item", "remove_note", "remove_labour", "clear_quote", "run_plan", "send_quote", "email_quote", "whatsapp_quote", "delete_quote", "accept_quote", "create_deposit_invoice", "record_payment", "whatsapp_invoice", "create_purchase_orders", "start_job", "request_payment_followup", "send_approved_followup", "update_invoice", "set_quote_followup", "set_quote_summary", ...DAY_WRITES]);
+export const CONFIRM_REQUIRED = new Set(["remove_item", "remove_note", "remove_labour", "clear_quote", "run_plan", "send_quote", "email_quote", "whatsapp_quote", "delete_quote", "accept_quote", "create_deposit_invoice", "record_payment", "whatsapp_invoice", "create_purchase_orders", "start_job", "request_payment_followup", "send_approved_followup", "update_invoice", "set_quote_followup", "set_quote_summary", "attach_chat_file", "draft_expense", ...DAY_WRITES]);
 
 const str = (description: string) => ({ type: "string", description });
 const num = (description: string) => ({ type: "number", description });
@@ -261,6 +261,22 @@ export const MANDY_ACTION_SCHEMAS: Record<string, { description: string; paramet
   read_quote_line_images: {
     description: "Read-only. Why a product photo or brochure is or isn't showing on the open quote ('why isn't the AR40 photo showing', 'does the Samsung have a brochure'). Lists lines and whether each has a catalogue image, a ready card photo (product_media image_status ready), and an approved brochure (product_media status approved). Never use read_quote_total for this.",
     parameters: { type: "object", properties: { focus: str("Product or model the user named, e.g. AR40. Optional.") }, additionalProperties: false },
+  },
+  handoff_to_designer: {
+    description: "Send a floor plan, sketch, PDF or room brief to the design desk. Use for plans, drawings, layouts and 'design this'. Mandy does not draw. Pass the brief in the user's words, plus client name if known. The desk works in the background.",
+    parameters: { type: "object", properties: { brief: str("What to design, in the user's words"), client: str("Client name if known") }, required: ["brief"], additionalProperties: false },
+  },
+  revise_design: {
+    description: "Send a change back to the design desk for the current drawing ('move the bedroom 2 unit to the window wall', 'make the lounge 18k'). Creates the next revision.",
+    parameters: { type: "object", properties: { change: str("The change in the user's words") }, required: ["change"], additionalProperties: false },
+  },
+  attach_chat_file: {
+    description: "Attach the latest chat photo or drawing to a job, quote or client record. Always a Confirm card. Nothing is saved until Confirm.",
+    parameters: { type: "object", properties: { target: { type: "string", enum: ["job", "quote", "client"], description: "Where to attach" }, query: str("Job, quote or client as spoken") }, required: ["target"], additionalProperties: false },
+  },
+  draft_expense: {
+    description: "Draft an expense from a receipt or supplier invoice. Always a Confirm card. Amounts must come from the receipt, never invented.",
+    parameters: { type: "object", properties: { supplier: str("Supplier name"), date: str("YYYY-MM-DD"), amount_incl: num("Amount including VAT"), reference: str("Invoice or receipt number") }, required: ["amount_incl"], additionalProperties: false },
   },
 };
 

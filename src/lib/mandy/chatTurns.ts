@@ -29,17 +29,17 @@ export function fullerUtterance(prev: string, next: string): string {
  * Commit one clean user bubble. If the last turn is still that same spoken
  * request (no assistant reply yet), replace it instead of stacking partials.
  */
-export function commitUserTurn(turns: MandyChatTurn[], text: string): MandyChatTurn[] {
-  const said = text.trim();
+export function commitUserTurn(turns: MandyChatTurn[], text: string, attachments?: MandyChatTurn["attachments"]): MandyChatTurn[] {
+  const said = text.trim() || (attachments?.length ? "Look at this photo." : "");
   if (!said) return turns;
   const last = turns[turns.length - 1];
   if (last?.role === "user" && relatedUtterance(last.text, said)) {
     const next = fullerUtterance(last.text, said);
     if (next === last.text) return turns;
-    return [...turns.slice(0, -1), { ...last, text: next }];
+    return [...turns.slice(0, -1), { ...last, text: next, ...(attachments?.length ? { attachments } : {}) }];
   }
   if (last?.role === "user" && last.text === said) return turns;
-  return [...turns, { role: "user", text: said }];
+  return [...turns, { role: "user", text: said, ...(attachments?.length ? { attachments } : {}) }];
 }
 
 /** Drop leftover working lines so "Still on it…" cannot pile up under the real answer. */
