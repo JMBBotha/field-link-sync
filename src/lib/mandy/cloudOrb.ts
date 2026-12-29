@@ -25,11 +25,11 @@ export function cloudParticleCount(input: { mobile: boolean; reducedMotion: bool
     return input.lowEnd ? 1200 : input.mobile ? 1800 : 2800;
   }
   if (mini) {
-    if (input.lowEnd) return 2400;
-    return input.mobile ? 4400 : 6800;
+    if (input.lowEnd) return 3200;
+    return input.mobile ? 5600 : 8200;
   }
-  if (input.lowEnd) return 8000;
-  return input.mobile ? 12000 : 18000;
+  if (input.lowEnd) return 10000;
+  return input.mobile ? 15000 : 20000;
 }
 
 export function cloudMiniParticleCount(input: { mobile: boolean; reducedMotion: boolean; lowEnd?: boolean }): number {

@@ -63,7 +63,12 @@ describe("Mandy pink cloud orb", () => {
     expect(css).toContain("mandy-fab-live 3.5s");
     expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*mandy-fab\.is-cloud \.mandy-fab-orb/);
     expect(cloud).toContain("startMini2d");
-    expect(cloud).toContain("mix(1.28, 1.50, fract(aSeed * 7.13))");
+    expect(cloud).toContain("mix(0.86, 1.04, fract(aSeed * 7.13))");
+    expect(cloud).toContain("HAZE_FRAG");
+    expect(cloud).toContain("vec3(0.102, 0.310, 0.769)");
+    expect(cloud).toContain("blendFuncSeparate");
+    expect(cloud).toContain("1.0 - smoothstep(0.84, 1.08, d)");
+    expect(cloud).toContain("precision highp float");
     expect(cloud).toContain("uYawC");
     expect(cloud).toContain("uBreath");
     expect(cloud).toContain("curl(");
