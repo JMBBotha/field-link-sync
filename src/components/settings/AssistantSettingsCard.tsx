@@ -55,7 +55,7 @@ export default function AssistantSettingsCard() {
           </div>
         </div>
         <p className="text-xs text-muted-foreground">Tone, tools and rules are the same for every company and come from the main system. The assistant can't change settings, pricing, the catalogue, templates or users, and asks "Send this?" before anything goes to a client.</p>
-        <Button onClick={() => { if (!companyId) { toast.error("Company details are still loading — try again in a moment"); return; } void save(); }} disabled={saving}>{saving ? "Saving…" : "Save assistant"}</Button>
+        <Button onClick={() => { if (!companyId) { toast({ title: "Company details are still loading — try again in a moment", variant: "destructive" }); return; } void save(); }} disabled={saving}>{saving ? "Saving…" : "Save assistant"}</Button>
       </CardContent>
     </Card>
   );

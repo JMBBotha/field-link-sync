@@ -80,7 +80,7 @@ export default function NetworkMembersCard() {
               <SelectTrigger className="h-8 w-56"><SelectValue placeholder="Add company…" /></SelectTrigger>
               <SelectContent>{candidates.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
             </Select>
-            <Button size="sm" onClick={() => { if (!pick) { toast.error("Choose a company to add first"); return; } void add(); }}>Add company</Button>
+            <Button size="sm" onClick={() => { if (!pick) { toast({ title: "Choose a company to add first", variant: "destructive" }); return; } void add(); }}>Add company</Button>
           </div>
         )}
       </CardContent>

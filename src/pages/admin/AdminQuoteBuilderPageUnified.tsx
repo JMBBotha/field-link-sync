@@ -2025,7 +2025,7 @@ function NewQuoteClientPicker({
                 className="flex-1 min-h-[44px] md:h-10"
                 onClick={() => {
                   if (!canSubmit) {
-                    toast.error("Enter a client name to continue");
+                    toast({ title: "Enter a client name to continue", variant: "destructive" });
                     return;
                   }
                   handleCreate();
