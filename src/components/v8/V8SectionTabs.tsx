@@ -16,6 +16,7 @@ const SECTIONS: Record<SectionKey, { path: string; label: string; gate?: Gate; s
   catalogue: [
     { path: "/admin/catalog", label: "Catalogue" },
     { path: "/admin/price-lists", label: "Price lists" },
+    { path: "/admin/install-templates", label: "Install templates" },
   ],
   extras: [
     { path: "/admin/oss-extras", label: "Extras", gate: "admin" },
