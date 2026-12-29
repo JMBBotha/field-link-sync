@@ -25,7 +25,7 @@ export default function StaffMoreMenu({ testId, label = "⋯ More", items, open,
         {visible.map((item) => (
           <DropdownMenuItem
             key={item.label}
-            className="min-h-11 cursor-pointer rounded-lg px-3 text-[14px]"
+            className="min-h-11 cursor-pointer rounded-lg px-3 text-body"
             data-testid={item.testId}
             onSelect={() => item.onSelect()}
           >

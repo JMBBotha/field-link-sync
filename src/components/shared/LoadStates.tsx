@@ -27,8 +27,8 @@ export function LoadError({ onRetry, offline, title = LOAD_ERROR.title, why = LO
   return (
     <div role="alert" data-testid={offline ? "load-offline" : "load-error"} className="rounded-[20px] border border-slate-200 bg-white px-4 py-8 text-center dark:border-white/10 dark:bg-card">
       <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 text-amber-700 dark:bg-amber-500/10">{offline ? <WifiOff className="h-5 w-5" /> : <RefreshCw className="h-5 w-5" />}</div>
-      <p className="text-[15px] font-semibold">{offline ? "You're offline" : title}</p>
-      <p className="mx-auto mt-1 max-w-sm text-[13px] text-slate-500">{offline ? OFFLINE_RECONNECT : why}</p>
+      <p className="text-body font-semibold">{offline ? "You're offline" : title}</p>
+      <p className="mx-auto mt-1 max-w-sm text-caption text-slate-500">{offline ? OFFLINE_RECONNECT : why}</p>
       {onRetry && <button type="button" onClick={onRetry} className={emptyActionClass + " mt-4 bg-white text-[#14324d] ring-1 ring-slate-200"}>Try again</button>}
     </div>
   );

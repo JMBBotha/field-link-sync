@@ -703,7 +703,7 @@ const CreateInvoicePage = ({
 
       clearDraft();
       toast({
-        title: editInvoiceId ? "Invoice saved" : "Invoice Created! 💰",
+        title: editInvoiceId ? "Invoice saved" : "Invoice Created",
         description: `${finalNumber} – ${status === "paid" ? "Paid" : status === "sent" ? "Sent" : "Draft"}`,
       });
       draftR0Toast(r0Draft, toast);
@@ -845,7 +845,7 @@ const CreateInvoicePage = ({
             <div className="space-y-1">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Due Date</p>
               <GhostInput type="date" value={dueDate} onChange={(e) => { setDueDateManual(true); setDueDate(e.target.value); }} />
-              <p className="text-[11px] text-muted-foreground px-2" data-testid="due-terms-hint">
+              <p className="text-caption text-muted-foreground px-2" data-testid="due-terms-hint">
                 {clientTerms?.basis === "completion"
                   ? `Client terms: ${clientTerms.days ?? 0} days after job completion`
                   : `${clientTerms?.days != null ? "Client terms" : "Company terms"}: ${termsDays} days`}

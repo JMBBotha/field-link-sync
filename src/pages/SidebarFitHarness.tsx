@@ -90,7 +90,7 @@ function Menu({ role, active = "Home" }: { role: Role; active?: string }) {
               {label === "Invoices" && (
                 <span className="ml-auto flex flex-col items-end leading-tight">
                   <span className="rounded-full bg-[#E5484D] px-2 text-xs font-bold text-white">2</span>
-                  <span className="text-[11px] font-medium text-[#E5484D]">R4.5k overdue</span>
+                  <span className="text-caption font-medium text-[#E5484D]">R4.5k overdue</span>
                 </span>
               )}
             </button>
@@ -102,7 +102,7 @@ function Menu({ role, active = "Home" }: { role: Role; active?: string }) {
               <button type="button" className="v8-group is-open" aria-expanded="true">
                 <ChevronDown className="h-4 w-4" />
                 <span className="flex-1 text-left">Jobs & requests</span>
-                <span className="text-[11px] font-medium opacity-60">3</span>
+                <span className="text-caption font-medium opacity-60">3</span>
               </button>
               <button type="button" className="v8-sub pl-6"><Inbox className="h-4 w-4" />Pipeline</button>
               <button type="button" className="v8-sub pl-6"><Users className="h-4 w-4" />Clients</button>
@@ -111,12 +111,12 @@ function Menu({ role, active = "Home" }: { role: Role; active?: string }) {
             <button type="button" className="v8-group">
               <ChevronDown className="h-4 w-4 -rotate-90" />
               <span className="flex-1 text-left">Money</span>
-              <span className="text-[11px] font-medium opacity-60">6</span>
+              <span className="text-caption font-medium opacity-60">6</span>
             </button>
             <button type="button" className="v8-group">
               <ChevronDown className="h-4 w-4 -rotate-90" />
               <span className="flex-1 text-left">Suppliers & stock</span>
-              <span className="text-[11px] font-medium opacity-60">4</span>
+              <span className="text-caption font-medium opacity-60">4</span>
             </button>
           </div>
         ) : (

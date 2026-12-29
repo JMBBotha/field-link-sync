@@ -19,7 +19,7 @@ export default function SuperAdminHarness() {
     <div className="min-h-screen bg-[#eef2f5] pb-16 text-[#0F2A44]" data-testid="super-admin-harness">
       <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: "#136386" }}>
         <b>Field Lynk · Super-Admin</b>
-        <small className="text-[11px] font-semibold text-[#F5C400]">Demo harness — not live data</small>
+        <small className="text-caption font-semibold text-[#F5C400]">Demo harness — not live data</small>
       </header>
       {shot === "ops" ? (
         <div className="space-y-6">

@@ -77,7 +77,7 @@ export default function BookingDetailView({
           <p className="text-xs font-semibold uppercase tracking-wide text-[#475569] dark:text-muted-foreground">Booking{b.service_type ? ` · ${b.service_type}` : ""}</p>
           <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${stCls}`} data-testid="booking-status"><StatusIcon status={st.label} tone={st.tone} className="h-3 w-3" />{st.label}</span>
         </div>
-        <h1 className="break-words text-[24px] font-semibold leading-tight text-[#0F1B2A] dark:text-foreground">{b.customer_name || "Client"}</h1>
+        <h1 className="break-words text-title font-semibold leading-tight text-[#0F1B2A] dark:text-foreground">{b.customer_name || "Client"}</h1>
         {b.customer_address && <p className="flex items-start gap-1 text-sm text-[#334155] dark:text-muted-foreground"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{b.customer_address}</p>}
         <p data-testid="booking-assigned">
           <button type="button" className={pillCls} data-testid="booking-tech-pill" onClick={onReassign}>

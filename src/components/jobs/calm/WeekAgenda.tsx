@@ -25,7 +25,7 @@ export default function WeekAgenda({ days, today, jobs, open, onOpen, onMove, no
       data-testid={booked ? "agenda-job" : "agenda-unbooked"}>
       <button type="button" onClick={() => onOpen(j.id)} className="block min-h-11 w-full px-3 py-2 text-left">
         {booked && j.scheduled_for && <div className="text-xs font-semibold tabular-nums text-slate-500">{jhbTimeOf(j.scheduled_for)}</div>}
-        <div className="break-words text-[14px] font-semibold leading-tight">{j.title || "Job"}</div>
+        <div className="break-words text-body font-semibold leading-tight">{j.title || "Job"}</div>
         <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
           <span className="min-w-0 flex-1 truncate">{j.place || ""}</span>
           {j.assignee && <InitialsAvatar name={j.assignee} size={24} title={j.assignee} />}
@@ -34,7 +34,7 @@ export default function WeekAgenda({ days, today, jobs, open, onOpen, onMove, no
       {!booked && (
         <label className="flex min-h-11 items-center gap-2 border-t border-slate-100 px-3 text-xs text-slate-500 dark:border-white/10">
           Book on
-          <select className="min-h-9 flex-1 rounded-lg border bg-background px-2 text-[13px]" value="" aria-label={`Book ${j.title || "job"} on a day`}
+          <select className="min-h-9 flex-1 rounded-lg border bg-background px-2 text-caption" value="" aria-label={`Book ${j.title || "job"} on a day`}
             onChange={(e) => { if (e.target.value) onMove(j.id, e.target.value, null); }}>
             <option value="">Pick a day</option>
             {days.map((d) => <option key={d.day} value={d.day}>{d.label}</option>)}
@@ -57,7 +57,7 @@ export default function WeekAgenda({ days, today, jobs, open, onOpen, onMove, no
                 onDrop={(e) => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData("text/plain"); if (id) onMove(id, d.day, prevOf(id)); }}
                 className={cn("min-w-0 rounded-[20px] border p-2", isToday ? "border-[#29A9E1] bg-sky-50/70 dark:bg-sky-500/10" : "border-slate-200 bg-white/60 dark:border-white/10 dark:bg-white/5", over === d.day && "ring-2 ring-[#29A9E1]")}>
                 <header className="flex items-center justify-between px-1 pb-2">
-                  <span className={cn("text-[13px] font-semibold", isToday && "text-[#157098]")}>{d.label}</span>
+                  <span className={cn("text-caption font-semibold", isToday && "text-[#157098]")}>{d.label}</span>
                   <span className="text-xs text-slate-500">{isToday && nowLabel ? `Now ${nowLabel}` : list.length || ""}</span>
                 </header>
                 <div className="space-y-2">
@@ -71,7 +71,7 @@ export default function WeekAgenda({ days, today, jobs, open, onOpen, onMove, no
       </div>
       <aside className="min-w-0 space-y-2" data-testid="agenda-unbooked-list">
         <div className="flex items-baseline justify-between px-1">
-          <h3 className="text-[15px] font-semibold">Not booked yet</h3>
+          <h3 className="text-body font-semibold">Not booked yet</h3>
           <span className="text-xs text-slate-500">{unbooked.length}</span>
         </div>
         {unbooked.length ? <p className="px-1 text-xs text-slate-500">Drag onto a day, or pick a day.</p> : null}

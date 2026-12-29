@@ -20,15 +20,15 @@ export default function ClientOverview({ customer, invoices, quotes, jobs, onSee
   return (
     <section className="space-y-3" data-testid="client-overview">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className={tile}><div className="text-[13px] text-slate-500">Lifetime invoiced</div><div className="mt-1 text-[20px] font-semibold tabular-nums">{formatRandWhole(lifetimeInvoiced(invoices))}</div></div>
+        <div className={tile}><div className="text-caption text-slate-500">Lifetime invoiced</div><div className="mt-1 text-headline font-semibold tabular-nums">{formatRandWhole(lifetimeInvoiced(invoices))}</div></div>
         {/* Owing / overdue stay in the header money tiles above (orange when overdue), so not repeated here. */}
-        <div className={tile} data-testid="client-open-jobs"><div className="text-[13px] text-slate-500">Open jobs</div><div className="mt-1 text-[20px] font-semibold tabular-nums">{openJobs(jobs).length}</div></div>
-        <div className={tile}><div className="text-[13px] text-slate-500">Jobs done</div><div className="mt-1 text-[20px] font-semibold tabular-nums">{done}</div></div>
-        <div className={tile}><div className="text-[13px] text-slate-500">Last visit</div><div className="mt-1 text-[17px] font-semibold">{day(lastVisit(jobs))}</div></div>
+        <div className={tile} data-testid="client-open-jobs"><div className="text-caption text-slate-500">Open jobs</div><div className="mt-1 text-headline font-semibold tabular-nums">{openJobs(jobs).length}</div></div>
+        <div className={tile}><div className="text-caption text-slate-500">Jobs done</div><div className="mt-1 text-headline font-semibold tabular-nums">{done}</div></div>
+        <div className={tile}><div className="text-caption text-slate-500">Last visit</div><div className="mt-1 text-headline font-semibold">{day(lastVisit(jobs))}</div></div>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         <div className={tile}>
-          <h2 className="text-[15px] font-semibold">Open now</h2>
+          <h2 className="text-body font-semibold">Open now</h2>
           {open.length === 0 ? <EmptyState compact className="mt-2" title="Nothing open" why="No booked or running jobs for this client." /> : (
             <ul className="mt-2 space-y-2">
               {open.map((j) => {
@@ -37,8 +37,8 @@ export default function ClientOverview({ customer, invoices, quotes, jobs, onSee
                   <li key={j.id}>
                     <Link to={`/admin/jobs/${j.id}`} className="flex min-h-11 items-center gap-3 rounded-2xl bg-slate-50 p-2 dark:bg-white/5">
                       <ProgressRing percent={(p.done / p.total) * 100} size={44} />
-                      <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{j.title || "Job"}</span>
-                        <span className="block text-[13px] text-slate-500">Next: {p.next ? NEXT_STEP_TEXT[p.next.key] : "All done"}</span></span>
+                      <span className="min-w-0 flex-1"><span className="block truncate text-body font-semibold">{j.title || "Job"}</span>
+                        <span className="block text-caption text-slate-500">Next: {p.next ? NEXT_STEP_TEXT[p.next.key] : "All done"}</span></span>
                     </Link>
                   </li>
                 );
@@ -47,14 +47,14 @@ export default function ClientOverview({ customer, invoices, quotes, jobs, onSee
           )}
         </div>
         <div className={tile}>
-          <div className="flex items-center justify-between"><h2 className="text-[15px] font-semibold">History</h2>
-            <button type="button" onClick={onSeeAll} className="min-h-11 px-2 text-[13px] font-semibold text-[#157098]">See all</button></div>
-          {history.length === 0 ? <p className="text-[13px] text-slate-500">No jobs, quotes or invoices yet.</p> : (
+          <div className="flex items-center justify-between"><h2 className="text-body font-semibold">History</h2>
+            <button type="button" onClick={onSeeAll} className="min-h-11 px-2 text-caption font-semibold text-[#157098]">See all</button></div>
+          {history.length === 0 ? <p className="text-caption text-slate-500">No jobs, quotes or invoices yet.</p> : (
             <ul className="space-y-1">{history.map((h, i) => (
-              <li key={i} className="flex items-baseline gap-3 text-[13px]"><span className="w-24 shrink-0 text-slate-500">{day(h.at)}</span>
+              <li key={i} className="flex items-baseline gap-3 text-caption"><span className="w-24 shrink-0 text-slate-500">{day(h.at)}</span>
                 {h.href ? <Link to={h.href} className="min-w-0 truncate hover:underline">{h.text}</Link> : <span>{h.text}</span>}</li>))}</ul>
           )}
-          <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 p-2 text-[13px] text-slate-600 dark:bg-white/5 dark:text-slate-300" data-testid="client-consent">
+          <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 p-2 text-caption text-slate-600 dark:bg-white/5 dark:text-slate-300" data-testid="client-consent">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#157098]" /><span>{consent.popia}. {consent.messages}.</span>
           </div>
         </div>

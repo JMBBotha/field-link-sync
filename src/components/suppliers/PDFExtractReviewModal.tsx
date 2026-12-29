@@ -111,12 +111,12 @@ const PDFExtractReviewModal = ({ open, onOpenChange, extractedData, supplierId }
               <div className="space-y-1">
                 {Object.entries(categorizedEmails).map(([dept, email]) => (
                   <div key={dept} className="flex items-center gap-2 text-sm">
-                    <Badge variant="secondary" className="text-[10px]">{dept}</Badge>
+                    <Badge variant="secondary" className="text-caption">{dept}</Badge>
                     <span className="text-muted-foreground">{email}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="text-caption text-muted-foreground mt-1">
                 These will be added as contacts for this supplier.
               </p>
             </div>

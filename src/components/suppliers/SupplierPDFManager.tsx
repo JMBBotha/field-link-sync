@@ -882,10 +882,10 @@ const SupplierPDFManager = ({ preFilterSupplierId }: SupplierPDFManagerProps) =>
                       <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
                       <span className="truncate max-w-[200px]">{pdf.file_name || "Untitled"}</span>
                       {pdf.brand && (
-                        <Badge variant="outline" className="text-[10px] shrink-0 border-primary/40 text-primary">{pdf.brand}</Badge>
+                        <Badge variant="outline" className="text-caption shrink-0 border-primary/40 text-primary">{pdf.brand}</Badge>
                       )}
                       {pdf.category && pdf.category !== "aircon" && (
-                        <Badge variant="secondary" className="text-[10px] shrink-0">{CATEGORY_LABELS[pdf.category] || pdf.category}</Badge>
+                        <Badge variant="secondary" className="text-caption shrink-0">{CATEGORY_LABELS[pdf.category] || pdf.category}</Badge>
                       )}
                     </div>
                   </TableCell>
@@ -1059,7 +1059,7 @@ const SupplierPDFManager = ({ preFilterSupplierId }: SupplierPDFManagerProps) =>
             <AlertDialogDescription asChild>
               <div className="space-y-3 text-sm">
                 <div className="rounded-lg bg-muted p-3 space-y-1">
-                  <p><span className="font-medium">📄 File:</span> {deleteTarget?.file_name}</p>
+                  <p><span className="font-semibold inline-flex items-center gap-1"><FileText className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />File:</span> {deleteTarget?.file_name}</p>
                   <p><span className="font-medium">Supplier:</span> {deleteTarget?.suppliers?.name}</p>
                   <p><span className="font-medium">Uploaded:</span> {deleteTarget ? format(new Date(deleteTarget.created_at), "dd MMM yyyy HH:mm") : ""}</p>
                 </div>
@@ -1130,7 +1130,7 @@ const SupplierPDFManager = ({ preFilterSupplierId }: SupplierPDFManagerProps) =>
 
           <div className="flex min-h-0 flex-1 flex-col">
             {previewDebugMessage && (
-              <div className="shrink-0 border-b bg-muted/40 px-4 py-1.5 text-[11px] text-muted-foreground">
+              <div className="shrink-0 border-b bg-muted/40 px-4 py-1.5 text-caption text-muted-foreground">
                 {previewDebugMessage}
               </div>
             )}

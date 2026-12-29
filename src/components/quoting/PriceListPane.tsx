@@ -166,7 +166,7 @@ function DemoPriceList({ heading, className, testId }: { heading: string; classN
   return (
     <div className={`overflow-auto rounded-md bg-slate-50 p-3 ring-1 ring-slate-200 ${className}`} data-testid={testId}>
       <article className="mx-auto bg-white p-4 shadow-sm ring-1 ring-slate-200">
-        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C2410C]">Demo</p>
+        <p className="text-caption font-bold uppercase tracking-[0.18em] text-[#C2410C]">Demo</p>
         <h2 className="mt-1 text-lg font-semibold text-[#0F2A44]">{heading}</h2>
         <p className="mt-1 text-xs text-slate-500">Demo — harness, not live client data. No catalogue prices.</p>
         <table className="mt-3 w-full text-left text-xs">

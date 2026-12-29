@@ -234,7 +234,7 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
     if (error) {
       toast({ title: "Error", description: "Failed to update invoice", variant: "destructive" });
     } else {
-      toast({ title: "Updated ✅", description: `Invoice marked as ${newStatus}` });
+      toast({ title: "Updated", description: `Invoice marked as ${newStatus}` });
       patchInvoice({ status: newStatus, ...updateData });
       onUpdate?.();
     }
@@ -286,7 +286,7 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
     setGeneratingPDF(true);
     try {
       await downloadInvoicePDF(getInvoiceDataForPDF());
-      toast({ title: "PDF Downloaded 📄" });
+      toast({ title: "PDF Downloaded" });
     } catch (err) {
       console.error("Download PDF error:", err);
       toast({ title: "Error", description: "Failed to generate PDF", variant: "destructive" });
@@ -303,7 +303,7 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
       }
       const shared = await shareInvoice(getInvoiceDataForPDF(), pdfUrl);
       if (!shared) {
-        toast({ title: "Copied! 📋", description: "Invoice details copied to clipboard" });
+        toast({ title: "Copied", description: "Invoice details copied to clipboard" });
       }
     } catch {
       toast({ title: "Error", description: "Failed to generate PDF", variant: "destructive" });

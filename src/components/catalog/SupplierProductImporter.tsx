@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Upload, FileSpreadsheet, Loader2, AlertCircle, Check, Sparkles, FileUp, FileText, X, Trash2, ArrowUp, ArrowDown, Minus, RefreshCw, RotateCcw } from "lucide-react";
+import { Upload, FileSpreadsheet, Loader2, AlertCircle, Check, Sparkles, FileUp, FileText, X, Trash2, ArrowUp, ArrowDown, Minus, RefreshCw, RotateCcw, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -1242,7 +1242,7 @@ const SupplierProductImporter = ({ supplierId, supplierName, isConsumablesSuppli
 
             {aiResult && (
               <div className="bg-primary/10 text-primary p-3 rounded-lg text-sm">
-                ✅ {aiResult.imported} imported, {aiResult.updated} updated, {aiResult.archived} archived, {aiResult.skipped} errors
+                <CheckCircle2 className="inline-block h-4 w-4 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{aiResult.imported} imported, {aiResult.updated} updated, {aiResult.archived} archived, {aiResult.skipped} errors
               </div>
             )}
           </TabsContent>
@@ -1261,7 +1261,7 @@ const SupplierProductImporter = ({ supplierId, supplierName, isConsumablesSuppli
 
         {result && (
           <div className="bg-primary/10 text-primary p-3 rounded-lg text-sm">
-            ✅ {result.imported} imported, {result.skipped} skipped{result.errors > 0 ? `, ${result.errors} errors` : ""}
+            <CheckCircle2 className="inline-block h-4 w-4 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{result.imported} imported, {result.skipped} skipped{result.errors > 0 ? `, ${result.errors} errors` : ""}
             {result.updated ? `, ${result.updated} updated` : ""}
             {result.archived ? `, ${result.archived} archived` : ""}
           </div>

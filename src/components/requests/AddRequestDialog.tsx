@@ -19,7 +19,7 @@ export default function AddRequestDialog({ open, onOpenChange, onCreated }: { op
       if (r.ok) { toast.success("Request added"); reset(); onOpenChange(false); onCreated?.(); } else toast.error(r.message || "Could not add");
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   };
-  const field = "min-h-12 w-full rounded-xl border px-3 text-[16px]";
+  const field = "min-h-12 w-full rounded-xl border px-3 text-body";
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
@@ -29,15 +29,15 @@ export default function AddRequestDialog({ open, onOpenChange, onCreated }: { op
             {REQUEST_TYPES.map((t) => (
               <button key={t.v} role="radio" aria-checked={type === t.v} onClick={() => setType(t.v)}
                 className={cn("min-h-14 rounded-xl border-2 px-3 text-left", type === t.v ? "border-[#29A9E1] bg-[#E3F2FD] dark:bg-sky-500/20" : "")}>
-                <div className="text-[15px] font-semibold">{t.l}</div><div className="text-[12px] text-muted-foreground">{t.hint}</div>
+                <div className="text-body font-semibold">{t.l}</div><div className="text-caption text-muted-foreground">{t.hint}</div>
               </button>
             ))}
           </div>
           <input className={field} placeholder="Client name" value={name} onChange={(e) => setName(e.target.value)} />
           <input className={field} placeholder="Phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
           <input className={field} placeholder="Area" value={area} onChange={(e) => setArea(e.target.value)} />
-          <textarea className="min-h-24 w-full rounded-xl border p-3 text-[16px]" placeholder="What do they need?" value={text} onChange={(e) => setText(e.target.value)} />
-          <button disabled={busy || !type} onClick={save} className="min-h-12 w-full rounded-xl bg-[#136386] text-[16px] font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Add request"}</button>
+          <textarea className="min-h-24 w-full rounded-xl border p-3 text-body" placeholder="What do they need?" value={text} onChange={(e) => setText(e.target.value)} />
+          <button disabled={busy || !type} onClick={save} className="min-h-12 w-full rounded-xl bg-[#136386] text-body font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Add request"}</button>
         </div>
       </DialogContent>
     </Dialog>

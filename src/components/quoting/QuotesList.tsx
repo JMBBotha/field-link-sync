@@ -463,7 +463,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                                 { label: "Open", onSelect: () => openDoc(doc) },
                                 { label: "Edit", onSelect: () => onEditQuote(quote.id) },
                                 { label: "Duplicate quote", onSelect: () => setDupQuote({ ...quote, clientName: doc.clientName }) },
-                                { label: "Copy client link", hidden: !quote.public_token, onSelect: () => { navigator.clipboard.writeText(publicQuoteUrl(quote.public_token)); toast({ title: "Link copied! 🔗" }); } },
+                                { label: "Copy client link", hidden: !quote.public_token, onSelect: () => { navigator.clipboard.writeText(publicQuoteUrl(quote.public_token)); toast({ title: "Link copied" }); } },
                                 { label: "Share on WhatsApp", hidden: !quote.public_token, onSelect: () => {
                                   const msg = `Hi ${doc.clientName || "there"}, your ${doc.kind} ${doc.ref} for ${formatZAR(doc.total)} is ready. View it here: ${publicQuoteUrl(quote.public_token)}`;
                                   const digits = String(doc.clientPhone || "").replace(/\D/g, "").replace(/^0/, "27");
@@ -517,10 +517,10 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
               const on = !legacyStatus && !showArchived && tab === t.key;
               return (
                 <button key={t.key} type="button" role="tab" aria-selected={on} data-testid={`quotes-tab-${t.key}`} onClick={() => setTab(t.key)}
-                  className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 px-3 text-[14px] font-semibold lg:rounded-none lg:border-b-2 lg:bg-transparent",
+                  className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 px-3 text-body font-semibold lg:rounded-none lg:border-b-2 lg:bg-transparent",
                     on ? "rounded-xl bg-[#136386] text-white lg:border-[#29A9E1] lg:text-[#14324d] dark:lg:text-white" : "rounded-xl bg-white text-slate-600 ring-1 ring-slate-200 lg:border-transparent lg:ring-0 dark:bg-card dark:text-slate-300 dark:ring-white/10")}>
                   {t.label}
-                  <span className={cn("rounded-md px-1.5 text-[12px] tabular-nums", on ? "bg-white/10 lg:bg-sky-100 lg:text-[#157098]" : "bg-slate-100 dark:bg-white/10")}>{tabCounts[t.key]}</span>
+                  <span className={cn("rounded-md px-1.5 text-caption tabular-nums", on ? "bg-white/10 lg:bg-sky-100 lg:text-[#157098]" : "bg-slate-100 dark:bg-white/10")}>{tabCounts[t.key]}</span>
                 </button>
               );
             })}
@@ -528,7 +528,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
           <div className="inline-flex shrink-0 self-start rounded-xl bg-white p-1 ring-1 ring-slate-200 dark:bg-card dark:ring-white/10" role="group" aria-label="Whose quotes" data-testid="quotes-who">
             {([false, true] as const).map((v) => (
               <button key={String(v)} type="button" aria-pressed={mine === v} onClick={() => setMine(v)}
-                className={cn("min-h-11 rounded-lg px-4 text-[14px] font-semibold lg:min-h-9", mine === v ? "bg-[#136386] text-white" : "text-slate-600 dark:text-slate-300")}>
+                className={cn("min-h-11 rounded-lg px-4 text-body font-semibold lg:min-h-9", mine === v ? "bg-[#136386] text-white" : "text-slate-600 dark:text-slate-300")}>
                 {v ? "My quotes" : "Everyone"}
               </button>
             ))}
@@ -693,7 +693,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                   {doc.kind === "estimate" && <RowMenu items={[...menuFor(doc), { label: "Delete draft", hidden: !canDeleteDocs || doc.status !== "draft" || !!(doc as any).archived, destructive: true, separatorBefore: true, onSelect: () => setPendingDelete([doc]) }]} />}
                   {canDeleteDocs && doc.kind !== "estimate" && doc.status === "draft" && <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setPendingDelete([doc])} title="Delete draft"><Trash2 className="h-4 w-4" /></Button>}
                 </div>} />
-              <p className={cn("px-3 pt-1 text-[13px]", next.overdue ? "font-semibold text-[#C2410C]" : "text-muted-foreground")} data-testid="quote-card-next-step">Next step: {next.text}</p>
+              <p className={cn("px-3 pt-1 text-caption", next.overdue ? "font-semibold text-[#C2410C]" : "text-muted-foreground")} data-testid="quote-card-next-step">Next step: {next.text}</p>
               {(changeMsgs as Record<string, string>)[doc.id] && <span title={(changeMsgs as Record<string, string>)[doc.id]} className="ml-3 mt-1 inline-block rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">Changes requested</span>}
               {(pendingRevs as Record<string, any>)[doc.id] && <div className="px-3"><ClientRevisionActions revision={(pendingRevs as Record<string, any>)[doc.id]} /></div>}
               </div>
@@ -752,7 +752,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                           </label>
                         </TableCell>
                         <TableCell>
-                          <span className="inline-flex items-center gap-0.5 rounded-full border px-1.5 py-px text-[10px] font-semibold capitalize leading-4 text-muted-foreground">
+                          <span className="inline-flex items-center gap-0.5 rounded-full border px-1.5 py-px text-caption font-semibold capitalize leading-4 text-muted-foreground">
                             {doc.kind === "proposal" ? (
                               <FileSignature className="h-3 w-3" />
                             ) : (
@@ -770,7 +770,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                         >
                           {doc.ref || <span className="text-xs text-warning">No number – draft</span>}
                           {unitBriefs[doc.id] && (
-                            <span className="block max-w-[130px] font-sans text-[11px] font-normal leading-tight text-muted-foreground" title={[unitBriefs[doc.id].head, unitBriefs[doc.id].sizes].filter(Boolean).join(" · ")} data-testid="quote-unit-brief">
+                            <span className="block max-w-[130px] font-sans text-caption font-normal leading-tight text-muted-foreground" title={[unitBriefs[doc.id].head, unitBriefs[doc.id].sizes].filter(Boolean).join(" · ")} data-testid="quote-unit-brief">
                               <span className="block truncate">{unitBriefs[doc.id].head}</span>
                               {unitBriefs[doc.id].sizes && <span className="block truncate">{unitBriefs[doc.id].sizes}</span>}
                             </span>
@@ -780,7 +780,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                           <p className="line-clamp-2 break-words text-sm leading-snug text-foreground" title={doc.clientName || undefined}>
                             {doc.clientName || "No customer"}
                           </p>
-                          <p className="truncate text-[11px] leading-tight text-muted-foreground">
+                          <p className="truncate text-caption leading-tight text-muted-foreground">
                             {doc.clientPhone || ""}
                           </p>
                         </TableCell>
@@ -798,7 +798,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                         </TableCell>
                         <TableCell className="min-w-[150px] max-w-[200px]" data-testid="quote-next-step">
                           {(() => { const n = quoteNextStep(doc); return (<>
-                            <div className={cn("text-[13px] font-semibold leading-tight", n.overdue ? "text-[#C2410C]" : "text-foreground")}>{n.text}</div>
+                            <div className={cn("text-caption font-semibold leading-tight", n.overdue ? "text-[#C2410C]" : "text-foreground")}>{n.text}</div>
                             {n.sub && <div className="text-xs text-muted-foreground">{n.sub}</div>}
                           </>); })()}
                         </TableCell>
@@ -812,7 +812,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                           const r = doc.kind === "estimate" ? profit.map[doc.id] : undefined;
                           const gap = r ? costedLabel(r) : null;
                           const none = !r || r.lines_costed === 0;
-                          const cell = "whitespace-nowrap text-right text-[13px] tabular-nums";
+                          const cell = "whitespace-nowrap text-right text-caption tabular-nums";
                           const warn = <span className="text-xs font-medium text-amber-600 dark:text-amber-300" data-testid="costed-label">{gap}</span>;
                           return (
                             <>
@@ -867,7 +867,7 @@ const QuotesList = ({ onCreateNew, onEditQuote }: QuotesListProps) => {
                                     navigator.clipboard.writeText(
                                       publicQuoteUrl(quote.public_token),
                                     );
-                                    toast({ title: "Link copied! 🔗" });
+                                    toast({ title: "Link copied" });
                                   }}
                                   title="Copy client link"
                                 >

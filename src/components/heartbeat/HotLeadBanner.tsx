@@ -29,7 +29,7 @@ export default function HotLeadBanner() {
   };
   const toggle = () => setSoundPrefs({ muted: !muted });
   return (
-    <div role="alert" data-testid="hot-lead-banner" className="hb-hot flex flex-wrap items-center gap-3 bg-[#C62828] px-4 py-2 text-[13px] font-semibold text-white lg:px-6">
+    <div role="alert" data-testid="hot-lead-banner" className="hb-hot flex flex-wrap items-center gap-3 bg-[#C62828] px-4 py-2 text-caption font-semibold text-white lg:px-6">
       <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white shadow-[0_0_0_4px_rgba(255,255,255,.3)]" />
       <span className="min-w-0 flex-1">
         Hot lead · {lead.customer_name || "New lead"} · waiting {mmss(waited)} · not contacted{more > 0 ? ` · +${more} more` : ""}
@@ -37,7 +37,7 @@ export default function HotLeadBanner() {
       <button onClick={toggle} aria-label={muted ? "Unmute alert sound" : "Mute alert sound"} className="rounded p-1 hover:bg-white/15">
         {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
       </button>
-      <button onClick={ack} disabled={busy} className="rounded-lg bg-white px-3 py-1.5 text-[13px] font-semibold text-[#C62828]">I'm on it</button>
+      <button onClick={ack} disabled={busy} className="rounded-lg bg-white px-3 py-1.5 text-caption font-semibold text-[#C62828]">I'm on it</button>
     </div>
   );
 }

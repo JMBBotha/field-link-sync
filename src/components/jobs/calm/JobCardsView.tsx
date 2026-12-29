@@ -30,7 +30,7 @@ export function JobCard({ c, onOpen, extra }: { c: JobCardModel; onOpen: () => v
   const progress = jobCompletionProgress(c.stepsDone, c.stepsTotal);
   const accent = cardAccent({ inProgress: c.filter === "on_site", urgent: c.late });
   const countdown = c.countdown && (
-    <span className={cn("shrink-0 rounded-lg px-2 py-1 text-[12px] font-semibold", c.late ? "bg-orange-50 text-[#C2410C] dark:bg-orange-500/15 dark:text-orange-300" : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300")} data-testid="job-card-countdown">{c.countdown}</span>
+    <span className={cn("shrink-0 rounded-lg px-2 py-1 text-caption font-semibold", c.late ? "bg-orange-50 text-[#C2410C] dark:bg-orange-500/15 dark:text-orange-300" : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300")} data-testid="job-card-countdown">{c.countdown}</span>
   );
   return (
     <article data-testid="job-card" data-late={c.late || undefined} data-accent={accent || undefined} onClick={onOpen} role="link" tabIndex={0}
@@ -39,18 +39,18 @@ export function JobCard({ c, onOpen, extra }: { c: JobCardModel; onOpen: () => v
       <div className="flex items-start gap-3">
         <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white", ICON_BG[c.icon])} aria-hidden="true"><Icon className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
-          <h3 className="break-words text-[17px] font-semibold leading-tight text-slate-900 dark:text-slate-100">{c.title}</h3>
-          {c.sub && <p className="truncate text-[13px] text-slate-500 dark:text-slate-400">{c.sub}</p>}
+          <h3 className="break-words text-headline font-semibold leading-tight text-slate-900 dark:text-slate-100">{c.title}</h3>
+          {c.sub && <p className="truncate text-caption text-slate-500 dark:text-slate-400">{c.sub}</p>}
         </div>
-        <span className={cn("mt-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-semibold", TONE[c.statusTone])}><span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />{c.statusLabel}</span>
+        <span className={cn("mt-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-caption font-semibold", TONE[c.statusTone])}><span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />{c.statusLabel}</span>
         <PinStar kind="job" id={c.id} className="-mr-2 -mt-2" />
       </div>
       <div className="mt-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-white/10 dark:bg-white/5">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <div className="text-[12px] text-slate-500 dark:text-slate-400">Next step</div>
-            <div className="break-words text-[15px] font-semibold text-slate-900 dark:text-slate-100">{c.nextStep}</div>
-            {c.nextWhen && <div className="text-[12px] text-slate-500 dark:text-slate-400">{c.late && c.countdown ? `Was due ${c.nextWhen.replace(/^Today, /, "today ")}` : c.nextWhen}</div>}
+            <div className="text-caption text-slate-500 dark:text-slate-400">Next step</div>
+            <div className="break-words text-body font-semibold text-slate-900 dark:text-slate-100">{c.nextStep}</div>
+            {c.nextWhen && <div className="text-caption text-slate-500 dark:text-slate-400">{c.late && c.countdown ? `Was due ${c.nextWhen.replace(/^Today, /, "today ")}` : c.nextWhen}</div>}
           </div>
           <span className="hidden sm:block">{countdown}</span>
         </div>
@@ -60,10 +60,10 @@ export function JobCard({ c, onOpen, extra }: { c: JobCardModel; onOpen: () => v
       </div>
       <div className="mt-3 flex items-center gap-2">
         <span className="flex -space-x-2">
-          {c.assignees.length === 0 && <span className="rounded-lg bg-red-50 px-2 py-1 text-[12px] font-semibold text-red-600 dark:bg-red-500/15 dark:text-red-300">Unassigned</span>}
+          {c.assignees.length === 0 && <span className="rounded-lg bg-red-50 px-2 py-1 text-caption font-semibold text-red-600 dark:bg-red-500/15 dark:text-red-300">Unassigned</span>}
           {c.assignees.map((a, i) => <InitialsAvatar key={a.name + i} name={a.name} size={28} title={a.name} />)}
         </span>
-        <span className="text-[13px] tabular-nums text-slate-500 dark:text-slate-400" data-testid="job-card-steps">{c.stepsDone} of {c.stepsTotal} steps</span>
+        <span className="text-caption tabular-nums text-slate-500 dark:text-slate-400" data-testid="job-card-steps">{c.stepsDone} of {c.stepsTotal} steps</span>
         <span className="ml-auto sm:hidden">{countdown}</span>
       </div>
       {extra}
@@ -80,13 +80,13 @@ export default function JobCardsView({ cards, onOpen, empty, onAdd, loading, err
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Filter jobs">
         {FILTERS.map((f) => (
           <button key={f.key} type="button" role="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)}
-            className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-[14px] font-semibold",
+            className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-body font-semibold",
               filter === f.key ? "bg-[#136386] text-white" : "bg-white text-slate-700 ring-1 ring-slate-200 dark:bg-card dark:text-slate-200 dark:ring-white/10")}>
-            {f.label}<span className={cn("rounded-md px-1.5 text-[12px] tabular-nums", filter === f.key ? "bg-white/10" : "bg-slate-100 dark:bg-white/10")}>{counts[f.key]}</span>
+            {f.label}<span className={cn("rounded-md px-1.5 text-caption tabular-nums", filter === f.key ? "bg-white/10" : "bg-slate-100 dark:bg-white/10")}>{counts[f.key]}</span>
           </button>
         ))}
       </div>
-      {offline && cards.length > 0 && <p role="status" data-testid="job-cards-offline" className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] font-semibold text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">{OFFLINE_RECONNECT}</p>}
+      {offline && cards.length > 0 && <p role="status" data-testid="job-cards-offline" className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-caption font-semibold text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">{OFFLINE_RECONNECT}</p>}
       {loading && cards.length === 0 ? <JobCardShapeSkeleton /> : (error || offline) && cards.length === 0 ? <LoadError offline={offline} onRetry={onRetry} /> : shown.length === 0 ? (empty ? empty(filter, cards.length, () => setFilter("all")) : (
         (() => { const e = jobsEmptyCopy(filter, cards.length); return (
           <EmptyState testId="job-cards-empty" icon={<CalendarDays className="h-5 w-5" />} title={e.title} why={e.why}

@@ -1002,7 +1002,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({ onStatusFiltersChange
       const custName = loc.customers?.name || "Customer";
       const popupHTML =
         `<div style="font-family:system-ui;font-size:12px;min-width:180px">
-           <div style="font-weight:600;color:#157098">📍 ${escapeHtml(loc.label || "Location")}</div>
+           <div style="font-weight:600;color:#157098">${escapeHtml(loc.label || "Location")}</div>
            <div style="color:#111;margin-top:2px">${escapeHtml(custName)}</div>
            <div style="color:#666;margin-top:2px">${escapeHtml(loc.address || "")}</div>
          </div>`;

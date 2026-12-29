@@ -20,6 +20,6 @@ describe("Cancelling also closes the linked request (Johan 15 Dec 2026)", () => 
   });
   it("the phone Cancelled list wraps the reason to two lines", () => {
     const view = readFileSync("src/components/jobs/calm/JobsCalmView.tsx", "utf8");
-    expect(view).toContain('className="line-clamp-2 break-words text-[13px]');
+    expect(view).toContain('className="line-clamp-2 break-words text-caption');
   });
 });

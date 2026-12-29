@@ -257,7 +257,7 @@ const GlobalSearchDialog = ({ open, onOpenChange }: GlobalSearchDialogProps) => 
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setActive((i) => moveIndex(i, e.key === "ArrowDown" ? 1 : -1, flat.length)); }
     else if (e.key === "Enter") { const row = active >= 0 ? flat[active] : flat[0]; if (row) { e.preventDefault(); handleSelect(row); } }
   };
-  const enterHint = <span className="ml-1 hidden shrink-0 items-center gap-1 rounded-md bg-white px-1.5 py-0.5 text-[11px] text-slate-500 ring-1 ring-slate-200 sm:inline-flex dark:bg-white/10 dark:ring-white/10"><CornerDownLeft className="h-3 w-3" />Enter</span>;
+  const enterHint = <span className="ml-1 hidden shrink-0 items-center gap-1 rounded-md bg-white px-1.5 py-0.5 text-caption text-slate-500 ring-1 ring-slate-200 sm:inline-flex dark:bg-white/10 dark:ring-white/10"><CornerDownLeft className="h-3 w-3" />Enter</span>;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -277,12 +277,12 @@ const GlobalSearchDialog = ({ open, onOpenChange }: GlobalSearchDialogProps) => 
         <div className="max-h-[60vh] overflow-y-auto py-1" role="listbox" aria-label="Search results">
           {query.length > 1 && results.length === 0 && (
             <div className="px-6 py-8 text-center" data-testid="search-no-results">
-              <p className="text-[15px] font-semibold">No matches for "{query}"</p>
-              <p className="mt-1 text-[13px] text-muted-foreground">Search looks at client names, phone numbers, suburbs and addresses, quote and invoice numbers, jobs and suppliers.</p>
+              <p className="text-body font-semibold">No matches for "{query}"</p>
+              <p className="mt-1 text-caption text-muted-foreground">Search looks at client names, phone numbers, suburbs and addresses, quote and invoice numbers, jobs and suppliers.</p>
             </div>
           )}
           {grouped.map((g) => (<div key={g.label} data-testid={`search-group-${g.key}`}>
-            <div className="flex items-baseline justify-between px-4 pb-1 pt-3"><span className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">{g.label}</span><span className="text-xs text-muted-foreground">{g.rows.length}</span></div>
+            <div className="flex items-baseline justify-between px-4 pb-1 pt-3"><span className="text-caption font-semibold text-slate-600 dark:text-slate-300">{g.label}</span><span className="text-xs text-muted-foreground">{g.rows.length}</span></div>
           {g.rows.map(({ item }) => {
             const cfg = typeConfig[item.type];
             const Icon = cfg.icon;
@@ -299,7 +299,7 @@ const GlobalSearchDialog = ({ open, onOpenChange }: GlobalSearchDialogProps) => 
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-white/10"><Icon className="h-4 w-4 text-slate-600 dark:text-slate-300" /></span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-medium text-foreground">{item.title}</p>
+                  <p className="truncate text-body font-medium text-foreground">{item.title}</p>
                   <p className="truncate text-xs text-muted-foreground">{item.subtitle}</p>
                 </div>
                 <Badge variant="outline" className={`shrink-0 text-xs ${cfg.color}`}>{cfg.label}</Badge>
@@ -310,14 +310,14 @@ const GlobalSearchDialog = ({ open, onOpenChange }: GlobalSearchDialogProps) => 
           </div>))}
           {goTo.length > 0 && (
             <div data-testid="search-group-goto">
-              <div className="px-4 pb-1 pt-3 text-[13px] font-semibold text-slate-600 dark:text-slate-300">Go to</div>
+              <div className="px-4 pb-1 pt-3 text-caption font-semibold text-slate-600 dark:text-slate-300">Go to</div>
               {goTo.map((g) => {
                 const k = `goto-${g.id}`; const on = activeKey === k;
                 return (
                   <button key={k} role="option" aria-selected={on} onMouseEnter={() => setActive(flat.findIndex((f) => f.key === k))} onClick={() => handleSelect(g)}
                     className={cn("mx-2 flex min-h-11 w-[calc(100%-1rem)] items-center gap-3 rounded-xl px-3 py-2 text-left", on ? "bg-sky-50 ring-1 ring-sky-200 dark:bg-sky-500/10" : "hover:bg-muted/50")}>
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#157098] dark:bg-sky-500/10"><ArrowRight className="h-4 w-4" /></span>
-                    <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{g.title}</span><span className="block truncate text-xs text-muted-foreground">{g.subtitle}</span></span>
+                    <span className="min-w-0 flex-1"><span className="block truncate text-body font-medium">{g.title}</span><span className="block truncate text-xs text-muted-foreground">{g.subtitle}</span></span>
                     {on && enterHint}
                   </button>
                 );

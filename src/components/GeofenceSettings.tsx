@@ -23,7 +23,7 @@ const GeofenceSettings = () => {
     const success = await updateSettings(localSettings);
     setSaving(false);
     if (success) {
-      toast({ title: "Settings Saved ✅", description: "Broadcast radius settings updated" });
+      toast({ title: "Settings Saved", description: "Broadcast radius settings updated" });
     } else {
       toast({ title: "Error", description: "Failed to save settings", variant: "destructive" });
     }

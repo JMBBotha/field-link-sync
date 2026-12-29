@@ -7,10 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import {
-  ArrowLeft, ArrowRight, Search, Package, Zap, ZapOff, Check, Plus, Minus, Wind,
-  Loader2, LayoutGrid
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Search, Package, Zap, ZapOff, Check, Plus, Minus, Wind, Loader2, LayoutGrid, Home, AppWindow, Plug, Square, Ruler, Wrench, Server } from "lucide-react";
 import Fuse from "fuse.js";
 
 interface GuidedProductSelectorProps {
@@ -35,13 +32,13 @@ interface CatalogProduct {
 }
 
 const unitTypes = [
-  { value: "midwall", label: "Midwall Split", icon: "🏠" },
-  { value: "window", label: "Window Wall", icon: "🪟" },
-  { value: "portable", label: "Portable", icon: "🔌" },
-  { value: "cassette", label: "Cassette", icon: "⬛" },
-  { value: "under-ceiling", label: "Under-Ceiling", icon: "📐" },
-  { value: "ducted", label: "Ducted (Hideaway)", icon: "🔧" },
-  { value: "floor", label: "Floor Standing", icon: "🗄️" },
+  { value: "midwall", label: "Midwall Split", Icon: Home },
+  { value: "window", label: "Window Wall", Icon: AppWindow },
+  { value: "portable", label: "Portable", Icon: Plug },
+  { value: "cassette", label: "Cassette", Icon: Square },
+  { value: "under-ceiling", label: "Under-Ceiling", Icon: Ruler },
+  { value: "ducted", label: "Ducted (Hideaway)", Icon: Wrench },
+  { value: "floor", label: "Floor Standing", Icon: Server },
 ];
 
 const capacities = [
@@ -273,7 +270,7 @@ const GuidedProductSelector = ({ open, onOpenChange, onAddItem }: GuidedProductS
                     onClick={() => { setSelectedUnitType(ut.value); setStep(2); }}
                     className="p-4 rounded-xl border hover:border-primary hover:bg-primary/5 transition-all text-center"
                   >
-                    <span className="text-2xl block mb-1">{ut.icon}</span>
+                    <ut.Icon className="h-6 w-6 mx-auto mb-1.5 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                     <p className="text-sm font-medium">{ut.label}</p>
                   </button>
                 ))}

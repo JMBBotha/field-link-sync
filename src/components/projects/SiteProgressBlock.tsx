@@ -135,8 +135,8 @@ export function SiteProgressBlock({ houseId, companyId, steps, total, paid, bala
   return (
     <div data-testid="site-progress" data-done={progress.doneCount} className={cn("rounded-xl border border-black/5 bg-white/70 p-2.5 dark:border-white/10 dark:bg-[#080D16]/70", className)} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:text-[11px]">Site progress</span>
-        <span data-testid="site-progress-summary" data-tone={progress.tone} className={cn("whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-semibold sm:px-2 sm:text-[11px]", SUMMARY_TONE[progress.tone])}>{progress.summary}</span>
+        <span className="whitespace-nowrap text-caption font-semibold uppercase tracking-wide text-muted-foreground sm:text-caption">Site progress</span>
+        <span data-testid="site-progress-summary" data-tone={progress.tone} className={cn("whitespace-nowrap rounded-full px-1.5 py-0.5 text-caption font-semibold sm:px-2 sm:text-caption", SUMMARY_TONE[progress.tone])}>{progress.summary}</span>
       </div>
       <ProportionalDataBar className="mt-1.5 [&_.fl-bar-readout]:hidden" percent={progress.percent} label="" ariaLabel={`Site progress ${progress.doneCount} of 3 stages done`} accent={progress.tone === "active" ? "active" : null} />
       <div className={cn("mt-2 grid grid-cols-3 gap-1.5", compact && "gap-1")}>
@@ -149,9 +149,9 @@ export function SiteProgressBlock({ houseId, companyId, steps, total, paid, bala
               onClick={(e) => { e.stopPropagation(); setOpen(s.key); }}
               className={cn("flex min-h-11 min-w-0 flex-col overflow-hidden items-start justify-center rounded-lg border px-1.5 py-1 text-left transition focus:outline-none focus:ring-2 focus:ring-[#29A9E1]", PILL_TONE[st.state], compact && "px-0.5")}>
               {compact
-                  ? <span className="w-full text-[10px] font-semibold leading-tight tracking-tight"><span className="block opacity-80">{s.n}.</span><span className="block text-[9px]">{s.label}</span></span>
-                  : <span className="w-full whitespace-nowrap text-[11px] font-semibold leading-tight">{s.n}. {s.label}</span>}
-              <span className={cn("flex w-full items-center gap-1 whitespace-nowrap text-[11px] leading-tight opacity-90", compact && "text-[10px]")}>
+                  ? <span className="w-full text-caption font-semibold leading-tight tracking-tight"><span className="block opacity-80">{s.n}.</span><span className="block text-caption">{s.label}</span></span>
+                  : <span className="w-full whitespace-nowrap text-caption font-semibold leading-tight">{s.n}. {s.label}</span>}
+              <span className={cn("flex w-full items-center gap-1 whitespace-nowrap text-caption leading-tight opacity-90", compact && "text-caption")}>
                 {st.state === "done" && <Check className="h-3 w-3 shrink-0" aria-hidden />}
                 {st.state === "booked" && <span className="h-2 w-2 shrink-0 rounded-full bg-[#29A9E1]" aria-hidden />}
                 <span className="truncate">{sub}</span>

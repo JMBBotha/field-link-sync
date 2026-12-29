@@ -13,8 +13,8 @@ export default function DrawdownTable({ rows, qty, onQty }: { rows: DrawRow[]; q
           <div key={r.key} className="rounded-xl border p-2 flex items-center gap-2">
             <div className="min-w-0 flex-1">
               <div className="text-sm font-medium truncate">{r.item}</div>
-              <div className="text-[11px] text-muted-foreground">Quoted {r.quoted} {unitShort(r.unit)}{r.stock_item_id ? ` · ${r.on_hand} on hand` : ""}</div>
-              {r.note && <div className={`text-[11px] ${/Only/.test(r.note) ? "text-amber-700" : "text-muted-foreground"}`}>{r.note}</div>}
+              <div className="text-caption text-muted-foreground">Quoted {r.quoted} {unitShort(r.unit)}{r.stock_item_id ? ` · ${r.on_hand} on hand` : ""}</div>
+              {r.note && <div className={`text-caption ${/Only/.test(r.note) ? "text-amber-700" : "text-muted-foreground"}`}>{r.note}</div>}
             </div>
             {editable ? (
               <div className="flex items-center gap-1 shrink-0">

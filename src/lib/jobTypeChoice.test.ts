@@ -17,7 +17,7 @@ describe("job type choice", () => {
     expect(kindOfJobType("quote")).toBe("installation");
     expect(kindOfJobType("move")).toBeNull();
     expect(techJobTypeLabel("quote")).toContain("Quote");
-    expect(techJobTypeLabel("installation")).toBe("❄️ Installation");
+    expect(techJobTypeLabel("installation")).toBe("Installation");
   });
   it("call-out line only on service bookings", () => {
     expect(bookingSms({ kind: "service", day: "Thu 5 Nov", time: "10:00" })).toContain("R680 excl. VAT");

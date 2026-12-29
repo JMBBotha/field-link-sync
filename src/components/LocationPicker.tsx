@@ -471,7 +471,7 @@ const LocationPicker = ({ latitude, longitude, onLocationChange, addressHint }: 
                     <div className="text-xs font-medium truncate">{s.text}</div>
                     <div className="text-xs text-muted-foreground truncate">{s.place_name}</div>
                     {s.source === "osm" ? (
-                      <div className="text-[10px] text-muted-foreground">OpenStreetMap</div>
+                      <div className="text-caption text-muted-foreground">OpenStreetMap</div>
                     ) : null}
                   </div>
                 </button>

@@ -26,7 +26,7 @@ const AdminSettings = () => {
 
     if (success) {
       toast({
-        title: "Settings Saved ✅",
+        title: "Settings Saved",
         description: "Broadcast radius settings have been updated",
       });
     } else {

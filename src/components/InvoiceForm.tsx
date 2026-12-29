@@ -199,7 +199,7 @@ const InvoiceForm = ({ lead, open, onClose, onSuccess, agentId }: InvoiceFormPro
       }
 
       toast({
-        title: `Invoice Created! 💰`,
+        title: "Invoice Created",
         description: `${invoiceNumber} - ${
           paymentRecorded
             ? `Payment of ${formatCurrency(grandTotal)} recorded — paid`

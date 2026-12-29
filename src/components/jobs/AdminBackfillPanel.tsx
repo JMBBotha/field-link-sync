@@ -27,7 +27,7 @@ const today = () => format(new Date(), "yyyy-MM-dd");
 const sast = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
 
 export function OnBehalfLabel({ by, tech }: { by?: string | null; tech?: string | null }) {
-  return <span className="inline-block rounded-full bg-[#FFF4E5] px-2 py-0.5 text-[11px] font-medium text-[#B45309] dark:bg-amber-500/15 dark:text-amber-200" data-testid="on-behalf-label">Added by {(by || "admin").split(" ")[0]} for {(tech || "tech").split(" ")[0]}</span>;
+  return <span className="inline-block rounded-full bg-[#FFF4E5] px-2 py-0.5 text-caption font-medium text-[#B45309] dark:bg-amber-500/15 dark:text-amber-200" data-testid="on-behalf-label">Added by {(by || "admin").split(" ")[0]} for {(tech || "tech").split(" ")[0]}</span>;
 }
 
 export default function AdminBackfillPanel({ jobId, leadId, companyId, defaultTechId }: Props) {
@@ -204,7 +204,7 @@ export default function AdminBackfillPanel({ jobId, leadId, companyId, defaultTe
             {photos.data.map((p: any) => (
               <div key={p.id} className="space-y-1">
                 <img src={p.url} alt={`${p.photo_type} photo`} className="aspect-square w-full rounded-lg object-cover" />
-                <p className="text-[11px] capitalize text-muted-foreground">{p.photo_type} · {sast(p.occurred_at)}</p>
+                <p className="text-caption capitalize text-muted-foreground">{p.photo_type} · {sast(p.occurred_at)}</p>
                 <OnBehalfLabel by={p.by} tech={p.tech} />
               </div>))}
           </div>

@@ -76,7 +76,7 @@ function Shell({ children, commissions }: { children: ReactNode; commissions?: b
         <aside className="hidden w-[240px] shrink-0 flex-col bg-[#136386] text-white lg:flex dark:bg-[#2B3138]" data-testid="harness-sidebar">
           <div className="border-b border-white/10 px-4 py-3 text-center" data-testid="harness-logo-band">
             <img src={logoWhite} alt="0800-BE-COOL! AC Super Service" className="mx-auto h-10 w-auto" />
-            <div className="mt-1 text-[11px] text-white/70">Massair CT (Pty) Ltd</div>
+            <div className="mt-1 text-caption text-white/70">Massair CT (Pty) Ltd</div>
           </div>
           <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-3">
             {nav.map((label) => (

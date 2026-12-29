@@ -187,7 +187,7 @@ export default function QuoteAcceptedLock({ quoteId, lock, onChanged, compact }:
             {lock.can_edit ? <Unlock className="mt-0.5 h-4 w-4 shrink-0" /> : <Lock className="mt-0.5 h-4 w-4 shrink-0" />}
             <div className="min-w-0 flex-1">
               <div className="font-semibold">{headline}{lock.locked_at && lock.state !== "accepted_unlocked" ? <span className="font-normal opacity-80"> · {fmt(lock.locked_at)}</span> : null}</div>
-              <div className={`${compact ? "text-xs" : "text-[13px]"} opacity-90`}>{lockExplainer(lock)}</div>
+              <div className={`${compact ? "text-xs" : "text-caption"} opacity-90`}>{lockExplainer(lock)}</div>
               {lock.state === "accepted_unlocked" && lock.last_unlock && (
                 <div className="mt-0.5 text-xs opacity-80" data-testid="last-unlock">Unlocked by {lock.last_unlock.by || "admin"} · {fmt(lock.last_unlock.at)} · “{lock.last_unlock.reason}”</div>
               )}

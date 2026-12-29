@@ -523,7 +523,7 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
   const [runReason, setRunReason] = useState("");
   const [runBusy, setRunBusy] = useState(false);
   const afterRunMove = (plan: DaysPlan) => {
-    toast({ title: "Run moved ✅", description: planSummary(plan) });
+    toast({ title: "Run moved", description: planSummary(plan) });
     queryClient.invalidateQueries({ queryKey: ["dispatch-schedules"] });
     queryClient.invalidateQueries({ queryKey: ["job-day-states"] });
     queryClient.invalidateQueries({ queryKey: ["jobs"] });
@@ -662,7 +662,7 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
 
     onSuccess: (_, variables) => {
       const agentName = dispatchAgents.find(a => a.id === variables.agentId)?.full_name || "technician";
-      toast({ title: `✅ Job assigned to ${agentName}` });
+      toast({ title: `Job assigned to ${agentName}` });
       queryClient.invalidateQueries({ queryKey: ["dispatch-leads"] });
       queryClient.invalidateQueries({ queryKey: ["dispatch-schedules"] });
     },
@@ -811,7 +811,7 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
             onSuccess: () => {
               completed++;
               if (completed === leadIds.length) {
-                toast({ title: `✅ ${leadIds.length} jobs assigned to ${agentName} — ${startTime}–${endTime}` });
+                toast({ title: `${leadIds.length} jobs assigned to ${agentName} — ${startTime}–${endTime}` });
               }
             },
           }
@@ -998,7 +998,7 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
       const marker = new mapboxgl.Marker(el)
         .setLngLat([loc.longitude, loc.latitude])
         .setPopup(new mapboxgl.Popup({ offset: 10 }).setHTML(
-          `<div style="font-size:12px;"><strong>📍 ${escapeHtml(agent?.full_name || "Agent")}</strong><br/><span style="color:#888">Last seen: ${loc.last_updated ? format(new Date(loc.last_updated), "HH:mm") : "N/A"}</span></div>`
+          `<div style="font-size:12px;"><strong>${escapeHtml(agent?.full_name || "Agent")}</strong><br/><span style="color:#888">Last seen: ${loc.last_updated ? format(new Date(loc.last_updated), "HH:mm") : "N/A"}</span></div>`
         ))
         .addTo(mapRef.current!);
       markersRef.current.push(marker);
@@ -1099,7 +1099,7 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
           )}
           {doubleBookings > 0 && (
             <span className="rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive" data-testid="double-bookings-chip">
-              ⚠ {doubleBookings} double booking{doubleBookings === 1 ? "" : "s"}
+              <AlertTriangle className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{doubleBookings} double booking{doubleBookings === 1 ? "" : "s"}
             </span>
           )}
           {v8 ? (
@@ -1516,7 +1516,7 @@ const AdminDispatchPage = ({ embedded = false }: { embedded?: boolean } = {}) =>
                       <div className="flex items-center gap-2">
                         <div className={`h-2 w-2 rounded-full ${isAgentOnline(a.id) ? "bg-success" : "bg-muted-foreground/40"}`} />
                         {a.full_name}
-                        <span className="text-[10px] text-muted-foreground">{a.st === "available" ? "Available" : a.st === "busy" ? "Busy" : "Off"}</span>
+                        <span className="text-caption text-muted-foreground">{a.st === "available" ? "Available" : a.st === "busy" ? "Busy" : "Off"}</span>
                       </div>
                     </SelectItem>
                   ))}
@@ -1910,7 +1910,7 @@ const DayTimeline = ({
                           </button>
                         ) : null;
                       })()}
-                      {schedule.clash && <span className="inline-block rounded bg-destructive px-1 text-xs font-bold text-destructive-foreground" data-testid="clash-badge">⚠ Clash</span>}
+                      {schedule.clash && <span className="inline-block rounded bg-destructive px-1 text-xs font-bold text-destructive-foreground" data-testid="clash-badge"><AlertTriangle className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />Clash</span>}
                       <p className="font-semibold leading-tight break-words">{calendarText(schedule.leads?.customer_name, calendarText(schedule.leads?.service_type))}</p>
                       {height > 30 && <p className="break-words opacity-80">{calendarText(schedule.leads?.service_type)}</p>}
                       {height > 45 && <p className="opacity-60">{hhmm(schedule.start_time)}–{hhmm(schedule.end_time)}</p>}
@@ -2043,7 +2043,7 @@ const WeekTimeline = ({
                               if (lead) onJobInfoClick(lead, schedule);
                             }}
                           >
-                            {schedule.clash && <span className="mr-1 rounded bg-destructive px-1 font-bold text-destructive-foreground" data-testid="clash-badge">⚠ Clash</span>}<span className="font-medium">{hhmm(schedule.start_time)}</span> {calendarText(schedule.leads?.customer_name, calendarText(schedule.leads?.service_type))}
+                            {schedule.clash && <span className="mr-1 rounded bg-destructive px-1 font-bold text-destructive-foreground" data-testid="clash-badge"><AlertTriangle className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />Clash</span>}<span className="font-medium">{hhmm(schedule.start_time)}</span> {calendarText(schedule.leads?.customer_name, calendarText(schedule.leads?.service_type))}
                             {isInstallSchedule(schedule) && (
                               <span className="ml-1 inline-block align-middle"><InstallDepositChip leadId={schedule.lead_id} compact /></span>
                             )}

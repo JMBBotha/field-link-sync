@@ -56,7 +56,7 @@ const TONE = { green: "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 da
 const fmtAge = (m: number) => (m >= 1440 ? `${Math.floor(m / 1440)}d` : m >= 60 ? `${Math.floor(m / 60)}h` : `${m}m`);
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 const LaneTag = ({ lane, children }: { lane: "sales" | "service"; children?: ReactNode }) => (
-  <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-semibold", lane === "sales" ? "bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300" : "bg-orange-100 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300")}>
+  <span className={cn("rounded px-1.5 py-0.5 text-caption font-semibold", lane === "sales" ? "bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300" : "bg-orange-100 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300")}>
     {children || (lane === "sales" ? "Sales quote" : "Technical")}
   </span>
 );
@@ -68,15 +68,15 @@ function LeadCard({ l, now, onCall, onAssign, onOpen }: { l: CalmLead; now?: Dat
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="truncate text-base font-semibold text-slate-900 dark:text-slate-100">{l.name}</div>
-          <div className="truncate text-[13px] text-slate-500 dark:text-slate-400">{[l.place, l.phone].filter(Boolean).join(" · ")}</div>
+          <div className="truncate text-caption text-slate-500 dark:text-slate-400">{[l.place, l.phone].filter(Boolean).join(" · ")}</div>
         </div>
         <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums", TONE[a.tone])}>{fmtAge(a.mins)}</span>
       </div>
-      <div className="mt-1.5 flex flex-wrap gap-1"><LaneTag lane={l.lane} />{l.tag && <span className="rounded bg-sky-50 dark:bg-sky-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300">{l.tag}</span>}</div>
+      <div className="mt-1.5 flex flex-wrap gap-1"><LaneTag lane={l.lane} />{l.tag && <span className="rounded bg-sky-50 dark:bg-sky-500/15 px-1.5 py-0.5 text-caption font-semibold text-sky-700 dark:text-sky-300">{l.tag}</span>}</div>
       <div className="mt-2.5 grid grid-cols-2 gap-2" onClick={(e) => e.stopPropagation()}>
-        {l.phone ? <a href={`tel:${l.phone}`} onClick={onCall} className="rounded-full bg-[#136386] py-1.5 text-center text-[13px] font-semibold text-white hover:bg-[#136386]">Call</a>
-          : <span className="rounded-full bg-slate-100 dark:bg-white/10 py-1.5 text-center text-[13px] text-slate-400">No number</span>}
-        <button onClick={onAssign} className="rounded-full bg-sky-50 dark:bg-sky-500/15 py-1.5 text-[13px] font-semibold text-[#157098] hover:bg-sky-100 dark:text-sky-300 dark:hover:bg-sky-500/25">Assign</button>
+        {l.phone ? <a href={`tel:${l.phone}`} onClick={onCall} className="rounded-full bg-[#136386] py-1.5 text-center text-caption font-semibold text-white hover:bg-[#136386]">Call</a>
+          : <span className="rounded-full bg-slate-100 dark:bg-white/10 py-1.5 text-center text-caption text-slate-400">No number</span>}
+        <button onClick={onAssign} className="rounded-full bg-sky-50 dark:bg-sky-500/15 py-1.5 text-caption font-semibold text-[#157098] hover:bg-sky-100 dark:text-sky-300 dark:hover:bg-sky-500/25">Assign</button>
       </div>
     </div>
   );
@@ -87,14 +87,14 @@ function Block({ b, onOpen, onDrop, compact, showEdit }: { b: CalmBlock; onOpen:
   const ref = useRef<HTMLButtonElement>(null);
   const body = (
     <>
-      <div className="flex items-center gap-1 truncate text-[12px] font-semibold">
+      <div className="flex items-center gap-1 truncate text-caption font-semibold">
         {b.start !== null ? `${hhmm(b.start)}${b.dur >= 120 && !compact ? `–${hhmm(Math.min(DAY_END, b.start + b.dur))}` : ""}` : "Any time"}
         {b.late && <span className="font-normal"> · Late</span>}
-        {b.pill && !compact && b.dur >= 120 && <span className="ml-1 rounded-full bg-white/80 px-1.5 text-[10px] font-semibold uppercase tracking-wide">{b.pill}</span>}
+        {b.pill && !compact && b.dur >= 120 && <span className="ml-1 rounded-full bg-white/80 px-1.5 text-caption font-semibold uppercase tracking-wide">{b.pill}</span>}
       </div>
-      <div className="truncate text-[12px]">{b.title}</div>
-      {b.place && <div className="truncate text-[11px] opacity-75">{b.place}</div>}
-      {showEdit && <div className="text-[11px] font-semibold text-[#157098]">Edit</div>}
+      <div className="truncate text-caption">{b.title}</div>
+      {b.place && <div className="truncate text-caption opacity-75">{b.place}</div>}
+      {showEdit && <div className="text-caption font-semibold text-[#157098]">Edit</div>}
     </>
   );
   if (compact || !pos) {
@@ -123,24 +123,24 @@ export default function JobsCalmView(p: Props) {
       <div className="hidden min-w-0 rounded-3xl bg-white dark:bg-card p-4 shadow-sm ring-1 ring-slate-200/70 dark:ring-white/10 md:block" data-calm-month>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">This month</h2>
-          <select value={p.everyone} onChange={(e) => p.onEveryone(e.target.value)} className="appearance-none rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-card px-3 py-1.5 text-[13px] font-semibold text-slate-700 dark:text-slate-300" aria-label="Who">
+          <select value={p.everyone} onChange={(e) => p.onEveryone(e.target.value)} className="appearance-none rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-card px-3 py-1.5 text-caption font-semibold text-slate-700 dark:text-slate-300" aria-label="Who">
             {p.everyoneOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
-        <div className="grid grid-cols-7 text-center text-[12px] font-semibold text-slate-500 dark:text-slate-400">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="pb-2">{d}</div>)}</div>
+        <div className="grid grid-cols-7 text-center text-caption font-semibold text-slate-500 dark:text-slate-400">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="pb-2">{d}</div>)}</div>
         <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl bg-slate-100 dark:bg-white/10">
           {cells.map((c) => {
             const bs = dayBlocks(c.day);
             return (
               <div key={c.day} className={cn("min-h-[104px] space-y-1 bg-white dark:bg-card p-1.5", !c.inMonth && "bg-slate-50/70")} data-calm-month-day>
-                <button onClick={() => p.onPickDay?.(c.day)} className={cn("grid h-6 w-6 place-items-center rounded-full text-[12px] font-semibold",
+                <button onClick={() => p.onPickDay?.(c.day)} className={cn("grid h-6 w-6 place-items-center rounded-full text-caption font-semibold",
                   c.day === p.todayDay ? "bg-[#136386] text-white" : c.inMonth ? "text-slate-700 dark:text-slate-300 hover:bg-sky-50" : "text-slate-300")}>{Number(c.day.slice(8))}</button>
                 {bs.slice(0, 3).map((b) => (
-                  <button key={b.id} onClick={() => p.onOpenBlock(b)} className={cn("block w-full truncate rounded-md border px-1.5 py-0.5 text-left text-[11px]", BLOCK_STYLE[b.block])}>
+                  <button key={b.id} onClick={() => p.onOpenBlock(b)} className={cn("block w-full truncate rounded-md border px-1.5 py-0.5 text-left text-caption", BLOCK_STYLE[b.block])}>
                     {b.start !== null && <span className="font-semibold">{hhmm(b.start)} </span>}{b.title}
                   </button>
                 ))}
-                {bs.length > 3 && <button onClick={() => p.onPickDay?.(c.day)} className="text-[11px] font-semibold text-[#157098]">+{bs.length - 3} more</button>}
+                {bs.length > 3 && <button onClick={() => p.onPickDay?.(c.day)} className="text-caption font-semibold text-[#157098]">+{bs.length - 3} more</button>}
               </div>
             );
           })}
@@ -148,13 +148,13 @@ export default function JobsCalmView(p: Props) {
       </div>
       <div className="space-y-3 md:hidden" data-calm-month-phone>
         <div className="rounded-2xl bg-white dark:bg-card p-3 shadow-sm ring-1 ring-slate-200/70 dark:ring-white/10">
-          <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400">{["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <div key={i} className="pb-1">{d}</div>)}</div>
+          <div className="grid grid-cols-7 text-center text-caption font-semibold text-slate-400">{["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <div key={i} className="pb-1">{d}</div>)}</div>
           <div className="grid grid-cols-7 gap-y-1">
             {cells.map((c) => {
               const bs = dayBlocks(c.day); const kinds = [...new Set(bs.map((b) => b.block))].slice(0, 3);
               return (
                 <button key={c.day} onClick={() => setPhoneDay(c.day)} className="flex flex-col items-center gap-0.5 py-1">
-                  <span className={cn("grid h-7 w-7 place-items-center rounded-full text-[13px]",
+                  <span className={cn("grid h-7 w-7 place-items-center rounded-full text-caption",
                     (phoneDay || p.todayDay) === c.day ? "bg-[#136386] font-semibold text-white" : c.inMonth ? "text-slate-700 dark:text-slate-300" : "text-slate-300")}>{Number(c.day.slice(8))}</span>
                   <span className="flex h-1.5 gap-0.5">{kinds.map((k) => <span key={k} className={cn("h-1.5 w-1.5 rounded-full", DOTC[k])} />)}</span>
                 </button>
@@ -164,9 +164,9 @@ export default function JobsCalmView(p: Props) {
         </div>
         {(() => { const d = phoneDay || p.todayDay || ""; const bs = dayBlocks(d); return (
           <div className="space-y-1.5" data-calm-month-list>
-            <h3 className="text-[13px] font-semibold text-slate-500 dark:text-slate-400">{d ? new Date(`${d}T12:00:00+02:00`).toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "short" }) : ""} · {bs.length} job{bs.length === 1 ? "" : "s"}</h3>
-            {bs.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-[13px] text-slate-500 dark:text-slate-400">{p.emptyJobsLabel || "Nothing booked"}</div>
-              : bs.map((b) => <div key={b.id}><div className="mb-0.5 text-[11px] text-slate-500 dark:text-slate-400">{p.people.find((x) => x.id === b.personId)?.name || "Unassigned"}</div><Block b={b} compact showEdit onOpen={() => p.onOpenBlock(b)} />{b.kind === "job" && p.renderJobExtra?.(b)}</div>)}
+            <h3 className="text-caption font-semibold text-slate-500 dark:text-slate-400">{d ? new Date(`${d}T12:00:00+02:00`).toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "short" }) : ""} · {bs.length} job{bs.length === 1 ? "" : "s"}</h3>
+            {bs.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-caption text-slate-500 dark:text-slate-400">{p.emptyJobsLabel || "Nothing booked"}</div>
+              : bs.map((b) => <div key={b.id}><div className="mb-0.5 text-caption text-slate-500 dark:text-slate-400">{p.people.find((x) => x.id === b.personId)?.name || "Unassigned"}</div><Block b={b} compact showEdit onOpen={() => p.onOpenBlock(b)} />{b.kind === "job" && p.renderJobExtra?.(b)}</div>)}
           </div>); })()}
       </div>
     </>
@@ -176,28 +176,28 @@ export default function JobsCalmView(p: Props) {
   const rowBlocks = (pid: string) => p.blocks.filter((b) => b.personId === pid);
   const leadsRail = (
     <section className="space-y-2.5">
-      <h3 className="flex items-center justify-between text-[13px] font-semibold text-slate-500 dark:text-slate-400">Needs you <span>{p.leadsTotal}</span></h3>
-      {p.leads.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-[13px] text-slate-500 dark:text-slate-400">No new leads</div>
+      <h3 className="flex items-center justify-between text-caption font-semibold text-slate-500 dark:text-slate-400">Needs you <span>{p.leadsTotal}</span></h3>
+      {p.leads.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-caption text-slate-500 dark:text-slate-400">No new leads</div>
         : p.leads.map((l) => <LeadCard key={l.id} l={l} now={p.now} onCall={() => p.onCallLead(l)} onAssign={() => p.onAssignLead(l)} onOpen={() => p.onOpenLead(l)} />)}
-      {p.leadsTotal > p.leads.length && !p.showAllLeads && <button onClick={p.onShowAll} className="w-full py-1 text-[13px] font-semibold text-[#157098]">Show all ({p.leadsTotal})</button>}
+      {p.leadsTotal > p.leads.length && !p.showAllLeads && <button onClick={p.onShowAll} className="w-full py-1 text-caption font-semibold text-[#157098]">Show all ({p.leadsTotal})</button>}
     </section>
   );
   const unassignedRail = p.unassigned.length > 0 && (
     <section className="space-y-2.5">
-      <h3 className="text-[13px] font-semibold text-slate-500 dark:text-slate-400">Unassigned jobs</h3>
+      <h3 className="text-caption font-semibold text-slate-500 dark:text-slate-400">Unassigned jobs</h3>
       {p.unassigned.map((u) => (
         <div key={u.id} className="relative cursor-pointer overflow-hidden rounded-2xl bg-white dark:bg-card p-3 pl-4 shadow-sm ring-1 ring-slate-200/70 dark:ring-white/10" onClick={() => p.onOpenJob(u.id)} data-calm-unassigned>
           <span className="absolute inset-y-0 left-0 w-1 bg-amber-400" />
           <div className="flex items-start gap-2"><div className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900 dark:text-slate-100">{u.title}</div>
             {u.age && <span className="rounded-full bg-amber-100 dark:bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">{u.age}</span>}</div>
-          {u.sub && <div className="truncate text-[13px] text-slate-500 dark:text-slate-400">{u.sub}</div>}
-          <div className="mt-1.5 flex gap-1"><span className="rounded bg-red-50 dark:bg-red-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-red-600 dark:text-red-300">Unassigned</span><LaneTag lane={u.lane} /></div>
+          {u.sub && <div className="truncate text-caption text-slate-500 dark:text-slate-400">{u.sub}</div>}
+          <div className="mt-1.5 flex gap-1"><span className="rounded bg-red-50 dark:bg-red-500/15 px-1.5 py-0.5 text-caption font-semibold text-red-600 dark:text-red-300">Unassigned</span><LaneTag lane={u.lane} /></div>
           <div className="mt-2.5 grid grid-cols-2 gap-2">
-            <button type="button" data-testid="jobs-edit" onClick={(e) => { e.stopPropagation(); p.onOpenJob(u.id); }} className="rounded-full bg-white py-1.5 text-[13px] font-semibold text-[#157098] ring-1 ring-sky-200">Edit</button>
-            <button type="button" onClick={(e) => { e.stopPropagation(); p.onAssignJob(u.id); }} className="rounded-full bg-sky-50 dark:bg-sky-500/15 py-1.5 text-[13px] font-semibold text-[#157098] hover:bg-sky-100 dark:text-sky-300 dark:hover:bg-sky-500/25">Assign</button>
+            <button type="button" data-testid="jobs-edit" onClick={(e) => { e.stopPropagation(); p.onOpenJob(u.id); }} className="rounded-full bg-white py-1.5 text-caption font-semibold text-[#157098] ring-1 ring-sky-200">Edit</button>
+            <button type="button" onClick={(e) => { e.stopPropagation(); p.onAssignJob(u.id); }} className="rounded-full bg-sky-50 dark:bg-sky-500/15 py-1.5 text-caption font-semibold text-[#157098] hover:bg-sky-100 dark:text-sky-300 dark:hover:bg-sky-500/25">Assign</button>
           </div>
           {p.onCancelJob && (
-            <button type="button" data-testid="jobs-cancel-card" onClick={(e) => { e.stopPropagation(); p.onCancelJob!(u.id); }} className="mt-1.5 w-full rounded-full py-1.5 text-[13px] font-semibold text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/15">Cancel job</button>
+            <button type="button" data-testid="jobs-cancel-card" onClick={(e) => { e.stopPropagation(); p.onCancelJob!(u.id); }} className="mt-1.5 w-full rounded-full py-1.5 text-caption font-semibold text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/15">Cancel job</button>
           )}
         </div>
       ))}
@@ -208,17 +208,17 @@ export default function JobsCalmView(p: Props) {
     <div className="hidden min-w-0 rounded-3xl bg-white dark:bg-card p-4 shadow-sm ring-1 ring-slate-200/70 dark:ring-white/10 md:block" data-calm-timeline>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">{p.tab === "week" ? "This week" : "Today"}</h2>
-        <select value={p.everyone} onChange={(e) => p.onEveryone(e.target.value)} className="appearance-none rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-card px-3 py-1.5 text-[13px] font-semibold text-slate-700 dark:text-slate-300" aria-label="Who">
+        <select value={p.everyone} onChange={(e) => p.onEveryone(e.target.value)} className="appearance-none rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-card px-3 py-1.5 text-caption font-semibold text-slate-700 dark:text-slate-300" aria-label="Who">
           {p.everyoneOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       </div>
       {p.tab === "today" ? (
         <div>
-          <div className="ml-[150px] flex justify-between text-[11px] text-slate-400">{hours.map((h) => <span key={h} className="w-0">{String(h).padStart(2, "0")}</span>)}</div>
+          <div className="ml-[150px] flex justify-between text-caption text-slate-400">{hours.map((h) => <span key={h} className="w-0">{String(h).padStart(2, "0")}</span>)}</div>
           {p.people.length === 0 && (
-            <div className="py-10 text-center text-[13px] text-slate-500 dark:text-slate-400">
+            <div className="py-10 text-center text-caption text-slate-500 dark:text-slate-400">
               {p.emptyJobsLabel || "Nobody booked today"}
-              <button type="button" onClick={p.onNew} className="mt-3 block w-full rounded-full bg-[#F7941D] px-4 py-2 text-[13px] font-semibold text-white">Add job</button>
+              <button type="button" onClick={p.onNew} className="mt-3 block w-full rounded-full bg-[#F7941D] px-4 py-2 text-caption font-semibold text-white">Add job</button>
             </div>
           )}
           {p.people.map((per) => {
@@ -229,8 +229,8 @@ export default function JobsCalmView(p: Props) {
                 <div className="flex w-[150px] shrink-0 items-center gap-2 pr-2">
                   <InitialsAvatar name={per.name} size={32} status={DOT_STATUS[per.dot]} />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">{per.name}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{per.role}</div>
+                    <div className="truncate text-caption font-semibold text-slate-900 dark:text-slate-100">{per.name}</div>
+                    <div className="text-caption text-slate-500 dark:text-slate-400">{per.role}</div>
                     <div className="mt-1 h-1 w-14 rounded bg-slate-100 dark:bg-white/10"><div className="h-1 rounded bg-[#29A9E1]" style={{ width: `${dayProgress(bs.map((b) => b.block))}%` }} /></div>
                   </div>
                 </div>
@@ -248,7 +248,7 @@ export default function JobsCalmView(p: Props) {
                   }}>
                   {p.nowMin != null && p.nowMin > DAY_START && p.nowMin < DAY_END && <span className="absolute inset-y-0 w-px bg-red-400/70" style={{ left: `${((p.nowMin - DAY_START) / (DAY_END - DAY_START)) * 100}%` }} />}
                   {bs.map((b) => <Block key={b.id} b={b} onOpen={() => p.onOpenBlock(b)} onDrop={p.onMoveBlock ? () => {} : undefined} />)}
-                  {bs.filter((b) => b.start === null).length > 0 && <span className="absolute bottom-0 right-1 text-[10px] text-slate-400">+{bs.filter((b) => b.start === null).length} no time</span>}
+                  {bs.filter((b) => b.start === null).length > 0 && <span className="absolute bottom-0 right-1 text-caption text-slate-400">+{bs.filter((b) => b.start === null).length} no time</span>}
                 </div>
               </div>
               {bs.filter((b) => b.kind === "job").map((b) => {
@@ -262,12 +262,12 @@ export default function JobsCalmView(p: Props) {
       ) : (
         <div className="overflow-x-auto">
           <div className="grid min-w-[760px]" style={{ gridTemplateColumns: `150px repeat(${p.weekDays.length}, minmax(0,1fr))` }}>
-            <div />{p.weekDays.map((d) => <div key={d.day} className="px-1 pb-2 text-center text-[12px] font-semibold text-slate-500 dark:text-slate-400">{d.label}</div>)}
+            <div />{p.weekDays.map((d) => <div key={d.day} className="px-1 pb-2 text-center text-caption font-semibold text-slate-500 dark:text-slate-400">{d.label}</div>)}
             {p.people.map((per) => (
               <div key={per.id} className="contents" data-calm-row>
                 <div className="flex items-center gap-2 border-t border-slate-100 dark:border-white/10 py-2 pr-2">
                   <InitialsAvatar name={per.name} size={28} />
-                  <div className="min-w-0"><div className="truncate text-[13px] font-semibold">{per.name}</div><div className="text-[11px] text-slate-500 dark:text-slate-400">{per.role}</div></div>
+                  <div className="min-w-0"><div className="truncate text-caption font-semibold">{per.name}</div><div className="text-caption text-slate-500 dark:text-slate-400">{per.role}</div></div>
                 </div>
                 {p.weekDays.map((d) => (
                   <div key={d.day} className="space-y-1 border-l border-t border-slate-100 dark:border-white/10 p-1">
@@ -277,7 +277,7 @@ export default function JobsCalmView(p: Props) {
               </div>
             ))}
           </div>
-          {p.people.length === 0 && <div className="py-10 text-center text-[13px] text-slate-500 dark:text-slate-400">{p.emptyJobsLabel || "Nothing booked this week"}</div>}
+          {p.people.length === 0 && <div className="py-10 text-center text-caption text-slate-500 dark:text-slate-400">{p.emptyJobsLabel || "Nothing booked this week"}</div>}
         </div>
       )}
     </div>
@@ -285,18 +285,18 @@ export default function JobsCalmView(p: Props) {
 
   const phoneJobs = (
     <div className="space-y-3 md:hidden" data-calm-phone-jobs>
-      <h3 className="text-[13px] font-semibold text-slate-500 dark:text-slate-400">{p.tab === "week" ? "This week's jobs" : "Today's jobs"}</h3>
+      <h3 className="text-caption font-semibold text-slate-500 dark:text-slate-400">{p.tab === "week" ? "This week's jobs" : "Today's jobs"}</h3>
       {p.people.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-[13px] text-slate-500 dark:text-slate-400" data-testid="calm-empty-jobs">
+        <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-caption text-slate-500 dark:text-slate-400" data-testid="calm-empty-jobs">
           {p.emptyJobsLabel || "Nothing booked"}
-          <button type="button" onClick={p.onNew} data-testid="jobs-add-empty" className="mt-3 block w-full rounded-full bg-[#F7941D] px-4 py-2 text-[13px] font-semibold text-white">Add job</button>
+          <button type="button" onClick={p.onNew} data-testid="jobs-add-empty" className="mt-3 block w-full rounded-full bg-[#F7941D] px-4 py-2 text-caption font-semibold text-white">Add job</button>
         </div>
       )}
       {p.people.map((per) => (
         <div key={per.id} className="rounded-2xl bg-white dark:bg-card p-3 shadow-sm ring-1 ring-slate-200/70 dark:ring-white/10">
           <div className="mb-2 flex items-center gap-2">
             <InitialsAvatar name={per.name} size={28} status={DOT_STATUS[per.dot]} />
-            <span className="text-[13px] font-semibold">{per.name}</span><span className="text-[11px] text-slate-500 dark:text-slate-400">{per.role}</span>
+            <span className="text-caption font-semibold">{per.name}</span><span className="text-caption text-slate-500 dark:text-slate-400">{per.role}</span>
           </div>
           <div className="space-y-1.5">{rowBlocks(per.id).sort((a, b) => a.day.localeCompare(b.day) || (a.start ?? 9999) - (b.start ?? 9999)).map((b) => (
             <div key={b.id} className="space-y-1.5">
@@ -314,7 +314,7 @@ export default function JobsCalmView(p: Props) {
       <div className="inline-flex rounded-xl bg-white p-1 ring-1 ring-slate-200 dark:bg-card dark:ring-white/10" role="group" aria-label="Jobs view">
         {(["cards", "timeline"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
-            className={cn("min-h-11 rounded-lg px-4 text-[14px] font-semibold md:min-h-9", view === k ? "bg-[#136386] text-white" : "text-slate-600 dark:text-slate-300")}>
+            className={cn("min-h-11 rounded-lg px-4 text-body font-semibold md:min-h-9", view === k ? "bg-[#136386] text-white" : "text-slate-600 dark:text-slate-300")}>
             {k === "cards" ? (p.tab === "week" && p.weekAgenda ? "Days" : "Cards") : "Timeline"}
           </button>
         ))}
@@ -325,30 +325,30 @@ export default function JobsCalmView(p: Props) {
   return (
     <div className="min-h-full bg-[#F3F6FA] dark:bg-background p-3 sm:p-4 md:p-6" data-jobs-calm>
       <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#136386] p-3 text-white dark:bg-[#2B3138] sm:px-4" data-testid="v8-page-header">
-        <h1 className="text-[25px] font-semibold tracking-tight text-white">Jobs</h1>
+        <h1 className="text-title font-semibold tracking-tight text-white">Jobs</h1>
         <div className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/20" role="tablist">
           {(["today", "week", "month", "pipeline"] as CalmTab[]).map((t) => (
             <button key={t} role="tab" aria-selected={p.tab === t} onClick={() => p.onTab(t)}
-              className={cn("rounded-full px-3.5 py-1 text-[13px] font-semibold", p.tab === t ? "bg-white text-[#0F2A44]" : "text-white")}>
+              className={cn("rounded-full px-3.5 py-1 text-caption font-semibold", p.tab === t ? "bg-white text-[#0F2A44]" : "text-white")}>
               {t === "today" ? "Today" : t === "week" ? "Week" : t === "month" ? "Month" : "Pipeline"}
             </button>
           ))}
         </div>
-        <span className="hidden text-[13px] text-white sm:inline">{p.dateLabel}</span>
-        <button onClick={p.onNew} data-testid="v8-next-step" aria-label="Add job" className="ml-auto rounded-full bg-[#F7941D] px-4 py-1.5 text-[13px] font-semibold text-white shadow-sm hover:bg-[#e08310]">Add job</button>
+        <span className="hidden text-caption text-white sm:inline">{p.dateLabel}</span>
+        <button onClick={p.onNew} data-testid="v8-next-step" aria-label="Add job" className="ml-auto rounded-full bg-[#F7941D] px-4 py-1.5 text-caption font-semibold text-white shadow-sm hover:bg-[#e08310]">Add job</button>
       </div>
       {p.tab !== "pipeline" && chips.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2" data-calm-chips>
-          <span className="text-[13px] text-slate-500 dark:text-slate-400">Needs you</span>
+          <span className="text-caption text-slate-500 dark:text-slate-400">Needs you</span>
           {chips.map((c) => (
             <button key={c.key} onClick={() => p.onChip(p.chip === c.key ? null : c.key)} aria-pressed={p.chip === c.key}
-              className={cn("inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[12px] font-semibold",
+              className={cn("inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-caption font-semibold",
                 c.tone === "red" ? "border-red-200 bg-red-50 text-red-600 dark:border-red-400/30 dark:bg-red-500/15 dark:text-red-300" : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300",
                 p.chip === c.key && "ring-2 ring-[#29A9E1]/50")}>
-              <span className={cn("grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] text-white", c.tone === "red" ? "bg-red-500" : "bg-amber-500")}>{c.n}</span>{c.label}
+              <span className={cn("grid h-4 min-w-4 place-items-center rounded-full px-1 text-caption text-white", c.tone === "red" ? "bg-red-500" : "bg-amber-500")}>{c.n}</span>{c.label}
             </button>
           ))}
-          {p.chip && <button onClick={() => p.onChip(null)} className="text-[12px] text-slate-500 dark:text-slate-400 underline">Clear</button>}
+          {p.chip && <button onClick={() => p.onChip(null)} className="text-caption text-slate-500 dark:text-slate-400 underline">Clear</button>}
           {p.cancelled && <CancelledChip c={p.cancelled} />}
         </div>
       )}
@@ -377,7 +377,7 @@ type CancelledCtl = NonNullable<Props["cancelled"]>;
 function CancelledChip({ c }: { c: CancelledCtl }) {
   return (
     <button type="button" onClick={c.onToggle} aria-pressed={c.open} data-testid="jobs-cancelled-filter"
-      className={cn("ml-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold",
+      className={cn("ml-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-caption font-semibold",
         c.open ? "border-slate-600 bg-slate-700 text-white" : "border-slate-300 bg-white text-slate-600 dark:border-white/20 dark:bg-card dark:text-slate-300")}>
       Cancelled <span className="tabular-nums opacity-80">{c.count}</span>
     </button>
@@ -387,18 +387,18 @@ function CancelledChip({ c }: { c: CancelledCtl }) {
 function CancelledList({ c }: { c: CancelledCtl }) {
   return (
     <div className="mt-4 space-y-2" data-testid="jobs-cancelled-list">
-      <h3 className="text-[13px] font-semibold text-slate-500 dark:text-slate-400">Cancelled jobs</h3>
+      <h3 className="text-caption font-semibold text-slate-500 dark:text-slate-400">Cancelled jobs</h3>
       {c.rows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-[13px] text-slate-500 dark:text-slate-400">No cancelled jobs</div>
+        <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-caption text-slate-500 dark:text-slate-400">No cancelled jobs</div>
       ) : c.rows.map((r) => (
         <div key={r.kind + "-" + r.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70 dark:bg-card dark:ring-white/10" data-cancelled-row>
           <button type="button" className="min-w-0 flex-1 basis-full text-left sm:basis-0" onClick={() => c.onOpen(r)}>
             <div className="truncate text-base font-semibold text-slate-900 dark:text-slate-100">{r.client || r.title}</div>
-            <div className="line-clamp-2 break-words text-[13px] text-slate-500 dark:text-slate-400" data-cancelled-detail>{[r.client ? r.title : null, r.when, r.reason].filter(Boolean).join(" · ")}</div>
+            <div className="line-clamp-2 break-words text-caption text-slate-500 dark:text-slate-400" data-cancelled-detail>{[r.client ? r.title : null, r.when, r.reason].filter(Boolean).join(" · ")}</div>
           </button>
-          <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-600 dark:bg-red-500/15 dark:text-red-300">Cancelled</span>
+          <span className="rounded-full bg-red-50 px-2 py-0.5 text-caption font-semibold text-red-600 dark:bg-red-500/15 dark:text-red-300">Cancelled</span>
           <button type="button" data-testid="jobs-reopen" disabled={c.busyId === r.id} onClick={() => c.onReopen(r)}
-            className="rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-[#157098] ring-1 ring-sky-200 hover:bg-sky-50 disabled:opacity-50 dark:bg-card">
+            className="rounded-full bg-white px-3 py-1.5 text-caption font-semibold text-[#157098] ring-1 ring-sky-200 hover:bg-sky-50 disabled:opacity-50 dark:bg-card">
             {c.busyId === r.id ? "Reopening…" : "Reopen job"}
           </button>
         </div>

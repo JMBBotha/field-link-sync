@@ -35,11 +35,11 @@ export default function OwnerRepChip({ customerId, companyId, ownerRepId, canEdi
       {canEdit && !editing && <button onClick={() => setEditing(true)} className="ml-2 font-semibold text-white underline">Change</button>}
       {editing && (
         <div className="mt-2 flex flex-wrap gap-2 rounded-xl bg-white/10 p-2">
-          <select value={rep} onChange={(e) => setRep(e.target.value)} className="min-h-11 rounded-lg px-2 text-[15px] text-black" aria-label="Client's rep">
+          <select value={rep} onChange={(e) => setRep(e.target.value)} className="min-h-11 rounded-lg px-2 text-body text-black" aria-label="Client's rep">
             <option value="">No rep</option>
             {reps.map((r) => <option key={r.id} value={r.id}>{r.full_name}</option>)}
           </select>
-          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (required)" className="min-h-11 min-w-48 flex-1 rounded-lg px-2 text-[15px] text-black" />
+          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (required)" className="min-h-11 min-w-48 flex-1 rounded-lg px-2 text-body text-black" />
           <button onClick={save} className="min-h-11 rounded-lg bg-white px-3 font-semibold text-[#0F2A44]">Save</button>
           <button onClick={() => setEditing(false)} className="min-h-11 px-2 text-white">Cancel</button>
         </div>

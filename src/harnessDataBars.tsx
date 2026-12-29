@@ -125,7 +125,7 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
             <div className="v8-side flex h-full flex-col">
               <div className="border-b border-white/10 px-4 py-3 text-center">
                 <img src={logoWhite} alt="Field Lynk" className="mx-auto h-10 w-auto" />
-                <div className="mt-1 text-[11px] text-white/70">Massair CT (Pty) Ltd</div>
+                <div className="mt-1 text-caption text-white/70">Massair CT (Pty) Ltd</div>
               </div>
               <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-3">
                 {nav.map((label) => (

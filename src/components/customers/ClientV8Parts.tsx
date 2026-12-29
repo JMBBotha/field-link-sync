@@ -92,7 +92,7 @@ export function ClientActivity({ customerId, companyId, quotes, jobs }: { custom
             <span className="mt-0.5 rounded-full bg-[#E8F6FE] p-1.5 text-[#157098] dark:bg-sky-500/15 dark:text-sky-300"><I className="h-3.5 w-3.5" /></span>
             {it.href
               ? <div className="min-w-0 flex-1"><Link to={it.href} data-testid={it.jobId ? "activity-job-link" : "activity-record-link"} className="block rounded-md hover:bg-muted/50"><p className="text-sm break-words font-medium text-[#157098]">{it.text} ›</p>{it.sub && <p className="text-xs text-muted-foreground line-clamp-2 break-words">{it.sub}</p>}</Link>
-                {it.house && <Link to={it.house.href} data-testid="activity-house-link" className="mt-0.5 inline-block rounded-full bg-[#E8F6FE] px-2 py-0.5 text-[11px] font-semibold text-[#157098]">{it.house.label} ↗</Link>}</div>
+                {it.house && <Link to={it.house.href} data-testid="activity-house-link" className="mt-0.5 inline-block rounded-full bg-[#E8F6FE] px-2 py-0.5 text-caption font-semibold text-[#157098]">{it.house.label} ↗</Link>}</div>
               : <div className="min-w-0 flex-1"><p className="text-sm break-words">{it.text}</p>{it.sub && <p className="text-xs text-muted-foreground line-clamp-2 break-words">{it.sub}</p>}</div>}
             <span className="shrink-0 text-xs text-muted-foreground">{format(new Date(it.at), "dd MMM HH:mm")}</span>
           </li>); })}</ul>}
@@ -149,7 +149,7 @@ export function SitesOverview({ locations, quotes, jobs, invoices, onPick }: { l
     <div className="grid gap-2 sm:grid-cols-2" data-testid="sites-overview">
       {locations.map((l) => (
         <button key={l.id} type="button" onClick={() => onPick(l.id)} className="rounded-2xl border p-3 text-left hover:border-[#29A9E1]">
-          <p className="font-semibold text-sm">{l.label || "Site"}{l.is_primary && <span className="ml-2 rounded-full bg-[#E8F6FE] px-2 py-0.5 text-[11px] text-[#157098] dark:bg-sky-500/15 dark:text-sky-300">Primary</span>}</p>
+          <p className="font-semibold text-sm">{l.label || "Site"}{l.is_primary && <span className="ml-2 rounded-full bg-[#E8F6FE] px-2 py-0.5 text-caption text-[#157098] dark:bg-sky-500/15 dark:text-sky-300">Primary</span>}</p>
           <p className="text-xs text-muted-foreground break-words">{l.address}</p>
           <p className="mt-1 text-xs">{n(quotes, l.id)} quotes · {n(jobs, l.id)} jobs · {n(invoices, l.id)} invoices</p>
         </button>))}

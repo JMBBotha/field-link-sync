@@ -1,118 +1,119 @@
 /* ==========================================================================
-   Field Lynk Phase 1: Real Liquid-Glass Refraction, Tactile Active Nav Motion,
-   & Smooth Dashboard / Pipeline Morphing (Light + Dark / Gloaming + Prism).
-   - Progressive enhancement: Chromium uses SVG lens refraction inside
-     backdrop-filter; Safari/Firefox/iOS stay on frosted blur + crisp bevel.
-   - Respects prefers-reduced-motion and prefers-reduced-transparency everywhere.
-   - Keeps grey "Powered by SAMSUNG" footer and single-drop active accent intact.
+   Field Lynk Liquid Glass — Floating Layers Only
+   - Applies ONLY to floating layers: bottom/top nav & dock, search bars,
+     filter bars, sheets, drawers, modals, popovers/dropdowns, floating controls.
+   - Light backdrop-filter blur, subtle 1px top/edge highlight, concentric radii,
+     and ZERO drop shadows on floating glass layers.
+   - Primary CTAs stay solid orange (never glass).
+   - High-contrast surfaces (WCAG AA >= 4.5:1) in both light and dark modes.
+   - Solid fallback via @supports not (backdrop-filter) and
+     prefers-reduced-transparency: reduce.
    ========================================================================== */
 
 :root {
-  --fl-glass-bevel-light:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    inset 1px 0 0 rgba(255, 255, 255, 0.68),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.08),
-    inset -1px 0 0 rgba(15, 23, 42, 0.05);
-  --fl-glass-bevel-dark:
+  --fl-glass-edge-light:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.36);
+  --fl-glass-bevel-light: var(--fl-glass-edge-light);
+  --fl-glass-bevel-dark: var(--fl-glass-edge-dark);
+  --fl-glass-edge-dark:
     inset 0 1px 0 rgba(255, 255, 255, 0.20),
-    inset 1px 0 0 rgba(205, 225, 255, 0.13),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.44),
-    inset -1px 0 0 rgba(0, 0, 0, 0.26);
+    inset 0 0 0 1px rgba(205, 225, 255, 0.08);
   --fl-glass-surface-light: rgba(255, 255, 255, 0.88);
-  --fl-glass-surface-dark: rgba(13, 21, 35, 0.84);
-  --fl-glass-pill-light: rgba(255, 255, 255, 0.84);
-  --fl-glass-pill-dark: rgba(15, 24, 40, 0.82);
+  --fl-glass-surface-dark: rgba(15, 23, 38, 0.88);
+  --fl-glass-pill-light: rgba(255, 255, 255, 0.86);
+  --fl-glass-pill-dark: rgba(15, 23, 38, 0.86);
   --fl-glass-border-light: rgba(15, 23, 42, 0.11);
   --fl-glass-border-dark: rgba(180, 212, 255, 0.18);
-  --fl-glass-blur: blur(18px) saturate(145%);
-  --fl-glass-refract: url(#fl-liquid-glass) blur(14px) saturate(150%);
-  --fl-glass-refract-pill: url(#fl-liquid-glass-pill) blur(12px) saturate(145%);
+  --fl-glass-blur: blur(16px) saturate(140%);
+  --fl-glass-refract: url(#fl-liquid-glass) blur(14px) saturate(145%);
+  --fl-glass-refract-pill: url(#fl-liquid-glass-pill) blur(12px) saturate(140%);
   --fl-spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --fl-prism-glow-light: 0 0 12px rgba(41, 169, 225, 0.32), 0 0 4px rgba(16, 185, 129, 0.26);
   --fl-prism-glow-dark: 0 0 16px rgba(41, 169, 225, 0.46), 0 0 6px rgba(52, 211, 153, 0.34);
 }
 
 /* --------------------------------------------------------------------------
-   1. Real Liquid-Glass Surfaces (Modals, Drawers, Sheets, Popovers, Pills, Dock)
+   1. Floating Liquid-Glass Layers (NO drop shadows — 1px edge highlight only)
    -------------------------------------------------------------------------- */
 
+.fl-glass-floating,
 .fl-liquid-glass,
 .fl-modal,
 .fl-sheet-bottom,
 .fl-sheet-flush {
   background-color: var(--fl-glass-surface-light);
-  border-color: var(--fl-glass-border-light);
-  box-shadow: var(--fl-glass-bevel-light), var(--shadow-modal);
+  border: 1px solid var(--fl-glass-border-light);
+  box-shadow: var(--fl-glass-edge-light);
   -webkit-backdrop-filter: var(--fl-glass-blur);
   backdrop-filter: var(--fl-glass-blur);
 }
 
+.dark .fl-glass-floating,
 .dark .fl-liquid-glass,
 .dark .fl-modal,
 .dark .fl-sheet-bottom,
 .dark .fl-sheet-flush {
   background-color: var(--fl-glass-surface-dark);
   border-color: var(--fl-glass-border-dark);
-  box-shadow: var(--fl-glass-bevel-dark), var(--shadow-modal);
+  box-shadow: var(--fl-glass-edge-dark);
 }
 
 .fl-liquid-glass-pill,
+.fl-glass-search,
+.fl-glass-filter,
+.fl-glass-fab,
 .fl-dropdown,
 .v8-flyout {
   background-color: var(--fl-glass-pill-light);
-  border-color: var(--fl-glass-border-light);
-  box-shadow: var(--fl-glass-bevel-light), var(--shadow-dropdown);
+  border: 1px solid var(--fl-glass-border-light);
+  box-shadow: var(--fl-glass-edge-light);
   -webkit-backdrop-filter: var(--fl-glass-blur);
   backdrop-filter: var(--fl-glass-blur);
 }
 
 .dark .fl-liquid-glass-pill,
+.dark .fl-glass-search,
+.dark .fl-glass-filter,
+.dark .fl-glass-fab,
 .dark .fl-dropdown,
 .dark .v8-flyout {
   background-color: var(--fl-glass-pill-dark);
   border-color: var(--fl-glass-border-dark);
-  box-shadow: var(--fl-glass-bevel-dark), var(--shadow-dropdown);
+  box-shadow: var(--fl-glass-edge-dark);
 }
 
-/* Floating filter pills & segmented bars get subtle top-left bevel sheen */
+/* Floating filter pills & segmented bars: edge highlight only, no drop shadow */
 .v8-chip,
 .v8-seg {
-  box-shadow: var(--fl-glass-bevel-light);
+  box-shadow: var(--fl-glass-edge-light);
 }
 .dark .v8-chip,
 .dark .v8-seg {
-  box-shadow: var(--fl-glass-bevel-dark);
+  box-shadow: var(--fl-glass-edge-dark);
 }
 
-/* Subtle top-left inner bevel on Gloaming + Prism dark cards & home cards */
-.dark .fd-card,
-.dark .cf-card,
-.dark .fl-data-card {
-  box-shadow: var(--fl-glass-bevel-dark), var(--shadow-card);
-}
-.fd-card,
-.cf-card {
-  box-shadow: var(--fl-glass-bevel-light), var(--shadow-card);
-}
-
-/* Mobile floating bottom tab bar: crisp liquid-glass bevel rim + Chromium refraction */
+/* Mobile floating bottom tab bar & dock: glass blur + 1px edge highlight, NO drop shadow */
 @media (max-width: 1023px) {
   .v8-tabs {
-    box-shadow:
-      var(--fl-glass-bevel-light),
-      0 10px 28px -12px rgba(15, 23, 42, 0.28) !important;
+    background-color: var(--fl-glass-surface-light) !important;
+    border: 1px solid var(--fl-glass-border-light) !important;
+    box-shadow: var(--fl-glass-edge-light) !important;
+    -webkit-backdrop-filter: var(--fl-glass-blur) !important;
+    backdrop-filter: var(--fl-glass-blur) !important;
   }
 
   .dark .v8-tabs {
-    box-shadow:
-      var(--fl-glass-bevel-dark),
-      0 12px 30px -10px rgba(0, 0, 0, 0.72) !important;
+    background-color: var(--fl-glass-surface-dark) !important;
+    border-color: var(--fl-glass-border-dark) !important;
+    box-shadow: var(--fl-glass-edge-dark) !important;
   }
 }
 
-/* Chromium progressive enhancement: real SVG lens displacement refraction */
+/* Chromium progressive enhancement: SVG lens displacement refraction */
 @supports (backdrop-filter: url(#fl-liquid-glass)) {
   @media (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference) {
+    .fl-glass-floating,
     .fl-liquid-glass,
     .fl-modal,
     .fl-sheet-bottom,
@@ -121,6 +122,9 @@
     }
 
     .fl-liquid-glass-pill,
+    .fl-glass-search,
+    .fl-glass-filter,
+    .fl-glass-fab,
     .fl-dropdown,
     .v8-flyout {
       backdrop-filter: var(--fl-glass-refract-pill);
@@ -128,35 +132,49 @@
 
     @media (max-width: 1023px) {
       .v8-tabs {
-        backdrop-filter: var(--fl-glass-refract);
+        backdrop-filter: var(--fl-glass-refract) !important;
       }
     }
   }
 }
 
-/* High-opacity fallback when user prefers reduced transparency */
-@media (prefers-reduced-transparency: reduce) {
+/* Solid fallback when backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .fl-glass-floating,
   .fl-liquid-glass,
   .fl-modal,
   .fl-sheet-bottom,
   .fl-sheet-flush,
   .fl-liquid-glass-pill,
+  .fl-glass-search,
+  .fl-glass-filter,
+  .fl-glass-fab,
   .fl-dropdown,
-  .v8-flyout {
-    background-color: hsl(var(--background));
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+  .v8-flyout,
+  .v8-tabs {
+    background-color: hsl(var(--card)) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
+}
 
-  @media (max-width: 1023px) {
-    .v8-tabs {
-      background: #FFFFFF !important;
-      -webkit-backdrop-filter: none !important;
-      backdrop-filter: none !important;
-    }
-    .dark .v8-tabs {
-      background: #0E1624 !important;
-    }
+/* Solid fallback when user prefers reduced transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .fl-glass-floating,
+  .fl-liquid-glass,
+  .fl-modal,
+  .fl-sheet-bottom,
+  .fl-sheet-flush,
+  .fl-liquid-glass-pill,
+  .fl-glass-search,
+  .fl-glass-filter,
+  .fl-glass-fab,
+  .fl-dropdown,
+  .v8-flyout,
+  .v8-tabs {
+    background-color: hsl(var(--card)) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 }
 

@@ -18,7 +18,7 @@ Just a friendly reminder that invoice ${inv.invoice_number || ""} has a balance 
 
 View PDF: ${inv.pdf_url}` : ""}
 
-Thank you! 🙏`;
+Thank you!`;
 }
 
 /** WhatsApp link for a reminder: straight to the client's number when known, otherwise WhatsApp's contact picker. */

@@ -1,4 +1,5 @@
 import { type DragEvent } from "react";
+import { AlertTriangle } from "lucide-react";
 import JobCard from "@/components/cards/JobCard";
 import { toMinutes } from "@/lib/schedulingDefaults";
 import { LANE_META, type LeadLane } from "@/lib/leadLane";
@@ -50,7 +51,7 @@ export default function DayCards<L extends CalendarLead, S extends CalendarSched
           const busy = sales && !s.leads;
           const card = calendarScheduleToCard(s, lead);
           return <div key={s.id} className="space-y-1" draggable={!busy} onDragStart={e => onScheduleDragStart(e, s)} onDragEnd={onDragEnd}>
-            <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" data-testid="booking-time">{bookingRange(s)} · {hoursLabel(bookingMinutes(s))}{s.clash && <span data-testid="clash-badge" title={`Overlaps ${s.clash.start}–${s.clash.end} with ${s.clash.label}`} className="rounded bg-destructive px-1 font-semibold text-destructive-foreground">⚠ Clash</span>}</div>
+            <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" data-testid="booking-time">{bookingRange(s)} · {hoursLabel(bookingMinutes(s))}{s.clash && <span data-testid="clash-badge" title={`Overlaps ${s.clash.start}–${s.clash.end} with ${s.clash.label}`} className="rounded bg-destructive px-1 font-semibold text-destructive-foreground"><AlertTriangle className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />Clash</span>}</div>
             {busy ? <BusyBlock schedule={s} /> : <JobCard item={{ ...card, assigneeName: person.full_name }} audience={sales ? "sales" : "office"} density="compact" onOpen={() => { if (lead) onJobInfoClick(lead, s); }} />}
           </div>;
         })}

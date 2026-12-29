@@ -103,7 +103,7 @@ const EquipmentForm = ({ customerId, open, onClose, onSuccess, existingEquipment
       });
     } else {
       toast({
-        title: existingEquipment ? "Equipment Updated! ✅" : "Equipment Added! 🎉",
+        title: existingEquipment ? "Equipment Updated" : "Equipment Added",
         description: `${brand} ${model || type} saved successfully`,
       });
       onSuccess();

@@ -30,7 +30,7 @@ describe("richer-halo tablet and desktop sidebar", () => {
     expect(css).toContain("rgba(255,255,255,.94)");
     expect(css).toContain("rgba(255,255,255,.72)");
     expect(css).toContain("letter-spacing: 2px");
-    expect(css).toContain("font-weight: 700");
+    expect(css).toContain("font-weight: var(--type-weight-semibold)");
   });
 
   it("styles the persistent sidebar and the harness menu, not the phone drawer", () => {
@@ -55,8 +55,8 @@ describe("richer-halo tablet and desktop sidebar", () => {
 
   it("uses Kasboek row proportions and keeps the halo chrome", () => {
     expect(css).toMatch(/\.v8-richer-halo \.v8-nav \{[^}]*min-height: 40px/);
-    expect(css).toMatch(/\.v8-richer-halo \.v8-nav \{[^}]*font-size: 14px/);
-    expect(css).toMatch(/\.v8-richer-halo \.v8-nav \{[^}]*font-weight: 500/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-nav \{[^}]*font-size: var\(--type-body-size\)/);
+    expect(css).toMatch(/\.v8-richer-halo \.v8-nav \{[^}]*font-weight: var\(--type-weight-regular\)/);
     expect(css).toContain("border-radius: 14px");
     expect(css).toMatch(/\.v8-side-item \{[^}]*height: 40px/);
     expect(css).toMatch(/\.v8-role-side nav \{[^}]*gap: 0/);

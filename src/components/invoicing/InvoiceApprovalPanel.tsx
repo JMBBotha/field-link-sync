@@ -54,15 +54,15 @@ export function InvoiceApprovalCard({ items, now }: { items: InvoiceSendApproval
     <>
       <section data-testid="invoice-approval-card" className="flex flex-wrap items-center gap-3 rounded-xl bg-[#F97316] p-4 text-[#0F1B2A] shadow-sm">
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-bold uppercase tracking-wide">Invoices waiting to send</div>
-          <div className="text-[22px] font-extrabold leading-tight tabular-nums">{waiting.length} · {fmtRand(total)} <span className="text-[13px] font-semibold">incl. VAT</span></div>
+          <div className="text-caption font-bold uppercase tracking-wide">Invoices waiting to send</div>
+          <div className="text-title font-extrabold leading-tight tabular-nums">{waiting.length} · {fmtRand(total)} <span className="text-caption font-semibold">incl. VAT</span></div>
         </div>
-        <button type="button" data-testid="invoice-approval-review" onClick={() => setOpen(true)} className="min-h-[44px] rounded-[10px] bg-[#9A3412] px-5 text-[16px] font-bold text-white ring-2 ring-white/70 hover:bg-[#7C2D12]">Review &amp; send</button>
+        <button type="button" data-testid="invoice-approval-review" onClick={() => setOpen(true)} className="min-h-[44px] rounded-[10px] bg-[#9A3412] px-5 text-body font-bold text-white ring-2 ring-white/70 hover:bg-[#7C2D12]">Review &amp; send</button>
       </section>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg" data-testid="invoice-approval-review-list">
           <DialogHeader><DialogTitle>Invoices waiting · {waiting.length}</DialogTitle></DialogHeader>
-          <p className="text-[13px] text-muted-foreground">Nothing is sent from this list until you tap Send on a row.</p>
+          <p className="text-caption text-muted-foreground">Nothing is sent from this list until you tap Send on a row.</p>
           <InvoiceApprovalList items={waiting} now={now} className="border-0 bg-transparent p-0" />
         </DialogContent>
       </Dialog>

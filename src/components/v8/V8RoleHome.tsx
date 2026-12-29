@@ -159,7 +159,7 @@ export default function V8RoleHome({ role, hideRequests, companyId: companyIdPro
                   <button type="button" onClick={() => navigate(counts.accepted.actionHref)}>Quotes accepted in {monthName} · incl. VAT</button>
                   <InfoMark label="How quotes accepted was counted" onClick={() => openSheet(counts.accepted)} />
                 </div>
-                <button type="button" className="text-left text-[40px] font-extrabold leading-none tabular-nums" data-testid="hero-accepted" onClick={() => navigate(counts.accepted.actionHref)}>{fmtRandShort(acceptedMonth)}</button>
+                <button type="button" className="text-left text-title font-extrabold leading-none tabular-nums" data-testid="hero-accepted" onClick={() => navigate(counts.accepted.actionHref)}>{fmtRandShort(acceptedMonth)}</button>
                 <div className="mt-1 text-xs opacity-80">{prevName}: {fmtRandShort(acceptedPrev)}{acceptedChange != null && <b className={acceptedChange >= 0 ? " text-[#86EFAC]" : " text-[#FECACA]"}>{acceptedChange >= 0 ? " ▲ " : " ▼ "}{Math.abs(acceptedChange)}%</b>}</div>
               </div>
               <div className="grid grid-cols-2 gap-3 md:flex md:flex-col md:items-end md:text-right">
@@ -168,7 +168,7 @@ export default function V8RoleHome({ role, hideRequests, companyId: companyIdPro
                     <button type="button" onClick={() => navigate(counts.open.actionHref)}>Open quotes</button>
                     <InfoMark label="How open quotes was counted" onClick={() => openSheet(counts.open)} />
                   </div>
-                  <button type="button" className="text-[26px] font-extrabold leading-none tabular-nums" onClick={() => navigate(counts.open.actionHref)}>{fmtRandShort(openTotal)}</button>
+                  <button type="button" className="text-title font-extrabold leading-none tabular-nums" onClick={() => navigate(counts.open.actionHref)}>{fmtRandShort(openTotal)}</button>
                   {draftCount > 0 && <div className="text-xs opacity-80">Drafts not sent: {draftCount}</div>}
                 </div>
                 <div data-testid="hero-outstanding">
@@ -176,7 +176,7 @@ export default function V8RoleHome({ role, hideRequests, companyId: companyIdPro
                     <button type="button" onClick={() => navigate(moneyReady ? counts.owed.actionHref : "/admin/invoices?state=unpaid")}>Owed on unpaid invoices</button>
                     <InfoMark label="How owed was counted" onClick={() => (moneyReady ? openSheet(counts.owed) : navigate("/admin/invoices?state=unpaid"))} />
                   </div>
-                  <button type="button" className="text-[26px] font-extrabold leading-none tabular-nums" onClick={() => navigate(moneyReady ? counts.owed.actionHref : "/admin/invoices?state=unpaid")}>{fmtRandShort(owedTotal)}</button>
+                  <button type="button" className="text-title font-extrabold leading-none tabular-nums" onClick={() => navigate(moneyReady ? counts.owed.actionHref : "/admin/invoices?state=unpaid")}>{fmtRandShort(owedTotal)}</button>
                   <div className="text-xs opacity-80">{owedCount} invoice{owedCount === 1 ? "" : "s"} · all dates →</div>
                 </div>
               </div>
@@ -184,7 +184,7 @@ export default function V8RoleHome({ role, hideRequests, companyId: companyIdPro
           ) : (
             <>
               <div className="text-sm opacity-90">{own ? "My quotes accepted" : "Quotes accepted"} in {monthName} · incl. VAT</div>
-              <div className="text-[28px] leading-[34px] font-extrabold tabular-nums" data-testid="hero-accepted">{fmtRandShort(acceptedMonth)}</div>
+              <div className="text-title leading-[34px] font-extrabold tabular-nums" data-testid="hero-accepted">{fmtRandShort(acceptedMonth)}</div>
               <div className="text-xs opacity-80">{prevName}: {fmtRandShort(acceptedPrev)} <span title="By accepted date, incl. VAT" className="cursor-help">ⓘ</span></div>
               <div className="mt-3 flex flex-wrap items-end justify-between gap-2 text-sm">
                 <span className="opacity-85" data-testid="hero-open">Open quotes {fmtRandShort(openTotal)} <span title="Sent or viewed, not accepted yet. Option groups count once. Incl. VAT." aria-label="About open quotes" className="cursor-help">ⓘ</span>{draftCount > 0 && <span className="block text-xs opacity-80">Drafts not sent: {draftCount}</span>}</span>
@@ -249,7 +249,7 @@ export default function V8RoleHome({ role, hideRequests, companyId: companyIdPro
                     <span className="block truncate font-semibold">{n.title}</span>
                     <span className="block truncate text-xs text-muted-foreground">{sub}</span>
                   </Link>
-                  <button type="button" className="fl-btn-secondary text-[14px]" onClick={() => navigate(n.to)}>{n.btn}</button>
+                  <button type="button" className="fl-btn-secondary text-body" onClick={() => navigate(n.to)}>{n.btn}</button>
                 </div>
                 {expanded && n.detail && <div className="mt-1 rounded-lg border bg-white px-2 py-1.5 text-xs text-[#0F1B2A] dark:bg-card dark:text-inherit" data-testid="then-detail">{n.detail}</div>}
               </div>

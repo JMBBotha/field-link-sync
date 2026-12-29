@@ -38,7 +38,7 @@ export const useAvailability = (userId: string | undefined): UseAvailabilityResu
       // Only show toast once when entering buffer
       if (!isInBufferWindow) {
         toast({
-          title: "Almost Available! ⏰",
+          title: "Almost Available",
           description: "You'll be available for new leads in 45 minutes",
         });
       }
@@ -123,7 +123,7 @@ export const useAvailability = (userId: string | undefined): UseAvailabilityResu
     setStatus(restored);
 
     toast({
-      title: restored === "available" ? "You're Available! ✅" : restored === "busy" ? "Job done — still Busy" : "Job done — you're Off",
+      title: restored === "available" ? "You're Available" : restored === "busy" ? "Job done — still Busy" : "Job done — you're Off",
       description: restored === "available" ? "Ready to receive new leads" : "Back to your previous availability",
     });
   }, [updateProfileStatus, toast]);

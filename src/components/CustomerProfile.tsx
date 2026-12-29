@@ -184,7 +184,7 @@ const CustomerProfile = ({ customerId, open, onClose }: CustomerProfileProps) =>
 
       if (error) throw error;
       
-      toast({ title: "Agreement Renewed 🎉", description: "New contract has been created" });
+      toast({ title: "Agreement Renewed", description: "New contract has been created" });
       fetchCustomerData();
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" });

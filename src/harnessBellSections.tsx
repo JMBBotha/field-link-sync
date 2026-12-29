@@ -1,3 +1,4 @@
+import { Bell } from "lucide-react";
 import "./index.css";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -55,7 +56,7 @@ function App() {
   );
   return (
     <div className="min-h-screen bg-slate-700">
-      <div className="flex justify-end bg-slate-800 px-3 py-2 text-white text-sm">Field Lynk · 🔔</div>
+      <div className="flex justify-end bg-slate-800 px-3 py-2 text-white text-sm">Field Lynk · <Bell className="inline-block h-4 w-4 ml-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" /></div>
       <div data-testid="demo-panel" style={{ width: "min(24rem, calc(100vw - 1rem))", marginLeft: "auto", marginRight: 8, marginTop: 4 }}
         className="rounded-md border bg-popover shadow-md overflow-hidden">
         <NotificationsList {...props} />

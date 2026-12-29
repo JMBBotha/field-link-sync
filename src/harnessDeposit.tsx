@@ -94,7 +94,7 @@ function PublicSample() {
       <section className="mx-auto max-w-2xl rounded-2xl bg-white p-5 text-center shadow-sm" data-testid="client-amount-due">
         {callout && <div className="mb-4 text-left"><DepositDueBlock model={callout} /></div>}
         <p className="text-sm font-medium" style={{ color: "#3a4859" }}>{kind === "none" ? "Amount due" : "Amount due now"}</p>
-        <p className="mt-1 text-[40px] font-extrabold leading-tight tabular-nums" style={{ color: "#1d2a3a" }}>{formatRand(due)}</p>
+        <p className="mt-1 text-title font-extrabold leading-tight tabular-nums" style={{ color: "#1d2a3a" }}>{formatRand(due)}</p>
         {kind !== "none" && <p className="mt-1 text-sm" style={{ color: "#3a4859" }}>{formatRand(8591.53)} is due later, on completion. Invoice total {formatRand(stored.grandTotal)}.</p>}
       </section>
       <section className="mx-auto mt-3 max-w-2xl rounded-2xl bg-white p-5 shadow-sm" data-testid="client-pay">

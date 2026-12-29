@@ -18,7 +18,7 @@ export function InvoiceDueChip({ row, onClick, className, short }: { row: DueRow
   const c = short ? { ...c0, label: shortDueLabel(c0.label) } : c0;
   return (
     <button type="button" data-testid="invoice-due-chip" onClick={(e) => { e.stopPropagation(); onClick?.(); }}
-      className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold", short && "shrink whitespace-normal text-left text-[11px] leading-snug", TONE[c.tone], className)}>
+      className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold", short && "shrink whitespace-normal text-left text-caption leading-snug", TONE[c.tone], className)}>
       {c.label}{row.waiting ? "" : row.followup_status === "pending" ? " · review" : row.followup_status === "approved" ? " · ready to send" : ""}
     </button>
   );
@@ -55,7 +55,7 @@ export function FollowupReview({ row, onDone }: { row: DueRow; onDone?: () => vo
   const pending = row.followup_status === "pending";
   return (
     <div onClick={stop} className="mt-2 space-y-2 rounded-xl border border-[#BFE3F8] bg-[#F3FAFE] p-3 text-sm" data-testid="followup-review">
-      <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[#157098]"><Mail className="h-4 w-4" />
+      <div className="flex flex-wrap items-center gap-2 text-caption font-semibold text-[#157098]"><Mail className="h-4 w-4" />
         Client reminder · {STEP_LABEL[row.followup_step || ""] || "reminder"} · email to {row.customer_email || "no email on invoice"}</div>
       {pending ? (<>
         <input value={subject} onChange={(e) => setSubject(e.target.value)} disabled={!owner} aria-label="Subject" className="w-full rounded-lg border bg-white px-3 py-2" />

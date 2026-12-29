@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Receipt, Trash2, Loader2, Upload } from "lucide-react";
+import { Plus, Receipt, Trash2, Loader2, Upload, Paperclip } from "lucide-react";
 import browserImageCompression from "browser-image-compression";
 
 const formatZAR = (n: number) =>
@@ -121,7 +121,7 @@ const JobExpenseTracker = ({ leadId }: JobExpenseTrackerProps) => {
                   <p className="font-medium truncate">{exp.description}</p>
                   <p className="text-xs text-muted-foreground">
                     {new Date(exp.expense_date).toLocaleDateString("en-ZA")}
-                    {exp.receipt_path && " • 📎 Receipt"}
+                    {exp.receipt_path && <span className="inline-flex items-center gap-1 ml-1">• <Paperclip className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />Receipt</span>}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 ml-2">

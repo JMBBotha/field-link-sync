@@ -316,13 +316,13 @@ const ServiceAgreements = () => {
           .update(agreementData)
           .eq("id", editingAgreement.id);
         if (error) throw error;
-        toast({ title: "Agreement Updated ✅", description: "Service agreement has been updated" });
+        toast({ title: "Agreement Updated", description: "Service agreement has been updated" });
       } else {
         const { error } = await supabase
           .from("service_agreements")
           .insert(agreementData);
         if (error) throw error;
-        toast({ title: "Agreement Created 🎉", description: "New service agreement has been created" });
+        toast({ title: "Agreement Created", description: "New service agreement has been created" });
       }
 
       setShowForm(false);

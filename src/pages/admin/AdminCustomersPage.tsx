@@ -210,7 +210,7 @@ const AdminCustomersPage = () => {
           <button type="button" onClick={() => navigate("/admin/invoices?state=unpaid")} className="min-w-0 rounded-xl border border-white/25 px-3 py-2 text-left hover:bg-white/10">
             <span className="block truncate text-xs text-[#EAF6FC]">Outstanding{money.outN ? ` · ${money.outN} client${money.outN === 1 ? "" : "s"}` : ""}</span>
             <span className="block truncate text-lg font-semibold">{randShort(money.outstanding)}</span>
-            {money.waiting > 0 && <span className="block truncate text-[11px] text-[#EAF6FC]">{randShort(money.waiting)} waiting for job completion</span>}
+            {money.waiting > 0 && <span className="block truncate text-caption text-[#EAF6FC]">{randShort(money.waiting)} waiting for job completion</span>}
           </button>
         </div>
       </div>
@@ -251,8 +251,8 @@ const AdminCustomersPage = () => {
                   <div className="hidden md:block text-muted-foreground">{st?.sites ?? 0}</div>
                   <div className="flex items-center justify-end md:justify-start gap-1.5 whitespace-nowrap">
                     <span className={cn(out > 0 ? "font-semibold" : "text-muted-foreground")}>{randShort(out)}</span>
-                    {d && d.overdue > 0 ? <span className="rounded-full bg-[#FDECEC] px-2 text-[11px] font-semibold text-[#C9373C] dark:bg-red-500/15 dark:text-red-300">{d.maxLate}d</span>
-                      : d && d.waiting > 0 ? <span className="rounded-full bg-[#E8F6FE] px-2 text-[11px] font-semibold text-[#157098] dark:bg-sky-500/15 dark:text-sky-300">after completion</span> : null}
+                    {d && d.overdue > 0 ? <span className="rounded-full bg-[#FDECEC] px-2 text-caption font-semibold text-[#C9373C] dark:bg-red-500/15 dark:text-red-300">{d.maxLate}d</span>
+                      : d && d.waiting > 0 ? <span className="rounded-full bg-[#E8F6FE] px-2 text-caption font-semibold text-[#157098] dark:bg-sky-500/15 dark:text-sky-300">after completion</span> : null}
                   </div>
                   <div className="hidden md:block text-xs text-muted-foreground">{ago(st?.last_activity || c.updated_at)}</div>
                   <div className="flex justify-end">
@@ -287,7 +287,7 @@ const AdminCustomersPage = () => {
 const ATT_TONE = { red: "bg-[#FDECEC] text-[#C9373C] dark:bg-red-500/15 dark:text-red-300", amber: "bg-[#FFF4E0] text-[#B5730A] dark:bg-amber-500/15 dark:text-amber-300", sky: "bg-[#E8F6FE] text-[#157098] dark:bg-sky-500/15 dark:text-sky-300" } as const;
 const AttCard = ({ tone, chip, text, onClick }: { tone: keyof typeof ATT_TONE; chip: string; text: string; onClick: () => void }) => (
   <button type="button" onClick={onClick} className="min-w-[160px] flex-1 rounded-2xl border bg-card p-3 text-left hover:border-[#29A9E1]">
-    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", ATT_TONE[tone])}>{chip}</span>
+    <span className={cn("rounded-full px-2 py-0.5 text-caption font-semibold", ATT_TONE[tone])}>{chip}</span>
     <p className="mt-1.5 text-sm break-words">{text}</p>
   </button>
 );
@@ -386,7 +386,7 @@ const CreateCustomerFBDialog = ({
           if (locErr) toast({ title: "Client saved", description: "Home or work could not be stored. Add it from Edit details.", variant: "destructive" });
         }
       }
-      toast({ title: "Customer created ✅" });
+      toast({ title: "Customer created" });
       reset();
       onOpenChange(false);
       onCreated(data.id);

@@ -15,7 +15,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AlertTriangle, CheckCircle2, CircleHelp, Columns, Download, Loader2, Search, Tag, Wallet } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleHelp, Columns, Download, Loader2, Search, Tag, Wallet, Sparkles, CircleDot } from "lucide-react";
 import { formatRand } from "@/utils/formatRand";
 import type { ImportPreview, ParsedProduct, PriceListType } from "@/services/productImportParser";
 import { recalculateProducts } from "@/services/productImportParser";
@@ -169,7 +169,7 @@ const ImportPreviewModal = ({
       <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            🤖 AI Import Analysis
+            <Sparkles className="inline-block h-4 w-4 mr-1.5 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />AI Import Analysis
           </DialogTitle>
           <DialogDescription className="truncate">{fileName}</DialogDescription>
           {preview.parseMethod && (
@@ -182,11 +182,11 @@ const ImportPreviewModal = ({
                 ? "bg-blue-500/10 text-blue-700 dark:text-blue-400"
                 : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400"
             }`}>
-              {preview.parseMethod === "grok_ai" && "🟢 HIGH — Enhanced with Deep-Image.ai + Parsed by Grok AI"}
-              {preview.parseMethod === "ai" && "🟢 HIGH — Parsed using AI Vision"}
-              {preview.parseMethod === "lovable_ai" && "🟢 GOOD — Parsed using Lovable AI"}
-              {preview.parseMethod === "csv" && "🔵 CSV — Structured data import"}
-              {preview.parseMethod === "regex" && "🟡 STANDARD — Parsed using text extraction. AI APIs may be unavailable."}
+              {preview.parseMethod === "grok_ai" && <span className="inline-flex items-center gap-1.5"><CircleDot className="h-3.5 w-3.5 text-emerald-600 shrink-0" strokeWidth={1.5} aria-hidden="true" />HIGH — Enhanced with Deep-Image.ai + Parsed by Grok AI</span>}
+              {preview.parseMethod === "ai" && <span className="inline-flex items-center gap-1.5"><CircleDot className="h-3.5 w-3.5 text-emerald-600 shrink-0" strokeWidth={1.5} aria-hidden="true" />HIGH — Parsed using AI Vision</span>}
+              {preview.parseMethod === "lovable_ai" && <span className="inline-flex items-center gap-1.5"><CircleDot className="h-3.5 w-3.5 text-emerald-600 shrink-0" strokeWidth={1.5} aria-hidden="true" />GOOD — Parsed using Lovable AI</span>}
+              {preview.parseMethod === "csv" && <span className="inline-flex items-center gap-1.5"><CircleDot className="h-3.5 w-3.5 text-sky-600 shrink-0" strokeWidth={1.5} aria-hidden="true" />CSV — Structured data import</span>}
+              {preview.parseMethod === "regex" && <span className="inline-flex items-center gap-1.5"><CircleDot className="h-3.5 w-3.5 text-amber-600 shrink-0" strokeWidth={1.5} aria-hidden="true" />STANDARD — Parsed using text extraction. AI APIs may be unavailable.</span>}
             </div>
           )}
         </DialogHeader>
@@ -580,7 +580,7 @@ const ImportPreviewModal = ({
             {confirming ? (
               <><Loader2 className="h-4 w-4 mr-1 animate-spin" />Uploading...</>
             ) : (
-              <>✅ Confirm & Upload {finalProducts.length} Products</>
+              <><CheckCircle2 className="inline-block h-4 w-4 mr-1.5 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />Confirm & Upload {finalProducts.length} Products</>
             )}
           </Button>
           </div>

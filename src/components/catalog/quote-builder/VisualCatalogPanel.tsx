@@ -15,10 +15,7 @@ import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  ZoomIn, ZoomOut, FileImage, ScanSearch, Loader2, Lightbulb, Search, Trash2, Star, Plus, MonitorUp,
-  ArrowLeft,
-} from "lucide-react";
+import { ZoomIn, ZoomOut, FileImage, ScanSearch, Loader2, Lightbulb, Search, Trash2, Star, Plus, MonitorUp, ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -902,14 +899,14 @@ const VisualCatalogPanel = ({ showCost = false, open, onClose, baskets, onAddPro
               {pages.length > 0 && (
                 <div className="ml-auto flex items-center gap-1 shrink-0">
                   <Button variant="ghost" size="icon" className="vpdf-desk hidden sm:inline-flex h-7 w-7" onClick={() => goToPage(-1)} disabled={visiblePageIndex === 0}>
-                    <span className="text-xs">◀</span>
+                    <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                   </Button>
                   <span data-testid="vpdf-page-indicator" className="text-xs font-medium text-muted-foreground text-center tabular-nums sm:min-w-[60px] sm:text-xs">
                     <span className="vpdf-phone sm:hidden">{visiblePageIndex + 1}/{pages.length}</span>
                     <span className="vpdf-desk hidden sm:inline">Page {visiblePageIndex + 1} of {pages.length}</span>
                   </span>
                   <Button variant="ghost" size="icon" className="vpdf-desk hidden sm:inline-flex h-7 w-7" onClick={() => goToPage(1)} disabled={visiblePageIndex >= pages.length - 1}>
-                    <span className="text-xs">▶</span>
+                    <ChevronRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                   </Button>
                 </div>
               )}

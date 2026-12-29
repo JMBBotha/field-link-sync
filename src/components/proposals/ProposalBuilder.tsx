@@ -452,7 +452,7 @@ const ProposalBuilder = ({
 
       clearDraft();
       toast({
-        title: "Proposal Saved! 📋",
+        title: "Proposal Saved",
         description: `${finalNumber} – ${status === "approved" ? "Approved" : status === "sent" ? "Sent" : "Draft"}`,
       });
       draftR0Toast(r0Draft, toast);
@@ -553,7 +553,7 @@ const ProposalBuilder = ({
       }
 
       clearDraft();
-      toast({ title: "Converted to Invoice! 🎉", description: `Invoice ${invNum} created as Draft` });
+      toast({ title: "Converted to Invoice", description: `Invoice ${invNum} created as Draft` });
       onConvertedToInvoice?.(newInvoice!.id);
       if (!onConvertedToInvoice) onSuccess?.();
     } catch (err: any) {

@@ -4,6 +4,7 @@
  * Never automatic. SMS later; WhatsApp stays off.
  */
 import { useState } from "react";
+import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -30,7 +31,7 @@ export default function BookingConfirmationEmail({ jobId, disabled }: { jobId: s
   };
   return (
     <>
-      <Button variant="outline" size="sm" disabled={disabled || busy} onClick={openIt} data-testid="booking-email-open">✉️ Email booking confirmation</Button>
+      <Button variant="outline" size="sm" disabled={disabled || busy} onClick={openIt} data-testid="booking-email-open" className="min-h-[44px]"><Mail className="h-4 w-4 mr-1.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />Email booking confirmation</Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>Email booking confirmation</DialogTitle></DialogHeader>

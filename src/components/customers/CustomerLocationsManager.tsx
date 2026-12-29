@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
 } from "@/components/ui/dialog";
-import { Loader2, MapPin, Plus, Star, Trash2, Pencil } from "lucide-react";
+import { Loader2, MapPin, Plus, Star, Trash2, Pencil, AlertTriangle } from "lucide-react";
 import LocationPicker from "@/components/LocationPicker";
 import { geocodeAddress } from "@/lib/geocodeAddress";
 
@@ -141,8 +141,8 @@ const CustomerLocationsManager = ({ customerId, companyId }: Props) => {
                 {loc.notes && <p className="text-xs text-muted-foreground italic">{loc.notes}</p>}
                 <p className="text-xs text-muted-foreground">
                   {loc.latitude != null && loc.longitude != null
-                    ? `📍 ${Number(loc.latitude).toFixed(5)}, ${Number(loc.longitude).toFixed(5)}`
-                    : "⚠️ No coordinates — won't appear on Map"}
+                    ? <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />{Number(loc.latitude).toFixed(5)}, {Number(loc.longitude).toFixed(5)}</span>
+                    : <span className="inline-flex items-center gap-1"><AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />No coordinates — won't appear on Map</span>}
                 </p>
               </CardContent>
             </Card>
@@ -202,7 +202,7 @@ const LocationDialog = ({
     setGeocoding(true);
     const r = await geocodeAddress(address);
     setGeocoding(false);
-    if (r) { setLat(r.latitude); setLng(r.longitude); toast({ title: "Address located ✅" }); }
+    if (r) { setLat(r.latitude); setLng(r.longitude); toast({ title: "Address located" }); }
     else toast({ title: "Couldn't locate", description: "Use the map to pin manually.", variant: "destructive" });
   };
 
@@ -269,7 +269,7 @@ const LocationDialog = ({
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               {lat != null && lng != null
-                ? `📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}`
+                ? <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />{lat.toFixed(5)}, {lng.toFixed(5)}</span>
                 : "Coordinates will be resolved automatically on save."}
             </p>
           </div>

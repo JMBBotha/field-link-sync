@@ -2,7 +2,7 @@ import { useCompany } from "@/providers/CompanyProvider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { FileText, AlertTriangle, TrendingUp, CreditCard, Plus, Clock, CalendarClock, Database, Receipt, Users } from "lucide-react";
+import { FileText, AlertTriangle, TrendingUp, CreditCard, Plus, Clock, CalendarClock, Database, Receipt, Users, CheckCircle2 } from "lucide-react";
 import RandSign from "@/components/icons/RandSign";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Badge } from "@/components/ui/badge";
@@ -261,7 +261,7 @@ const FBDashboard = () => {
             <AlertTriangle className="h-5 w-5 text-red-500" /> Overdue Invoices
           </h3>
           {overdueInvoices.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No overdue invoices 🎉</p>
+            <p className="text-body text-muted-foreground inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 shrink-0 text-success" strokeWidth={1.5} aria-hidden="true" />No overdue invoices</p>
           ) : (
             <div className="space-y-3">
               {overdueInvoices.slice(0, 5).map((inv: any) => (
@@ -313,7 +313,7 @@ const FBDashboard = () => {
                   <div>
                     <p className="text-sm font-medium text-foreground">{inv.invoice_number}</p>
                     <p className={`text-xs ${isWithin7Days(inv.due_date) ? "text-blue-600 font-medium dark:text-sky-300" : "text-muted-foreground"}`}>
-                      Due: {inv.due_date} {isWithin7Days(inv.due_date) && "⚠️"}
+                      Due: {inv.due_date} {isWithin7Days(inv.due_date) && <AlertTriangle className="inline-block h-3.5 w-3.5 ml-1 align-[-0.125em] text-warning" strokeWidth={1.5} aria-hidden="true" />}
                     </p>
                   </div>
                   <span className="text-sm font-bold text-foreground">{fmt(Number(inv.total_amount))}</span>

@@ -37,7 +37,7 @@ const StickyActionBar = ({ children, align = "end", className }: StickyActionBar
         "sticky bottom-16 lg:bottom-12 z-30 -mx-4 px-4 py-3",
         "flex flex-wrap items-center gap-2",
         alignMap[align],
-        "border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80",
+        "fl-glass-floating rounded-t-[var(--radius-sheet)]",
         className,
       )}
     >

@@ -14,24 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { paymentTermsDaysInput } from "@/lib/paymentPlans";
 import logo from "@/assets/logo.png";
-import {
-  Building2,
-  Settings,
-  Users,
-  Rocket,
-  MapPin,
-  Bell,
-  Compass,
-  CheckCircle2,
-  ChevronRight,
-  ChevronLeft,
-  Loader2,
-  Camera,
-  Timer,
-  HandMetal,
-  Package,
-  Wrench,
-} from "lucide-react";
+import { Building2, Settings, Users, Rocket, MapPin, Bell, Compass, CheckCircle2, ChevronRight, ChevronLeft, Loader2, Camera, Timer, HandMetal, Package, Wrench, Sparkles } from "lucide-react";
 
 const SERVICES = [
   "AC Installation",
@@ -178,7 +161,7 @@ const AdminCompleteStep = () => (
       <Rocket className="h-10 w-10 text-primary" />
     </div>
     <div>
-      <h2 className="text-xl font-bold text-foreground">You're All Set! 🎉</h2>
+      <h2 className="text-headline text-foreground inline-flex items-center justify-center gap-2">You're All Set! <Sparkles className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden="true" /></h2>
       <p className="text-muted-foreground mt-2 text-sm max-w-xs mx-auto">
         Your company is configured. Here's what to do first:
       </p>
@@ -243,7 +226,7 @@ const AgentLocationStep = ({ homeBase, gettingLocation, onGetLocation }: AgentSt
       {homeBase ? "Update Location" : "Detect My Location"}
     </Button>
     {homeBase && (
-      <p className="text-xs text-muted-foreground">📍 {homeBase.lat.toFixed(4)}, {homeBase.lng.toFixed(4)}</p>
+      <p className="text-caption text-muted-foreground inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" /> {homeBase.lat.toFixed(4)}, {homeBase.lng.toFixed(4)}</p>
     )}
   </div>
 );
@@ -529,7 +512,7 @@ const UnifiedOnboarding = () => {
         whatsapp_notifications: whatsappEnabled,
       } as any).eq("id", userId);
 
-      toast({ title: "Setup complete! 🎉" });
+      toast({ title: "Setup complete" });
       navigate(userRole === "admin" ? "/admin" : "/field");
     } catch (err: any) {
       toast({ title: "Error saving", description: err.message, variant: "destructive" });

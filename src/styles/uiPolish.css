@@ -52,22 +52,18 @@
 }
 .fl-dropdown {
   border-radius: var(--radius-dropdown);
-  box-shadow: var(--shadow-dropdown);
 }
 .fl-dropdown-item {
   border-radius: var(--radius-dropdown-inner);
 }
 .fl-modal {
   border-radius: var(--radius-modal);
-  box-shadow: var(--shadow-modal);
 }
 .fl-sheet-flush {
   border-radius: var(--radius-flush);
-  box-shadow: var(--shadow-modal);
 }
 .fl-sheet-bottom {
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  box-shadow: var(--shadow-modal);
 }
 
 /* Home nested wells: inner radius = 24px card − 16px pad. Keep .fd-mini.three .fd-mt padding. */

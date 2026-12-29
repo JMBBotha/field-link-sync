@@ -33,7 +33,7 @@ export function HomeFocusView({ steps, due, now = Date.now(), requests }: { step
     <div className="space-y-3" data-testid="home-focus">
       {/* Johan 2 Nov 18:25: V8 colours, not white. Navy-to-blue hero, glass cards, #3D9BEB accents. */}
       <section className="v8-navy rounded-2xl p-4 shadow-md" data-testid="home-next-step">
-        <p className="text-[13px] font-semibold uppercase tracking-wide text-[#EAF6FC]">Your next step{top ? ` · ${STAGE_LABEL[STAGE[top.rule]]}` : ""}</p>
+        <p className="text-caption font-semibold uppercase tracking-wide text-[#EAF6FC]">Your next step{top ? ` · ${STAGE_LABEL[STAGE[top.rule]]}` : ""}</p>
         {top ? (<>
           <p className="mt-1 flex items-center gap-2 text-lg font-bold leading-tight"><span className={cn("h-[10px] w-[10px] shrink-0 rounded-full", DOT[urgency(top, now)])} /><span className="min-w-0 break-words">{top.title}</span></p>
           <p className="text-sm text-white/80">{[RULES[top.rule].chip(1).replace(/^1 /, ""), top.detail, amountLabel(top, r)].filter(Boolean).join(" · ")}</p>
@@ -44,7 +44,7 @@ export function HomeFocusView({ steps, due, now = Date.now(), requests }: { step
       {t.out > 0.005 && (
         <button type="button" data-testid="home-owing-strip" onClick={() => navigate("/admin/invoices?state=unpaid")}
           className="block w-full rounded-2xl border-2 border-[#F97316] bg-[#FFF7ED]/85 p-4 text-left text-[#F97316] shadow-sm backdrop-blur-sm dark:bg-[#F97316]/10">
-          <span className="block text-[13px] font-semibold uppercase tracking-wide">Invoices waiting · {t.n}</span>
+          <span className="block text-caption font-semibold uppercase tracking-wide">Invoices waiting · {t.n}</span>
           <span className="block text-xl font-bold leading-tight sm:text-2xl">{r(t.out)} outstanding{t.late > 0 ? ` · ${r(t.late)} overdue` : ""}</span>
           <span className="block text-sm font-semibold">{t.lateN ? `${t.lateN} late` : "None late"}{t.wait > 0 ? ` · ${r(t.wait)} due on completion` : ""} · open →</span>
         </button>
@@ -54,7 +54,7 @@ export function HomeFocusView({ steps, due, now = Date.now(), requests }: { step
 
       {rest.length > 0 && (
         <section className="rounded-2xl border border-white/20 bg-gradient-to-br from-[#136386]/95 to-[#136386]/90 p-3 text-white shadow-md backdrop-blur-sm" data-testid="home-then">
-          <h3 className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-[#E8F6FE]">Then, in order · {rest.length}</h3>
+          <h3 className="mb-1 text-caption font-semibold uppercase tracking-wide text-[#E8F6FE]">Then, in order · {rest.length}</h3>
           <ol className="divide-y divide-white/20">
             {rest.slice(0, 8).map((s, i) => (
               <li key={s.rule + s.entity_id}>

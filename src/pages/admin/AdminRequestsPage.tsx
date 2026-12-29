@@ -94,11 +94,11 @@ export default function AdminRequestsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-3 p-3 lg:p-5" data-testid="requests-page">
       <PageHeaderCard eyebrow="Requests" title="Every request, one place" subtitle="Sort it, contact the client within 2 working hours, then assign or schedule."
-        actions={<button onClick={() => setAdding(true)} data-testid="add-request" className="rounded-xl bg-[#136386] px-4 py-3 text-[16px] font-semibold text-white">+ Add request</button>} />
+        actions={<button onClick={() => setAdding(true)} data-testid="add-request" className="rounded-xl bg-[#136386] px-4 py-3 text-body font-semibold text-white">+ Add request</button>} />
       <div className="flex gap-2 overflow-x-auto pb-1" role="tablist">
         {chips.map((c) => (
           <button key={c.k} role="tab" aria-selected={filter === c.k} onClick={() => setFilter(c.k)}
-            className={cn("min-h-11 shrink-0 rounded-full border px-4 text-[14px] font-semibold", filter === c.k ? "border-[#0F2A44] bg-[#0F2A44] text-white" : "bg-card",
+            className={cn("min-h-11 shrink-0 rounded-full border px-4 text-body font-semibold", filter === c.k ? "border-[#0F2A44] bg-[#0F2A44] text-white" : "bg-card",
               c.k === "sorting" && counts.sorting > 0 && filter !== c.k && "border-[#E65100] text-[#E65100]")}>
             {c.l} <span className="opacity-70">{counts[c.k] ?? 0}</span>
           </button>
@@ -107,7 +107,7 @@ export default function AdminRequestsPage() {
       <JobTypeChangesPanel />
       <RequestCorrectionsPanel />
       {isLoading ? <div className="h-40 animate-pulse rounded-2xl bg-muted" /> : rows.length === 0 ? (
-        <div className="rounded-2xl border bg-card p-6 text-center text-[16px] text-muted-foreground">Nothing here. New requests land here first.</div>
+        <div className="rounded-2xl border bg-card p-6 text-center text-body text-muted-foreground">Nothing here. New requests land here first.</div>
       ) : (
         <ul className="space-y-2">
           {rows.map((r) => <RequestCard key={r.id} r={withLead(r)} isAdmin={!isSalesRep} changing={changing === r.id} onChange={() => setChanging(changing === r.id ? null : r.id)}
@@ -148,7 +148,7 @@ export function requestStatus(r: RequestRow): { text: string; tone: "red" | "gre
 }
 const STATUS_TONE = { red: "text-[#C62828] dark:text-red-300", green: "text-[#1B5E20] dark:text-emerald-300", amber: "text-[#E65100] dark:text-amber-300", muted: "text-muted-foreground" };
 const waLink = (p: string) => `https://wa.me/${p.replace(/[^\d]/g, "").replace(/^0/, "27")}`;
-const SEC = "inline-flex min-h-11 items-center rounded-xl border px-3 text-[14px] font-semibold";
+const SEC = "inline-flex min-h-11 items-center rounded-xl border px-3 text-body font-semibold";
 
 export function RequestCard({ r, isAdmin = false, changing, onChange, onType, onContacted, onAssign, onDone, onOpenClient, onOpen }: {
   r: RequestRow; isAdmin?: boolean; changing: boolean; onChange: () => void; onType: (t: RequestType) => void; onContacted: (ch: string) => void;
@@ -157,8 +157,8 @@ export function RequestCard({ r, isAdmin = false, changing, onChange, onType, on
   const sorting = !r.type;
   const isOpen = r.status === "open";
   if (r.masked) return (
-    <li className="rounded-2xl border bg-card p-3 text-[14px] text-muted-foreground" data-testid="request-masked">
-      <span className={cn("mr-2 rounded-full px-2 py-0.5 text-[12px] font-semibold", r.type ? TYPE_TONE[r.type] : "bg-[#FFF3E0] text-[#E65100] dark:bg-amber-500/15 dark:text-amber-200")}>{typeLabel(r.type)}</span>
+    <li className="rounded-2xl border bg-card p-3 text-body text-muted-foreground" data-testid="request-masked">
+      <span className={cn("mr-2 rounded-full px-2 py-0.5 text-caption font-semibold", r.type ? TYPE_TONE[r.type] : "bg-[#FFF3E0] text-[#E65100] dark:bg-amber-500/15 dark:text-amber-200")}>{typeLabel(r.type)}</span>
       Open request{r.area ? ` · ${r.area}` : ""} · details hidden (POPIA)
     </li>
   );
@@ -180,42 +180,42 @@ export function RequestCard({ r, isAdmin = false, changing, onChange, onType, on
     <li data-testid="request-card" data-type={r.type ?? "sorting"}
       className={cn("rounded-2xl border-2 bg-card p-3 lg:p-4", sorting && isOpen ? "border-[#E65100] bg-[#FFF8F1] dark:border-amber-400 dark:bg-amber-950/45 dark:text-amber-50" : "border-border", r.not_contacted_red && "border-l-8 border-l-[#C62828]")}>
       <div className="flex items-start justify-between gap-2">
-        <button onClick={onOpenClient} className="min-w-0 text-left text-[18px] font-semibold leading-tight break-words">{r.customer_name || "Unknown caller"}</button>
+        <button onClick={onOpenClient} className="min-w-0 text-left text-headline font-semibold leading-tight break-words">{r.customer_name || "Unknown caller"}</button>
         {/* Johan 2 Nov 18:05: no orange chip on done requests; open + untyped says "Pick a type" and opens the picker. */}
         {sorting ? (isOpen ? <button type="button" data-testid="pick-type-chip" onClick={(e) => { if (!changing) onChange(); (e.currentTarget.closest("li")?.querySelector("[data-testid=type-chips]") as HTMLElement | null)?.scrollIntoView({ behavior: "smooth", block: "center" }); }}
-            className="min-h-8 shrink-0 rounded-full bg-[#E65100] px-3 py-1 text-[12px] font-semibold text-white active:opacity-80">Pick a type</button> : null)
-          : <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold", TYPE_TONE[r.type!])}>{requestBadgeLabel(r.type, (r as any).job_type)}{r.type === "move" ? " · internal" : ""}</span>}
+            className="min-h-8 shrink-0 rounded-full bg-[#E65100] px-3 py-1 text-caption font-semibold text-white active:opacity-80">Pick a type</button> : null)
+          : <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-caption font-semibold", TYPE_TONE[r.type!])}>{requestBadgeLabel(r.type, (r as any).job_type)}{r.type === "move" ? " · internal" : ""}</span>}
       </div>
-      <div data-testid="request-status" className={cn("mt-1 text-[15px] font-semibold", STATUS_TONE[st.tone])}>{st.text}</div>
+      <div data-testid="request-status" className={cn("mt-1 text-body font-semibold", STATUS_TONE[st.tone])}>{st.text}</div>
       {(area || map) && (
-        <div className="mt-0.5 text-[14px]">{area}{area && map ? " · " : ""}{map && <a href={map} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#157098] underline">Open map</a>}</div>
+        <div className="mt-0.5 text-body">{area}{area && map ? " · " : ""}{map && <a href={map} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#157098] underline">Open map</a>}</div>
       )}
-      {jobInfo && <p className="mt-0.5 line-clamp-2 text-[14px] break-words" data-testid="request-summary">{jobInfo}</p>}
-      {isAdmin && r.owner_rep_name && <div className="mt-0.5 text-[13px]">Client's rep: <span className="font-semibold">{r.owner_rep_name.trim()}</span></div>}
-      <div className="mt-1 text-[12px] text-muted-foreground">
+      {jobInfo && <p className="mt-0.5 line-clamp-2 text-body break-words" data-testid="request-summary">{jobInfo}</p>}
+      {isAdmin && r.owner_rep_name && <div className="mt-0.5 text-caption">Client's rep: <span className="font-semibold">{r.owner_rep_name.trim()}</span></div>}
+      <div className="mt-1 text-caption text-muted-foreground">
         {[sourceLabel(r.source), new Date(r.created_at).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), r.sorted_by === "auto" ? "auto-sorted" : null].filter(Boolean).join(" · ")}
       </div>
       {(sorting || changing) && isOpen && (
         <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4" data-testid="type-chips">
           {REQUEST_TYPES.map((t) => (
             <button key={t.v} onClick={() => onType(t.v)} className={cn("min-h-12 rounded-xl border-2 px-3 text-left", r.suggested_type === t.v && "border-[#29A9E1]")}>
-              <div className="text-[15px] font-semibold">{t.l}</div><div className="text-[12px] text-muted-foreground">{t.hint}</div>
+              <div className="text-body font-semibold">{t.l}</div><div className="text-caption text-muted-foreground">{t.hint}</div>
             </button>
           ))}
         </div>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {primary && <button onClick={primary.on} data-testid={primary.id} className={cn("min-h-11 rounded-xl px-4 text-[15px] font-semibold text-white", primary.cls)}>{primary.label}</button>}
+        {primary && <button onClick={primary.on} data-testid={primary.id} className={cn("min-h-11 rounded-xl px-4 text-body font-semibold text-white", primary.cls)}>{primary.label}</button>}
         {r.phone && <a href={`tel:${r.phone}`} className={SEC}>Call</a>}
         {r.phone && <a href={waLink(r.phone)} target="_blank" rel="noopener noreferrer" className={SEC}>WhatsApp</a>}
         {isOpen && !sorting && (
           <details className="relative" data-testid="request-more">
             <summary className={cn(SEC, "cursor-pointer list-none")}>More</summary>
             <div className="absolute right-0 z-20 mt-1 flex w-56 flex-col rounded-xl border bg-card p-1 shadow-lg">
-              {!contacted && <button onClick={() => onContacted("whatsapp")} className="min-h-11 rounded-lg px-3 text-left text-[14px] hover:bg-muted" data-testid="mark-contacted-wa">Contacted on WhatsApp</button>}
-              {canAssign && primary?.id !== "request-assign" && <button onClick={onAssign} className="min-h-11 rounded-lg px-3 text-left text-[14px] hover:bg-muted" data-testid="request-reassign">{isAssigned(r) ? "Reassign / reschedule" : "Assign / schedule"}</button>}
-              {primary?.id !== "request-open" && (r.lead_id || r.job_id) && <button onClick={onOpen} className="min-h-11 rounded-lg px-3 text-left text-[14px] hover:bg-muted" data-testid="request-open-sec">{r.job_id ? "Open job" : "Open booking"}</button>}
-              <button onClick={onChange} className="min-h-11 rounded-lg px-3 text-left text-[14px] hover:bg-muted">Change type</button>
+              {!contacted && <button onClick={() => onContacted("whatsapp")} className="min-h-11 rounded-lg px-3 text-left text-body hover:bg-muted" data-testid="mark-contacted-wa">Contacted on WhatsApp</button>}
+              {canAssign && primary?.id !== "request-assign" && <button onClick={onAssign} className="min-h-11 rounded-lg px-3 text-left text-body hover:bg-muted" data-testid="request-reassign">{isAssigned(r) ? "Reassign / reschedule" : "Assign / schedule"}</button>}
+              {primary?.id !== "request-open" && (r.lead_id || r.job_id) && <button onClick={onOpen} className="min-h-11 rounded-lg px-3 text-left text-body hover:bg-muted" data-testid="request-open-sec">{r.job_id ? "Open job" : "Open booking"}</button>}
+              <button onClick={onChange} className="min-h-11 rounded-lg px-3 text-left text-body hover:bg-muted">Change type</button>
             </div>
           </details>
         )}

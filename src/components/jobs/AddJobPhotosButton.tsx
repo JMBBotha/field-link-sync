@@ -55,7 +55,7 @@ export default function AddJobPhotosButton({ leadId, defaultType = "before" }: {
       </div>
       <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
       <input ref={lib} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
-      <p className="text-[11px] text-muted-foreground">Adding as <b>{TYPES.find((t) => t.v === type)?.label}</b>. Saved on the phone first, then uploaded.</p>
+      <p className="text-caption text-muted-foreground">Adding as <b>{TYPES.find((t) => t.v === type)?.label}</b>. Saved on the phone first, then uploaded.</p>
     </div>
   );
 }

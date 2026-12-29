@@ -29,29 +29,29 @@ export default function VisitEditPopover({
       <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <i className="h-2.5 w-2.5 rounded-full bg-[#3D9BEB]" />
-          <h3 className="text-[17px] font-extrabold">{kindLabel(visit.kind)}</h3>
+          <h3 className="text-headline font-extrabold">{kindLabel(visit.kind)}</h3>
         </div>
       </div>
       <div className="border-b border-[#EEF2F8] py-2 dark:border-[#1F3550]">
-        <Label className="text-[13px] font-bold">Edit Schedule</Label>
+        <Label className="text-caption font-bold">Edit Schedule</Label>
         <p className="mt-1 text-xs text-muted-foreground">{visit.customerName}{visit.suburb ? ` • ${visit.suburb}` : ""}</p>
       </div>
       <div className="border-b border-[#EEF2F8] py-2 dark:border-[#1F3550]">
-        <Label htmlFor="visit-notes" className="text-[13px] font-bold">Add Visit Notes</Label>
+        <Label htmlFor="visit-notes" className="text-caption font-bold">Add Visit Notes</Label>
         <Textarea id="visit-notes" value={notes} onChange={(e) => setNotes(e.target.value)} className="mt-1 min-h-[64px]" />
       </div>
       <div className="grid grid-cols-2 gap-2 border-b border-[#EEF2F8] py-2 dark:border-[#1F3550]">
         <div>
-          <Label htmlFor="visit-start" className="text-[13px] font-bold">Start Time</Label>
+          <Label htmlFor="visit-start" className="text-caption font-bold">Start Time</Label>
           <TimeInput24 id="visit-start" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Start Time" />
         </div>
         <div>
-          <Label htmlFor="visit-end" className="text-[13px] font-bold">End Time</Label>
+          <Label htmlFor="visit-end" className="text-caption font-bold">End Time</Label>
           <TimeInput24 id="visit-end" value={end} onChange={(e) => setEnd(e.target.value)} aria-label="End Time" />
         </div>
       </div>
       <div className="py-2">
-        <Label htmlFor="visit-rep" className="text-[13px] font-bold">Assigned Rep</Label>
+        <Label htmlFor="visit-rep" className="text-caption font-bold">Assigned Rep</Label>
         {canAssign ? (
           <select
             id="visit-rep"

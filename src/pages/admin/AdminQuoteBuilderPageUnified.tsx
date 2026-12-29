@@ -229,7 +229,7 @@ function QuoteSharedHeader({ onBack, onHome }: {onBack: () => void; onHome: () =
           <span className="text-xs sm:text-sm font-bold">
             {formatRand(totalAmount)}
           </span>
-          <span className="text-[10px] sm:text-xs opacity-90">incl. VAT</span>
+          <span className="text-caption sm:text-xs opacity-90">incl. VAT</span>
           <span className="hidden sm:inline text-xs opacity-90">
             · {totalItems} items · {zoneCount} zones
           </span>

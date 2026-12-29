@@ -1,4 +1,5 @@
 import { format, isToday, getDay } from "date-fns";
+import { Pause } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { v8OutsideHours, v8WinMinutes, v8FillTone, type Win } from "@/lib/v8Hours";
 import { dayBadge, dayBadgeTitle, hoursText, type BoardDayState } from "@/lib/jobDays";
@@ -117,7 +118,7 @@ export default function V8WeekBoard(p: Props) {
       </div>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1.4fr_1fr]">
         <div {...over("z-un")} onDrop={(e) => { p.setDragOver(null); p.onDropZone(e, "unscheduled"); }} onClick={p.onTray}
-          className={cn("v8-dz", p.dragOver === "z-un" && "is-over")}>⏸ Unscheduled · {p.unscheduled} waiting</div>
+          className={cn("v8-dz", p.dragOver === "z-un" && "is-over")}><Pause className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />Unscheduled · {p.unscheduled} waiting</div>
         <div {...over("z-sun")} onDrop={(e) => { p.setDragOver(null); p.onDropZone(e, "sunday"); }} className={cn("v8-dz", p.dragOver === "z-sun" && "is-over")}>{p.sundayLabel}</div>
         <div {...over("z-rs")} onDrop={(e) => { p.setDragOver(null); p.onDropZone(e, "resched"); }} onClick={p.onReschedTray}
           className={cn("v8-dz resched", p.dragOver === "z-rs" && "is-over")} data-testid="v8-resched-zone">↻ Needs rescheduling · {p.resched}</div>

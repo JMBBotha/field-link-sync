@@ -175,7 +175,7 @@ const AcceptedWorkSection = ({ quoteId }: Props) => {
       await ensureDepositInvoiceForQuote(quoteId);
       await qc.invalidateQueries({ queryKey: ["accepted-work-invoice", quoteId] });
       qc.invalidateQueries({ queryKey: ["invoices"] });
-      toast({ title: "Deposit invoice created ✅" });
+      toast({ title: "Deposit invoice created" });
     } catch (e: any) {
       toast({ title: "Could not create deposit invoice", description: e.message, variant: "destructive" });
     }
@@ -306,7 +306,7 @@ const AcceptedWorkSection = ({ quoteId }: Props) => {
         setDialogOpen(false);
       } else {
         setDialogOpen(false);
-        toast({ title: pick ? "Passed to Technical ✅" : "Offered to technicians", description: res.message });
+        toast({ title: pick ? "Passed to Technical" : "Offered to technicians", description: res.message });
       }
     } catch (e: any) {
       toast({ title: "Handover failed", description: e.message, variant: "destructive" });

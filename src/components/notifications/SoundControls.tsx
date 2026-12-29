@@ -1,4 +1,4 @@
-import { Volume2, VolumeX } from "lucide-react";
+import { Volume2, VolumeX, Play } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { useSoundPrefs } from "@/hooks/useEventSounds";
@@ -39,7 +39,7 @@ export default function SoundControls({ compact = false }: { compact?: boolean }
       {!compact && (
         <div className="flex flex-wrap gap-2">
           {SAMPLES.map(([e, label]) => (
-            <button key={e} type="button" onClick={() => playNow(e, true)} className="rounded-md border px-2 py-1 text-xs hover:bg-muted">▶ {label}</button>
+            <button key={e} type="button" onClick={() => playNow(e, true)} className="rounded-md border px-2 py-1 text-xs hover:bg-muted"><Play className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{label}</button>
           ))}
         </div>
       )}

@@ -163,8 +163,8 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
         <div className="rounded-b-[28px] bg-[#136386] px-4 pb-4 pt-3 text-white dark:bg-[#2B3138]">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h1 className="text-[21px] font-extrabold">Today • {new Date(`${cursor}T12:00:00+02:00`).toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "short" })}</h1>
-              <p className="mt-1 text-[13px] text-white/70">{summary.total} visits</p>
+              <h1 className="text-headline font-extrabold">Today • {new Date(`${cursor}T12:00:00+02:00`).toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "short" })}</h1>
+              <p className="mt-1 text-caption text-white/70">{summary.total} visits</p>
             </div>
             <span className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold">{fixture?.userName || "Me"}</span>
           </div>
@@ -176,7 +176,7 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
             const on = d === cursor;
             return (
               <button key={d} type="button" className={`frs-day frs-tap ${on ? "on" : ""}`} onClick={() => setCursor(d)}>
-                <span className={`text-[11px] font-semibold uppercase ${on ? "text-white" : "text-slate-500"}`}>{dt.toLocaleDateString("en-ZA", { weekday: "short" })}</span>
+                <span className={`text-caption font-semibold uppercase ${on ? "text-white" : "text-slate-500"}`}>{dt.toLocaleDateString("en-ZA", { weekday: "short" })}</span>
                 <b className="text-lg">{dt.getUTCDate()}</b>
               </button>
             );
@@ -195,7 +195,7 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
             const accent = cardAccent({ selected: v.key === selectedKey, inProgress: isInProgress(v.status) });
             return (
               <div key={v.key} className="mb-2 grid grid-cols-[50px_1fr] gap-2">
-                <div className="pt-3 text-right text-xs font-bold tabular-nums">{v.start}<small className="mt-0.5 block text-[10.5px] text-slate-400">{v.end}</small></div>
+                <div className="pt-3 text-right text-xs font-bold tabular-nums">{v.start}<small className="mt-0.5 block text-caption text-slate-400">{v.end}</small></div>
                 <div
                   role="button"
                   tabIndex={0}
@@ -205,8 +205,8 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
                   className="fl-data-card relative min-h-[44px] cursor-pointer overflow-hidden p-3 text-left"
                 >
                   <div className="mb-1 flex items-center gap-2">
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10.5px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">{kindLabel(v.kind)}</span>
-                    {isInProgress(v.status) && <span className="ml-auto rounded-full bg-[#29A9E1] px-2 py-0.5 text-[10.5px] font-bold text-white">Now</span>}
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-caption font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">{kindLabel(v.kind)}</span>
+                    {isInProgress(v.status) && <span className="ml-auto rounded-full bg-[#29A9E1] px-2 py-0.5 text-caption font-bold text-white">Now</span>}
                     {String(v.status).toLowerCase() === "completed" && <span className="ml-auto text-xs text-slate-500">Done</span>}
                   </div>
                   <b className="block text-sm">{v.customerName}</b>
@@ -255,7 +255,7 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
     <div className="frs v8-scope p-3 md:p-5" data-testid="rep-schedule-desktop">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[30px] font-extrabold tracking-tight">Field Rep Schedule</h1>
+          <h1 className="text-title font-extrabold tracking-tight">Field Rep Schedule</h1>
           <p className="mt-1 text-sm text-muted-foreground">Manage site visits, installations, and service calls</p>
         </div>
         <button type="button" className="frs-primary" data-testid="book-site-visit" onClick={() => setBookOpen(true)}>+ Book Site Visit</button>
@@ -300,12 +300,12 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
                 <button type="button" className="frs-tap rounded-lg bg-[#F1F5FB] px-2 dark:bg-[#122238]" onClick={() => setCursor(addMonthsIso(cursor, 1))} aria-label="Next month"><ChevronRight className="h-4 w-4" /></button>
               </div>
             </div>
-            <div className="grid grid-cols-7 text-center text-[11.5px] font-semibold text-slate-500">
+            <div className="grid grid-cols-7 text-center text-caption font-semibold text-slate-500">
               {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d} className="pb-2">{d}</span>)}
             </div>
             <div className="grid grid-cols-7 text-center">
               {monthCells.map((c) => (
-                <button key={c.iso} type="button" onClick={() => setCursor(c.iso)} className={`relative flex min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 md:h-7 items-center justify-center text-[13px] font-semibold tabular-nums cursor-pointer ${c.inMonth ? "" : "text-slate-300"}`}>
+                <button key={c.iso} type="button" onClick={() => setCursor(c.iso)} className={`relative flex min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 md:h-7 items-center justify-center text-caption font-semibold tabular-nums cursor-pointer ${c.inMonth ? "" : "text-slate-300"}`}>
                   {c.iso === today ? <b className="flex h-7 w-7 items-center justify-center rounded-full bg-[#136386] text-white">{Number(c.iso.slice(8))}</b> : Number(c.iso.slice(8))}
                 </button>
               ))}
@@ -415,9 +415,9 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
                       style={{ top, height, left, width }}
                       onClick={() => setSelectedKey(v.key)}
                     >
-                      <b className="block text-[12.4px] leading-tight">{v.title}</b>
-                      <span className="frs-ev-time mt-0.5 block text-[11.4px] tabular-nums">{v.start} – {v.end}</span>
-                      {!compact && height > 70 && v.suburb && <span className="mt-0.5 block text-[11.2px]">{v.suburb}</span>}
+                      <b className="block text-caption leading-tight">{v.title}</b>
+                      <span className="frs-ev-time mt-0.5 block text-caption tabular-nums">{v.start} – {v.end}</span>
+                      {!compact && height > 70 && v.suburb && <span className="mt-0.5 block text-caption">{v.suburb}</span>}
                       {height > 42 && (
                         <ProportionalDataBar percent={duration.percent} label={duration.label} ariaLabel={duration.ariaLabel} accent={accent} ticks={false} />
                       )}

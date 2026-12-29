@@ -183,18 +183,18 @@ function Summary({ data, f }: { data: CashHealthData; f: Forecast }) {
   const lowTone = f.lowest.value < 0 ? "red" : f.lowest.value < f.buffer ? "amber" : "green";
   const cell = (label: string, value: string, sub?: string, cls?: string, id?: string) => (
     <div className={cn("min-w-0 rounded-xl bg-muted/40 px-2.5 py-2", cls)} data-testid={id}>
-      <div className="text-[11px] uppercase tracking-wide text-ink-muted">{label}</div>
+      <div className="text-caption uppercase tracking-wide text-ink-muted">{label}</div>
       <div className="truncate text-base font-semibold text-ink">{value}</div>
-      {sub && <div className="truncate text-[11px] text-ink-muted">{sub}</div>}
+      {sub && <div className="truncate text-caption text-ink-muted">{sub}</div>}
     </div>);
   return (
     <Card testId="cash-summary">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2"><span className={cn("h-6 w-6 rounded-full", h.dot)} data-testid="cash-summary-light" /><span className={cn("text-lg font-semibold", h.text)}>{h.label}</span></div>
         <div className={cn("ml-auto rounded-xl border-2 px-3 py-1.5 text-right", lowTone === "red" ? "border-red-600 bg-red-50 dark:bg-red-500/10" : lowTone === "amber" ? "border-amber-500 bg-amber-50 dark:bg-amber-500/10" : "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10")} data-testid="cash-summary-low">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Lowest bank balance</div>
+          <div className="text-caption font-semibold uppercase tracking-wide text-ink-muted">Lowest bank balance</div>
           <div className={cn("text-2xl font-bold", lowTone === "red" ? "text-red-700 dark:text-red-300" : lowTone === "amber" ? "text-amber-700 dark:text-amber-200" : "text-emerald-700 dark:text-emerald-300")}>{rand0(s.low.value)}</div>
-          <div className="text-[11px] text-ink-muted">week of {s.low.week}</div>
+          <div className="text-caption text-ink-muted">week of {s.low.week}</div>
         </div>
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-8">
@@ -212,9 +212,9 @@ function Summary({ data, f }: { data: CashHealthData; f: Forecast }) {
           const isLow = i === f.lowest.index;
           return (
             <div key={w.start} className={cn("min-w-[68px] flex-1 rounded-lg px-1.5 py-1 text-center", isLow ? "border-2 border-red-600 bg-red-50 dark:bg-red-500/10" : "bg-muted/40")} data-testid={isLow ? "cash-week-low" : undefined}>
-              <div className="text-[10px] text-ink-muted">W{i + 1} · {w.label}</div>
+              <div className="text-caption text-ink-muted">W{i + 1} · {w.label}</div>
               <div className={cn("text-xs font-semibold", w.balance < 0 ? "text-red-700" : w.balance < f.buffer ? "text-amber-700" : "text-ink")}>{rand0(w.balance)}</div>
-              {isLow && <div className="text-[9px] font-bold uppercase text-red-700">Low point</div>}
+              {isLow && <div className="text-caption font-bold uppercase text-red-700">Low point</div>}
             </div>);
         })}
       </div>

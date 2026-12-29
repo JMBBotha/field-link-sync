@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useLeadBooking } from "@/hooks/useLeadBooking";
 import { bookingFromLead, formatBookingWhen, isBookableStatus } from "@/lib/leadBooking";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, MapPin, Phone } from "lucide-react";
+import { ChevronDown, MapPin, Phone, Bell } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -227,7 +227,7 @@ export default function LeadCardV2({ lead, onOpen, onAssign, assigneeName, actio
             <span className="truncate text-xs font-medium">{text(who) || "Assigned"}</span>
           </div>
         ))}
-        {tech ? techCardContent(action) : compact ? action : clock?.alerted ? <span className="rounded bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white">🔔 {clock.alerted}</span>
+        {tech ? techCardContent(action) : compact ? action : clock?.alerted ? <span className="rounded bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white"><Bell className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{clock.alerted}</span>
           : clock ? <Steps clock={clock} lead={lead} /> : null}
         {tech ? techCardContent(extra) : extra}
       </div>

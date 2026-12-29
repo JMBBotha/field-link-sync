@@ -195,7 +195,7 @@ const CustomerPortal = () => {
         p_notes: `[Customer Portal Booking] ${bookingForm.preferred_date ? `Preferred date: ${bookingForm.preferred_date}. ` : ""}${bookingForm.notes}`,
       });
       if (insertError) throw insertError;
-      toast({ title: "✅ Booking Submitted", description: "We'll be in touch to confirm your appointment." });
+      toast({ title: "Booking Submitted", description: "We'll be in touch to confirm your appointment." });
       setBookingOpen(false);
       setBookingForm({ service_type: "maintenance", preferred_date: "", notes: "" });
       validateTokenAndFetchData();

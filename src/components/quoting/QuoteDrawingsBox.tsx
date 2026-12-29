@@ -84,7 +84,7 @@ export default function QuoteDrawingsBox({ quoteId, companyId }: { quoteId: stri
               <li key={d.id} className="flex items-center gap-2 text-sm">
                 <Icon className="h-4 w-4 shrink-0 text-primary" />
                 <button type="button" className="min-w-0 truncate text-left hover:underline" onClick={() => void open(d)}>{d.filename}</button>
-                {d.revision && <span className="shrink-0 rounded bg-muted px-1.5 text-[11px] text-muted-foreground">{d.revision}</span>}
+                {d.revision && <span className="shrink-0 rounded bg-muted px-1.5 text-caption text-muted-foreground">{d.revision}</span>}
                 <span className="ml-auto flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
                   {boq ? (
                     <span>Internal only</span>

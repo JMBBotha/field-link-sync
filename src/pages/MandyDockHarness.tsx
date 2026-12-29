@@ -448,7 +448,7 @@ export default function MandyDockHarness() {
       style={safe ? { ["--mandy-safe-top" as string]: "47px", ["--mandy-safe-bottom" as string]: "34px" } : undefined}
     >
       {safe && (
-        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[80] flex h-[47px] items-end justify-between px-6 pb-1 text-[12px] font-semibold text-white">
+        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[80] flex h-[47px] items-end justify-between px-6 pb-1 text-caption font-semibold text-white">
           <span>17:26</span>
           <span>iPhone</span>
         </div>

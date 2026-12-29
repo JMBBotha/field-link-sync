@@ -28,7 +28,7 @@ export const V8_HEADER_CLASS = "rounded-2xl bg-[#136386] dark:bg-[#2B3138] p-4 t
 export const V8_CARD_CLASS = "rounded-2xl border bg-card text-card-foreground shadow-sm";
 
 export function StatusChip({ tone = "neutral", className, children }: { tone?: V8Tone; className?: string; children: ReactNode }) {
-  return <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold leading-4 whitespace-nowrap", V8_TONE[tone], className)}>{children}</span>;
+  return <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-caption font-semibold leading-4 whitespace-nowrap", V8_TONE[tone], className)}>{children}</span>;
 }
 
 export function PageHeaderCard({ eyebrow, title, subtitle, chips, actions, children, className }: {
@@ -38,7 +38,7 @@ export function PageHeaderCard({ eyebrow, title, subtitle, chips, actions, child
     <section className={cn(V8_HEADER_CLASS, className)} data-testid="v8-page-header">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          {eyebrow && <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">{eyebrow}</div>}
+          {eyebrow && <div className="text-caption font-semibold uppercase tracking-[0.18em] text-white/70">{eyebrow}</div>}
           <h1 className="truncate text-xl font-bold leading-tight sm:text-2xl">{title}</h1>
           {subtitle && <div className="mt-0.5 text-sm text-white/80">{subtitle}</div>}
           {chips && <div className="mt-2 flex flex-wrap gap-1.5">{chips}</div>}
@@ -75,9 +75,9 @@ export function MoneyTile({ label, value, sub, tone = "default", onNavy = false,
   const Comp: any = onClick ? "button" : "div";
   return (
     <Comp onClick={onClick} className={cn("rounded-xl p-3 text-left", onNavy ? "bg-white/10" : "border bg-card", onClick && "transition hover:opacity-90")}>
-      <div className={cn("text-[11px] font-medium uppercase tracking-wide", onNavy ? "text-white/70" : "text-muted-foreground")}>{label}</div>
+      <div className={cn("text-caption font-medium uppercase tracking-wide", onNavy ? "text-white/70" : "text-muted-foreground")}>{label}</div>
       <div className={cn("mt-0.5 text-lg font-bold tabular-nums", valueTone)}>{value}</div>
-      {sub && <div className={cn("text-[11px]", onNavy ? "text-white/70" : "text-muted-foreground")}>{sub}</div>}
+      {sub && <div className={cn("text-caption", onNavy ? "text-white/70" : "text-muted-foreground")}>{sub}</div>}
     </Comp>
   );
 }

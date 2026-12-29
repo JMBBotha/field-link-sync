@@ -35,7 +35,7 @@ const CompanyProfileTab = () => {
       if (error) throw error;
       const { data: urlData } = supabase.storage.from("company-logos").getPublicUrl(path);
       update("logo_storage_path", urlData.publicUrl);
-      toast({ title: "Logo uploaded ✅" });
+      toast({ title: "Logo uploaded" });
     } catch (err: any) {
       toast({ title: "Upload failed", description: err.message, variant: "destructive" });
     } finally {

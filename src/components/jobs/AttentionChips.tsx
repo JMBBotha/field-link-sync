@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,7 @@ export default function AttentionChips<K extends string>({ chips, onChipClick, a
   ...rest }: { chips: AttentionChip<K>[]; onChipClick?: (key: K) => void; activeKey?: K | null; className?: string; "data-testid"?: string }) {
   return (
     <div {...rest} className={cn("flex flex-wrap items-center gap-1.5 rounded-xl border bg-card px-3 py-2", className)}>
-      <span className="mr-1 text-xs font-bold tracking-wide text-muted-foreground">⚠ NEEDS ATTENTION</span>
+      <span className="mr-1 inline-flex items-center gap-1 text-caption font-semibold tracking-wide text-muted-foreground"><AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />NEEDS ATTENTION</span>
       {chips.length === 0 ? <span className="text-xs text-success">All clear</span> : chips.map((c) => {
         const cls = cn("h-auto rounded-full border px-2.5 py-0.5 text-xs font-medium hover:underline", TONES[c.tone], activeKey === c.key && "ring-2 ring-ring ring-offset-1");
         const label = <><b>{c.n}</b> {c.label}</>;

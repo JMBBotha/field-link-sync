@@ -58,7 +58,7 @@ function JobPhotos({ leadId }: { leadId: string }) {
       {q.data.map((p) => (
         <a key={p.id} href={p.url} target="_blank" rel="noreferrer" className="relative block aspect-square overflow-hidden rounded-md border">
           <img src={p.url} alt={`${p.type} photo`} className="h-full w-full object-cover" loading="lazy" />
-          <span className="absolute bottom-0 left-0 rounded-tr bg-black/60 px-1 text-[10px] capitalize text-white">{p.type}</span>
+          <span className="absolute bottom-0 left-0 rounded-tr bg-black/60 px-1 text-caption capitalize text-white">{p.type}</span>
         </a>
       ))}
     </div>
@@ -117,7 +117,7 @@ export default function SalesMyJobs() {
                 {STAGES.map(([s, label], i) => (
                   <li key={s} aria-current={i === idx ? "step" : undefined} className="space-y-1 text-center">
                     <div className={`h-1.5 rounded-full ${i <= idx ? "bg-primary" : "bg-muted"}`} />
-                    <span className={`block text-[11px] leading-tight ${i === idx ? "font-semibold" : "text-muted-foreground"}`}>{label}</span>
+                    <span className={`block text-caption leading-tight ${i === idx ? "font-semibold" : "text-muted-foreground"}`}>{label}</span>
                   </li>
                 ))}
               </ol>

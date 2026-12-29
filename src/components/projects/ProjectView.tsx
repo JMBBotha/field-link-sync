@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supplierDocHref } from "@/lib/recordLinks";
-import { ArrowLeft, Map as MapIcon, Plus, Loader2 } from "lucide-react";
+import { ArrowLeft, Map as MapIcon, Plus, Loader2, Camera, FileText, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -86,8 +86,8 @@ export default function ProjectView({ projectId, backTo }: { projectId: string; 
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2 text-right">
-            <div className="rounded-xl bg-white/10 px-3 py-2"><div className="text-[11px] uppercase tracking-wide text-[#EAF6FC]">Invoiced</div><div className="font-semibold">{formatRand(tot.inv)}</div></div>
-            <div className="rounded-xl bg-white/10 px-3 py-2"><div className="text-[11px] uppercase tracking-wide text-[#EAF6FC]">Paid</div><div className="font-semibold">{formatRand(tot.paid)}</div></div>
+            <div className="rounded-xl bg-white/10 px-3 py-2"><div className="text-caption uppercase tracking-wide text-[#EAF6FC]">Invoiced</div><div className="font-semibold">{formatRand(tot.inv)}</div></div>
+            <div className="rounded-xl bg-white/10 px-3 py-2"><div className="text-caption uppercase tracking-wide text-[#EAF6FC]">Paid</div><div className="font-semibold">{formatRand(tot.paid)}</div></div>
           </div>
         </div>
       </div>
@@ -148,16 +148,16 @@ export function HouseCard({ h, status, money, photos, docs, fit, onOpen, preview
       className={cn("cursor-pointer select-none rounded-xl border-[3px] bg-card p-2.5 text-left shadow-sm transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#29A9E1]", STATUS_META[status].ring)}>
       <button type="button" data-testid="house-open" onClick={(e) => { e.stopPropagation(); onOpen(); }} className="block w-full text-left text-base font-semibold">House {h.house_no}</button>
       <div className="truncate text-xs text-muted-foreground">{[h.make, h.unit_sizes].filter(Boolean).join(" ") || "No units set"}</div>
-      <span data-testid="stage-chip" data-site-badge={site.badge} className={cn("mt-1 inline-block rounded-md px-1.5 py-0.5 text-[10px] font-bold", siteBadgeClass(site.tone))}>{label}</span>
-      {showMoneyLabel && <span data-testid="stage-money" className="mt-1 block truncate text-[10px] font-medium text-muted-foreground">{moneyLabel}</span>}
+      <span data-testid="stage-chip" data-site-badge={site.badge} className={cn("mt-1 inline-block rounded-md px-1.5 py-0.5 text-caption font-bold", siteBadgeClass(site.tone))}>{label}</span>
+      {showMoneyLabel && <span data-testid="stage-money" className="mt-1 block truncate text-caption font-medium text-muted-foreground">{moneyLabel}</span>}
       <HouseExpectedDates money={money} preview={previewDates} />
-      {fit?.live && <span data-testid="live-badge" className="ml-1 mt-1 inline-block rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">Live</span>}
-      {fit && (fit.points > 0 || fit.areas > 0) && <div data-testid="first-fit-progress" className="mt-1 text-[11px] text-muted-foreground">{fit.areas > 0 ? `${Math.min(fit.points, fit.areas)}/${fit.areas} areas` : `${fit.points} point${fit.points === 1 ? "" : "s"}`}{fit.pipeM ? ` · ${fit.pipeM} m` : ""}</div>}
-      {fit?.alreadyInvoicedOn && <div data-testid="card-covered" className="mt-0.5 text-[11px] font-medium text-foreground">Already invoiced on {fit.alreadyInvoicedOn}</div>}
-      {!fit?.alreadyInvoicedOn && fit?.unitsInvoiceNeeded && <div data-testid="card-units-needed" className="mt-0.5 text-[11px] font-medium text-foreground">Units invoice needed</div>}
-      {!fit?.alreadyInvoicedOn && !fit?.unitsInvoiceNeeded && fit?.labourInvoice && <div data-testid="card-labour" className="mt-0.5 text-[11px] font-medium text-foreground">Labour invoiced on {fit.labourInvoice}</div>}
-      {!fit?.alreadyInvoicedOn && !fit?.unitsInvoiceNeeded && fit?.depositOn && <div data-testid="card-deposit" className="mt-0.5 text-[11px] font-medium">Deposit · {ISSUE_LABEL[fit.depositState || "upcoming"]}</div>}
-      {!fit?.alreadyInvoicedOn && !fit?.unitsInvoiceNeeded && fit?.balanceOn && <div data-testid="card-balance" className="text-[11px] font-medium">Balance · {fit.balanceEstimated ? "Estimated" : ISSUE_LABEL[fit.balanceState || "upcoming"]}</div>}
+      {fit?.live && <span data-testid="live-badge" className="ml-1 mt-1 inline-block rounded-md bg-emerald-600 px-1.5 py-0.5 text-caption font-bold text-white">Live</span>}
+      {fit && (fit.points > 0 || fit.areas > 0) && <div data-testid="first-fit-progress" className="mt-1 text-caption text-muted-foreground">{fit.areas > 0 ? `${Math.min(fit.points, fit.areas)}/${fit.areas} areas` : `${fit.points} point${fit.points === 1 ? "" : "s"}`}{fit.pipeM ? ` · ${fit.pipeM} m` : ""}</div>}
+      {fit?.alreadyInvoicedOn && <div data-testid="card-covered" className="mt-0.5 text-caption font-medium text-foreground">Already invoiced on {fit.alreadyInvoicedOn}</div>}
+      {!fit?.alreadyInvoicedOn && fit?.unitsInvoiceNeeded && <div data-testid="card-units-needed" className="mt-0.5 text-caption font-medium text-foreground">Units invoice needed</div>}
+      {!fit?.alreadyInvoicedOn && !fit?.unitsInvoiceNeeded && fit?.labourInvoice && <div data-testid="card-labour" className="mt-0.5 text-caption font-medium text-foreground">Labour invoiced on {fit.labourInvoice}</div>}
+      {!fit?.alreadyInvoicedOn && !fit?.unitsInvoiceNeeded && fit?.depositOn && <div data-testid="card-deposit" className="mt-0.5 text-caption font-medium">Deposit · {ISSUE_LABEL[fit.depositState || "upcoming"]}</div>}
+      {!fit?.alreadyInvoicedOn && !fit?.unitsInvoiceNeeded && fit?.balanceOn && <div data-testid="card-balance" className="text-caption font-medium">Balance · {fit.balanceEstimated ? "Estimated" : ISSUE_LABEL[fit.balanceState || "upcoming"]}</div>}
       {inv ? (
         <div className="mt-1 flex items-center justify-between gap-1 text-xs">
           <span className="text-muted-foreground">Invoice</span>
@@ -166,11 +166,11 @@ export function HouseCard({ h, status, money, photos, docs, fit, onOpen, preview
       {money && <div className="truncate text-xs">{formatRand(money.paid)} / {formatRand(money.invoiced)} paid</div>}
       {photos && photos.jobs.length > 0 && (
         <Link to={`/admin/jobs/${(photos.jobs.find((j) => j.count) || photos.jobs[0]).id}#job-photos`} onClick={(e) => e.stopPropagation()} data-testid="house-photos-link"
-          className="mt-0.5 inline-block text-xs font-medium text-[#157098] hover:underline">📷 {photos.count} photo{photos.count === 1 ? "" : "s"}</Link>)}
+          className="mt-0.5 inline-block text-xs font-medium text-[#157098] hover:underline"><Camera className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{photos.count} photo{photos.count === 1 ? "" : "s"}</Link>)}
       {docs && docs.count > 0 && (docs.count === 1
-        ? <Link to={supplierDocHref(docs.docs[0].id)} onClick={(e) => e.stopPropagation()} data-testid="house-docs-count" className="block text-xs font-medium text-[#157098] hover:underline">📄 1 supplier doc</Link>
-        : <button type="button" data-testid="house-docs-count" onClick={(e) => { e.stopPropagation(); onOpen(); setTimeout(() => document.getElementById("house-docs")?.scrollIntoView({ behavior: "smooth" }), 300); }} className="block text-left text-xs font-medium text-[#157098] hover:underline">📄 {docs.count} supplier docs</button>)}
-      {rem && <div data-testid="house-reminder" className="mt-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-200">🔔 {rem.text}</div>}
+        ? <Link to={supplierDocHref(docs.docs[0].id)} onClick={(e) => e.stopPropagation()} data-testid="house-docs-count" className="block text-xs font-medium text-[#157098] hover:underline"><FileText className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />1 supplier doc</Link>
+        : <button type="button" data-testid="house-docs-count" onClick={(e) => { e.stopPropagation(); onOpen(); setTimeout(() => document.getElementById("house-docs")?.scrollIntoView({ behavior: "smooth" }), 300); }} className="block text-left text-xs font-medium text-[#157098] hover:underline"><FileText className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{docs.count} supplier docs</button>)}
+      {rem && <div data-testid="house-reminder" className="mt-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-caption font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-200"><Bell className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{rem.text}</div>}
       <SiteProgressBlock compact className="mt-1.5" houseId={h.id} steps={h.steps} total={money?.invoiced} paid={money?.paid} preview={previewDates} />
     </div>
   );

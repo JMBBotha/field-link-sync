@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useMemo } from "react";
+import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -92,7 +93,7 @@ const ProductSearchDropdown = ({
           )}
           <div className="text-sm text-foreground leading-snug">
             <HighlightText text={o.name} query={query} />
-            {o.isFavorite && <span className="ml-1">⭐</span>}
+            {o.isFavorite && <Star className="ml-1 inline-block h-3.5 w-3.5 shrink-0 align-[-0.125em] text-amber-500" strokeWidth={1.5} aria-hidden="true" />}
           </div>
         </div>
         {/* Right: category + price */}

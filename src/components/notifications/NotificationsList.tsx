@@ -194,7 +194,7 @@ function ApplicantNotice({ notification }: { notification: Notification }) {
   }, [needsLookup, notification.related_id]);
   const notice = applicantNotice({ metadata: meta, resolved, createdAt: notification.created_at });
   return (
-    <p data-testid="applicant-notice" className="text-[13px] leading-snug text-foreground/80 mt-0.5 break-words">
+    <p data-testid="applicant-notice" className="text-caption leading-snug text-foreground/80 mt-0.5 break-words">
       {notice.name} · {notice.email} · {notice.role} · {notice.when}
     </p>
   );
@@ -394,7 +394,7 @@ const NotificationsList = ({
                           {notification.type === "network_applicant" && <ApplicantNotice notification={notification} />}
                           {notification.body && (
                             <>
-                              <p data-testid="notif-body" className={`text-[13px] leading-snug text-foreground/80 mt-0.5 break-words ${notification.type === "call_logged" ? "whitespace-pre-line" : ""} ${openBody.has(notification.id) ? "" : "line-clamp-3"}`}>
+                              <p data-testid="notif-body" className={`text-caption leading-snug text-foreground/80 mt-0.5 break-words ${notification.type === "call_logged" ? "whitespace-pre-line" : ""} ${openBody.has(notification.id) ? "" : "line-clamp-3"}`}>
                                 {notification.body}
                               </p>
                               {notification.body.length > 110 && (
@@ -519,13 +519,13 @@ const NotificationsList = ({
                       {closed && (
                         <div data-testid="notif-closed-bar" className="pl-[3.75rem] pr-4 pb-2.5 -mt-1 flex items-start gap-2">
                           <div className="flex-1 min-w-0">
-                            <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${notification.resolution === "dismissed" ? "bg-muted text-foreground/70" : "bg-primary/15 text-primary"}`}>
+                            <span className={`inline-block rounded-full px-2 py-0.5 text-caption font-medium ${notification.resolution === "dismissed" ? "bg-muted text-foreground/70" : "bg-primary/15 text-primary"}`}>
                               {resolutionLabel(notification)}
                             </span>
                             {resolutionNoteText(notification) && (
                               <p data-testid="notif-closed-note" className="mt-1 text-xs text-foreground/80 break-words">{resolutionNoteText(notification)}</p>
                             )}
-                            <p className="mt-0.5 text-[11px] text-foreground/60">
+                            <p className="mt-0.5 text-caption text-foreground/60">
                               Closed {formatDistanceToNow(new Date(notification.resolved_at!), { addSuffix: true })}
                             </p>
                           </div>
@@ -636,16 +636,16 @@ const NotificationsList = ({
                       className={`relative w-full cursor-pointer text-left px-4 py-3 hover:bg-accent/50 transition-colors flex gap-3 ${unread ? "bg-primary/10" : ""}`}>
                       <div className="relative h-8 w-8 shrink-0">
                         <span className="absolute inset-0 translate-x-1 -translate-y-1 rounded-full bg-muted" />
-                        <span className={`absolute inset-0 rounded-full flex items-center justify-center text-[11px] font-bold ${unread ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>{g.items.length}</span>
+                        <span className={`absolute inset-0 rounded-full flex items-center justify-center text-caption font-bold ${unread ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>{g.items.length}</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
                           <button type="button" data-testid="notif-client-link"
                             onClick={(e) => { e.stopPropagation(); openClient(g.key, g.label, g.items); }}
                             className={`min-w-0 break-words text-left text-sm text-foreground underline decoration-primary/40 underline-offset-2 hover:text-primary ${unread ? "font-semibold" : "font-medium"}`}>{g.label}</button>
-                          <span className="shrink-0 text-[11px] text-foreground/60">{g.items.length} updates{unread ? ` · ${unread} new` : ""}</span>
+                          <span className="shrink-0 text-caption text-foreground/60">{g.items.length} updates{unread ? ` · ${unread} new` : ""}</span>
                         </div>
-                        <p className="text-[13px] leading-snug text-foreground/80 mt-0.5 line-clamp-3 break-words">{latest.title}{latest.body ? ` · ${latest.body}` : ""}</p>
+                        <p className="text-caption leading-snug text-foreground/80 mt-0.5 line-clamp-3 break-words">{latest.title}{latest.body ? ` · ${latest.body}` : ""}</p>
                         <p className="text-xs text-foreground/60 mt-1">{formatDistanceToNow(new Date(latest.created_at), { addSuffix: true })}</p>
                       </div>
                       <ChevronRight className={`h-3.5 w-3.5 self-center text-muted-foreground transition-transform ${isOpen ? "rotate-90" : ""}`} />
@@ -687,14 +687,14 @@ const NotificationsList = ({
                         onClick={() => { setCollapsed((p) => toggleSet(p, sec.key)); if (confirming) setConfirmSection(null); }}
                         className="flex flex-1 min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1.5 text-left hover:bg-accent/60">
                         <ChevronRight className={`h-4 w-4 shrink-0 text-foreground/60 transition-transform ${isCollapsed ? "" : "rotate-90"}`} />
-                        <span className="truncate text-[13px] font-semibold text-foreground">{sec.label}</span>
-                        <span data-testid={`notif-section-count-${sec.key}`} className="shrink-0 rounded-full bg-background px-1.5 text-[11px] font-semibold text-foreground/80 border">{sec.items.length}</span>
+                        <span className="truncate text-caption font-semibold text-foreground">{sec.label}</span>
+                        <span data-testid={`notif-section-count-${sec.key}`} className="shrink-0 rounded-full bg-background px-1.5 text-caption font-semibold text-foreground/80 border">{sec.items.length}</span>
                         {unread > 0 && <span className="shrink-0 h-2 w-2 rounded-full bg-primary" aria-label={`${unread} new`} />}
                       </button>
                       {canResolve && !isCollapsed && (
                         <button type="button" data-testid={`notif-section-mark-all-${sec.key}`}
                           onClick={() => { setConfirmSection(confirming ? null : sec.key); setSectionNote(""); setConfirmAll(false); }}
-                          className="shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium text-primary hover:bg-primary/10">
+                          className="shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-1 text-caption font-medium text-primary hover:bg-primary/10">
                           <CheckCheck className="h-3 w-3" />Mark all handled
                         </button>
                       )}

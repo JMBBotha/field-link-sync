@@ -200,13 +200,13 @@ const CustomerInvoiceView = () => {
             <InvoiceStamps stamps={invoiceStamps(inv, inv.stamp_payments || [])} center />
             {due > 0 ? (<>
               <p className="text-sm font-medium text-muted-foreground">{dueLabel}</p>
-              <p className="mt-1 text-[40px] leading-tight font-extrabold tabular-nums text-ink" data-testid="client-due-figure">{money(due)}</p>
+              <p className="mt-1 text-title leading-tight font-extrabold tabular-nums text-ink" data-testid="client-due-figure">{money(due)}</p>
               {later > 0 && <p className="mt-1 text-sm text-muted-foreground" data-testid="client-due-later">{money(later)} is due later, on completion. Invoice total {money(total)}.</p>}
               {dueDate && later <= 0 && <p className={`mt-2 text-base font-semibold ${overdue ? "text-red-600" : "text-ink"}`} data-testid="client-due-date">{overdue ? "Overdue since" : "Due"} {dueDate}</p>}
               {paidSoFar > 0 && <p className="mt-1 text-sm text-muted-foreground">{money(paidSoFar)} of {money(total)} already paid, thank you</p>}
             </>) : later > 0 ? (<>
               <p className="text-sm font-medium text-muted-foreground">Amount due now</p>
-              <p className="mt-1 text-[40px] leading-tight font-extrabold tabular-nums text-ink" data-testid="client-due-figure">{money(0)}</p>
+              <p className="mt-1 text-title leading-tight font-extrabold tabular-nums text-ink" data-testid="client-due-figure">{money(0)}</p>
               <p className="mt-1 text-sm text-muted-foreground" data-testid="client-due-later">{money(later)} is due later, on completion. Invoice total {money(total)}.</p>
               {paidSoFar > 0 && <p className="mt-1 text-sm text-muted-foreground">{money(paidSoFar)} of {money(total)} already paid, thank you</p>}
             </>) : (

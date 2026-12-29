@@ -32,8 +32,8 @@ export default function StaffPreviewBar({ token, allowEdit = true }: { token: st
       style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}>
       <div className="mx-auto flex max-w-4xl flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
         <div className="flex min-w-0 items-center gap-2 sm:flex-1">
-          <button type="button" onClick={back} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-[14px] font-bold text-white hover:bg-white/15" data-testid="staff-preview-back"><ArrowLeft className="h-4 w-4" />Back</button>
-          <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-white/90">Staff preview{d?.quote_number ? ` · ${d.quote_number}` : ""} · client sees no bar</span>
+          <button type="button" onClick={back} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-body font-bold text-white hover:bg-white/15" data-testid="staff-preview-back"><ArrowLeft className="h-4 w-4" />Back</button>
+          <span className="min-w-0 flex-1 truncate text-caption font-semibold text-white/90">Staff preview{d?.quote_number ? ` · ${d.quote_number}` : ""} · client sees no bar</span>
         </div>
         {d && <div className="flex flex-wrap items-center gap-2" data-testid="staff-preview-actions">
           <button type="button" onClick={() => setSendOpen(true)} className="fl-btn-primary shrink-0 whitespace-nowrap px-4" data-testid="staff-preview-send">{draft ? "Send" : "Resend"}</button>

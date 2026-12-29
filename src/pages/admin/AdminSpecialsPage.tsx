@@ -156,7 +156,7 @@ export default function AdminSpecialsPage() {
                     {s.model_number}
                     {!s.is_active ? <Badge variant="outline">Inactive</Badge> : running ? <Badge>Running</Badge> : <Badge variant="secondary">{s.units_left != null && s.units_left <= 0 ? "Sold out" : s.start_date > todayIso() ? "Upcoming" : "Ended"}</Badge>}
                     {stockLabel(s) && <LimitedStockTag label={stockLabel(s)!} />}
-                    <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-normal text-muted-foreground">Ends {fmtDate(s.end_date)}</span>
+                    <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-caption font-normal text-muted-foreground">Ends {fmtDate(s.end_date)}</span>
                   </div>
                   <div className="text-xs text-muted-foreground">
                     {supplierName(s.supplier_id)} · {prod ? `Linked: ${prod.short_name || prod.product_code} (normal ${formatRand(Number(prod.cost_excl_vat || 0))})` : "Not linked to a catalogue product"}
