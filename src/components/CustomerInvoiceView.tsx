@@ -15,6 +15,7 @@ import { invoiceDepositCallout } from "@/lib/invoiceDepositCallout";
 import DepositDueBlock from "@/components/invoicing/DepositDueBlock";
 import { format } from "date-fns";
 import logo from "@/assets/logo.png";
+import { AuthSamsungFooter as Footer } from "@/components/auth/FlAuthFrame";
 import { documentProfile, profileBanking } from "@/lib/companyProfiles";
 import { formatRand } from "@/utils/formatRand";
 import { PublicUnavailable } from "@/components/archive/PublicUnavailable";
@@ -290,9 +291,9 @@ const CustomerInvoiceView = () => {
 
   // Invoice List View
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
+    <div className="min-h-screen bg-[#F3F6FA] pb-6">
       {/* Header */}
-      <header className="bg-primary text-white p-4 shadow-md">
+      <header className="bg-primary text-white p-4 shadow-md border-b-4 border-accent-yellow">
         <div className="max-w-2xl mx-auto flex items-center gap-4">
           <Button
             variant="ghost"
@@ -302,7 +303,7 @@ const CustomerInvoiceView = () => {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <img src={logo} alt="Be Cool" className="h-10" />
+          <img src={logo} alt="0800-BE-COOL" className="h-10" />
           <h1 className="font-bold">Your Invoices</h1>
         </div>
       </header>
@@ -324,8 +325,8 @@ const CustomerInvoiceView = () => {
             >
               <CardContent className="p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
-                    <FileText className="h-5 w-5 text-blue-600" />
+                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <FileText className="h-5 w-5 text-primary" />
                   </div>
                   <div>
                     <p className="font-medium">{invoice.invoice_number}</p>
@@ -336,7 +337,7 @@ const CustomerInvoiceView = () => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold">R {Number(invoice.grand_total).toFixed(2)}</p>
+                  <p className="font-bold tabular-nums">{formatRand(Number(invoice.grand_total) || 0)}</p>
                   <div className="flex flex-col items-end gap-1">
                     <Badge
                       className={
@@ -357,6 +358,7 @@ const CustomerInvoiceView = () => {
           ))
         )}
       </main>
+      <Footer />
     </div>
   );
 };

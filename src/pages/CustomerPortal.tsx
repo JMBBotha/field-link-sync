@@ -16,6 +16,13 @@ import CustomerFeedbackForm from "@/components/CustomerFeedbackForm";
 import CustomerInvoiceView from "@/components/CustomerInvoiceView";
 import { useToast } from "@/hooks/use-toast";
 import logo from "@/assets/logo.png";
+import logoOnLight from "@/assets/fieldlynk-logo-card.png";
+import { AuthSamsungFooter as Footer } from "@/components/auth/FlAuthFrame";
+import { COMPANY } from "@/lib/companyIdentity";
+
+// Office landline, the same number used on invoices and statements.
+const OFFICE_TEL = "tel:+27218022889";
+const OFFICE_TEL_LABEL = COMPANY.tel;
 
 interface Customer {
   id: string;
@@ -55,6 +62,17 @@ interface Invoice {
   quote_token?: string | null;
 }
 
+interface PortalQuote {
+  id: string;
+  quote_number: string;
+  status: string;
+  total: number;
+  created_at: string;
+  valid_until: string | null;
+  public_token: string | null;
+  reference_text: string | null;
+}
+
 interface PortalPayment {
   id: string;
   amount: number;
@@ -65,10 +83,25 @@ interface PortalPayment {
 
 const STATUS_CONFIG: Record<string, { color: string; dotColor: string; label: string }> = {
   completed: { color: "bg-green-500/10 text-green-600 dark:text-green-400", dotColor: "bg-green-500", label: "Completed" },
+  resolved_before_visit: { color: "bg-green-500/10 text-green-600 dark:text-green-400", dotColor: "bg-green-500", label: "Closed" },
+  converted: { color: "bg-green-500/10 text-green-600 dark:text-green-400", dotColor: "bg-green-500", label: "Closed" },
+  cancelled: { color: "bg-muted text-muted-foreground", dotColor: "bg-muted-foreground", label: "Cancelled" },
+  scheduled: { color: "bg-primary/10 text-primary", dotColor: "bg-primary", label: "Booked" },
+  booked: { color: "bg-primary/10 text-primary", dotColor: "bg-primary", label: "Booked" },
+  in_progress: { color: "bg-blue-500/10 text-blue-600 dark:text-blue-400", dotColor: "bg-blue-500", label: "In Progress" },
   on_site: { color: "bg-blue-500/10 text-blue-600 dark:text-blue-400", dotColor: "bg-blue-500", label: "On Site" },
   en_route: { color: "bg-amber-500/10 text-amber-600 dark:text-amber-400", dotColor: "bg-amber-500", label: "En Route" },
   accepted: { color: "bg-primary/10 text-primary", dotColor: "bg-primary", label: "Accepted" },
   pending: { color: "bg-muted text-muted-foreground", dotColor: "bg-muted-foreground", label: "Pending" },
+};
+
+const QUOTE_STATUS: Record<string, string> = {
+  sent: "Awaiting your reply",
+  viewed: "Awaiting your reply",
+  accepted: "Accepted",
+  declined: "Declined",
+  option_not_chosen: "Not chosen",
+  expired: "Expired",
 };
 
 const CustomerPortal = () => {
@@ -80,6 +113,7 @@ const CustomerPortal = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [payments, setPayments] = useState<PortalPayment[]>([]);
+  const [quotes, setQuotes] = useState<PortalQuote[]>([]);
   const [agentNames, setAgentNames] = useState<Record<string, string>>({});
   const [upcomingMaintenance, setUpcomingMaintenance] = useState<MaintenanceDue[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -112,8 +146,9 @@ const CustomerPortal = () => {
       setCustomer(pd.customer);
       const jobsData = (pd.jobs || []) as Job[];
       setJobs(jobsData);
-      setInvoices((pd.invoices || []).filter((i: any) => !["void", "cancelled"].includes(String(i?.status || ""))));
+      setInvoices((pd.invoices || []).filter((i: any) => !["void", "cancelled", "canceled", "draft"].includes(String(i?.status || ""))));
       setPayments(pd.payments || []);
+      setQuotes((pd.quotes || []) as PortalQuote[]);
       const names: Record<string, string> = {};
       (pd.jobs || []).forEach((j: any) => { if (j.assigned_agent_id && j.agent_name) names[j.assigned_agent_id] = j.agent_name; });
       setAgentNames(names);
@@ -170,6 +205,9 @@ const CustomerPortal = () => {
   };
 
   const invoiceMap = new Map(invoices.map((inv) => [inv.lead_id, inv]));
+  const invoiceBalance = (inv: Invoice) =>
+    Math.max(0, Math.round(((Number(inv.grand_total) || 0) - (Number(inv.amount_paid) || 0)) * 100) / 100);
+  const totalOutstanding = Math.round(invoices.reduce((sum, inv) => sum + invoiceBalance(inv), 0) * 100) / 100;
 
   if (loading) {
     return (
@@ -187,12 +225,12 @@ const CustomerPortal = () => {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="max-w-md w-full">
           <CardHeader className="text-center">
-            <img src={logo} alt="Be Cool" className="h-16 mx-auto mb-4" />
+            <img src={logoOnLight} alt="0800-BE-COOL" className="h-16 mx-auto mb-4" />
             <CardTitle className="text-destructive">Access Error</CardTitle>
             <CardDescription>{error}</CardDescription>
           </CardHeader>
           <CardContent className="text-center">
-            <Button onClick={() => window.location.href = "tel:+27000000000"}>
+            <Button onClick={() => window.location.href = OFFICE_TEL}>
               <Phone className="h-4 w-4 mr-2" />
               Contact Us
             </Button>
@@ -205,11 +243,11 @@ const CustomerPortal = () => {
   if (!customer) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-[#070e1a] dark:to-[#0a1628] animate-fade-in">
+    <div className="min-h-screen bg-[#F3F6FA] pb-6 dark:bg-[#0a1628] animate-fade-in">
       {/* Header */}
-      <header className="bg-primary text-primary-foreground p-4 shadow-md">
+      <header className="bg-primary text-primary-foreground p-4 shadow-md border-b-4 border-accent-yellow">
         <div className="max-w-2xl mx-auto flex items-center gap-4">
-          <img src={logo} alt="Be Cool" className="h-12" />
+          <img src={logo} alt="0800-BE-COOL" className="h-12" />
           <div>
             <h1 className="font-bold text-lg">Customer Portal</h1>
             <p className="text-primary-foreground/70 text-sm">Welcome, {customer.name}</p>
@@ -221,7 +259,7 @@ const CustomerPortal = () => {
         {/* Book Maintenance CTA */}
         <Button
           onClick={() => setBookingOpen(true)}
-          className="w-full bg-gradient-to-r from-primary to-blue-400 hover:from-blue-500 hover:to-blue-300 text-primary-foreground font-semibold py-6 px-6 rounded-xl shadow-lg transition-all duration-300 transform hover:scale-[1.02] text-base"
+          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-6 px-6 rounded-xl shadow-lg transition-all duration-300 transform hover:scale-[1.02] text-base"
         >
           <Plus className="h-5 w-5 mr-2" />
           Book Maintenance
@@ -268,6 +306,55 @@ const CustomerPortal = () => {
             )}
           </CardContent>
         </Card>
+
+        {/* Account summary */}
+        {(invoices.length > 0 || quotes.length > 0) && (
+          <Card className="border-t-4 border-t-accent-yellow" data-testid="portal-summary">
+            <CardContent className="py-4 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Outstanding balance</p>
+                <p className="text-2xl font-extrabold tabular-nums text-foreground">{formatRand(totalOutstanding)}</p>
+              </div>
+              <p className="text-right text-xs text-muted-foreground">
+                {invoices.length} invoice{invoices.length === 1 ? "" : "s"}<br />
+                {quotes.length} quote{quotes.length === 1 ? "" : "s"}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Quotes */}
+        {quotes.length > 0 && (
+          <Card data-testid="portal-quotes">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <FileText className="h-4 w-4 text-primary" />
+                Your quotes
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {quotes.map((qt) => (
+                <a
+                  key={qt.id}
+                  href={qt.public_token ? `/quote/${qt.public_token}` : undefined}
+                  className="rounded-lg border border-border p-3 flex items-center justify-between gap-3 hover:bg-muted/30"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground whitespace-nowrap">Quote {qt.quote_number}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {format(new Date(qt.created_at), "dd MMM yyyy")}
+                      {qt.reference_text ? ` · ${qt.reference_text}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span className="text-sm font-semibold tabular-nums">{formatRand(Number(qt.total) || 0)}</span>
+                    <Badge variant="secondary" className="text-xs">{QUOTE_STATUS[qt.status] || qt.status}</Badge>
+                  </div>
+                </a>
+              ))}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Service History Timeline */}
         <Card>
@@ -327,7 +414,7 @@ const CustomerPortal = () => {
                               </Badge>
                               {inv && (
                                 <button
-                                  onClick={() => navigate(`/customer/${token}/invoices`)}
+                                  onClick={() => navigate(`/customer/${token}/invoice/${inv.id}`)}
                                   className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
                                 >
                                   <FileText className="h-3 w-3" />
@@ -347,6 +434,13 @@ const CustomerPortal = () => {
         </Card>
 
         {/* Invoices & payments */}
+        {invoices.length === 0 && payments.length === 0 && quotes.length === 0 && (
+          <Card data-testid="portal-no-account">
+            <CardContent className="py-5 text-center text-sm text-muted-foreground">
+              No quotes, invoices or payments on your account yet.
+            </CardContent>
+          </Card>
+        )}
         {(invoices.length > 0 || payments.length > 0) && (
           <Card>
             <CardHeader className="pb-3">
@@ -360,7 +454,7 @@ const CustomerPortal = () => {
                 const paid = Number(inv.amount_paid) || 0;
                 const balance = Math.max(0, Math.round(((Number(inv.grand_total) || 0) - paid) * 100) / 100);
                 return (
-                  <div key={inv.id} className="rounded-lg border border-border p-3 flex items-center justify-between gap-3">
+                  <div key={inv.id} role="button" tabIndex={0} onClick={() => navigate(`/customer/${token}/invoice/${inv.id}`)} className="cursor-pointer rounded-lg border border-border p-3 flex items-center justify-between gap-3 hover:bg-muted/30">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-foreground">Invoice {inv.invoice_number}</p>
                       <p className="text-xs text-muted-foreground">
@@ -372,7 +466,7 @@ const CustomerPortal = () => {
                         {balance <= 0 ? "Paid" : paid > 0 ? `${formatRand(balance)} due` : `${formatRand(balance)} due`}
                       </Badge>
                       {balance > 0 && inv.quote_token && (
-                        <a href={`/quote/${inv.quote_token}`} className="text-xs text-primary font-medium hover:underline">View & pay</a>
+                        <button type="button" onClick={() => navigate(`/customer/${token}/invoice/${inv.id}`)} className="text-xs text-primary font-medium hover:underline">View & pay</button>
                       )}
                     </div>
                   </div>
@@ -383,7 +477,7 @@ const CustomerPortal = () => {
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">Payments received</p>
                   {payments.map((p) => (
                     <div key={p.id} className="flex justify-between text-sm py-1 border-b border-border/50 last:border-0">
-                      <span className="text-muted-foreground">{p.payment_date} · {p.invoice_number}</span>
+                      <span className="text-muted-foreground">{p.payment_date ? format(new Date(p.payment_date + (p.payment_date.length === 10 ? "T00:00:00" : "")), "dd MMM yyyy") : ""} · {p.invoice_number}</span>
                       <span className="font-medium text-foreground">{formatRand(Number(p.amount) || 0)}</span>
                     </div>
                   ))}
@@ -434,20 +528,23 @@ const CustomerPortal = () => {
             </p>
             <div className="flex justify-center gap-3">
               <Button size="sm" variant="outline" asChild>
-                <a href="tel:+27000000000">
+                <a href={OFFICE_TEL}>
                   <Phone className="h-4 w-4 mr-2" />
-                  Call
+                  Call {OFFICE_TEL_LABEL}
                 </a>
               </Button>
               <Button size="sm" variant="outline" asChild>
-                <a href="https://wa.me/27000000000" target="_blank" rel="noopener noreferrer">
-                  💬 WhatsApp
+                <a href={`mailto:${COMPANY.email}`}>
+                  <Mail className="h-4 w-4 mr-2" />
+                  Email
                 </a>
               </Button>
             </div>
           </CardContent>
         </Card>
       </main>
+
+      <Footer />
 
       {/* Book Maintenance Dialog */}
       <Dialog open={bookingOpen} onOpenChange={setBookingOpen}>
