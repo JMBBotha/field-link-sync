@@ -22009,6 +22009,11 @@ export type Database = {
       populate_geometry_columns:
         | { Args: { tbl_oid: unknown; use_typmod?: boolean }; Returns: number }
         | { Args: { use_typmod?: boolean }; Returns: string }
+      portal_account_line: { Args: { p_url: string }; Returns: string }
+      portal_account_url: {
+        Args: { p_create?: boolean; p_customer: string }
+        Returns: string
+      }
       postgis_constraint_dims: {
         Args: { geomcolumn: string; geomschema: string; geomtable: string }
         Returns: number
