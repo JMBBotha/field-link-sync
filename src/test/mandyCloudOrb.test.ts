@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { FAB_BREATHE_SECONDS, cloudBreathRate, cloudMiniParticleCount, cloudMotion, cloudParticleCount } from "@/lib/mandy/cloudOrb";
+import { CLOUD_COUNT_BEFORE, FAB_BREATHE_SECONDS, cloudBreathRate, cloudDprCap, cloudMiniParticleCount, cloudMotion, cloudParticleCount } from "@/lib/mandy/cloudOrb";
 
 describe("Mandy pink cloud orb", () => {
   it("uses fewer particles on mobile and when motion is reduced", () => {
-    expect(cloudParticleCount({ mobile: false, reducedMotion: false })).toBeGreaterThan(3000);
+    expect(cloudParticleCount({ mobile: false, reducedMotion: false })).toBeGreaterThanOrEqual(CLOUD_COUNT_BEFORE.desktop * 3);
+    expect(cloudParticleCount({ mobile: true, reducedMotion: false })).toBeGreaterThanOrEqual(CLOUD_COUNT_BEFORE.mobile * 3);
     expect(cloudParticleCount({ mobile: true, reducedMotion: false })).toBeLessThan(cloudParticleCount({ mobile: false, reducedMotion: false }));
+    expect(cloudParticleCount({ mobile: false, lowEnd: true, reducedMotion: false })).toBeLessThan(cloudParticleCount({ mobile: false, reducedMotion: false }));
     expect(cloudParticleCount({ mobile: true, reducedMotion: true })).toBeLessThan(cloudParticleCount({ mobile: true, reducedMotion: false }));
+    expect(cloudMiniParticleCount({ mobile: false, reducedMotion: false })).toBeGreaterThanOrEqual(CLOUD_COUNT_BEFORE.miniDesktop * 3);
+    expect(cloudMiniParticleCount({ mobile: true, reducedMotion: false })).toBeGreaterThanOrEqual(CLOUD_COUNT_BEFORE.miniMobile * 3);
+    expect(cloudDprCap({ mobile: false, lowEnd: false })).toBeLessThanOrEqual(1.5);
+    expect(cloudDprCap({ mobile: true, lowEnd: false })).toBeLessThan(cloudDprCap({ mobile: false, lowEnd: false }));
+    expect(cloudDprCap({ mobile: true, lowEnd: true })).toBe(1);
   });
 
   it("slows and dims while thinking, and follows level while listening and speaking", () => {
@@ -55,5 +62,17 @@ describe("Mandy pink cloud orb", () => {
     expect(css).toContain("mandy-fab-live 3.5s");
     expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*mandy-fab\.is-cloud \.mandy-fab-orb/);
     expect(cloud).toContain("startMini2d");
+    expect(cloud).toContain("1.15 + (1.0 - vEdge)");
+    expect(cloud).toContain("1.25 + (1.0 - vEdge)");
+    expect(cloud).toContain("gl.drawArrays(gl.POINTS");
+    expect(cloud).toContain("IntersectionObserver");
+    expect(cloud).toContain("visibilitychange");
+    expect(cloud).toContain("launcherContext");
+    expect(cloud).toContain("cloudDprCap");
+    expect(css).toContain(".mandy-dial.is-cloud .mandy-dial-orb-wrap");
+    expect(css).toMatch(/\.mandy-overlay \{[\s\S]*background: rgba\(16, 20, 28, 0\.62\);/);
+    expect(css).not.toMatch(/\.mandy-overlay \{[\s\S]*backdrop-filter: blur\(10px\)/);
+    expect(css).toContain(".mandy-fab.is-cloud");
+    expect(css).toMatch(/\.mandy-fab\.is-cloud \{[\s\S]*backdrop-filter: none/);
   });
 });

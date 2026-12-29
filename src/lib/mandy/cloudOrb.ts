@@ -1,22 +1,50 @@
 /**
- * Mandy's blue cloud orb: particle counts and motion for each state.
+ * Mandy's blue cloud orb: particle counts, device caps, and motion.
  * The WebGL view reads these; tests cover them without a GPU.
  */
 import type { MandyDialMood } from "./overlayStatus";
 
 export type CloudMood = MandyDialMood | "designer";
 
+export type CloudDevice = {
+  mobile: boolean;
+  lowEnd: boolean;
+  reducedMotion: boolean;
+};
+
 /** Launcher breathe: one scale and glow cycle, in seconds. */
 export const FAB_BREATHE_SECONDS = 3.5;
 
-export function cloudParticleCount(input: { mobile: boolean; reducedMotion: boolean }): number {
-  if (input.reducedMotion) return input.mobile ? 480 : 800;
-  return input.mobile ? 1600 : 3800;
+/** Previous dial counts, before the denser dust pass. */
+export const CLOUD_COUNT_BEFORE = { desktop: 3800, mobile: 1600, miniDesktop: 420, miniMobile: 320 };
+
+export function cloudParticleCount(input: { mobile: boolean; reducedMotion: boolean; lowEnd?: boolean; mini?: boolean }): number {
+  const mini = Boolean(input.mini);
+  if (input.reducedMotion) {
+    if (mini) return input.lowEnd || input.mobile ? 280 : 420;
+    return input.lowEnd ? 1200 : input.mobile ? 1800 : 2800;
+  }
+  if (mini) {
+    if (input.lowEnd) return 640;
+    return input.mobile ? 960 : 1500;
+  }
+  if (input.lowEnd) return 2800;
+  return input.mobile ? 4800 : 12000;
 }
 
-export function cloudMiniParticleCount(input: { mobile: boolean; reducedMotion: boolean }): number {
-  if (input.reducedMotion) return 120;
-  return input.mobile ? 320 : 420;
+export function cloudMiniParticleCount(input: { mobile: boolean; reducedMotion: boolean; lowEnd?: boolean }): number {
+  return cloudParticleCount({
+    mobile: input.mobile,
+    lowEnd: Boolean(input.lowEnd),
+    reducedMotion: input.reducedMotion,
+    mini: true,
+  });
+}
+
+export function cloudDprCap(input: { mobile: boolean; lowEnd: boolean }): number {
+  if (input.lowEnd) return 1;
+  if (input.mobile) return 1.25;
+  return 1.5;
 }
 
 export function cloudBreathRate(mini: boolean, reducedMotion: boolean): number {
@@ -40,19 +68,30 @@ export function cloudMotion(mood: CloudMood, level: number, reducedMotion: boole
   return { speed: 0.34, brightness: 0.74, tightness: 1, breathe: 0.035 };
 }
 
+let webglProbe: boolean | null = null;
+
 export function webglAvailable(): boolean {
+  if (webglProbe != null) return webglProbe;
   try {
     if (typeof document === "undefined") return false;
     const canvas = document.createElement("canvas");
     if (typeof canvas.getContext !== "function") return false;
     const proto = typeof HTMLCanvasElement !== "undefined" ? HTMLCanvasElement.prototype.getContext : null;
-    if (typeof proto === "function" && /not implemented/i.test(Function.prototype.toString.call(proto))) return false;
+    if (typeof proto === "function" && /not implemented/i.test(Function.prototype.toString.call(proto))) {
+      webglProbe = false;
+      return false;
+    }
     try {
-      return Boolean(canvas.getContext("webgl") || canvas.getContext("experimental-webgl"));
+      const gl = (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")) as WebGLRenderingContext | null;
+      webglProbe = Boolean(gl);
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      return webglProbe;
     } catch {
+      webglProbe = false;
       return false;
     }
   } catch {
+    webglProbe = false;
     return false;
   }
 }
@@ -60,4 +99,16 @@ export function webglAvailable(): boolean {
 export function isMobileOrb(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(max-width: 820px), (pointer: coarse)").matches;
+}
+
+export function isLowEndOrb(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const cores = navigator.hardwareConcurrency || 8;
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  return cores <= 4 || (typeof memory === "number" && memory <= 4);
+}
+
+export function cloudDevice(): CloudDevice {
+  const reducedMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return { mobile: isMobileOrb(), lowEnd: isLowEndOrb(), reducedMotion };
 }

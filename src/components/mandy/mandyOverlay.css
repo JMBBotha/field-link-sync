@@ -47,6 +47,8 @@
 }
 .mandy-fab.is-cloud {
   background: radial-gradient(circle at 50% 46%, #16345c 0%, #0a1628 70%, #070b14 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .mandy-fab.is-cloud .mandy-fab-orb {
   width: 42px;
@@ -89,8 +91,7 @@
   z-index: 70;
   display: flex;
   justify-content: flex-end;
-  background: rgba(22, 28, 36, 0.28);
-  backdrop-filter: blur(10px);
+  background: rgba(16, 20, 28, 0.62);
 }
 .dark .mandy-overlay,
 .dark .mandy-sheet,
@@ -368,6 +369,8 @@
   height: calc(100% - 8px);
   z-index: 2;
   pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
 }
 .mandy-dial.is-cloud .mandy-dial-well {
   background: radial-gradient(circle at 50% 46%, #16345c 0%, #0a1628 58%, #070b14 100%);
@@ -381,6 +384,12 @@
 .mandy-dial.is-cloud[data-mood] .mandy-dial-aurora,
 .mandy-dial.is-cloud[data-mood] .mandy-dial-aurora::after {
   opacity: 0;
+  animation: none;
+}
+.mandy-dial.is-cloud .mandy-dial-orb-wrap,
+.mandy-dial.is-cloud .mandy-dial-orb-shine,
+.mandy-dial.is-cloud .mandy-dial-orb-caustic {
+  animation: none;
 }
 .mandy-dial.is-cloud .mandy-dial-well::before {
   content: "";

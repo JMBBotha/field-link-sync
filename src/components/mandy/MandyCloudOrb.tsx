@@ -5,10 +5,10 @@
 import { useEffect, useRef } from "react";
 import {
   cloudBreathRate,
-  cloudMiniParticleCount,
+  cloudDevice,
+  cloudDprCap,
   cloudMotion,
   cloudParticleCount,
-  isMobileOrb,
   webglAvailable,
   type CloudMood,
 } from "@/lib/mandy/cloudOrb";
@@ -47,8 +47,8 @@ void main() {
   vGlow = uBright * band * (1.0 - vEdge * 0.38);
   vec4 mv = vec4(p * mix(0.98, 0.94, uMini), 1.0);
   gl_Position = vec4(mv.xy, 0.0, 1.0);
-  float size = mix(2.0 + (1.0 - vEdge) * 2.3 + vGlow * 1.0, 2.5 + (1.0 - vEdge) * 2.1 + vGlow * 1.0, uMini);
-  gl_PointSize = uDpr * size;
+  float size = mix(1.15 + (1.0 - vEdge) * 1.15 + vGlow * 0.4, 1.25 + (1.0 - vEdge) * 1.0 + vGlow * 0.36, uMini);
+  gl_PointSize = max(1.0, uDpr * size);
 }
 `;
 
@@ -60,7 +60,7 @@ void main() {
   vec2 uv = gl_PointCoord - 0.5;
   float d = length(uv);
   float core = smoothstep(0.5, 0.08, d);
-  float bloom = smoothstep(0.5, 0.22, d) * 0.28;
+  float bloom = smoothstep(0.5, 0.28, d) * 0.16;
   vec3 heart = vec3(1.0, 0.62, 0.78);
   vec3 cyan = vec3(0.45, 0.92, 1.0);
   vec3 azure = vec3(0.16, 0.48, 0.98);
@@ -68,7 +68,7 @@ void main() {
   vec3 col = mix(cyan, azure, smoothstep(0.18, 0.58, vEdge));
   col = mix(col, navy, smoothstep(0.55, 1.0, vEdge));
   col = mix(heart, col, smoothstep(0.0, 0.20, vEdge));
-  float alpha = (core + bloom) * (0.20 + vGlow * 0.46);
+  float alpha = (core + bloom) * (0.34 + vGlow * 0.42);
   if (alpha < 0.01) discard;
   gl_FragColor = vec4(col * (0.78 + vGlow * 0.38), alpha);
 }
@@ -93,17 +93,20 @@ function particleColor(radius: number, glow: number): string {
   col = mix(col, navy, Math.min(1, Math.max(0, (radius - 0.55) / 0.45)));
   col = mix(heart, col, Math.min(1, radius / 0.16));
   const lift = 0.72 + glow * 0.55;
-  return `rgba(${Math.round(col[0] * lift)}, ${Math.round(col[1] * lift)}, ${Math.round(col[2] * lift)}, ${0.18 + glow * 0.5})`;
+  return `rgba(${Math.round(col[0] * lift)}, ${Math.round(col[1] * lift)}, ${Math.round(col[2] * lift)}, ${0.14 + glow * 0.28})`;
 }
+
+let launcherContext: WebGLRenderingContext | null = null;
 
 function startMini2d(canvas: HTMLCanvasElement, reduced: boolean) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => undefined;
-  const count = cloudMiniParticleCount({ mobile: isMobileOrb(), reducedMotion: reduced });
+  const device = cloudDevice();
+  const count = Math.min(420, cloudParticleCount({ ...device, reducedMotion: reduced, mini: true }));
   const parts = Array.from({ length: count }, () => {
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
-    const r = Math.pow(Math.random(), 0.55);
+    const r = 0.18 + Math.pow(Math.random(), 0.72) * 0.82;
     return {
       x: Math.sin(phi) * Math.cos(theta) * r,
       y: Math.cos(phi) * r,
@@ -112,9 +115,13 @@ function startMini2d(canvas: HTMLCanvasElement, reduced: boolean) {
     };
   });
   let raf = 0;
+  let onscreen = true;
   const start = performance.now();
+  const canDraw = () => onscreen && document.visibilityState !== "hidden";
   const draw = (now: number) => {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    raf = 0;
+    if (!canDraw()) return;
+    const dpr = Math.min(cloudDprCap(device), window.devicePixelRatio || 1);
     const size = Math.max(1, Math.round(canvas.clientWidth * dpr));
     if (canvas.width !== size || canvas.height !== size) {
       canvas.width = size;
@@ -135,7 +142,7 @@ function startMini2d(canvas: HTMLCanvasElement, reduced: boolean) {
       const glow = 0.86 * (0.55 + 0.45 * Math.sin(p.seed * 18 + t * 1.7 + radius * 6)) * (1 - Math.min(1, radius) * 0.45);
       const px = canvas.width * (0.5 + x * 0.38);
       const py = canvas.height * (0.5 + y * 0.38);
-      const pr = (1.4 + (1 - radius) * 1.3) * dpr;
+      const pr = Math.max(0.6, (0.55 + (1 - radius) * 0.5) * dpr);
       ctx.fillStyle = particleColor(radius, glow);
       ctx.beginPath();
       ctx.arc(px, py, pr, 0, Math.PI * 2);
@@ -143,8 +150,32 @@ function startMini2d(canvas: HTMLCanvasElement, reduced: boolean) {
     }
     if (!reduced) raf = requestAnimationFrame(draw);
   };
-  raf = requestAnimationFrame(draw);
-  return () => cancelAnimationFrame(raf);
+  const kick = () => {
+    if (!raf && canDraw()) raf = requestAnimationFrame(draw);
+  };
+  const observer = new IntersectionObserver((entries) => {
+    onscreen = entries.some((entry) => entry.isIntersecting);
+    if (onscreen) kick();
+    else if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  });
+  observer.observe(canvas);
+  const onVis = () => {
+    if (canDraw()) kick();
+    else if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  };
+  document.addEventListener("visibilitychange", onVis);
+  kick();
+  return () => {
+    cancelAnimationFrame(raf);
+    observer.disconnect();
+    document.removeEventListener("visibilitychange", onVis);
+  };
 }
 
 export function MandyCloudOrb({ mood, level, mini = false }: { mood: CloudMood; level: number; mini?: boolean }) {
@@ -157,24 +188,34 @@ export function MandyCloudOrb({ mood, level, mini = false }: { mood: CloudMood; 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const device = cloudDevice();
+    const reduced = device.reducedMotion;
+    if (mini && launcherContext) return undefined;
     if (mini && !webglAvailable()) return startMini2d(canvas, reduced);
-    const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false });
-    if (!gl) return undefined;
+    const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false, powerPreference: "low-power" });
+    if (!gl) return mini ? startMini2d(canvas, reduced) : undefined;
+    if (mini) launcherContext = gl;
     const vs = compile(gl, gl.VERTEX_SHADER, VERT);
     const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return undefined;
+    if (!vs || !fs) {
+      if (mini && launcherContext === gl) launcherContext = null;
+      return undefined;
+    }
     const prog = gl.createProgram();
-    if (!prog) return undefined;
+    if (!prog) {
+      if (mini && launcherContext === gl) launcherContext = null;
+      return undefined;
+    }
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return undefined;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      if (mini && launcherContext === gl) launcherContext = null;
+      return undefined;
+    }
     gl.useProgram(prog);
 
-    const count = mini
-      ? cloudMiniParticleCount({ mobile: isMobileOrb(), reducedMotion: reduced })
-      : cloudParticleCount({ mobile: isMobileOrb(), reducedMotion: reduced });
+    const count = cloudParticleCount({ ...device, mini });
     const pos = new Float32Array(count * 3);
     const seed = new Float32Array(count);
     for (let i = 0; i < count; i++) {
@@ -182,7 +223,7 @@ export function MandyCloudOrb({ mood, level, mini = false }: { mood: CloudMood; 
       const v = Math.random();
       const theta = u * Math.PI * 2;
       const phi = Math.acos(2 * v - 1);
-      const r = Math.pow(Math.random(), 0.55);
+      const r = 0.18 + Math.pow(Math.random(), 0.72) * 0.82;
       pos[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
       pos[i * 3 + 1] = Math.cos(phi) * r;
       pos[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * r;
@@ -210,24 +251,25 @@ export function MandyCloudOrb({ mood, level, mini = false }: { mood: CloudMood; 
     const uDpr = gl.getUniformLocation(prog, "uDpr");
     const uMini = gl.getUniformLocation(prog, "uMini");
 
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.clearColor(0, 0, 0, 0);
+
     let raf = 0;
+    let onscreen = true;
     const start = performance.now();
+    const canDraw = () => onscreen && document.visibilityState !== "hidden";
     const draw = (now: number) => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      raf = 0;
+      if (!canDraw()) return;
+      const dpr = Math.min(cloudDprCap(device), window.devicePixelRatio || 1);
       const size = Math.max(1, Math.round(canvas.clientWidth * dpr));
       if (canvas.width !== size || canvas.height !== size) {
         canvas.width = size;
         canvas.height = size;
+        gl.viewport(0, 0, canvas.width, canvas.height);
       }
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-      gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
-      gl.vertexAttribPointer(aSeed, 1, gl.FLOAT, false, 0, 0);
       const motion = cloudMotion(moodRef.current, levelRef.current, reduced, mini);
       gl.uniform1f(uTime, (now - start) / 1000);
       gl.uniform1f(uSpeed, motion.speed);
@@ -240,14 +282,37 @@ export function MandyCloudOrb({ mood, level, mini = false }: { mood: CloudMood; 
       gl.drawArrays(gl.POINTS, 0, count);
       if (!reduced) raf = requestAnimationFrame(draw);
     };
-    raf = requestAnimationFrame(draw);
+    const kick = () => {
+      if (!raf && canDraw()) raf = requestAnimationFrame(draw);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      onscreen = entries.some((entry) => entry.isIntersecting);
+      if (onscreen) kick();
+      else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    });
+    observer.observe(canvas);
+    const onVis = () => {
+      if (canDraw()) kick();
+      else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    kick();
     return () => {
       cancelAnimationFrame(raf);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
       gl.deleteProgram(prog);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
       gl.deleteBuffer(posBuf);
       gl.deleteBuffer(seedBuf);
+      if (mini && launcherContext === gl) launcherContext = null;
     };
   }, [mini]);
 
