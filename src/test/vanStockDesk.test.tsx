@@ -24,13 +24,14 @@ const board: VanBoard = {
     { id: "v1", name: "Van 1", kind: "van", assigned_profile_id: null, assigned_name: null },
     { id: "v2", name: "Van 2", kind: "van", assigned_profile_id: null, assigned_name: null },
   ],
-  warehouse_lines: [{ stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", qty: 40 }],
+  warehouse_lines: [{ stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", qty: 40, spec: "Soft drawn, 15 m coil", category: "Pipe", pack_label: "15 m coil", supplier_ref: "Sir Air" }],
   van_lines: [
-    { location_id: "v1", location_name: "Van 1", stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", par_qty: 30, qty: 10, short: 20 },
-    { location_id: "v2", location_name: "Van 2", stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", par_qty: 30, qty: 30, short: 0 },
+    { location_id: "v1", location_name: "Van 1", stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", par_qty: 30, qty: 10, short: 20, spec: "Soft drawn, 15 m coil", category: "Pipe", pack_label: "15 m coil", supplier_ref: "Sir Air" },
+    { location_id: "v1", location_name: "Van 1", stock_item_id: "cu38", item_label: "Copper pipe 3/8", stock_unit: "m", par_qty: 36, qty: 36, short: 0, spec: "Soft drawn, 18 m coil", category: "Pipe", pack_label: "18 m coil", supplier_ref: "Sir Air" },
+    { location_id: "v2", location_name: "Van 2", stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", par_qty: 30, qty: 30, short: 0, spec: "Soft drawn, 15 m coil", category: "Pipe", pack_label: "15 m coil", supplier_ref: "Sir Air" },
   ],
   top_up: [
-    { location_id: "v1", location_name: "Van 1", stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", par_qty: 30, qty: 10, short: 20, warehouse_qty: 40 },
+    { location_id: "v1", location_name: "Van 1", stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", par_qty: 30, qty: 10, short: 20, warehouse_qty: 40, spec: "Soft drawn, 15 m coil", category: "Pipe", pack_label: "15 m coil", supplier_ref: "Sir Air" },
   ],
   techs: [{ id: "t1", name: "Tech A" }],
 };
@@ -46,6 +47,10 @@ describe("van stock desk", () => {
     expect(screen.getByTestId("van-stock-desk")).toBeInTheDocument();
     expect(screen.getByTestId("van-pick-van-1")).toBeInTheDocument();
     expect(screen.getByText("Copper pipe 1/4")).toBeInTheDocument();
+    expect(screen.getByText("Copper pipe 3/8")).toBeInTheDocument();
+    expect(screen.getByTestId("van-cat-Pipe")).toBeInTheDocument();
+    expect(screen.getByText(/Soft drawn, 15 m coil · unit m · Sir Air/)).toBeInTheDocument();
+    expect(screen.getByText(/Soft drawn, 18 m coil · unit m · Sir Air/)).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("van-tab-warehouse"));
     expect(screen.getByTestId("van-warehouse")).toHaveTextContent("Warehouse (Blackheath)");
     fireEvent.click(screen.getByTestId("van-tab-topup"));

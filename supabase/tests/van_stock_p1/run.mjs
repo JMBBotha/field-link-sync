@@ -68,12 +68,17 @@ INSERT INTO okco VALUES ('${ct}');
 
 const mig = fs.readFileSync(path.join(here, "../../migrations/20261229140000_van_stock_p1.sql"), "utf8");
 await db.exec(mig);
+await db.exec(fs.readFileSync(path.join(here, "../../migrations/20261229160000_van_stock_sir_air_items.sql"), "utf8"));
 
 const locs = await q(`SELECT company_id, kind, name FROM stock_locations ORDER BY name`);
 if (locs.length !== 3) fail("Massair CT should get warehouse + 2 vans, got " + JSON.stringify(locs));
 if (locs.some((l) => l.company_id !== ct)) fail("seed wrote a company other than Massair CT");
 if ((await one(`SELECT count(*)::int n FROM stock_locations WHERE company_id='${ind}'`)).n !== 0) fail("Massair Ind CC must stay untouched");
-if ((await one(`SELECT count(*)::int n FROM stock_location_pars WHERE company_id='${ct}'`)).n !== 22) fail("each van should get 11 default pars");
+if ((await one(`SELECT count(*)::int n FROM stock_location_pars WHERE company_id='${ct}'`)).n !== 108) fail("each van should get 54 Sir Air pars");
+if ((await one(`SELECT count(*)::int n FROM stock_location_pars WHERE company_id='${ct}' AND item_label='Brackets'`)).n !== 0) fail("generic Brackets par should be replaced");
+const detail = await one(`SELECT spec, pack_label, supplier_ref, category FROM stock_location_pars WHERE company_id='${ct}' AND item_label='Copper pipe 3/8' LIMIT 1`);
+if (detail.pack_label !== "18 m coil" || detail.supplier_ref !== "Sir Air" || detail.category !== "Pipe") fail("3/8 copper detail missing " + JSON.stringify(detail));
+if ((await one(`SELECT count(*)::int n FROM cf_stock_items WHERE company_id='${ind}'`)).n !== 0) fail("Massair Ind CC stock items must stay untouched");
 
 const item = await one(`SELECT id FROM cf_stock_items WHERE company_id='${ct}' AND item='Copper pipe 1/4'`);
 await db.exec(`INSERT INTO stock_movements(company_id, kind, bucket, stock_item_id, item_label, qty, unit_cost_excl) VALUES ('${ct}','receive','material_pool','${item.id}','Copper pipe 1/4',40,10)`);

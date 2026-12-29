@@ -28,13 +28,32 @@ describe("van stock P1", () => {
     expect(sql).not.toMatch(/INSERT INTO public\.stock_locations[\s\S]*7b0a1ac1-de4c-57c2-9274-49afe4344719/);
   });
 
-  it("starts each van with the editable default pars", () => {
-    expect(DEFAULT_VAN_PARS.map((p) => p.item_label)).toEqual([
-      "Copper pipe 1/4", "Copper pipe 3/8", "Copper pipe 1/2", "Copper pipe 5/8",
-      "Brackets", "R32", "R410A", "Drain pipe", "Cable", "Tape", "Lagging",
-    ]);
-    expect(DEFAULT_VAN_PARS.find((p) => p.item_label === "R32")?.stock_unit).toBe("kg");
-    expect(DEFAULT_VAN_PARS.find((p) => p.item_label === "Copper pipe 1/4")?.stock_unit).toBe("m");
+  it("starts each van with the Sir Air installer list and editable pars", () => {
+    const labels = DEFAULT_VAN_PARS.map((p) => p.item_label);
+    expect(labels).toContain("Copper pipe 1/4");
+    expect(labels).toContain("Copper pipe 3/8");
+    expect(labels).toContain("Aluminium pipe 5/8");
+    expect(labels).toContain("3 m copper kit 1/4 + 3/8");
+    expect(labels).toContain("Flare nut 1/4");
+    expect(labels).toContain("Copper union 3/8");
+    expect(labels).toContain("Insulation 1/4 × 3/8");
+    expect(labels).toContain("Cantilever bracket 450");
+    expect(labels).toContain("Cantilever bracket 650");
+    expect(labels).toContain("Condensate pump SP1000E");
+    expect(labels).toContain("Condensate tubing 6 mm");
+    expect(DEFAULT_VAN_PARS.find((p) => p.item_label === "Copper pipe 3/8")).toMatchObject({ stock_unit: "m", pack_size: 18, pack_label: "18 m coil", supplier_ref: "Sir Air" });
+    expect(DEFAULT_VAN_PARS.find((p) => p.item_label === "R32")).toMatchObject({ stock_unit: "kg", spec: "Cylinders 3 kg and 9.5 kg" });
+    expect(DEFAULT_VAN_PARS.find((p) => p.item_label === "R410A")?.spec).toMatch(/2\.8 kg and 11\.3 kg/);
+    expect(DEFAULT_VAN_PARS.every((p) => p.supplier_ref === "Sir Air" && p.par_qty >= 0)).toBe(true);
+    expect(new Set(DEFAULT_VAN_PARS.map((p) => p.category))).toEqual(new Set(["Pipe", "Insulation", "Fittings", "Brackets", "Gas", "Drain", "Electrical", "Consumables"]));
+    const joined = labels.join(" ");
+    expect(joined).not.toMatch(/R134a|R22|R290|R404|R407|R507|R600a|Compressor/);
+    const sql = readFileSync("supabase/migrations/20261229160000_van_stock_sir_air_items.sql", "utf8");
+    expect(sql).toContain(MASSAIR_CT_ID);
+    expect(sql).toContain("Sir Air");
+    expect(sql).not.toMatch(/INSERT INTO public\.supplier_products|UPDATE public\.supplier_products/);
+    expect(sql).not.toContain("7b0a1ac1-de4c-57c2-9274-49afe4344719");
+    expect(DEFAULT_VAN_PARS).toHaveLength(54);
   });
 
   it("a warehouse-to-van move keeps the company total", () => {

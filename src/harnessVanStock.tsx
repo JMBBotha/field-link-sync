@@ -7,30 +7,34 @@ import { VanStockDesk } from "@/components/stock/VanStockDesk";
 import { AdminHomeScreen } from "@/components/v8/roleHome/screens";
 import { cashProjectionSlices } from "@/lib/roleHome";
 import { countAdminHome, MASSAIR_CT_ID } from "@/lib/adminHomeCount";
-import type { VanBoard } from "@/lib/vanStock";
+import { DEFAULT_VAN_PARS, type VanBoard, type VanLine } from "@/lib/vanStock";
 import "@/components/v8/roleHome/roleHome.css";
 
+const shown = DEFAULT_VAN_PARS.filter((p) =>
+  ["Copper pipe 1/4", "Copper pipe 3/8", "Aluminium pipe 1/4", "Insulation 1/4 × 3/8", "Flare nut 1/4", "Cantilever bracket 450", "R32", "R410A", "Condensate pump SP1000E", "Cabtyre 3 core", "Insulation tape black"].includes(p.item_label),
+);
+const vanQty = (label: string, par: number) => (label === "Copper pipe 1/4" ? 12 : label === "R32" ? 2 : par);
+const vanLines: VanLine[] = shown.flatMap((p) => (["v1", "v2"] as const).map((van) => {
+  const qty = van === "v1" ? vanQty(p.item_label, p.par_qty) : p.par_qty;
+  return {
+    location_id: van, location_name: van === "v1" ? "Van 1" : "Van 2", stock_item_id: p.item_label,
+    item_label: p.item_label, stock_unit: p.stock_unit, par_qty: p.par_qty, qty, short: Math.max(0, p.par_qty - qty),
+    spec: p.spec, category: p.category, pack_size: p.pack_size, pack_label: p.pack_label, supplier_ref: p.supplier_ref,
+  };
+}));
 const board: VanBoard = {
   warehouse: { id: "wh", name: "Warehouse (Blackheath)", kind: "warehouse" },
   vans: [
     { id: "v1", name: "Van 1", kind: "van", assigned_profile_id: "t1", assigned_name: "Tech A" },
     { id: "v2", name: "Van 2", kind: "van", assigned_profile_id: null, assigned_name: null },
   ],
-  warehouse_lines: [
-    { stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", qty: 40 },
-    { stock_item_id: "r32", item_label: "R32", stock_unit: "kg", qty: 11.3 },
-    { stock_item_id: "br", item_label: "Brackets", stock_unit: "each", qty: 8 },
-  ],
-  van_lines: [
-    { location_id: "v1", location_name: "Van 1", stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", par_qty: 30, qty: 12, short: 18 },
-    { location_id: "v1", location_name: "Van 1", stock_item_id: "r32", item_label: "R32", stock_unit: "kg", par_qty: 5, qty: 2, short: 3 },
-    { location_id: "v1", location_name: "Van 1", stock_item_id: "br", item_label: "Brackets", stock_unit: "each", par_qty: 4, qty: 4, short: 0 },
-    { location_id: "v2", location_name: "Van 2", stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", par_qty: 30, qty: 30, short: 0 },
-  ],
-  top_up: [
-    { location_id: "v1", location_name: "Van 1", stock_item_id: "cu14", item_label: "Copper pipe 1/4", stock_unit: "m", par_qty: 30, qty: 12, short: 18, warehouse_qty: 40 },
-    { location_id: "v1", location_name: "Van 1", stock_item_id: "r32", item_label: "R32", stock_unit: "kg", par_qty: 5, qty: 2, short: 3, warehouse_qty: 11.3 },
-  ],
+  warehouse_lines: shown.map((p) => ({
+    stock_item_id: p.item_label, item_label: p.item_label, stock_unit: p.stock_unit,
+    qty: p.item_label === "Copper pipe 1/4" ? 40 : p.pack_size,
+    spec: p.spec, category: p.category, pack_size: p.pack_size, pack_label: p.pack_label, supplier_ref: p.supplier_ref,
+  })),
+  van_lines: vanLines,
+  top_up: vanLines.filter((l) => l.location_id === "v1" && l.short > 0).map((l) => ({ ...l, warehouse_qty: l.item_label === "Copper pipe 1/4" ? 40 : 9.5 })),
   techs: [{ id: "t1", name: "Tech A" }],
 };
 

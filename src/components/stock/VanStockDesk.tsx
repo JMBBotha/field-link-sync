@@ -6,11 +6,14 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useToast } from "@/hooks/use-toast";
 import { sb } from "@/components/supplierDocs/api";
 import {
+  groupByCategory,
+  itemDetailLine,
   topUpCount,
   transferError,
   unitLabel,
   type VanBoard,
   type VanLine,
+  type WarehouseLine,
 } from "@/lib/vanStock";
 
 type Tab = "warehouse" | "vans" | "topup";
@@ -154,10 +157,18 @@ export function VanStockDesk({
               <h3 className="font-medium">{data.warehouse?.name || "Warehouse"}</h3>
               {(data.warehouse_lines || []).length === 0 ? (
                 <p className="text-sm text-muted-foreground">Nothing counted into the warehouse yet. Existing materials with no van still sit here.</p>
-              ) : (data.warehouse_lines || []).map((line) => (
-                <div key={line.stock_item_id} className="flex items-center justify-between rounded-xl border p-3 text-sm">
-                  <span className="font-medium">{line.item_label}</span>
-                  <span>{unitLabel(line.stock_unit, Number(line.qty))}</span>
+              ) : groupByCategory(data.warehouse_lines || []).map((group) => (
+                <div key={group.category} className="space-y-2">
+                  <h4 className="text-sm font-semibold" data-testid={`van-cat-${group.category}`}>{group.category}</h4>
+                  {group.rows.map((line: WarehouseLine) => (
+                    <div key={line.stock_item_id} className="flex items-start justify-between gap-3 rounded-xl border p-3 text-sm">
+                      <span>
+                        <span className="block font-medium">{line.item_label}</span>
+                        <span className="block text-xs text-foreground">{itemDetailLine(line)}</span>
+                      </span>
+                      <span className="shrink-0 font-semibold">{unitLabel(line.stock_unit, Number(line.qty))}</span>
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
@@ -192,9 +203,15 @@ export function VanStockDesk({
                   </select>
                 </label>
               )}
-              {vanLines.map((line) => (
+              {groupByCategory(vanLines).map((group) => (
+                <div key={group.category} className="space-y-2">
+                  <h4 className="text-sm font-semibold" data-testid={`van-cat-${group.category}`}>{group.category}</h4>
+                  {group.rows.map((line) => (
                 <div key={`${line.location_id}:${line.item_label}`} className="grid gap-2 rounded-xl border p-3 sm:grid-cols-[1.3fr_.7fr_.8fr_auto_9.5rem] sm:items-center">
-                  <div className="text-sm font-medium">{line.item_label}</div>
+                  <div>
+                    <div className="text-sm font-medium">{line.item_label}</div>
+                    <div className="text-xs text-foreground">{itemDetailLine(line)}</div>
+                  </div>
                   <div>
                     <div className="text-xs font-medium text-foreground">On van</div>
                     <div className="text-sm font-semibold">{unitLabel(line.stock_unit, Number(line.qty))}</div>
@@ -216,6 +233,8 @@ export function VanStockDesk({
                     </Button>
                   ) : <span className="hidden sm:block" />}
                 </div>
+                  ))}
+                </div>
               ))}
             </div>
           )}
@@ -224,10 +243,14 @@ export function VanStockDesk({
             <div className="space-y-2" data-testid="van-topup">
               {top.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Both vans are at par.</p>
-              ) : top.map((line) => (
+              ) : groupByCategory(top).map((group) => (
+                <div key={group.category} className="space-y-2">
+                  <h4 className="text-sm font-semibold">{group.category}</h4>
+                  {group.rows.map((line) => (
                 <div key={`${line.location_id}:${line.item_label}`} className="flex flex-col gap-2 rounded-xl border p-3 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium">{line.location_name} · {line.item_label}</div>
+                    <div className="text-xs text-foreground">{itemDetailLine(line)}</div>
                     <div className="text-xs text-muted-foreground">
                       <span className="whitespace-nowrap">On van {unitLabel(line.stock_unit, Number(line.qty))}</span>
                       {" · "}
@@ -238,6 +261,8 @@ export function VanStockDesk({
                     </div>
                   </div>
                   <Button data-testid="move-from-warehouse" onClick={() => openMove(line)}>Move from warehouse</Button>
+                </div>
+                  ))}
                 </div>
               ))}
             </div>
@@ -250,7 +275,7 @@ export function VanStockDesk({
           <DialogHeader>
             <DialogTitle>Move from warehouse</DialogTitle>
             <DialogDescription>
-              {move ? `${move.item_label} onto ${move.location_name}. Warehouse has ${unitLabel(move.stock_unit, Number(move.warehouse_qty ?? 0))}.` : ""}
+              {move ? `${move.item_label}${move.spec ? ` · ${move.spec}` : ""}${move.pack_label ? ` · ${move.pack_label}` : ""}${move.supplier_ref ? ` · ${move.supplier_ref}` : ""} onto ${move.location_name}. Warehouse has ${unitLabel(move.stock_unit, Number(move.warehouse_qty ?? 0))}.` : ""}
             </DialogDescription>
           </DialogHeader>
           <label className="text-sm">
