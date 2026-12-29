@@ -193,5 +193,8 @@ describe("home cash-flow cards", () => {
     expect(screen.getByTestId("money-projected")).toHaveTextContent(fmtHomeRand(9631 + 302500));
     fireEvent.click(screen.getByTestId("money-info-expected-extra"));
     expect(screen.getByTestId("money-info-expected-extra-pop")).toHaveTextContent("counted twice");
+    fireEvent.click(screen.getByTestId("cf-view-kind"));
+    expect(screen.getByTestId("cf-coming-total")).toHaveTextContent(fmtHomeRand(302500));
+    expect(screen.getByTestId("money-expected-extra")).toHaveTextContent(fmtHomeRand(2500));
   });
 });

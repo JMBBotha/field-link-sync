@@ -409,7 +409,7 @@ export function CashflowCards({
             <ul className="cf-legend" data-testid="cf-legend-kind">
               {kindRow({ ...deposits, amountLabel: fmtHomeRand(depositValue) }, "cf-seg-soon", model.deposits.lines.length + comingPic.extras.filter((row) => row.kind === "deposit").length, comingPic.extraDeposits ? "items" : "inv.")}
               {kindRow({ ...finals, amountLabel: fmtHomeRand(finalValue) }, "cf-seg-later", model.finals.lines.length + comingPic.extras.filter((row) => row.kind === "final").length, comingPic.extraFinals ? "items" : "inv.")}
-              {comingPic.extraOther > 0 && extra ? legend(extra, `${comingPic.extras.filter((row) => row.kind === "other").length} added`, "cf-seg-plain") : null}
+              {comingPic.extraOther > 0 && extra ? legend({ ...extra, amount: comingPic.extraOther, amountLabel: fmtHomeRand(comingPic.extraOther) }, `${comingPic.extras.filter((row) => row.kind === "other").length} added`, "cf-seg-plain") : null}
             </ul>
           )}
         </div>
