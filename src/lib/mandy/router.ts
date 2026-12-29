@@ -26,6 +26,8 @@ export interface RouteInput {
   context: Record<string, unknown>;
   /** Force a text answer (last step of a turn). */
   forceText?: boolean;
+  /** Storage refs only. The edge function hydrates the images. */
+  attachments?: unknown[];
 }
 
 export interface RouteResult {
@@ -48,7 +50,7 @@ export async function routeVoiceCommand(input: RouteInput): Promise<RouteResult>
     ? [...input.history, { role: "user", content: input.transcript.trim() }]
     : input.history;
   const { data, error } = await supabase.functions.invoke("mandy-agent", {
-    body: { action: "route", messages, tools: input.tools, context: input.context, force_text: !!input.forceText, client_build: BUILD_ID },
+    body: { action: "route", messages, tools: input.tools, context: input.context, force_text: !!input.forceText, client_build: BUILD_ID, attachments: input.attachments },
   });
   const d = (data ?? {}) as Record<string, any>;
   if (d.stale_client) {

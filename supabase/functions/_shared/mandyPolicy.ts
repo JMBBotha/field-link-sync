@@ -11,7 +11,8 @@ export type MandyTier = "admin" | "office" | "sales" | "tech" | "viewer";
 const NAV_READ = [
   "navigate_to", "open_calendar_day", "list_todays_jobs", "open_live_map", "filter_map_by_status",
 ];
-const CLIENT_READ = ["find_client", "open_quote", "open_last_quote", "open_latest_quote", "open_top_quote", "open_last_client", "read_quote_total", "read_quote_line_images", "read_install", "read_labour", "generate_quote_pdf"];
+const CLIENT_READ = ["find_client", "open_quote", "open_last_quote", "open_latest_quote", "open_top_quote", "open_last_client", "read_quote_total", "read_quote_line_images", "read_install", "read_labour", "generate_quote_pdf", "handoff_to_designer", "revise_design"];
+const ATTACH_WRITE = ["attach_chat_file", "draft_expense"];
 const QUOTE_WRITE = [
   "create_quote_for_client", "add_area", "rename_area", "describe_area", "duplicate_area", "remove_area",
   "add_item_to_area", "set_qty", "set_line_price", "move_item", "edit_install", "set_kit_length",
@@ -32,10 +33,10 @@ const SEND_QUOTE = ["whatsapp_quote"];
 export const PARENT_TOOLS: ReadonlySet<string> = new Set(["parent_overview", "parent_overdue", "parent_company_report"]);
 
 export const TIER_TOOLS: Record<MandyTier, ReadonlySet<string>> = {
-  admin: new Set([...NAV_READ, ...CLIENT_READ, ...QUOTE_WRITE, ...MONEY, ...JOBS, ...OFFICE_JOBS, ...SEND_QUOTE, ...DAY_ADMIN]),
-  office: new Set([...NAV_READ, ...CLIENT_READ, ...QUOTE_WRITE, ...MONEY, ...JOBS, ...OFFICE_JOBS, ...SEND_QUOTE, ...DAY_OFFICE]),
-  sales: new Set([...NAV_READ, ...CLIENT_READ, ...QUOTE_WRITE, ...SEND_QUOTE, ...DAY_SALES]),
-  tech: new Set([...NAV_READ, ...JOBS, "report_problem"]),
+  admin: new Set([...NAV_READ, ...CLIENT_READ, ...QUOTE_WRITE, ...MONEY, ...JOBS, ...OFFICE_JOBS, ...SEND_QUOTE, ...DAY_ADMIN, ...ATTACH_WRITE]),
+  office: new Set([...NAV_READ, ...CLIENT_READ, ...QUOTE_WRITE, ...MONEY, ...JOBS, ...OFFICE_JOBS, ...SEND_QUOTE, ...DAY_OFFICE, ...ATTACH_WRITE]),
+  sales: new Set([...NAV_READ, ...CLIENT_READ, ...QUOTE_WRITE, ...SEND_QUOTE, ...DAY_SALES, "attach_chat_file"]),
+  tech: new Set([...NAV_READ, ...JOBS, "report_problem", "handoff_to_designer", "attach_chat_file"]),
   viewer: new Set([...NAV_READ, ...CLIENT_READ, "list_my_jobs", ...DAY_ANY]),
 };
 

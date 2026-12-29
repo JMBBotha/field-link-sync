@@ -22,6 +22,7 @@ export const ALWAYS_CONFIRM = new Set([
   "update_invoice", "set_quote_followup", "set_quote_summary",
   "record_payment", "whatsapp_invoice", "create_purchase_orders", "start_job", "request_payment_followup", "send_approved_followup",
   "set_owner_rep", "undo_owner_rep", "assign_lead_technician", "cancel_visit", "reschedule_visit",
+  "attach_chat_file", "draft_expense",
 ]);
 /** Reads and navigation — allowed on any quote. */
 export const READ_ONLY = new Set([
@@ -30,6 +31,7 @@ export const READ_ONLY = new Set([
   "read_quote_total", "read_quote_line_images", "read_labour", "read_install", "generate_quote_pdf",
   "why_lead_waiting", "unpaid_for", "tech_day", "report_problem",
   "list_overdue_invoices", "list_purchase_orders", "list_my_jobs", "open_job", "open_scheduler", "list_payment_followups", "open_payment_followups",
+  "handoff_to_designer", "revise_design",
 ]);
 /** Actions that change the open quote. */
 const QUOTE_WRITES = new Set([...LOW_RISK_EDITS, ...PRICED_ACTIONS, "remove_item", "remove_note", "remove_labour", "send_quote", "email_quote", "whatsapp_quote", "accept_quote", "delete_quote"]);

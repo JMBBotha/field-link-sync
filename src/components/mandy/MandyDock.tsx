@@ -19,7 +19,11 @@ import { WavRecorder } from "@/lib/wavRecorder";
 import { getAssistantContext, setAssistantContext } from "@/stores/assistantContextStore";
 import { armUtteranceEnd, getMandyAudioContext, getMandyMicStream, playOnSharedAudio, releaseMandyMic, stopSharedAudio, unlockMandyVoiceFromTap, type SharedPlayback } from "@/lib/mandy/voiceUnlock";
 import { openMandyVoice, useMandyDock, useMandyRegistry, useRegisterMandyActions } from "@/lib/mandy/registry";
-import { clearMandyConversation, loadMandyConversation, saveMandyConversation, shouldSkipMandyGreeting } from "@/lib/mandy/conversationMemory";
+import { clearMandyConversation, loadMandyConversation, saveMandyConversation } from "@/lib/mandy/conversationMemory";
+import { firstNameFrom, greetingForOpen, isSignOffUtterance, markSignedOff, signOffLine, topicFromLastTurn, type GreetingHook } from "@/lib/mandy/openGreeting";
+import { prepareAndUploadAttachment, refsOnly, validateIncomingFiles, type PendingAttachment } from "@/lib/mandy/attachments";
+import { drawingCard, makeAttachmentHandlers } from "@/lib/mandy/attachmentActions";
+import { listOpenDesignJobs, markDesignAnnounced, statusLabel } from "@/lib/mandy/designJobs";
 import { CONFIRM_REQUIRED, toolsFor, type MandyChoice, type MandyResult } from "@/lib/mandy/actions";
 import { routeVoiceCommand, gateRoute } from "@/lib/mandy/router";
 import { gateDecision, gatePlan, getMandyQuoteStatus } from "@/lib/mandy/gate";
@@ -39,7 +43,7 @@ import { formatForSpeech, formatReplyText } from "@/lib/mandy/speech";
 import { useWorkflowMandyActions } from "@/components/mandy/MandyWorkflowActions";
 import { greetThenListen } from "@/lib/mandy/greetThenListen";
 import { greetingFor } from "@/lib/mandy/greetingFor";
-import { HOME_STAT_PROMPTS, homeStatFallback, overlayReadyGreeting, reviewNudgeDetails, type MandyHomeStat } from "@/lib/mandy/homeActions";
+import { HOME_STAT_PROMPTS, homeStatFallback, reviewNudgeDetails, type MandyHomeStat } from "@/lib/mandy/homeActions";
 import { clientDisplayName, isHighConfidence } from "@/lib/voiceClientMatch";
 import { createDraftQuoteForCustomer } from "@/lib/createDraftQuote";
 import { ADD_NEW_CLIENT_CHOICE, buildFindClientResult } from "@/lib/mandy/clientChoices";
@@ -188,8 +192,18 @@ function useGlobalMandyActions() {
       if (!user?.id) return { ok: false, message: "Not signed in." };
       const { data: c } = await supabase.from("customers").select("id, name, company_name").eq("id", client_id).maybeSingle();
       if (!c) return { ok: false, message: "That client was not found." };
-      const id = await createDraftQuoteForCustomer(user.id, c.id, c.name || c.company_name);
-      return openQuoteInChat({ id, customer_name: c.name || c.company_name });
+      const write = async () => {
+        const id = await createDraftQuoteForCustomer(user.id, c.id, c.name || c.company_name);
+        return openQuoteInChat({ id, customer_name: c.name || c.company_name });
+      };
+      if (designJobRef.current || pendingAttachRef.current.length) {
+        return {
+          ok: true,
+          message: `Awaiting confirmation to create a draft quote for ${c.name || c.company_name}.`,
+          confirm: { summary: `Create a draft quote for ${c.name || c.company_name}?`, run: write },
+        };
+      }
+      return write();
     },
     set_qty: async (args) => chatSetQty(args || {}),
     set_line_price: async (args) => chatSetLinePrice(args || {}),
@@ -321,6 +335,22 @@ export default function MandyDock() {
   const [toast, setToast] = useState<string | null>(null);
   const [statusLine, setStatusLine] = useState<string | null>(null);
   const [homeReady, setHomeReady] = useState(false);
+  const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
+  const [attachError, setAttachError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [designBadge, setDesignBadge] = useState(false);
+  const pendingAttachRef = useRef<PendingAttachment[]>([]);
+  pendingAttachRef.current = attachments;
+  const designJobRef = useRef<string | null>(null);
+  const chatAttachRef = useRef<PendingAttachment[]>([]);
+  useRegisterMandyActions(makeAttachmentHandlers({
+    companyId,
+    userId: user?.id ?? null,
+    pending: () => pendingAttachRef.current,
+    conversationAttachments: () => chatAttachRef.current,
+    activeJobId: () => designJobRef.current,
+    setActiveJobId: (id) => { designJobRef.current = id; },
+  }));
   const turnsRef = useRef<MandyChatTurn[]>([]);
   turnsRef.current = turns;
   const pendingCardsRef = useRef<MandyCard[]>([]);
@@ -585,6 +615,7 @@ export default function MandyDock() {
           tools: toolsFor(registry?.names() || []),
           context: getAssistantContext() as Record<string, unknown>,
           forceText: step === MAX_STEPS,
+          attachments: step === 0 ? refsOnly(chatAttachRef.current.length ? chatAttachRef.current : pendingAttachRef.current) : undefined,
         });
         if (step === 0) msgs.push({ role: "user", content: t });
         if (r0.stale) { useBuildStatus.getState().setLatest("server-newer"); final = r0.text || ""; break; }
@@ -765,9 +796,30 @@ export default function MandyDock() {
       profile = data;
     }
     const text = greetingFor(profile, user?.user_metadata as Record<string, unknown> | null);
-    const resolved = { userId: uid, text, key: `${uid}:${text}`, profile };
+    const resolved = { userId: uid, text, key: `${uid}:${text}`, profile: { first_name: null, full_name: profile?.full_name ?? null } };
     greetingRef2.current = resolved;
     return resolved;
+  };
+
+  const resolveOpenGreeting = async (history: Array<{ role: string; text: string }>): Promise<string | null> => {
+    if (!user?.id) return null;
+    const resolved = await resolveGreeting();
+    const name = firstNameFrom(resolved.profile, user.user_metadata as Record<string, unknown> | null);
+    let hook: GreetingHook = null;
+    try {
+      const jobs = await listOpenDesignJobs();
+      const ready = jobs.find((j) => j.status === "ready" && !j.announced_at);
+      if (ready) hook = { kind: "design", revision: ready.current_revision || "Rev A", id: ready.id };
+    } catch { /* greeting still works without the desk */ }
+    if (!hook && (todayRef.current?.overdue_followups || 0) > 0) {
+      hook = { kind: "attention", line: `You have ${todayRef.current?.overdue_followups} overdue follow-ups.`, id: `overdue-${todayRef.current?.overdue_followups}` };
+    }
+    if (!hook) {
+      const lastUser = [...history].reverse().find((t) => t.role === "user");
+      const topic = lastUser ? topicFromLastTurn(lastUser.text) : null;
+      if (topic) hook = { kind: "carry", topic };
+    }
+    return greetingForOpen({ userId: user.id, name, hook }).text;
   };
 
   const fetchGrant = async (kind: "session" | "tools"): Promise<RealtimeGrant> => {
@@ -818,6 +870,20 @@ export default function MandyDock() {
           setStep(null);
           setPhase("idle");
           setReply("Stopped.");
+          return;
+        }
+        if (isSignOffUtterance(text)) {
+          realtimeRef.current?.interrupt();
+          void signOffAndClose(text);
+          return;
+        }
+        if (pendingAttachRef.current.length || (chatAttachRef.current.length && /\b(photo|picture|plan|drawing|look|this)\b/i.test(text))) {
+          if (pendingAttachRef.current.length) {
+            chatAttachRef.current = pendingAttachRef.current;
+            setAttachments([]);
+          }
+          realtimeRef.current?.interrupt();
+          void runTurn(text);
           return;
         }
         if (confirmRef.current) {
@@ -905,11 +971,11 @@ export default function MandyDock() {
     try {
       const saved = user?.id ? loadMandyConversation(user.id, companyIdRef.current) : { turns: [], greeted: false, updatedAt: 0 };
       const history = (turnsRef.current.length ? turnsRef.current : saved.turns).map((t) => ({ role: t.role, text: t.text }));
-      const skipGreeting = shouldSkipMandyGreeting({ turns: history.map((t) => ({ role: t.role, text: t.text })), greeted: saved.greeted || greetedOnceRef.current });
-      const greeting = muted || skipGreeting ? null : (await resolveGreeting()).text;
+      const greeting = await resolveOpenGreeting(history);
       await session.start({ greeting, history });
       if (greeting) {
         greetedOnceRef.current = true;
+        setTurns((cur) => cur.some((t) => t.role === "assistant" && t.text === greeting) ? cur : [...cur, { role: "assistant", text: greeting }]);
         if (user?.id) saveMandyConversation(user.id, companyIdRef.current, { turns: turnsRef.current, greeted: true });
       }
       if (!openRef.current) { session.stop(); realtimeRef.current = null; return true; }
@@ -1027,12 +1093,102 @@ export default function MandyDock() {
     window.setTimeout(() => setToast((cur) => (cur === text ? null : cur)), 2800);
   };
 
+  const addFiles = async (files: File[]) => {
+    if (!user?.id || !companyId) {
+      setAttachError("Sign in to a company before attaching a file.");
+      return;
+    }
+    const check = validateIncomingFiles(files, pendingAttachRef.current.length);
+    if (check.error) { setAttachError(check.error); return; }
+    setAttachError(null);
+    setUploading(true);
+    try {
+      const next: PendingAttachment[] = [];
+      for (const file of check.accepted) next.push(await prepareAndUploadAttachment(file, companyId, user.id));
+      setAttachments((cur) => [...cur, ...next]);
+    } catch (e) {
+      setAttachError(e instanceof Error ? e.message : "Could not add that file.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const speakOrShow = async (text: string) => {
+    setReply(text);
+    setTurns((cur) => [...cur, { role: "assistant", text }]);
+    if (mutedRef.current) return;
+    if (realtimeRef.current) realtimeRef.current.speakLine(text);
+    else await speak(text);
+  };
+
+  const signOffAndClose = async (said?: string) => {
+    const resolved = await resolveGreeting();
+    const name = firstNameFrom(resolved.profile, user?.user_metadata as Record<string, unknown> | null);
+    const line = signOffLine(name);
+    if (said) setTurns((cur) => commitUserTurn(cur, said));
+    await speakOrShow(line);
+    if (user?.id) markSignedOff(user.id);
+    window.setTimeout(() => setOpen(false), mutedRef.current ? 400 : 1600);
+  };
+
+  const closeMandy = async () => {
+    const { isEveningClose } = await import("@/lib/mandy/openGreeting");
+    if (isEveningClose() && user?.id) {
+      await signOffAndClose();
+      return;
+    }
+    setOpen(false);
+  };
+
+  useEffect(() => {
+    if (!user?.id || !companyId) return;
+    let live = true;
+    const tick = async () => {
+      try {
+        const jobs = await listOpenDesignJobs();
+        if (!live) return;
+        const ready = jobs.filter((j) => j.status === "ready" && !j.announced_at);
+        setDesignBadge(!openRef.current && ready.length > 0);
+        if (ready.length && openRef.current) {
+          const job = ready[0];
+          designJobRef.current = job.id;
+          const card = await drawingCard(job, companyId, user.id);
+          const line = `${job.current_revision || "Rev A"} is back.`;
+          setCards([card]);
+          setTurns((cur) => [...cur, { role: "assistant", text: `The designer sent back ${job.current_revision || "Rev A"}.`, cards: [card] }]);
+          setReply(line);
+          if (!mutedRef.current) {
+            if (realtimeRef.current) realtimeRef.current.speakLine(line);
+            else void speak(line);
+          }
+          await markDesignAnnounced(job.id);
+          setDesignBadge(false);
+        } else if (openRef.current) {
+          const working = jobs.find((j) => j.status !== "ready" && j.status !== "failed");
+          if (working) {
+            const label = statusLabel(working.status);
+            setCards((cur) => cur.map((c) => c.designJobId === working.id ? { ...c, status: label, designStatus: working.status } : c));
+            setTurns((cur) => cur.map((turn) => turn.cards?.some((c) => c.designJobId === working.id)
+              ? { ...turn, cards: turn.cards.map((c) => c.designJobId === working.id ? { ...c, status: label, designStatus: working.status } : c) }
+              : turn));
+          }
+        }
+        if (ready.length && !openRef.current) {
+          setNudge({ kind: "design", title: "Design ready", body: `${ready[0].current_revision || "Rev A"} is back from the designer.`, action: "Open" });
+        }
+      } catch { /* table may not be applied yet */ }
+    };
+    void tick();
+    const id = window.setInterval(() => { void tick(); }, 4000);
+    return () => { live = false; window.clearInterval(id); };
+  }, [user?.id, companyId, speak]);
+
   const loadHome = async () => {
     try {
       const { data, error } = await supabase.functions.invoke("mandy-agent", { body: { action: "assistant_home" } });
       if (!error && data) {
         setToday((data as { today?: MandyToday }).today ?? null);
-        setNudge((data as { nudge?: MandyNudge | null }).nudge ?? null);
+        setNudge((cur) => cur?.kind === "design" ? cur : ((data as { nudge?: MandyNudge | null }).nudge ?? null));
       }
     } finally {
       setHomeReady(true);
@@ -1145,28 +1301,23 @@ export default function MandyDock() {
     if (!open || !homeReady || muted || autoSpokeRef.current) return;
     if (mode === "quote" || listenRequest) return;
     if (mandyRealtimeEnabled(import.meta.env.VITE_MANDY_REALTIME)) return; // realtime session greets and listens
-    if (turnsRef.current.length) return;
-    if (user?.id && shouldSkipMandyGreeting(loadMandyConversation(user.id, companyId))) return;
     autoSpokeRef.current = true;
     void (async () => {
-      const resolved = await resolveGreeting();
-      const text = overlayReadyGreeting({
-        profile: resolved.profile,
-        userMeta: user?.user_metadata as Record<string, unknown> | null,
-        today: todayRef.current,
-        nudge: nudgeRef.current,
-      });
-      if (!openRef.current || mutedRef.current) return;
-      setPhase("greeting");
-      await speak(text);
+      const text = await resolveOpenGreeting(turnsRef.current);
+      if (!text || !openRef.current) return;
+      setReply(text);
+      setTurns((cur) => [...cur, { role: "assistant", text }]);
       greetedOnceRef.current = true;
       if (user?.id) saveMandyConversation(user.id, companyId, { turns: turnsRef.current, greeted: true });
+      if (mutedRef.current) return;
+      setPhase("greeting");
+      await speak(text);
       if (openRef.current) setPhase((p) => (p === "greeting" || p === "speaking" ? "idle" : p));
     })();
   }, [open, homeReady, muted, mode, listenRequest, speak]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!user) return null;
-  if (!open) return <MandyFab onOpen={() => { openMandyVoice(); }} />;
+  if (!open) return <MandyFab badge={designBadge} onOpen={() => { openMandyVoice(); }} />;
 
   return (
     <MandyDockView
@@ -1191,8 +1342,19 @@ export default function MandyDock() {
       toast={toast}
       statusLine={statusLine}
       home={turns.length === 0 && mode !== "quote"}
+      attachments={attachments}
+      attachError={attachError}
+      uploading={uploading}
+      onAttachFiles={(files) => { void addFiles(files); }}
+      onRemoveAttachment={(id) => setAttachments((cur) => cur.filter((a) => a.id !== id))}
+      onAttachDrawing={() => {
+        void executeRef.current("attach_chat_file", { target: "quote" }).then((r) => {
+          if (r.confirm) setConfirm(r.confirm);
+          setReply(r.message);
+        });
+      }}
       onTyped={setTyped}
-      onClose={() => setOpen(false)}
+      onClose={() => { void closeMandy(); }}
       onNewChat={() => {
         if (user?.id) clearMandyConversation(user.id, companyId);
         greetedOnceRef.current = false;
@@ -1264,9 +1426,19 @@ export default function MandyDock() {
         else void beginSession();
       }}
       onSend={() => {
-        const v = typed.trim() || (!micMuted && heard.trim() && !typed ? heard.trim() : "");
+        const pending = pendingAttachRef.current;
+        const v = typed.trim() || (!micMuted && heard.trim() && !typed ? heard.trim() : "") || (pending.length ? "Look at this photo." : "");
         setTyped("");
         if (!v) return;
+        if (isSignOffUtterance(v)) { void signOffAndClose(v); return; }
+        if (pending.length || chatAttachRef.current.length) {
+          chatAttachRef.current = pending.length ? pending : chatAttachRef.current;
+          setAttachments([]);
+          setTurns((cur) => commitUserTurn(cur, v, refsOnly(chatAttachRef.current)));
+          realtimeRef.current?.interrupt();
+          void runTurn(v);
+          return;
+        }
         if (realtimeRef.current) {
           setHeard("");
           setTyped("");

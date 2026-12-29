@@ -3,7 +3,7 @@
  * so Home, chat cards, confirm and toast are the real states.
  */
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type UIEvent } from "react";
-import { Check, Loader2, MessageSquarePlus, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-react";
+import { Camera, Check, FolderOpen, ImagePlus, Loader2, MessageSquarePlus, Mic, MicOff, Paperclip, Send, Volume2, VolumeX, X } from "lucide-react";
 import type { MandyChoice, MandyResult } from "@/lib/mandy/actions";
 import { isMandyBusy, mandyStatusLabel, type MandyPhase } from "@/lib/mandy/realtimeTurn";
 import { MANDY_CHIPS, type MandyCard, type MandyChatTurn, type MandyNudge, type MandyPending, type MandyShare, type MandyToday } from "@/lib/mandy/assistantUi";
@@ -13,16 +13,19 @@ import { chatDistanceFromBottom, nextChatStick, orbParallax } from "@/lib/mandy/
 import { clientShareUrl, copyShareText, emailFromCard, whatsappHref } from "@/lib/mandy/shareCards";
 import { shareQuoteOrInvoicePdf } from "@/lib/mandy/chatDocument";
 import { MandyDial } from "@/components/mandy/MandyDial";
+import type { PendingAttachment } from "@/lib/mandy/attachments";
+import { signedMandyUrl } from "@/lib/mandy/attachments";
 import "./mandyOverlay.css";
 
 type ConfirmCard = NonNullable<MandyResult["confirm"]>;
 
-export function MandyFab({ onOpen }: { onOpen: () => void }) {
+export function MandyFab({ onOpen, badge }: { onOpen: () => void; badge?: boolean }) {
   return (
-    <button type="button" className="mandy-fab print:hidden" onClick={onOpen} aria-label="Ask Mandy" data-testid="mandy-fab">
+    <button type="button" className="mandy-fab print:hidden" onClick={onOpen} aria-label={badge ? "Ask Mandy, design ready" : "Ask Mandy"} data-testid="mandy-fab">
       <span className="mandy-fab-orb" aria-hidden>
         <span className="mandy-fab-orb-shine" />
       </span>
+      {badge ? <span className="mandy-fab-badge" data-testid="mandy-fab-badge" /> : null}
       <span className="sr-only">Ask Mandy</span>
     </button>
   );
@@ -51,8 +54,10 @@ function SweepButton({
 export function MandyDockView({
   botName, mode, phase, level, heard, reply, choices, confirm, typed, muted, micMuted = false, live, embedded, step,
   today, nudge, turns, cards, pending, toast, statusLine, home,
+  attachments, attachError, uploading,
   onTyped, onClose, onNewChat, onToggleMute, onMic, onSend, onChoice, onConfirm, onCancelConfirm, onStop, onReconnect,
   onChip, onNudge, onDismissNudge, onTodayStat, onPendingConfirm, onPendingCancel, onOpenCard,
+  onAttachFiles, onRemoveAttachment, onAttachDrawing,
 }: {
   botName: string;
   mode: "default" | "quote";
@@ -76,6 +81,9 @@ export function MandyDockView({
   toast?: string | null;
   statusLine?: string | null;
   home?: boolean;
+  attachments?: PendingAttachment[];
+  attachError?: string | null;
+  uploading?: boolean;
   onTyped: (v: string) => void;
   onClose: () => void;
   onNewChat?: () => void;
@@ -94,6 +102,9 @@ export function MandyDockView({
   onPendingConfirm?: () => void;
   onPendingCancel?: () => void;
   onOpenCard?: (card: MandyCard) => void;
+  onAttachFiles?: (files: File[]) => void;
+  onRemoveAttachment?: (id: string) => void;
+  onAttachDrawing?: (card: MandyCard) => void;
 }) {
   const label = mandyStatusLabel(phase);
   const listening = phase === "listening" && live && !micMuted;
@@ -114,6 +125,16 @@ export function MandyDockView({
   const pill = mandyOverlayStatus(phase, { toast, completed, micMuted, live });
   const inputValue = liveInputValue(typed, heard, listening || phase === "hearing");
   const inputPlaceholder = micMuted ? "Mic muted — tap the mic to talk" : listening ? "Listening…" : "Ask anything";
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const libraryRef = useRef<HTMLInputElement>(null);
+  const filesRef = useRef<HTMLInputElement>(null);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const attachMenuRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState<string | null>(null);
+  const takeFiles = (list: FileList | File[] | null) => {
+    const files = list ? Array.from(list) : [];
+    if (files.length) onAttachFiles?.(files);
+  };
   const stopActive = mandyStopActive(phase, { heard, live });
   const hearingLive = (listening || phase === "hearing") && Boolean(heard.trim());
 
@@ -121,6 +142,20 @@ export function MandyDockView({
     if (!choices.length && !confirm && !pending) return;
     actionRef.current?.scrollIntoView({ block: "nearest" });
   }, [choices, confirm, pending]);
+
+  useEffect(() => {
+    if (!attachOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setAttachOpen(false); };
+    const onPointer = (event: MouseEvent) => {
+      if (!attachMenuRef.current?.contains(event.target as Node)) setAttachOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onPointer);
+    };
+  }, [attachOpen]);
 
   const applyParallax = (scrollTop: number) => {
     const body = bodyRef.current;
@@ -161,6 +196,12 @@ export function MandyDockView({
   const sheet = (
     <div
       className={embedded ? "mandy-sheet mandy-sheet-embedded" : "mandy-sheet"}
+      onDragOver={(e) => { e.preventDefault(); }}
+      onDrop={(e) => { e.preventDefault(); takeFiles(e.dataTransfer.files); }}
+      onPaste={(e) => {
+        const files = Array.from(e.clipboardData?.files || []);
+        if (files.length) { e.preventDefault(); takeFiles(files); }
+      }}
       data-testid="mandy-dock"
       data-phase={phase}
       data-chat={showHome ? "false" : "true"}
@@ -249,10 +290,11 @@ export function MandyDockView({
           <div className="space-y-3" data-testid="mandy-chat">
             {(turns || []).map((turn, i) => (
               <div key={i} className={turn.role === "user" ? "flex justify-end" : "space-y-2"}>
-                <p className={turn.role === "user" ? "mandy-bubble-user" : "mandy-bubble-assistant"}>
+                <div className={turn.role === "user" ? "mandy-bubble-user" : "mandy-bubble-assistant"}>
+                  {turn.attachments?.length ? <AttachmentThumbs items={turn.attachments} /> : null}
                   {turn.text}
-                </p>
-                {turn.cards?.length ? <CardList cards={turn.cards} onOpen={onOpenCard} /> : null}
+                </div>
+                {turn.cards?.length ? <CardList cards={turn.cards} onOpen={onOpenCard} onZoom={setZoom} onAttachDrawing={onAttachDrawing} /> : null}
               </div>
             ))}
             {liveHeard && <p className="mandy-bubble-user mandy-live-caption" data-testid="mandy-live-heard">{liveHeard}</p>}
@@ -263,7 +305,7 @@ export function MandyDockView({
                 {statusLine || step || "Thinking…"}
               </div>
             )}
-            {cards?.length ? <CardList cards={cards} onOpen={onOpenCard} /> : null}
+            {cards?.length ? <CardList cards={cards} onOpen={onOpenCard} onZoom={setZoom} onAttachDrawing={onAttachDrawing} /> : null}
           </div>
         )}
 
@@ -323,11 +365,40 @@ export function MandyDockView({
         {hearingLive && (
           <p className="mandy-listen-bar" data-testid="mandy-listen-bar">Hearing: {heard}</p>
         )}
+        {attachments?.length ? (
+          <div className="mandy-attach-row" data-testid="mandy-attach-row">
+            {attachments.map((item) => (
+              <span key={item.id} className="mandy-attach-thumb">
+                {item.previewUrl ? <img src={item.previewUrl} alt={item.name} /> : <span>{item.kind === "pdf" ? "PDF" : "Photo"}</span>}
+                <button type="button" aria-label={`Remove ${item.name}`} data-testid={`mandy-attach-remove-${item.id}`} onClick={() => onRemoveAttachment?.(item.id)}>
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        ) : null}
+        {attachError ? <p className="mandy-attach-error" data-testid="mandy-attach-error">{attachError}</p> : null}
+        {uploading ? <p className="mandy-muted text-xs">Adding the file…</p> : null}
         {stopActive && (
           <button type="button" className="mandy-stop-btn shrink-0" onClick={onStop} data-testid="mandy-stop">Stop</button>
         )}
         {!stopActive && <button type="button" className="sr-only" onClick={onStop} data-testid="mandy-stop">Stop</button>}
         <form className="flex flex-1 items-center gap-1" onSubmit={(e) => { e.preventDefault(); onSend(); }}>
+          <div ref={attachMenuRef} className="mandy-attach-wrap">
+          <button type="button" className="mandy-attach-btn" aria-label="Attach a photo or file" data-testid="mandy-attach" onClick={() => setAttachOpen((v) => !v)}>
+            <Paperclip className="h-4 w-4" />
+          </button>
+          {attachOpen && (
+            <div className="mandy-attach-menu" data-testid="mandy-attach-menu">
+              <button type="button" onClick={() => cameraRef.current?.click()}><Camera className="h-4 w-4" /> Camera</button>
+              <button type="button" onClick={() => libraryRef.current?.click()}><ImagePlus className="h-4 w-4" /> Photos</button>
+              <button type="button" onClick={() => filesRef.current?.click()}><FolderOpen className="h-4 w-4" /> Files</button>
+            </div>
+          )}
+          </div>
+          <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { takeFiles(e.target.files); e.target.value = ""; setAttachOpen(false); }} />
+          <input ref={libraryRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden onChange={(e) => { takeFiles(e.target.files); e.target.value = ""; setAttachOpen(false); }} />
+          <input ref={filesRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif,.pdf" multiple hidden onChange={(e) => { takeFiles(e.target.files); e.target.value = ""; setAttachOpen(false); }} />
           <div className={`mandy-input-well ${listening ? "is-listening" : ""} ${micMuted ? "is-muted" : ""}`}>
             <input
               value={inputValue}
@@ -347,12 +418,17 @@ export function MandyDockView({
               {micMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
             </button>
           </div>
-          <button type="submit" className="mandy-send-btn" disabled={!typed.trim() && !heard.trim()} aria-label="Send">
+          <button type="submit" className="mandy-send-btn" disabled={!typed.trim() && !heard.trim() && !(attachments && attachments.length)} aria-label="Send">
             <Send className="h-4 w-4" />
           </button>
         </form>
       </div>
       <span className="sr-only">{level}</span>
+      {zoom ? (
+        <button type="button" className="mandy-zoom" data-testid="mandy-zoom" onClick={() => setZoom(null)}>
+          <img src={zoom} alt="Drawing" />
+        </button>
+      ) : null}
     </div>
   );
 
@@ -369,11 +445,13 @@ function TodayStat({ label, value, onClick }: { label: string; value?: number; o
   );
 }
 
-function CardList({ cards, onOpen }: { cards: MandyCard[]; onOpen?: (card: MandyCard) => void }) {
+function CardList({ cards, onOpen, onZoom, onAttachDrawing }: { cards: MandyCard[]; onOpen?: (card: MandyCard) => void; onZoom?: (url: string) => void; onAttachDrawing?: (card: MandyCard) => void }) {
   return (
     <div className="space-y-2" data-testid="mandy-cards">
       {cards.map((card, i) => (
-        card.share
+        card.kind === "design_handoff" || card.kind === "design_drawing"
+          ? <DesignCard key={`${card.kind}-${card.id || i}`} card={card} onZoom={onZoom} onAttach={onAttachDrawing} />
+          : card.share && card.kind !== "design_drawing"
           ? <ShareCard key={`${card.kind}-${card.id || i}`} card={card} onOpen={onOpen} />
           : (
             <button
@@ -386,6 +464,67 @@ function CardList({ cards, onOpen }: { cards: MandyCard[]; onOpen?: (card: Mandy
             </button>
           )
       ))}
+    </div>
+  );
+}
+
+function AttachmentThumbs({ items }: { items: NonNullable<MandyChatTurn["attachments"]> }) {
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let live = true;
+    void Promise.all(items.map(async (item) => [item.id, await signedMandyUrl(item.previewPath || item.path)] as const)).then((rows) => {
+      if (live) setUrls(Object.fromEntries(rows));
+    });
+    return () => { live = false; };
+  }, [items]);
+  return (
+    <span className="mandy-attach-row">
+      {items.map((item) => urls[item.id] ? <img key={item.id} src={urls[item.id]} alt={item.name} className="mandy-bubble-thumb" /> : <span key={item.id}>{item.name}</span>)}
+    </span>
+  );
+}
+
+function DesignCard({ card, onZoom, onAttach }: { card: MandyCard; onZoom?: (url: string) => void; onAttach?: (card: MandyCard) => void }) {
+  const drawing = card.kind === "design_drawing";
+  const download = async () => {
+    const path = card.pdfPath || card.pngPath;
+    if (!path) return;
+    const url = await signedMandyUrl(path);
+    if (url) window.open(url, "_blank", "noopener,noreferrer");
+  };
+  const shareFile = async (kind: "whatsapp" | "email") => {
+    const path = card.pdfPath;
+    if (!path) return;
+    const url = await signedMandyUrl(path);
+    const res = url ? await fetch(url) : null;
+    const blob = res?.ok ? await res.blob() : null;
+    if (blob) {
+      const file = new File([blob], `${card.status || "design"}.pdf`, { type: "application/pdf" });
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: card.title });
+        return;
+      }
+    }
+    if (kind === "whatsapp") window.open(whatsappHref(card.share || { kind: "draft", emailReady: false, whatsappReady: false }, card.title), "_blank", "noopener,noreferrer");
+    else window.location.href = `mailto:?subject=${encodeURIComponent(card.title)}&body=${encodeURIComponent((card.lines || []).join("\n"))}`;
+  };
+  return (
+    <div className="mandy-glass w-full p-3 text-left mandy-design-card" data-testid={drawing ? "mandy-design-drawing" : "mandy-design-handoff"}>
+      <CardHead card={card} />
+      {card.previewUrl ? (
+        <button type="button" className="mandy-design-preview" onClick={() => onZoom?.(card.previewUrl!)}>
+          <img src={card.previewUrl} alt={card.title} />
+        </button>
+      ) : null}
+      {!drawing ? <p className="mandy-design-status" data-testid="mandy-design-status">{card.status || "Received"}</p> : null}
+      {drawing ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className="mandy-chip" data-testid="mandy-design-pdf" onClick={() => { void download(); }}>Download PDF</button>
+          <button type="button" className="mandy-chip" onClick={() => { void shareFile("whatsapp"); }}>WhatsApp</button>
+          <button type="button" className="mandy-chip" onClick={() => { void shareFile("email"); }}>Email</button>
+          <button type="button" className="mandy-chip" data-testid="mandy-design-attach" onClick={() => onAttach?.(card)}>Attach to quote/job</button>
+        </div>
+      ) : null}
     </div>
   );
 }
