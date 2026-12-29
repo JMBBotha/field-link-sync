@@ -1,3 +1,4 @@
+import "./components/v8/roleHome/needsYou.css";
 import { installFeedback } from "@/lib/feedback";
 import { installChunkReload } from "@/lib/chunkReload";
 

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import BulkActionBar from "@/components/bulk/BulkActionBar";
 import { useToast } from "@/hooks/use-toast";
+import { showUndo } from "@/lib/undoableAction";
 import { Package, Ruler, Calculator, ArrowUpDown, Search, Loader2, Trash2 } from "lucide-react";
 
 const formatZAR = (n: number) =>
@@ -108,10 +109,17 @@ const ConsumablesCatalogTable = ({ supplierId }: ConsumablesCatalogTableProps) =
     mutationFn: async (ids: string[]) => {
       await archiveProductIds(ids);
     },
-    onSuccess: () => {
+    onSuccess: (_d: unknown, variables: string[]) => {
       queryClient.invalidateQueries({ queryKey: ["consumable-products"] });
       queryClient.invalidateQueries({ queryKey: ["supplier-product-counts"] });
-      toast({ title: `${selectedIds.size} products archived` });
+      const ids = variables;
+      showUndo(`${ids.length} product${ids.length !== 1 ? "s" : ""} archived`, async () => {
+        const { error } = await (supabase.from("supplier_products") as any)
+          .update({ archived: false, archived_at: null, is_active: true }).in("id", ids);
+        if (error) throw error;
+        queryClient.invalidateQueries({ queryKey: ["consumable-products"] });
+        queryClient.invalidateQueries({ queryKey: ["supplier-product-counts"] });
+      }, { description: "Existing quotes are not changed.", undoneMessage: "Products restored" });
       setSelectedIds(new Set());
       setConfirmBulkDelete(false);
     },
@@ -174,7 +182,7 @@ const ConsumablesCatalogTable = ({ supplierId }: ConsumablesCatalogTableProps) =
           {
             label: "Archive",
             icon: <Trash2 className="h-3.5 w-3.5" />,
-            onClick: () => setConfirmBulkDelete(true),
+            onClick: () => bulkDeleteMutation.mutate([...selectedIds]),
             variant: "destructive",
           },
         ]}

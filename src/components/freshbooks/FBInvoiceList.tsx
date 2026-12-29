@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import { showUndo } from "@/lib/undoableAction";
 import CompanyHistoryInvoices from "@/components/company/CompanyHistoryInvoices";
 
 const fmt = (n: number) => new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR" }).format(n);
@@ -184,10 +185,23 @@ const FBInvoiceList = () => {
 
   const bulkSendMutation = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("company_invoices" as any).update({ status: "Sent" }).in("id", Array.from(selectedIds));
+      const ids = Array.from(selectedIds);
+      const before = invoices.filter((i: any) => ids.includes(i.id)).map((i: any) => ({ id: i.id, status: i.status }));
+      const { error } = await supabase.from("company_invoices" as any).update({ status: "Sent" }).in("id", ids);
       if (error) throw error;
+      return before;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["company-invoices"] }); const c = selectedIds.size; setSelectedIds(new Set()); toast({ title: `${c} invoices marked as sent` }); },
+    onSuccess: (before: { id: string; status: string }[]) => {
+      qc.invalidateQueries({ queryKey: ["company-invoices"] }); const c = selectedIds.size; setSelectedIds(new Set());
+      // Reversible and nothing is emailed: no confirm, offer Undo instead (puts each invoice back to its previous status).
+      showUndo(`${c} invoice(s) marked as sent`, async () => {
+        for (const b of before || []) {
+          const { error } = await supabase.from("company_invoices" as any).update({ status: b.status }).eq("id", b.id);
+          if (error) throw error;
+        }
+        qc.invalidateQueries({ queryKey: ["company-invoices"] });
+      }, { description: "Nothing was emailed to clients." });
+    },
   });
 
   const bulkMarkPaidMutation = useMutation({
@@ -276,7 +290,7 @@ const FBInvoiceList = () => {
         </Select>
         {selectedIds.size > 0 && (
           <div className="flex gap-2 flex-wrap">
-            <Button size="sm" variant="outline" onClick={() => { if (window.confirm(`Mark ${selectedIds.size} invoice(s) as sent? Nothing is emailed to clients.`)) bulkSendMutation.mutate(); }} data-testid="bulk-mark-sent">
+            <Button size="sm" variant="outline" onClick={() => bulkSendMutation.mutate()} data-testid="bulk-mark-sent">
               <Send className="h-4 w-4 mr-1" />Mark sent ({selectedIds.size})
             </Button>
             <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" onClick={() => bulkMarkPaidMutation.mutate()}>
