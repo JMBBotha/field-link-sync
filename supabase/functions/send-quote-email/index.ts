@@ -8,6 +8,7 @@ import { inlineEmailImages } from "../_shared/inlineEmailImages.ts";
 import { loadUnitCardsStripHtml } from "../_shared/unitCardsEmail.ts";
 import { companyIsActive } from "../_shared/companyActive.ts";
 import { linesMissingUnitImages, missingUnitImageMessage } from "../_shared/quoteUnitImages.ts";
+import { cleanClientEmailPayload, cleanClientEmailHtml, asciiEmailSubject } from "../_shared/clientEmailDeliverability.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -288,11 +289,11 @@ serve(async (req) => {
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify(cleanClientEmailPayload({
           from: `${(myCo?.legalName || "Quotes").replace(/[<>"]/g, "")} <${mailbox}>`, to: [self], subject: "Test: your email signature",
           html: `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111827">This is a test of your email signature. Replies go to: ${replyToFor(me) || mailbox}</div>${renderSignatureHtml(me, undefined, myCo)}<hr/><p style="font-family:Arial;font-size:12px;color:#6b7280">Automatic reminder version:</p>${renderReminderSignatureHtml(me, undefined, myCo)}`,
           ...(replyToFor(me) ? { reply_to: replyToFor(me) } : {}),
-        }),
+        })),
       });
       const rd = await r.json().catch(() => ({}));
       return new Response(JSON.stringify({ success: r.ok, sentTo: self, resend: rd }), { status: r.ok ? 200 : 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -335,12 +336,12 @@ serve(async (req) => {
       const text = `${hiTxt}\n\nHere are ${rows.length} quotes for you to compare:\n${rows.map((r) => `- ${r.quote_number}${r.summary ? `: ${r.summary}` : ""} (${formatZAR(Number(r.total) || 0)} incl. VAT)`).join("\n")}\n\nView all quotes: ${url}\nYou can accept each one or ask for changes there.\n\nKind regards,\n\n${renderSignatureText(sender, brand.sig)}`;
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(sendId ? { "Idempotency-Key": `quote-bundle/${sendId}` } : {}) },
-        body: JSON.stringify({
+        body: JSON.stringify(cleanClientEmailPayload({
           from: `${(brand.name || "Quotes").replace(/[<>"]/g, "")} <${mailbox}>`, reply_to: replyToFor(sender) || mailbox, to: [dest],
           subject: `Your ${rows.length} quotes from ${brand.name || "us"} [Ref: ${refs}]`, html, text,
           headers: { "X-BeCool-Quote-Ref": refs || "bundle", "X-BeCool-Bundle-Id": String(b.id), ...(b.customer_id ? { "X-BeCool-Customer-Id": String(b.customer_id) } : {}) },
           tags: [{ name: "type", value: "quote_bundle" }],
-        }),
+        })),
       });
       const rd = await r.json().catch(() => ({}));
       if (!r.ok) { console.error("Resend bundle error", rd); return J({ error: "Failed to send email", details: rd }, 500); }
@@ -497,7 +498,7 @@ serve(async (req) => {
       : `${hiTxt}\n\n${customMessage ? customMessage + "\n\n" : ""}Your quote ${quoteRef ? `(${quoteRef}) ` : ""}totalling ${formatZAR(totalAmount || 0)} is ready.${quoteUrl ? `\n\nView quote: ${quoteUrl}\nYou can accept it or ask for changes there.` : ""}\n\n${brand.validUntil ? `Valid until ${brand.validUntil}.` : "Valid for 30 days."}${brand.depositPct ? ` A ${brand.depositPct}% deposit is due on acceptance.` : ""}\n\nKind regards,\n\n${renderSignatureText(sender, brand.sig)}`;
     // Preview only: return the exact HTML that would be sent, without sending.
     if (reqBody.previewOnly === true) {
-      return new Response(JSON.stringify({ success: true, preview: true, html: htmlBody, subject: emailSubject }), {
+      return new Response(JSON.stringify({ success: true, preview: true, html: cleanClientEmailHtml(htmlBody), subject: asciiEmailSubject(emailSubject) }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -585,7 +586,7 @@ serve(async (req) => {
           Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json",
           ...(sendId ? { "Idempotency-Key": `quote-email/${sendId}` } : {}),
         },
-        body: JSON.stringify(resendPayload),
+        body: JSON.stringify(cleanClientEmailPayload(resendPayload)),
       });
       resendData = await resendRes.json().catch(() => ({}));
     } catch (e) {

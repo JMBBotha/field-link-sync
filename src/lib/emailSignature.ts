@@ -77,10 +77,11 @@ export function renderSignatureHtml(person?: SignaturePerson | null, imageBase: 
   const tel = co.tel ? `Tel: ${link(`tel:${co.telHref || digits(co.tel)}`, co.tel)}` : "";
   const cell = phone
     ? `Cell: ${link(`tel:${digits(phone)}`, phone)}`
-    : co.whatsapp ? `WhatsApp/Cell: ${link(`https://wa.me/${digits(co.whatsapp).replace("+", "")}`, co.whatsapp)}` : "";
+    : ""; // No WhatsApp/Cell line in client emails (29 Dec 2026): the office Tel above is the contact number.
   if (tel || cell) rows.push(line([tel, cell].filter(Boolean).join(" &nbsp;|&nbsp; ")));
   const mail = p?.email && p.email.trim() ? p.email.trim() : null;
-  const coMail = co.email || "";
+  // Massair CT client emails point to Johan's address (29 Dec 2026), in place of the removed WhatsApp line.
+  const coMail = isDesignedCompany(co) ? "johan@0800becool.co.za" : (co.email || "");
   const mails = [mail && mail.toLowerCase() !== coMail.toLowerCase() ? link(`mailto:${mail}`, mail) : "", coMail ? link(`mailto:${coMail}`, coMail) : ""].filter(Boolean);
   if (mails.length) rows.push(line(mails.join(" &nbsp;|&nbsp; ")));
   const webVat = [co.web ? link(`https://${co.web.replace(/^https?:\/\//, "")}`, co.web) : "", co.vatNo ? `VAT No ${esc(co.vatNo)}` : ""].filter(Boolean);
@@ -113,13 +114,13 @@ export function renderReminderSignatureHtml(salesperson?: SignaturePerson | null
 export function renderSignatureText(person?: SignaturePerson | null, company?: SignatureCompany | null): string {
   const co: SignatureCompany = company || SIGNATURE_COMPANY;
   const p = person && person.name && person.name.trim() ? person : null;
-  const cell = p?.phone?.trim() ? `Cell: ${p.phone.trim()}` : co.whatsapp ? `WhatsApp/Cell: ${co.whatsapp}` : "";
+  const cell = p?.phone?.trim() ? `Cell: ${p.phone.trim()}` : "";
   return [
     p ? p.name.trim() : co.brand,
     p?.title?.trim() || null,
     p ? `For ${co.legalName}` : co.legalName,
     [co.tel ? `Tel: ${co.tel}` : "", cell].filter(Boolean).join(" | ") || null,
-    [p?.email?.trim(), co.email].filter(Boolean).join(" | ") || null,
+    [p?.email?.trim(), isDesignedCompany(co) ? "johan@0800becool.co.za" : co.email].filter(Boolean).join(" | ") || null,
     [co.web, co.vatNo ? `VAT No ${co.vatNo}` : ""].filter(Boolean).join(" | ") || null,
     co.address,
   ].filter(Boolean).join("\n");

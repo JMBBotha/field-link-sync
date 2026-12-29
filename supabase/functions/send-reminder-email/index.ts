@@ -4,6 +4,7 @@ import { requireUser } from "../_shared/auth.ts";
 import { renderReminderSignatureHtml, renderSignatureText } from "../_shared/emailSignature.ts";
 import { loadSignaturePerson, loadSignatureCompany, replyToFor } from "../_shared/signaturePerson.ts";
 import { companyIsActive } from "../_shared/companyActive.ts";
+import { cleanClientEmailPayload, cleanClientEmailHtml, asciiEmailSubject } from "../_shared/clientEmailDeliverability.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,11 +41,11 @@ serve(async (req: Request) => {
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": `pf-${f.id}` },
-        body: JSON.stringify({
+        body: JSON.stringify(cleanClientEmailPayload({
           from: `${String(name).replace(/[<>"]/g, "")} <${mailbox}>`, reply_to: replyToFor(me) || mailbox, to: [f.email],
           subject: f.subject || `Invoice ${f.invoice_number}`, html, text: `${text}\n\n${renderSignatureText(me, co)}`,
           tags: [{ name: "type", value: "payment_followup" }],
-        }),
+        })),
       });
       const rd = await r.json().catch(() => ({}));
       if (!r.ok) {

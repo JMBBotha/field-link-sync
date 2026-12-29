@@ -7,6 +7,7 @@ import { inlineEmailImages } from "../_shared/inlineEmailImages.ts";
 import { companyIsActive } from "../_shared/companyActive.ts";
 import { mergeEmailAttachments, transactionalFrom } from "../_shared/transactionalSend.ts";
 import { providerErrorMessage } from "../_shared/leadEmailAlert.ts";
+import { cleanClientEmailPayload, cleanClientEmailHtml, asciiEmailSubject } from "../_shared/clientEmailDeliverability.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -99,14 +100,14 @@ serve(async (req) => {
         "Content-Type": "application/json",
         Authorization: `Bearer ${resendKey}`,
       },
-      body: JSON.stringify({
+      body: JSON.stringify(cleanClientEmailPayload({
         from,
         to: [to],
         subject,
         html,
         ...(attachments.length ? { attachments } : {}),
         ...(replyTo ? { reply_to: replyTo } : {}),
-      }),
+      })),
     });
 
     if (!response.ok) {
