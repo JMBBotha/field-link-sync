@@ -50,9 +50,10 @@ describe("Mandy pink cloud orb", () => {
     expect(css).toContain("width: 176px");
     expect(css).toContain(".mandy-dial.is-cloud .mandy-dial-orb");
     const cloud = readFileSync("src/components/mandy/MandyCloudOrb.tsx", "utf8");
-    expect(cloud).toContain("vec3 cyan");
-    expect(cloud).toContain("vec3 navy");
-    expect(cloud).toContain("vec3 heart");
+    expect(cloud).toContain("vec3 royal");
+    expect(cloud).toContain("vec3 electric");
+    expect(cloud).toContain("vec3 azure");
+    expect(cloud).not.toContain("vec3 heart");
     expect(cloud).not.toContain("vec3 hot");
     const fab = readFileSync("src/components/mandy/MandyDockView.tsx", "utf8");
     expect(fab).toContain("MandyCloudOrb");
@@ -62,8 +63,11 @@ describe("Mandy pink cloud orb", () => {
     expect(css).toContain("mandy-fab-live 3.5s");
     expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*mandy-fab\.is-cloud \.mandy-fab-orb/);
     expect(cloud).toContain("startMini2d");
-    expect(cloud).toContain("1.15 + (1.0 - vEdge)");
-    expect(cloud).toContain("1.25 + (1.0 - vEdge)");
+    expect(cloud).toContain("mix(1.28, 1.50, fract(aSeed * 7.13))");
+    expect(cloud).toContain("uYawC");
+    expect(cloud).toContain("uBreath");
+    expect(cloud).toContain("curl(");
+    expect(cloud).toContain("aLayer");
     expect(cloud).toContain("gl.drawArrays(gl.POINTS");
     expect(cloud).toContain("IntersectionObserver");
     expect(cloud).toContain("visibilitychange");

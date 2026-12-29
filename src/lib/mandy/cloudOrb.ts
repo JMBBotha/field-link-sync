@@ -25,11 +25,11 @@ export function cloudParticleCount(input: { mobile: boolean; reducedMotion: bool
     return input.lowEnd ? 1200 : input.mobile ? 1800 : 2800;
   }
   if (mini) {
-    if (input.lowEnd) return 640;
-    return input.mobile ? 960 : 1500;
+    if (input.lowEnd) return 2400;
+    return input.mobile ? 4400 : 6800;
   }
-  if (input.lowEnd) return 2800;
-  return input.mobile ? 4800 : 12000;
+  if (input.lowEnd) return 8000;
+  return input.mobile ? 12000 : 18000;
 }
 
 export function cloudMiniParticleCount(input: { mobile: boolean; reducedMotion: boolean; lowEnd?: boolean }): number {
@@ -49,7 +49,7 @@ export function cloudDprCap(input: { mobile: boolean; lowEnd: boolean }): number
 
 export function cloudBreathRate(mini: boolean, reducedMotion: boolean): number {
   if (reducedMotion) return 0;
-  return mini ? (Math.PI * 2) / FAB_BREATHE_SECONDS : 1.15;
+  return mini ? (Math.PI * 2) / FAB_BREATHE_SECONDS : 0.72;
 }
 
 export function cloudMotion(mood: CloudMood, level: number, reducedMotion: boolean, mini = false): {
@@ -59,13 +59,13 @@ export function cloudMotion(mood: CloudMood, level: number, reducedMotion: boole
   breathe: number;
 } {
   const drive = Math.max(0, Math.min(1, level));
-  if (reducedMotion) return { speed: 0.04, brightness: 0.62, tightness: 1, breathe: 0.01 };
-  if (mini) return { speed: 0.72, brightness: 0.86, tightness: 1, breathe: 0.07 };
-  if (mood === "listening") return { speed: 0.62, brightness: 0.92 + drive * 0.35, tightness: 0.86, breathe: 0.03 + drive * 0.04 };
-  if (mood === "speaking") return { speed: 0.48 + drive * 0.9, brightness: 0.8 + drive * 0.55, tightness: 0.94, breathe: 0.025 + drive * 0.05 };
-  if (mood === "thinking" || mood === "designer") return { speed: 0.2, brightness: 0.48, tightness: 1.04, breathe: 0.018 };
-  if (mood === "muted") return { speed: 0.16, brightness: 0.4, tightness: 1, breathe: 0.012 };
-  return { speed: 0.34, brightness: 0.74, tightness: 1, breathe: 0.035 };
+  if (reducedMotion) return { speed: 0.03, brightness: 0.62, tightness: 1, breathe: 0.01 };
+  if (mini) return { speed: 0.34, brightness: 1.12, tightness: 1, breathe: 0.045 };
+  if (mood === "listening") return { speed: 0.30, brightness: 1.14 + drive * 0.14, tightness: 0.96, breathe: 0.024 + drive * 0.02 };
+  if (mood === "speaking") return { speed: 0.26 + drive * 0.16, brightness: 1.10 + drive * 0.16, tightness: 0.98, breathe: 0.022 + drive * 0.02 };
+  if (mood === "thinking" || mood === "designer") return { speed: 0.14, brightness: 0.68, tightness: 1.02, breathe: 0.016 };
+  if (mood === "muted") return { speed: 0.12, brightness: 0.54, tightness: 1, breathe: 0.012 };
+  return { speed: 0.22, brightness: 1.06, tightness: 1, breathe: 0.026 };
 }
 
 let webglProbe: boolean | null = null;
