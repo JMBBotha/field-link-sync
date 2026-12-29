@@ -47,7 +47,7 @@ describe("Calendar S3", () => {
     state.mobile = true;
     render(<NeedsSomeoneTray {...trayProps} leads={[lead]} pool={[]} />);
     expect(screen.queryByTestId("tray-unassigned")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "🙋 1 need someone" }));
+    fireEvent.click(screen.getByRole("button", { name: "1 need someone" }));
     expect(screen.getByTestId("tray-unassigned")).toBeTruthy();
   });
   it("clips free gaps to the working day and preserves the existing drop handler", () => {

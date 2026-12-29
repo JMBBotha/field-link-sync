@@ -176,7 +176,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
         </div>
       </div>)}
     <div data-testid="balance-due-block" data-stage={stage?.key} className={cn("rounded-2xl border border-[#BFE3F8] bg-[#F3FAFE] p-3 dark:border-white/10 dark:bg-[linear-gradient(180deg,#121A2A_0%,#0B111C_100%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,.08)]", stage && cn("border-l-4", stage.edge), className)}>
-      {!compact && <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#157098] dark:text-sky-300"><CalendarClock className="h-4 w-4" />{house && <><span data-testid="balance-house" className="font-bold text-foreground">{house}</span> · </>}Payment &amp; installation · {b.invoice_number}</div>}
+      {!compact && <div className="mb-2 flex items-center gap-2 text-caption font-semibold text-[#157098] dark:text-sky-300"><CalendarClock className="h-4 w-4" />{house && <><span data-testid="balance-house" className="font-bold text-foreground">{house}</span> · </>}Payment &amp; installation · {b.invoice_number}</div>}
       {stage && !site && <div className="mb-2"><span data-testid="install-stage-tag" className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", stage.chip)}>{stageText}</span></div>}
       {site && (stage || site.doneCount > 0) && <div className="mb-2"><span data-testid="install-stage-tag" data-site-badge={site.badge} className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", site.tone === "done" ? "bg-emerald-600 text-white" : site.tone === "active" ? "bg-[#29A9E1] text-white" : (stage?.chip || "bg-slate-400 text-white"))}>{site.badge}</span></div>}
       <div className="rounded-xl border border-black/5 bg-white/80 px-3 py-2 dark:border-white/10 dark:bg-[#080D16]/80" data-testid="payment-summary">
@@ -192,7 +192,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
           />
         ) : (
         <div className="flex items-baseline justify-between gap-2 text-sm">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Installation</span>
+          <span className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">Installation</span>
           <span className="text-right font-semibold text-foreground">{b.job_done ? `Completed ${fmtDay(b.job_done)}` : b.install_at ? fmtDayTime(b.install_at) : "Not booked"}
             {b.can_edit_install && b.job_id && !b.job_done && editBtn("install", toLocalInput(b.install_at))}</span>
         </div>

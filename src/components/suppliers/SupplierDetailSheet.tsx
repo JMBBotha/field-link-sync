@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Building2, Globe, MapPin, Pencil, Users, Package, FileText, Wallet, Tag, Percent, Settings2, Loader2, CheckCircle2, Upload } from "lucide-react";
+import { Building2, Globe, MapPin, Pencil, Users, Package, FileText, Wallet, Tag, Percent, Settings2, Loader2, CheckCircle2, Upload, Banknote } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import SupplierContactsTab from "./SupplierContactsTab";
 import SupplierDocumentsTab from "./SupplierDocumentsTab";
@@ -203,7 +203,7 @@ const SupplierDetailSheet = ({ supplierId, open, onOpenChange, onEdit, initialTa
               <Card>
                 <CardContent className="p-4 space-y-4">
                   <p className="text-sm font-semibold flex items-center gap-2">
-                    💰 Pricing Configuration
+                    <Banknote className="inline-block h-4 w-4 mr-1.5 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />Pricing Configuration
                   </p>
 
                   <div className="space-y-2">

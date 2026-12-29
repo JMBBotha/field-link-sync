@@ -21,9 +21,9 @@ describe("HeaderSearchButton", () => {
     expect(btn.className).toContain("rounded-full");
     expect(btn.className).toContain("bg-[var(--brand-bar-pill)]");
     expect(btn.className).toContain("hover:bg-[var(--brand-bar-pill-hover)]");
-    expect(btn.className).toContain("h-10");
-    expect(btn.className).toContain("w-10");
-    expect(btn.className).toContain("sm:h-8");
+    expect(btn.className).toContain("min-h-[44px]");
+    expect(btn.className).toContain("min-w-[44px]");
+    expect(btn.className).toContain("sm:min-h-[44px]");
     expect(btn.textContent).toContain("Search");
     const kbd = btn.querySelector("kbd");
     expect(kbd).toBeTruthy();

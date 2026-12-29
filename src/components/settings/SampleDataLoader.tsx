@@ -26,7 +26,7 @@ const SampleDataLoader = () => {
       setResult(res);
       queryClient.invalidateQueries();
       toast({
-        title: "Sample data loaded ✅",
+        title: "Sample data loaded",
         description: `${res.leads} leads, ${res.customers} customers, ${res.products} products created`,
       });
     } catch (err: any) {
@@ -46,7 +46,7 @@ const SampleDataLoader = () => {
       await clearSampleData();
       setResult(null);
       queryClient.invalidateQueries();
-      toast({ title: "Sample data cleared 🗑️" });
+      toast({ title: "Sample data cleared" });
     } catch (err: any) {
       toast({
         title: "Failed to clear sample data",

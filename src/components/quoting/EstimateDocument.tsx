@@ -5,7 +5,7 @@ import QtyStepper from "./QtyStepper";
 import { AreaNameLabel, isDefaultAreaName } from "@/components/quote/AreaNameLabel";
 import { SpecialChip } from "@/components/specials/SpecialsUi";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRightLeft, ChevronDown, ChevronRight, Copy, Menu, Plus, Trash2 } from "lucide-react";
+import { ArrowRightLeft, ChevronDown, ChevronRight, Copy, Menu, Plus, Trash2, AlertTriangle, Check } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useNewLineScroll } from "@/hooks/useNewLineScroll";
 import { useIsPhone } from "@/hooks/useIsPhone";
@@ -46,7 +46,7 @@ function EditableNotes({ value, onSave }: { value: string; onSave: (t: string) =
     <div>
       <div className="flex items-center justify-between">
         <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Notes</p>
-        <span className="text-[11px] text-slate-500 print:hidden">
+        <span className="text-caption text-slate-500 print:hidden">
           {state === "saving" ? "Saving…" : state === "saved" ? "Saved" : "Tap to edit · client sees this"}
         </span>
       </div>
@@ -591,7 +591,7 @@ const EstimateDocument = ({
             </div>
           </div>
           <div className="sm:text-right">
-            <h1 className="text-[26px] font-extrabold uppercase leading-tight tracking-[0.06em] text-[#0B4FA8]">
+            <h1 className="text-title font-extrabold uppercase leading-tight tracking-[0.06em] text-[#0B4FA8]">
               {editing ? "Estimate" : customerName ? `${customerName} — Quote / Proposal` : "Quote / Proposal"}
             </h1>
             <p className="mt-1 text-xs font-semibold text-[#F7941D]">{estimateNumber}</p>
@@ -913,7 +913,7 @@ const EstimateDocument = ({
                               <div><SpecialChip cost={line.special.cost} endDate={line.special.endDate} pdfPath={line.special.pdfPath} applied={line.special.applied} stock={line.special.stock} /></div>
                             )}
                             {line.priceWarn && (
-                              <div data-html2canvas-ignore data-testid="markup-warn" data-tone={line.priceWarnTone ?? "orange"} title={line.priceWarn} className={`mt-0.5 inline-flex max-w-full items-center gap-0.5 whitespace-nowrap rounded-full border px-1 py-0 text-xs leading-[14px] print:hidden ${line.priceWarnTone === "green" ? "border-green-500 bg-green-50 text-green-800 dark:border-emerald-400/50 dark:bg-emerald-500/15 dark:text-emerald-100" : line.priceWarnTone === "red" ? "border-red-500 bg-red-50 text-red-800 dark:border-red-400/50 dark:bg-red-500/15 dark:text-red-100" : "border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-400/50 dark:bg-amber-500/15 dark:text-amber-100"}`}>{line.priceWarnTone === "green" ? "✓" : "⚠"}<span className="truncate">{line.priceWarnShort ?? line.priceWarn}</span></div>
+                              <div data-html2canvas-ignore data-testid="markup-warn" data-tone={line.priceWarnTone ?? "orange"} title={line.priceWarn} className={`mt-0.5 inline-flex max-w-full items-center gap-0.5 whitespace-nowrap rounded-full border px-1 py-0 text-xs leading-[14px] print:hidden ${line.priceWarnTone === "green" ? "border-green-500 bg-green-50 text-green-800 dark:border-emerald-400/50 dark:bg-emerald-500/15 dark:text-emerald-100" : line.priceWarnTone === "red" ? "border-red-500 bg-red-50 text-red-800 dark:border-red-400/50 dark:bg-red-500/15 dark:text-red-100" : "border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-400/50 dark:bg-amber-500/15 dark:text-amber-100"}`}>{line.priceWarnTone === "green" ? <Check className="inline-block h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden="true" /> : <AlertTriangle className="inline-block h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />}<span className="truncate">{line.priceWarnShort ?? line.priceWarn}</span></div>
                             )}
                             {line.isService && !line.unit_price && (
                               <div className="text-xs italic text-ink-muted print:hidden">price not set</div>
@@ -1147,7 +1147,7 @@ const EstimateDocument = ({
               <span>VAT ({vatPercent}%)</span>
               <span className="font-semibold">{formatCurrency(taxAmount)}</span>
             </div>
-            <div className="mt-1 flex items-center justify-between border-l-[5px] border-[#F7941D] bg-[#1AA7EC] px-3 py-2 text-[14.5px] font-extrabold text-white">
+            <div className="mt-1 flex items-center justify-between border-l-[5px] border-[#F7941D] bg-[#1AA7EC] px-3 py-2 text-body font-extrabold text-white">
               <span>Total (ZAR)</span>
               <span className="text-lg">{formatCurrency(grandTotal)}</span>
             </div>

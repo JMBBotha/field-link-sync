@@ -271,7 +271,7 @@ const AdminAdvancedReportsPage = () => {
     }
     if (!data.length) { toast({ title: "No data to export" }); return; }
     exportToCSV(data, filename);
-    toast({ title: "CSV exported ✅" });
+    toast({ title: "CSV exported" });
   };
 
   const handlePDFExport = (tab: string) => {
@@ -326,7 +326,7 @@ const AdminAdvancedReportsPage = () => {
     }
 
     doc.save(`report-${tab}-${format(new Date(), "yyyyMMdd")}.pdf`);
-    toast({ title: "PDF exported ✅" });
+    toast({ title: "PDF exported" });
   };
 
   // ─── Render ───

@@ -217,7 +217,7 @@ const NotificationBell = () => {
           {unreadCount > 0 && (
             <Badge
               variant="destructive"
-              className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center p-0 px-1 text-[10px] leading-none ring-2 ring-[var(--brand-bar)]"
+              className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center p-0 px-1 text-caption leading-none ring-2 ring-[var(--brand-bar)]"
             >
               {unreadCount > 99 ? "99+" : unreadCount}
             </Badge>

@@ -23,7 +23,7 @@ function InvoiceSample() {
       <div className="mx-auto max-w-2xl space-y-3">
         <section className="rounded-2xl bg-white p-5 text-center shadow-sm" data-testid="client-amount-due">
           <p className="text-sm font-medium text-muted-foreground">Amount due now</p>
-          <p className="mt-1 text-[40px] font-extrabold leading-tight tabular-nums text-ink" data-testid="client-due-figure">{money(sample.dueNow)}</p>
+          <p className="mt-1 text-title font-extrabold leading-tight tabular-nums text-ink" data-testid="client-due-figure">{money(sample.dueNow)}</p>
           <p className="mt-1 text-sm text-muted-foreground" data-testid="client-due-later">{money(sample.later)} is due later, on completion. Invoice total {money(28638.43)}.</p>
         </section>
         <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm" data-testid="client-pay">

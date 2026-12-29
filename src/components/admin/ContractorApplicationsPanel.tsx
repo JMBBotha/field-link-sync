@@ -19,7 +19,7 @@ const STATUS_TONE: Record<string, "secondary" | "destructive" | "outline"> = {
 function VettingBadge({ label, value }: { label: string; value: string }) {
   return (
     <span className="inline-flex max-w-full flex-col rounded-lg border bg-[#F4F5F7] px-2.5 py-1.5 text-left dark:border-white/10 dark:bg-white/5">
-      <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
       <span className="text-xs font-medium leading-snug">{value}</span>
     </span>
   );

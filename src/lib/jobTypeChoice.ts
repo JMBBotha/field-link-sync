@@ -18,11 +18,11 @@ export const CALL_OUT_NOTE = "R680 excl. VAT call-out per technician visit, char
 
 export const JOB_KIND_META: Record<JobKind, { icon: string; title: string; request: string; requestLabel: string; hint: string; note: string; next: string }> = {
   service: {
-    icon: "🔧", title: "AC service call-out / repair", request: "service", requestLabel: "Service",
+    icon: "wrench", title: "AC service call-out / repair", request: "service", requestLabel: "Service",
     hint: "Not cooling, leaking, noise, maintenance", note: CALL_OUT_NOTE, next: "Next: tech scheduling",
   },
   installation: {
-    icon: "❄️", title: "Installation (new AC)", request: "new_sale", requestLabel: "New sale",
+    icon: "snowflake", title: "Installation (new AC)", request: "new_sale", requestLabel: "New sale",
     hint: "New unit, extra room, replace old unit", note: "Free sales site visit for the quote", next: "Next: rep offer (or the client's own rep), then the quote",
   },
 };
@@ -44,9 +44,9 @@ export function kindOfJobType(t?: string | null): JobKind | null {
 /** What the tech sees on the job sheet. */
 export function techJobTypeLabel(t?: string | null): string {
   const s = (t || "").toLowerCase();
-  if (s === "installation") return "❄️ Installation";
-  if (kindOfJobType(s) === "installation") return "❄️ Quote (installation)";
-  if (kindOfJobType(s) === "service") return "🔧 Service call-out / repair";
+  if (s === "installation") return "Installation";
+  if (kindOfJobType(s) === "installation") return "Quote (installation)";
+  if (kindOfJobType(s) === "service") return "Service call-out / repair";
   return t || "Not set";
 }
 

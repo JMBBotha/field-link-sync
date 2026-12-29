@@ -156,7 +156,7 @@ export function ReceiveForm(p: { docType: DocType; setDocType: (v: DocType) => v
       <Input placeholder="PO / SO number (links invoice to delivery note)" value={p.poNo} onChange={(e) => p.setPoNo(e.target.value)} />
       <Input type="file" accept="application/pdf" className="sm:col-span-1" onChange={(e) => p.setFile(e.target.files?.[0] ?? null)} />
       <Button onClick={p.onRead} disabled={!p.file || !!p.busy}>{p.busy ?? "Read product lines"}</Button>
-      <p className="sm:col-span-2 text-[11px] text-muted-foreground">Read on this device. Only product rows (code, description, qty, price) are ever sent for AI help; names, addresses and phone numbers are removed first.</p>
+      <p className="sm:col-span-2 text-caption text-muted-foreground">Read on this device. Only product rows (code, description, qty, price) are ever sent for AI help; names, addresses and phone numbers are removed first.</p>
     </div>
   );
 }

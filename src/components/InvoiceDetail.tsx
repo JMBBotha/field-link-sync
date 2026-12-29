@@ -129,7 +129,7 @@ const InvoiceDetail = ({ invoiceId, open, onClose, onUpdate }: InvoiceDetailProp
       });
     } else {
       toast({
-        title: "Invoice Updated! ✅",
+        title: "Invoice Updated",
         description: `Status changed to ${newStatus}`,
       });
       setInvoice({ ...invoice, status: newStatus });
@@ -154,7 +154,7 @@ const InvoiceDetail = ({ invoiceId, open, onClose, onUpdate }: InvoiceDetailProp
         paymentDate: payDate || null,
       });
       toast({
-        title: "Payment recorded 💰",
+        title: "Payment recorded",
         description: `${formatCurrency(amt)} applied to ${invoice?.invoice_number}`,
       });
       setShowPayForm(false);

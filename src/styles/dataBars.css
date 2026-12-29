@@ -74,8 +74,8 @@
 .fl-bar-readout {
   flex: 0 0 auto;
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-weight-semibold);
   line-height: 1.2;
   color: #1E293B;
 }
@@ -123,7 +123,7 @@ tr[data-accent="active"] { box-shadow: inset 3px 0 0 #29A9E1; }
 tr[data-accent="urgent"] { box-shadow: inset 3px 0 0 #F5C400; }
 
 .frs-ev .fl-bar { margin-top: 4px; }
-.frs-ev .fl-bar-readout { font-size: 10px; color: inherit; }
+.frs-ev .fl-bar-readout { font-size: var(--type-caption-size); color: inherit; }
 .frs-ev.compact .fl-bar-readout { display: none; }
 .frs-ev.sel .fl-bar-track { background: rgba(255,255,255,.22); }
 .frs-ev.sel .fl-bar-fill { background: #fff; }

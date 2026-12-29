@@ -1,6 +1,6 @@
 import { stockLabel } from "@/lib/specials";
 import { useState, useContext, createContext } from "react";
-import { Plus, Trash2, Minus, Package, Ruler, ChevronDown, ChevronRight } from "lucide-react";
+import { Plus, Trash2, Minus, Package, Ruler, ChevronDown, ChevronRight, AlertTriangle, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -35,7 +35,7 @@ const WARN_TONE_CLASS: Record<string, string> = {
   red: "border-red-500 bg-red-50 text-red-800 dark:border-red-400/50 dark:bg-red-500/15 dark:text-red-200",
 };
 const WarnChip = ({ label, short, tone }: { label: string; short?: string | null; tone?: string | null }) => (
-  <Badge variant="outline" data-testid="markup-warn" data-tone={tone ?? "orange"} title={label} className={`text-xs px-1 py-0 h-3.5 shrink-0 truncate max-w-[220px] ${WARN_TONE_CLASS[tone ?? "orange"] ?? WARN_TONE_CLASS.orange}`}>{tone === "green" ? "✓" : "⚠"} {short ?? label}</Badge>
+  <Badge variant="outline" data-testid="markup-warn" data-tone={tone ?? "orange"} title={label} className={`text-xs px-1 py-0 h-3.5 shrink-0 truncate max-w-[220px] ${WARN_TONE_CLASS[tone ?? "orange"] ?? WARN_TONE_CLASS.orange}`}>{tone === "green" ? <Check className="inline-block h-3 w-3 mr-0.5 shrink-0" strokeWidth={1.5} aria-hidden="true" /> : <AlertTriangle className="inline-block h-3 w-3 mr-0.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />} {short ?? label}</Badge>
 );
 
 interface SharedBasketItemProps {

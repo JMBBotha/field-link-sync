@@ -37,7 +37,7 @@ import { useQuoteContext, trackQuoteWrite } from "@/contexts/QuoteContext";
 import { quoteVatAndTotal } from "@/utils/quoteTransformers";
 import { unassignedLabourLines, jobModeLabourLines } from "@/lib/areaLabour";
 import { Button } from "@/components/ui/button";
-import { Plus, ChevronDown, Loader2 } from "lucide-react";
+import { Plus, ChevronDown, Loader2, Pin } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useQuoteBuilderProducts } from "@/hooks/useQuoteBuilderProducts";
 import { installTag, qtyUnitLabel, BRACKET_OPTIONS } from "@/lib/installTemplates";
@@ -885,7 +885,7 @@ export default function EstimateBuilder({
                     {paneMode === "preview" && <span className="text-xs font-normal opacity-70">Updates as you type</span>}
                     {canPriceList && paneMode === "pricelist" && (
                       <button type="button" data-testid="chosen-pin-toggle" aria-pressed={chosenPinned} onClick={() => setPin(!chosenPinned)}
-                        className="fl-preview-toggle rounded-full border px-3 py-1 text-xs font-semibold">📌 {chosenPinned ? "Hide chosen" : "Chosen on PDF"}</button>
+                        className="fl-preview-toggle rounded-full border px-3 py-1 text-xs font-semibold"><Pin className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{chosenPinned ? "Hide chosen" : "Chosen on PDF"}</button>
                     )}
                     {canPriceList && paneMode === "chosen" && <span className="text-xs font-normal opacity-70">From the price list · tap to jump</span>}
                   </div>

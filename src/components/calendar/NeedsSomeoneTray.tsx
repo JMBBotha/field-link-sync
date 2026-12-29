@@ -1,4 +1,5 @@
 import { useState, type DragEvent } from "react";
+import { UserPlus } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -17,7 +18,7 @@ export default function NeedsSomeoneTray<L extends CalendarLead, S extends Calen
   const [expanded, setExpanded] = useState(false);
   const count = leads.length + pool.length;
   return <section data-testid="needs-someone-tray" className="border-b bg-muted/20 p-3 space-y-2">
-    {mobile ? <Button variant="ghost" className="w-full justify-start" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>🙋 {count} need someone</Button>
+    {mobile ? <Button variant="ghost" className="w-full justify-start min-h-[44px]" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}><UserPlus className="h-4 w-4 mr-1.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />{count} need someone</Button>
       : <h3 className="text-sm font-semibold">Needs someone</h3>}
     {(!mobile || expanded) && <>
       {!count && <p className="text-xs text-muted-foreground">Nobody needed: every booking has a person.</p>}

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, FileText, Trash2, Loader2, ImagePlus, PackageX, FileSpreadsheet, Sparkles } from "lucide-react";
+import { Upload, FileText, Trash2, Loader2, ImagePlus, PackageX, FileSpreadsheet, Sparkles, ClipboardList } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -741,7 +741,7 @@ const SupplierDocumentsTab = ({ supplierId, supplierName, focusUpload = false }:
       void runBundleCheckAfterImport();
       invalidateAll();
       toast({
-        title: `✅ ${imported} inserted · ${updated} updated · ${archived} archived · ${unchanged} unchanged`,
+        title: `${imported} inserted · ${updated} updated · ${archived} archived · ${unchanged} unchanged`,
         description: `${supplierName || "Supplier"} catalog updated. Archiving is limited to the brands in this file.${errors > 0 ? ` ${errors} failed — ${firstError.substring(0, 100)}` : ""}`,
         variant: errors > 0 ? "destructive" : undefined,
       });
@@ -893,7 +893,7 @@ const SupplierDocumentsTab = ({ supplierId, supplierName, focusUpload = false }:
           <button type="button" onClick={() => openAddPriceList("", "aircon")} disabled={processingPriceList}
             className="mt-2 w-full rounded-md border border-dashed border-primary text-primary text-sm font-semibold py-2 hover:bg-primary/5 disabled:opacity-50">
             + Add price list
-            <span className="block text-[11px] font-normal text-muted-foreground">PDF, pick brand, we import the prices</span>
+            <span className="block text-caption font-normal text-muted-foreground">PDF, pick brand, we import the prices</span>
           </button>
         </CardContent>
       </Card>
@@ -941,7 +941,7 @@ const SupplierDocumentsTab = ({ supplierId, supplierName, focusUpload = false }:
       {importHistory.length > 0 && (
         <Card>
           <CardContent className="p-3">
-            <p className="text-sm font-semibold mb-2">📋 Import History</p>
+            <p className="text-body font-semibold mb-2 inline-flex items-center gap-1.5"><ClipboardList className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />Import History</p>
             <div className="space-y-1 max-h-40 overflow-y-auto">
               {importHistory.map((entry: any) => (
                 <div key={entry.id} className="flex items-center justify-between text-xs py-1 border-b last:border-b-0">

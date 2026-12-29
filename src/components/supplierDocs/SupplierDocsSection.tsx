@@ -53,7 +53,7 @@ function DocRow({ d }: { d: ClientDoc }) {
       {d.lines?.length > 0 && <ul className="text-xs space-y-0.5">
         {d.lines.map((l, i) => <li key={i} className="flex justify-between gap-2"><span className="truncate">{l.model ?? l.description ?? `Line ${l.line_no}`}{l.serial ? <span className="text-muted-foreground"> · S/N {l.serial}</span> : null}</span><span className="text-muted-foreground">×{l.qty}</span></li>)}
       </ul>}
-      {d.shared_with > 0 && <p className="text-[11px] text-muted-foreground">Shared with {d.shared_with} other client{d.shared_with > 1 ? "s" : ""}</p>}
+      {d.shared_with > 0 && <p className="text-caption text-muted-foreground">Shared with {d.shared_with} other client{d.shared_with > 1 ? "s" : ""}</p>}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Star, CheckCircle, ArrowLeft } from "lucide-react";
+import { Loader2, Star, CheckCircle, ArrowLeft, Frown, Meh, ThumbsUp, Smile, Sparkles } from "lucide-react";
 import logo from "@/assets/logo.png";
 
 interface Job {
@@ -141,7 +141,7 @@ const CustomerFeedbackForm = () => {
 
       setSubmitted(true);
       toast({
-        title: "Thank you! 🎉",
+        title: "Thank you",
         description: "Your feedback has been submitted.",
       });
 
@@ -206,7 +206,7 @@ const CustomerFeedbackForm = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Leave a Google Review ⭐
+                  Leave a Google Review <Star className="inline-block h-4 w-4 ml-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />
                 </a>
               </Button>
             )}
@@ -304,11 +304,11 @@ const CustomerFeedbackForm = () => {
 
             {rating > 0 && (
               <p className="text-center text-sm text-muted-foreground">
-                {rating === 1 && "We're sorry to hear that 😔"}
-                {rating === 2 && "We'll work to improve 🤔"}
-                {rating === 3 && "Thank you for your feedback 👍"}
-                {rating === 4 && "Great to hear! 😊"}
-                {rating === 5 && "Wonderful! Thank you! 🎉"}
+                {rating === 1 && <span className="inline-flex items-center gap-1.5">We're sorry to hear that <Frown className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" /></span>}
+                {rating === 2 && <span className="inline-flex items-center gap-1.5">We'll work to improve <Meh className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" /></span>}
+                {rating === 3 && <span className="inline-flex items-center gap-1.5">Thank you for your feedback <ThumbsUp className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" /></span>}
+                {rating === 4 && <span className="inline-flex items-center gap-1.5">Great to hear! <Smile className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" /></span>}
+                {rating === 5 && <span className="inline-flex items-center gap-1.5">Wonderful! Thank you! <Sparkles className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" /></span>}
               </p>
             )}
 

@@ -111,7 +111,7 @@ const AdminMaintenancePage = () => {
     },
     onSuccess: (count) => {
       queryClient.invalidateQueries({ queryKey: ["maintenance-schedules"] });
-      toast({ title: "Schedules Generated ✅", description: `${count} new maintenance schedules created` });
+      toast({ title: "Schedules Generated", description: `${count} new maintenance schedules created` });
     },
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });

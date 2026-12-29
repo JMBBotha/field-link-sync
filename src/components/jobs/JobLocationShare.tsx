@@ -88,7 +88,7 @@ export default function JobLocationShare() {
           <div key={id} className="space-y-1.5 border-t border-[#29A9E1]/20 pt-2" data-testid="trip-card">
             <div className="flex flex-wrap items-baseline justify-between gap-x-2">
               <span className="min-w-0 font-semibold">{t.title || (t.kind === "job" ? "Job" : "Site visit")}</span>
-              <span className="text-[11px] opacity-80">{presenceLabel(s)}{s.distance_m != null && !s.arrived_at ? ` · ${s.distance_m >= 1000 ? `${(s.distance_m / 1000).toFixed(1)} km` : `${s.distance_m} m`}` : ""}</span>
+              <span className="text-caption opacity-80">{presenceLabel(s)}{s.distance_m != null && !s.arrived_at ? ` · ${s.distance_m >= 1000 ? `${(s.distance_m / 1000).toFixed(1)} km` : `${s.distance_m} m`}` : ""}</span>
             </div>
             {notStarted && s.nudge && <p className="rounded-lg bg-amber-100 px-2 py-1.5 font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">Heading to {name}? Tap Start trip.</p>}
             {notStarted && i === 0 && (

@@ -28,7 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, MapPin, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Loader2, MapPin, AlertTriangle, CheckCircle2, Star } from "lucide-react";
 import LocationPicker from "@/components/LocationPicker";
 import { geocodeAddress } from "@/lib/geocodeAddress";
 import { useClashGuard } from "@/components/scheduling/ClashGuard";
@@ -590,7 +590,7 @@ const CreateJobDialog = ({ open, onOpenChange, defaultLeadId, defaultQuoteId, de
                       <SelectContent>
                         {customerLocations.map((l: any) => (
                           <SelectItem key={l.id} value={l.id}>
-                            {l.label}{l.is_primary ? " ⭐" : ""} — {l.address}
+                            <span className="inline-flex items-center gap-1">{l.label}{l.is_primary && <Star className="h-3.5 w-3.5 shrink-0 text-amber-500" strokeWidth={1.5} aria-hidden="true" />} — {l.address}</span>
                           </SelectItem>
                         ))}
                       </SelectContent>

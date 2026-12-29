@@ -7,7 +7,7 @@ export type ActiveChip = { key: string; label: string };
 const FilterChips = ({ shown, chips, onClear, onClearAll }: {
   shown: number; chips: ActiveChip[]; onClear: (key: string) => void; onClearAll: () => void;
 }) => (
-  <div className="flex flex-wrap items-center gap-2">
+  <div className="fl-glass-filter inline-flex flex-wrap items-center gap-2 rounded-[var(--radius-dropdown)] px-3 py-1.5">
     <span className="text-sm font-medium text-foreground">{shown} shown</span>
     {chips.map((c) => (
       <Button key={c.key} variant="secondary" size="sm" className="h-8 max-w-full gap-1.5 rounded-full text-xs"

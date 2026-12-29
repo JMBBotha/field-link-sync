@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Wrench, Calendar, MapPin, ChevronRight, Loader2, AlertTriangle } from "lucide-react";
+import { Plus, Wrench, Calendar, MapPin, ChevronRight, Loader2, AlertTriangle, Snowflake, Flame, Wind, RefreshCw, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,13 +34,13 @@ const equipmentTypeLabels: Record<string, string> = {
   other: "Other",
 };
 
-const equipmentTypeIcons: Record<string, string> = {
-  ac: "❄️",
-  heater: "🔥",
-  vent: "💨",
-  heat_pump: "🔄",
-  furnace: "♨️",
-  other: "⚙️",
+const equipmentTypeIcons: Record<string, typeof Settings> = {
+  ac: Snowflake,
+  heater: Flame,
+  vent: Wind,
+  heat_pump: RefreshCw,
+  furnace: Flame,
+  other: Settings,
 };
 
 const isWarrantyExpired = (expiryDate: string | null): boolean => {
@@ -154,7 +154,7 @@ const EquipmentList = ({ customerId, onSelectEquipment, compact = false }: Equip
               <CardContent className={compact ? "p-3" : "p-4"}>
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
-                    <span className="text-xl">{equipmentTypeIcons[eq.type] || "⚙️"}</span>
+                    {(() => { const EqIcon = equipmentTypeIcons[eq.type] || Settings; return <EqIcon className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />; })()}
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-sm">

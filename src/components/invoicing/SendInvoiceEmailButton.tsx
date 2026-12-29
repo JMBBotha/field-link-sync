@@ -40,7 +40,7 @@ export default function SendInvoiceEmailButton({ invoiceId, status, onEdit, onSe
     const { error } = await supabase.from("invoices").update({ status: "sent", updated_at: new Date().toISOString() } as any).eq("id", invoiceId);
     setSending(false);
     if (error) { toast({ title: "Not sent", description: error.message, variant: "destructive" }); return; }
-    toast({ title: "Invoice emailed ✅", description: preview?.to ? `Sent to ${preview.to}` : undefined });
+    toast({ title: "Invoice emailed", description: preview?.to ? `Sent to ${preview.to}` : undefined });
     setOpen(false); onSent?.();
   };
 

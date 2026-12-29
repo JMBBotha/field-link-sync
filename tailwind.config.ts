@@ -12,6 +12,49 @@ export default {
         "2xl": "1400px",
       },
     },
+    fontFamily: {
+      sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+      mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
+    },
+    fontSize: {
+      // Four canonical text styles only (Title, Headline, Body, Caption)
+      title: ["1.5rem", { lineHeight: "1.2", fontWeight: "600", letterSpacing: "-0.02em" }],
+      headline: ["1.125rem", { lineHeight: "1.3", fontWeight: "600", letterSpacing: "-0.01em" }],
+      body: ["1rem", { lineHeight: "1.5", fontWeight: "400", letterSpacing: "0" }],
+      caption: ["0.8125rem", { lineHeight: "1.4", fontWeight: "400", letterSpacing: "0" }],
+      // Map Tailwind scale tokens strictly onto the 4 styles
+      xs: ["0.8125rem", { lineHeight: "1.4" }],
+      sm: ["1rem", { lineHeight: "1.5" }],
+      base: ["1rem", { lineHeight: "1.5" }],
+      lg: ["1.125rem", { lineHeight: "1.3" }],
+      xl: ["1.125rem", { lineHeight: "1.3" }],
+      "2xl": ["1.5rem", { lineHeight: "1.2" }],
+      "3xl": ["1.5rem", { lineHeight: "1.2" }],
+      "4xl": ["1.5rem", { lineHeight: "1.2" }],
+      "5xl": ["1.5rem", { lineHeight: "1.2" }],
+      "6xl": ["1.5rem", { lineHeight: "1.2" }],
+    },
+    fontWeight: {
+      // Strictly two weights: 400 (regular) and 600 (semibold)
+      thin: "400",
+      extralight: "400",
+      light: "400",
+      normal: "400",
+      medium: "400",
+      semibold: "600",
+      bold: "600",
+      extrabold: "600",
+      black: "600",
+    },
+    lineHeight: {
+      // Strictly within 1.2 - 1.5
+      none: "1.2",
+      tight: "1.2",
+      snug: "1.3",
+      normal: "1.4",
+      relaxed: "1.5",
+      loose: "1.5",
+    },
     extend: {
       // R1 type system: one font, 5 sizes (13/16/20/25/32), 2 weights (400/600)
       fontFamily: {

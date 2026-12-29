@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/sonner";
-import { ArrowLeft, Plus, Trash2, Search, X } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Search, X, Ruler } from "lucide-react";
 import { FileImage } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import VisualPdfBundlePicker from "./VisualPdfBundlePicker";
@@ -589,7 +589,7 @@ const BundleBuilder = ({ bundleId, onClose }: Props) => {
                       {p.suppliers?.name && <span>• {p.suppliers.name}</span>}
                       {p.sold_in_length && p.price_per_metre && (
                         <Badge variant="outline" className="text-xs h-4 border-green-500/50 text-green-700 bg-green-500/10 px-1">
-                          📏 R{p.price_per_metre.toFixed(2)}/m
+                          <Ruler className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />R{p.price_per_metre.toFixed(2)}/m
                         </Badge>
                       )}
                     </div>

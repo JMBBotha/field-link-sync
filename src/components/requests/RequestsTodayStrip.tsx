@@ -11,8 +11,8 @@ export default function RequestsTodayStrip({ blue }: { blue?: boolean } = {}) {
   return (
     <section className={blue ? "rounded-2xl border border-white/20 bg-gradient-to-br from-[#136386]/95 to-[#136386]/90 p-3 text-white shadow-md backdrop-blur-sm" : "glass-card rounded-2xl border p-3"} data-testid="requests-today" data-tone={blue ? "blue" : undefined}>
       <div className="mb-2 flex items-center justify-between">
-        <h3 className={`text-[13px] font-semibold uppercase tracking-wide ${blue ? "text-[#E8F6FE]" : "text-muted-foreground"}`}>Requests today · {data.in} in</h3>
-        <button onClick={() => navigate("/admin/requests")} className={`min-h-11 text-[14px] font-semibold ${blue ? "text-white underline" : "text-[#157098]"}`}>Open inbox</button>
+        <h3 className={`text-caption font-semibold uppercase tracking-wide ${blue ? "text-[#E8F6FE]" : "text-muted-foreground"}`}>Requests today · {data.in} in</h3>
+        <button onClick={() => navigate("/admin/requests")} className={`min-h-11 text-body font-semibold ${blue ? "text-white underline" : "text-[#157098]"}`}>Open inbox</button>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {data.needs_sorting > 0 && <Tile label="Needs sorting" big={data.needs_sorting} tone="warn" blue={blue} onClick={() => navigate("/admin/requests?filter=sorting")} />}
@@ -27,9 +27,9 @@ function Tile({ label, big, sub, tone, blue, onClick }: { label: string; big: nu
   const cls = tone === "red" ? "border-[#C62828] bg-[#FFEBEE] text-[#C62828] dark:border-red-400/50 dark:bg-red-500/15 dark:text-red-200" : tone === "warn" ? "border-[#E65100] bg-[#FFF3E0] text-[#E65100] dark:border-amber-400/50 dark:bg-amber-500/15 dark:text-amber-100" : blue ? "border-white/25 bg-white/10 text-white hover:bg-white/20" : "";
   return (
     <button type="button" data-testid="requests-tile" onClick={onClick} className={`min-h-16 rounded-xl border-2 p-2 text-left ${cls}`}>
-      <div className="text-[13px] font-semibold">{label}</div>
-      <div className="text-[22px] font-semibold leading-tight">{big}</div>
-      {sub && <div className={`text-[12px] ${blue && !tone ? "text-white/85" : "text-muted-foreground"}`}>{sub}</div>}
+      <div className="text-caption font-semibold">{label}</div>
+      <div className="text-title font-semibold leading-tight">{big}</div>
+      {sub && <div className={`text-caption ${blue && !tone ? "text-white/85" : "text-muted-foreground"}`}>{sub}</div>}
     </button>
   );
 }

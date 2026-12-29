@@ -12,7 +12,7 @@
 }
 .frs-primary {
   height: 46px; padding: 0 22px; border-radius: 999px;
-  background: #C2410C; color: #fff; font-weight: 650; font-size: 14.5px;
+  background: #C2410C; color: #fff; font-weight: var(--type-weight-semibold); font-size: var(--type-body-size);
   display: inline-flex; align-items: center; gap: 8px;
   box-shadow: 0 10px 22px rgba(194,65,12,.28);
 }
@@ -20,16 +20,16 @@
   height: 38px; padding: 0 15px; border-radius: 999px;
   background: #fff; border: 1px solid #E2E9F5;
   display: inline-flex; align-items: center; gap: 8px;
-  font-size: 13.5px; font-weight: 600; color: #1E293B;
+  font-size: var(--type-caption-size); font-weight: var(--type-weight-semibold); color: #1E293B;
 }
 .dark .frs-pill { background: #122238; border-color: #1F3550; color: #EAF2FA; }
 .frs-ev { position: absolute; border-radius: 13px; padding: 8px 10px; overflow: hidden; border: 1px solid transparent; text-align: left; }
-.frs-ev.compact { padding: 3px 8px 4px; line-height: 1.15; }
-.frs-ev.compact b { font-size: 11.5px; line-height: 1.15; }
-.frs-ev.compact .frs-ev-time { margin-top: 1px; line-height: 1.1; font-size: 10.5px; }
+.frs-ev.compact { padding: 3px 8px 4px; line-height: 1.2; }
+.frs-ev.compact b { font-size: var(--type-caption-size); line-height: 1.2; }
+.frs-ev.compact .frs-ev-time { margin-top: 1px; line-height: 1.2; font-size: var(--type-caption-size); }
 .frs-hourlab {
   position: absolute; left: 0; top: 3px; width: 52px; padding-right: 6px;
-  text-align: right; font-size: 11.5px; font-weight: 650; font-style: normal;
+  text-align: right; font-size: var(--type-caption-size); font-weight: var(--type-weight-semibold); font-style: normal;
   color: #64748B; line-height: 1.2; pointer-events: none;
 }
 .dark .frs-hourlab { color: #8CA2BA; }
@@ -42,7 +42,7 @@
 .dark .frs-ev.sel { background: linear-gradient(180deg, #121A2A 0%, #0B111C 100%); border-color: #29A9E1; color: #EAF2FA; }
 .frs-nowlab {
   position: absolute; left: 6px; width: 42px; text-align: center;
-  font-size: 10.5px; font-weight: 800; color: #1B2128; background: #F5C400;
+  font-size: var(--type-caption-size); font-weight: var(--type-weight-semibold); color: #1B2128; background: #F5C400;
   border-radius: 999px; padding: 2px 0; z-index: 7;
 }
 .frs-cq {

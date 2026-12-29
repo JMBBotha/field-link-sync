@@ -554,7 +554,7 @@ const FieldAgent = () => {
       };
 
       toast({
-        title: "Job Started! 🚀",
+        title: "Job Started",
         description: `Estimated duration: ${formatDuration(durationMinutes)}`,
       });
     } catch (error: any) {
@@ -595,7 +595,7 @@ const FieldAgent = () => {
       setDetailSheetOpen(false);
 
       toast({
-        title: "Job Complete! ✅",
+        title: "Job Complete",
         description: isOnline ? "Great work! You're now available for new leads." : "Saved offline - will sync when connected",
       });
     } catch (error: any) {
@@ -672,7 +672,7 @@ const FieldAgent = () => {
       if (user) await shareLocationIfAllowed(latitude, longitude);
 
       toast({
-        title: "Location Updated 📍",
+        title: "Location Updated",
         description: "Your position has been refreshed",
       });
     } catch (error) {
@@ -1045,7 +1045,7 @@ const FieldAgent = () => {
   const changeAvailability = useCallback(async (next: AvailabilityStatus) => {
     await availability.setManualStatus(next);
     toast({
-      title: next === "available" ? "You're Available! ✅" : next === "busy" ? "You're Busy" : "You're Off",
+      title: next === "available" ? "You're Available" : next === "busy" ? "You're Busy" : "You're Off",
       description: next === "available" ? "You'll see new available leads" : "You won't get new leads, but can work on active jobs",
     });
   }, [availability, toast]);

@@ -150,8 +150,8 @@
 }
 .mandy-brand {
   margin: 0;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-weight-semibold);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--mandy-muted);
@@ -170,8 +170,8 @@
   border-radius: 999px;
   background: var(--mandy-surface);
   color: var(--mandy-ink);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-weight-semibold);
   letter-spacing: 0.14em;
   box-shadow:
     -3px -3px 8px var(--mandy-hi),
@@ -590,8 +590,8 @@
 }
 .mandy-kicker {
   margin: 0;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-weight-semibold);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mandy-cyan);
@@ -600,9 +600,9 @@
 .mandy-home-title {
   margin: 0;
   padding: 0 4px;
-  font-size: 22px;
-  font-weight: 650;
-  line-height: 1.25;
+  font-size: var(--type-title-size);
+  font-weight: var(--type-weight-semibold);
+  line-height: 1.3;
   color: var(--mandy-ink);
 }
 .mandy-stat {
@@ -629,12 +629,12 @@
 }
 .mandy-stat-value {
   margin: 0;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--type-headline-size);
+  font-weight: var(--type-weight-semibold);
 }
 .mandy-stat-label {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--type-caption-size);
   color: var(--mandy-muted);
 }
 .mandy-holes {
@@ -652,8 +652,8 @@
   border: 0;
   border-radius: 999px;
   padding: 8px 12px;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-weight-semibold);
   background: var(--mandy-surface);
   color: var(--mandy-ink);
   box-shadow:
@@ -673,7 +673,7 @@
   border-radius: 20px 20px 6px 20px;
   background: var(--mandy-surface);
   color: var(--mandy-ink);
-  font-size: 14px;
+  font-size: var(--type-body-size);
   box-shadow:
     -5px -5px 12px var(--mandy-hi),
     6px 7px 14px var(--mandy-lo);
@@ -684,7 +684,7 @@
   border-radius: 20px 20px 20px 6px;
   background: color-mix(in srgb, var(--mandy-surface) 82%, var(--mandy-well));
   color: var(--mandy-ink);
-  font-size: 14px;
+  font-size: var(--type-body-size);
   box-shadow:
     inset 3px 3px 8px var(--mandy-lo),
     inset -2px -2px 6px var(--mandy-hi);
@@ -693,8 +693,8 @@
   margin: 8px 0 0;
   padding: 0 0 0 16px;
   color: var(--mandy-muted);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--type-caption-size);
+  line-height: 1.5;
 }
 
 .mandy-field {
@@ -720,7 +720,7 @@
   border: 0;
   border-radius: 999px;
   padding: 0 16px;
-  font-weight: 700;
+  font-weight: var(--type-weight-semibold);
   color: var(--mandy-ink);
   background: var(--mandy-surface);
   box-shadow:
@@ -755,7 +755,7 @@
   border: 0;
   border-radius: 999px;
   padding: 0 16px;
-  font-weight: 650;
+  font-weight: var(--type-weight-semibold);
   color: var(--mandy-ink);
   background: var(--mandy-surface);
   box-shadow:
@@ -827,7 +827,7 @@
   color: var(--mandy-ink) !important;
   outline: none !important;
   box-shadow: none !important;
-  font-size: 14px;
+  font-size: var(--type-body-size);
 }
 .mandy-field {
   background: var(--mandy-well) !important;
@@ -841,8 +841,8 @@
   flex: 1 0 100%;
   margin: 0;
   padding: 0 8px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-weight-semibold);
   color: #0f6f96;
 }
 .mandy-live-caption { opacity: 0.82; }
@@ -942,10 +942,10 @@
   background: #111;
   color: #fff;
 }
-.mandy-attach-error { width: 100%; margin: 0; color: #9f1239; font-size: 12px; }
+.mandy-attach-error { width: 100%; margin: 0; color: #9f1239; font-size: var(--type-caption-size); }
 .mandy-design-preview { display: block; width: 100%; margin-top: 8px; padding: 0; border: 0; background: transparent; }
 .mandy-design-preview img { width: 100%; height: auto; border-radius: 12px; }
-.mandy-design-status { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #157098; animation: mandy-design-pulse 2.8s ease-in-out infinite; }
+.mandy-design-status { margin: 8px 0 0; font-size: var(--type-caption-size); font-weight: var(--type-weight-semibold); color: #157098; animation: mandy-design-pulse 2.8s ease-in-out infinite; }
 @keyframes mandy-design-pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 .mandy-zoom {
   position: absolute;
@@ -974,8 +974,8 @@
   border-radius: 999px;
   background: var(--mandy-well);
   color: var(--mandy-ink);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-weight-semibold);
   box-shadow:
     inset 2px 2px 6px var(--mandy-lo),
     inset -2px -2px 5px var(--mandy-hi);
@@ -989,8 +989,8 @@
   z-index: 3;
   border-radius: 999px;
   padding: 8px 14px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-weight-semibold);
   background: linear-gradient(90deg, #29a9e1, #38bdf8);
   color: #06202c;
   box-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
@@ -1032,8 +1032,8 @@
 .mandy-quote-mode {
   margin: 0;
   text-align: center;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-weight-semibold);
   color: var(--mandy-cyan);
 }
 

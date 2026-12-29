@@ -26,8 +26,8 @@ export default function TechOnSitePanel({ jobId, status, packed, packTotal, note
   return (
     <section className="rounded-[20px] border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-card" data-testid="tech-onsite">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-semibold">On site</h2>
-        <span className="text-[13px] text-slate-500">{done} of {steps.length} done</span>
+        <h2 className="text-headline font-semibold">On site</h2>
+        <span className="text-caption text-slate-500">{done} of {steps.length} done</span>
       </div>
       <ol className="mt-3 space-y-2">
         {steps.map((s) => {
@@ -45,10 +45,10 @@ export default function TechOnSitePanel({ jobId, status, packed, packTotal, note
                   {s.done && <Check className="h-5 w-5" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-semibold">{s.label}</span>
-                  <span className="block text-[13px] text-slate-500">{s.hint}</span>
+                  <span className="block text-body font-semibold">{s.label}</span>
+                  <span className="block text-caption text-slate-500">{s.hint}</span>
                 </span>
-                {s.key === "arrived" && !s.done && onStart && <span className="rounded-full bg-[#C2410C] px-3 py-1.5 text-[13px] font-semibold text-white">Start job</span>}
+                {s.key === "arrived" && !s.done && onStart && <span className="rounded-full bg-[#C2410C] px-3 py-1.5 text-caption font-semibold text-white">Start job</span>}
                 {s.key === "materials" && !s.done && <Package className="h-5 w-5 text-slate-400" />}
                 {s.key === "signoff" && !s.done && <Camera className="h-5 w-5 text-slate-400" />}
               </button>
@@ -59,15 +59,15 @@ export default function TechOnSitePanel({ jobId, status, packed, packTotal, note
       <p className="mt-2 text-xs text-slate-500">Work done and Tested ticks stay on this device.</p>
       {notes && (
         <div className="mt-4 rounded-2xl bg-slate-50 p-3 dark:bg-white/5" data-testid="onsite-office-notes">
-          <div className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">Notes from the office</div>
-          <p className="mt-1 whitespace-pre-wrap break-words text-[14px]">{notes}</p>
+          <div className="text-caption font-semibold text-slate-600 dark:text-slate-300">Notes from the office</div>
+          <p className="mt-1 whitespace-pre-wrap break-words text-body">{notes}</p>
         </div>
       )}
-      {blockedReason && !finished && <p className="mt-3 rounded-xl bg-amber-50 p-2 text-[13px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">{blockedReason}</p>}
+      {blockedReason && !finished && <p className="mt-3 rounded-xl bg-amber-50 p-2 text-caption font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">{blockedReason}</p>}
       {!finished && onFinish && (
         <div className="sticky bottom-20 z-10 mt-4 lg:static">
           <button type="button" onClick={onFinish} disabled={finishDisabled} data-testid="onsite-finish"
-            className="flex min-h-14 w-full items-center justify-center rounded-full bg-[#C2410C] px-5 text-[16px] font-semibold text-white shadow-lg disabled:opacity-50">
+            className="flex min-h-14 w-full items-center justify-center rounded-full bg-[#C2410C] px-5 text-body font-semibold text-white shadow-lg disabled:opacity-50">
             Finish job
           </button>
           <p className="mt-1 text-center text-xs text-slate-500">Adds after photos and sign-off. The office checks the job and sends the invoice.</p>

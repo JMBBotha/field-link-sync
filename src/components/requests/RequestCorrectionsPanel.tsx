@@ -9,11 +9,11 @@ export default function RequestCorrectionsPanel() {
   if (!data.length) return null;
   return (
     <section className="rounded-2xl border bg-card p-3" data-testid="request-corrections">
-      <h3 className="text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">Sorting fixes this week</h3>
+      <h3 className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">Sorting fixes this week</h3>
       <ul className="mt-2 flex flex-wrap gap-2">
         {data.slice(0, 8).map((c) => (
           <li key={`${c.word}-${c.type}`}>
-            <button className="min-h-11 rounded-xl border px-3 text-[14px]" onClick={async () => {
+            <button className="min-h-11 rounded-xl border px-3 text-body" onClick={async () => {
               const r = await addKeyword(c.type, c.word);
               if (r.ok) { toast.success(`"${c.word}" now sorts as ${typeLabel(c.type)}`); qc.invalidateQueries({ queryKey: ["requests-corrections"] }); } else toast.error(r.message || "Could not save");
             }}>"{c.word}" → {typeLabel(c.type)} <span className="opacity-60">×{c.n}</span></button>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Hourglass, Plus, OctagonAlert } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -62,7 +63,7 @@ export default function TechJobTypePanel({ jobId, jobType, leadId, onClosed }: {
             {current === "service" && <div className="text-xs text-muted-foreground">R680 excl. VAT call-out · this visit</div>}
             {pending && (
               <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100" data-testid="type-change-waiting">
-                ⏳ Waiting for admin: change to {JOB_KIND_META[pending.to_type as JobKind]?.title ?? pending.to_type}
+                <Hourglass className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />Waiting for admin: change to {JOB_KIND_META[pending.to_type as JobKind]?.title ?? pending.to_type}
               </div>
             )}
             {req.data?.status === "declined" && <div className="mt-2 text-xs text-muted-foreground">Last change request was declined.</div>}
@@ -76,7 +77,7 @@ export default function TechJobTypePanel({ jobId, jobType, leadId, onClosed }: {
 
       <button type="button" onClick={() => { setSaleMode("pick"); setSaleOpen(true); }} data-testid="tech-sales-flag"
         className="w-full rounded-xl bg-gradient-to-r from-orange-500 to-[#C2410C] p-3 text-left text-white shadow">
-        <div className="font-semibold">➕ New quote needed</div>
+        <div className="font-semibold inline-flex items-center gap-1.5"><Plus className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />New quote needed</div>
         <div className="text-xs opacity-90">Unit not viable, or the client wants a new unit too</div>
       </button>
 
@@ -102,12 +103,12 @@ export default function TechJobTypePanel({ jobId, jobType, leadId, onClosed }: {
             <div className="mt-3 space-y-2">
               {current === "service" && (
                 <button type="button" data-testid="sales-opt-not-viable" onClick={() => setSaleMode("not_viable")} className="w-full rounded-xl border-2 border-orange-300 bg-orange-50 p-3 text-left dark:border-orange-400/40 dark:bg-orange-500/15">
-                  <div className="font-semibold">🛑 Unit not viable → needs replacement quote</div>
+                  <div className="font-semibold inline-flex items-center gap-1.5"><OctagonAlert className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />Unit not viable → needs replacement quote</div>
                   <div className="text-xs text-muted-foreground">Closes this job as a call-out (R680 excl. VAT, never deducted) and sends a replacement quote to sales.</div>
                 </button>
               )}
               <button type="button" data-testid="sales-opt-also" onClick={() => setSaleMode("also")} className="w-full rounded-xl border-2 p-3 text-left">
-                <div className="font-semibold">➕ Client also needs a new quote / installation</div>
+                <div className="font-semibold inline-flex items-center gap-1.5"><Plus className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />Client also needs a new quote / installation</div>
                 <div className="text-xs text-muted-foreground">Creates a sales lead. This job stays as is.</div>
               </button>
             </div>

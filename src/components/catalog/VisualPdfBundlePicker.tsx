@@ -8,9 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  FileImage, ZoomIn, ZoomOut, Search, X, ChevronLeft, ChevronRight, Plus, Package,
-} from "lucide-react";
+import { FileImage, ZoomIn, ZoomOut, Search, X, ChevronLeft, ChevronRight, Plus, Package, Ruler } from "lucide-react";
 import { allTermsMatchBlob } from "./searchSynonyms";
 import { toast } from "@/components/ui/sonner";
 
@@ -278,7 +276,7 @@ const VisualPdfBundlePicker = ({ open, onOpenChange, onAddProduct, existingProdu
                           <span className="font-medium">R{(p.cost_price || 0).toFixed(2)}</span>
                           {p.sold_in_length && p.price_per_metre && (
                             <Badge variant="outline" className="text-xs h-3.5 px-1 border-green-500/50 text-green-700">
-                              📏 R{p.price_per_metre.toFixed(2)}/m
+                              <Ruler className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />R{p.price_per_metre.toFixed(2)}/m
                             </Badge>
                           )}
                         </div>

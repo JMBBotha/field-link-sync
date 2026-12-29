@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Camera, Bell } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -92,7 +92,7 @@ function HouseDrawerInner({ house, money, photos, docs, showDocs, phases, onClos
         <PanelErrorBoundary panelName={`House ${house.house_no} details`}>
         <div className="mt-4 space-y-4">
           {houseReminders({ ...house, steps, status_override: f.status_override }, money).map((x) => (
-            <div key={x.kind} data-testid="drawer-reminder" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100">🔔 {x.text}</div>))}
+            <div key={x.kind} data-testid="drawer-reminder" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100"><Bell className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{x.text}</div>))}
           {companyId && <FirstFitLive houseId={house.id} companyId={companyId} showMoney onChanged={onSaved} />}
           {companyId && (
             <section className="rounded-xl border p-3" data-testid="house-work">
@@ -130,7 +130,7 @@ function HouseDrawerInner({ house, money, photos, docs, showDocs, phases, onClos
             <div className="mb-1 font-semibold">Job photos</div>
             {photos?.jobs.length ? photos.jobs.map((j) => (
               <div key={j.id} className="flex justify-between gap-2"><span className="truncate">{j.title}</span>
-                <Link to={`/admin/jobs/${j.id}#job-photos`} className="shrink-0 font-semibold text-[#157098] hover:underline">📷 {j.count} photo{j.count === 1 ? "" : "s"} ↗</Link></div>))
+                <Link to={`/admin/jobs/${j.id}#job-photos`} className="shrink-0 font-semibold text-[#157098] hover:underline"><Camera className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{j.count} photo{j.count === 1 ? "" : "s"} ↗</Link></div>))
               : <div className="text-muted-foreground">No job found for this house yet (by invoice or a job titled "House {house.house_no}").</div>}
           </section>
           {showDocs && <section id="house-docs" className="rounded-xl border p-3 text-sm" data-testid="drawer-supplier-docs">

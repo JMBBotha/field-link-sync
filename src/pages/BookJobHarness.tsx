@@ -39,7 +39,7 @@ function Frame({ width, title = "Book a job", bar = "#136386", children }: { wid
     <div className="min-h-screen bg-[#eef6fb] text-[#0F2A44]" data-testid="book-job-harness">
       <header className="flex items-center justify-between px-3 text-white" style={{ height: 48, background: bar }}>
         <b>{title}</b>
-        <small className="text-[11px] font-semibold">Demo — harness, not live client data</small>
+        <small className="text-caption font-semibold">Demo — harness, not live client data</small>
       </header>
       <div className="mx-auto px-3 py-3" style={{ width, maxWidth: "100%" }}>{children}</div>
     </div>

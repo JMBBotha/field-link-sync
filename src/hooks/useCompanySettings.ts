@@ -115,7 +115,7 @@ export const useCompanySettings = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["company-settings"] });
-      toast({ title: "Settings saved ✅" });
+      toast({ title: "Settings saved" });
     },
     onError: (err: unknown) => {
       const description = err instanceof Error ? err.message : "Failed to save settings";

@@ -56,7 +56,7 @@ export function UpcomingLine({ customerId }: { customerId: string }) {
   if (!next) return null;
   const st = bookingStage(next);
   return (
-    <p data-testid="client-upcoming" className="mt-1.5 inline-block rounded-lg bg-white/15 px-2.5 py-1 text-[14px] font-semibold text-white break-words">
+    <p data-testid="client-upcoming" className="mt-1.5 inline-block rounded-lg bg-white/15 px-2.5 py-1 text-body font-semibold text-white break-words">
       {isAssigned(next) && next.scheduled_date ? `Upcoming: ${bookingLine(next)}` : st === "booked" ? `Upcoming: booked for ${friendlyWhen(next.scheduled_date, next.scheduled_time)}` : `Open: ${bookingLine(next).toLowerCase()}`}
       {data.length > 1 ? ` · +${data.length - 1} more` : ""}
     </p>
@@ -70,10 +70,10 @@ export function BookingRow({ b, showClient = false }: { b: Booking; showClient?:
   return (
     <button onClick={() => navigate(bookingHref(b, isSalesRep))} data-testid="booking-row"
       className="flex w-full min-h-14 flex-col items-start gap-0.5 border-b px-4 py-3 text-left last:border-b-0 hover:bg-muted/40">
-      {showClient && <span className="text-[16px] font-semibold">{b.customer_name || "Client"}</span>}
-      <span className={st === "booked" ? "text-[15px] font-semibold text-[#1B5E20]" : st === "new" ? "text-[15px] font-semibold text-[#C62828]" : "text-[15px] font-semibold text-[#E65100]"}>{bookingLine(b)}</span>
-      <span className="text-[13px]">{[b.service_type || (b.intent === "service" ? "Service" : "Sales"), b.has_quote ? "has quote" : null].filter(Boolean).join(" · ")}</span>
-      <span className="text-[12px] text-muted-foreground">{sourceText(b.source)} · {sast(b.created_at)}</span>
+      {showClient && <span className="text-body font-semibold">{b.customer_name || "Client"}</span>}
+      <span className={st === "booked" ? "text-body font-semibold text-[#1B5E20]" : st === "new" ? "text-body font-semibold text-[#C62828]" : "text-body font-semibold text-[#E65100]"}>{bookingLine(b)}</span>
+      <span className="text-caption">{[b.service_type || (b.intent === "service" ? "Service" : "Sales"), b.has_quote ? "has quote" : null].filter(Boolean).join(" · ")}</span>
+      <span className="text-caption text-muted-foreground">{sourceText(b.source)} · {sast(b.created_at)}</span>
     </button>
   );
 }
@@ -84,7 +84,7 @@ export function ClientBookingsList({ customerId }: { customerId: string }) {
   if (!data.length) return null;
   return (
     <div data-testid="client-bookings" className="mb-2">
-      <p className="px-4 pb-1 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">Bookings · no job yet</p>
+      <p className="px-4 pb-1 text-caption font-semibold uppercase tracking-wide text-muted-foreground">Bookings · no job yet</p>
       {data.map((b) => <BookingRow key={b.id} b={b} />)}
     </div>
   );
@@ -104,7 +104,7 @@ export function BookingActivity({ customerId }: { customerId: string }) {
     <ul data-testid="booking-activity" className="mb-3 space-y-2">
       {items.map((i) => (
         <li key={i.k}><button onClick={() => navigate(bookingHref(i.b, isSalesRep))} className="w-full rounded-xl border bg-card px-3 py-2 text-left">
-          <div className="text-[15px] font-semibold">{i.title}</div>{i.sub && <div className="text-[12px] text-muted-foreground">{i.sub}</div>}
+          <div className="text-body font-semibold">{i.title}</div>{i.sub && <div className="text-caption text-muted-foreground">{i.sub}</div>}
         </button></li>
       ))}
     </ul>
@@ -117,18 +117,18 @@ export function PipelineBookings({ ownOnly }: { ownOnly: boolean }) {
   const rows = ownOnly ? data : data.filter((b) => b.scheduled_date || b.assigned_to);
   if (isLoading) return null;
   if (!rows.length) return ownOnly ? (
-    <div data-testid="pipeline-empty" className="rounded-2xl border bg-card p-4 text-[15px]">
+    <div data-testid="pipeline-empty" className="rounded-2xl border bg-card p-4 text-body">
       <p className="font-semibold">Nothing in your pipeline yet</p>
-      <p className="mt-1 text-[14px] text-muted-foreground">Your leads, bookings and quotes land here — anything assigned to you, that you created, or for clients where you're the rep.</p>
+      <p className="mt-1 text-body text-muted-foreground">Your leads, bookings and quotes land here — anything assigned to you, that you created, or for clients where you're the rep.</p>
     </div>
   ) : null;
   const order: BookingStage[] = ["new", "contacted", "assigned", "booked"];
   return (
     <div data-testid="pipeline-bookings" className="rounded-2xl border bg-card">
-      <p className="px-4 pt-3 text-[15px] font-semibold">Leads & bookings <span className="text-[13px] font-normal text-muted-foreground">{rows.length}</span></p>
+      <p className="px-4 pt-3 text-body font-semibold">Leads & bookings <span className="text-caption font-normal text-muted-foreground">{rows.length}</span></p>
       {order.map((st) => {
         const l = rows.filter((b) => bookingStage(b) === st);
-        return l.length ? <div key={st}><p className="px-4 pt-2 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">{st === "booked" ? "Scheduled / booked" : STAGE_LABEL[st]}</p>
+        return l.length ? <div key={st}><p className="px-4 pt-2 text-caption font-semibold uppercase tracking-wide text-muted-foreground">{st === "booked" ? "Scheduled / booked" : STAGE_LABEL[st]}</p>
           {l.map((b) => <BookingRow key={b.id} b={b} showClient />)}</div> : null;
       })}
     </div>

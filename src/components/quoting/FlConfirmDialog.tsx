@@ -18,8 +18,8 @@ export function FlConfirmDialog({ open, onOpenChange, onConfirm, title, body, co
           <div className="flex items-start gap-3">
             <span className={`fl-confirm-icon tone-${tone}`}><Icon className="h-5 w-5" /></span>
             <div className="min-w-0 space-y-1">
-              <AlertDialogTitle className="text-[17px] font-extrabold leading-tight">{title}</AlertDialogTitle>
-              <AlertDialogDescription className="text-[13.5px] leading-snug" style={{ color: "var(--fs-mu)" }}>{body}</AlertDialogDescription>
+              <AlertDialogTitle className="text-headline font-extrabold leading-tight">{title}</AlertDialogTitle>
+              <AlertDialogDescription className="text-caption leading-snug" style={{ color: "var(--fs-mu)" }}>{body}</AlertDialogDescription>
             </div>
           </div>
         </AlertDialogHeader>

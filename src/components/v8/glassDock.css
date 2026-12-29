@@ -55,8 +55,8 @@
     border-radius: 16px;
     background: transparent;
     color: #4A5D73 !important;
-    font-size: 10px;
-    font-weight: 650;
+    font-size: var(--type-caption-size);
+    font-weight: var(--type-weight-semibold);
     text-decoration: none;
     transition: transform 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease;
   }

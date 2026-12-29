@@ -93,7 +93,7 @@ function ScheduleLine({ title, line, showMoney }: { title: string; line?: FirstF
         {line.flag && <div className="text-xs font-medium text-amber-800 dark:text-amber-200">{line.flag}</div>}
         {line.id && showMoney && <Link to={`/admin/invoices/${line.id}`} className="text-xs font-semibold text-[#157098] hover:underline">Open draft</Link>}
       </div>
-      <span className={cn("shrink-0 rounded-md px-2 py-1 text-[11px] font-bold", chip[state])}>{ISSUE_LABEL[state]}</span>
+      <span className={cn("shrink-0 rounded-md px-2 py-1 text-caption font-bold", chip[state])}>{ISSUE_LABEL[state]}</span>
     </div>
   );
 }
@@ -213,7 +213,7 @@ export default function FirstFitPanel({
             <div key={p.id} className="w-28 shrink-0" data-testid="first-fit-point">
               {p.url ? <img src={p.url} alt="" className="h-24 w-28 rounded-xl object-cover" /> : <div className="flex h-24 w-28 items-center justify-center rounded-xl bg-slate-200 text-xs font-medium text-slate-700 dark:bg-slate-700 dark:text-slate-100">{p.area}</div>}
               <div className="mt-1 truncate text-xs font-medium">{p.area}</div>
-              <div className="text-[11px] text-muted-foreground">{p.unitSize} · {p.pipeM} m</div>
+              <div className="text-caption text-muted-foreground">{p.unitSize} · {p.pipeM} m</div>
             </div>
           ))}
         </div>

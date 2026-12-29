@@ -114,7 +114,7 @@ const CreateCustomerDialog = ({ open, onOpenChange, onCreated, initialName }: Cr
           if (locErr) toast({ title: "Client saved", description: "Home or work could not be stored. Add it from Edit details.", variant: "destructive" });
         }
       }
-      toast({ title: "Customer Created ✅" });
+      toast({ title: "Customer Created" });
       onCreated(data);
       onOpenChange(false);
       // Reset

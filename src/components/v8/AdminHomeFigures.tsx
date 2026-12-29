@@ -34,7 +34,7 @@ export function InfoMark({ label, onClick, className }: { label: string; onClick
     >
       <span
         aria-hidden="true"
-        className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full border border-current text-[11px] font-bold not-italic leading-none"
+        className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full border border-current text-caption font-bold not-italic leading-none"
       >
         i
       </span>
@@ -69,32 +69,32 @@ export function HowCountedSheet({ figure, onClose }: { figure: CountFigure; onCl
         <div className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-[#CBD5E1] dark:bg-white/30" />
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <h2 className="text-base font-extrabold leading-tight">How this was counted</h2>
-          <button type="button" data-no-min data-testid="how-counted-close" onClick={onClose} className="h-8 shrink-0 rounded-lg border border-[#E3E8EF] px-2 text-[13px] font-bold leading-none dark:border-white/20">✕ Close</button>
+          <button type="button" data-no-min data-testid="how-counted-close" onClick={onClose} className="h-8 shrink-0 rounded-lg border border-[#E3E8EF] px-2 text-caption font-bold leading-none dark:border-white/20">✕ Close</button>
         </div>
-        <div className="mb-1.5 rounded-lg border-l-4 border-[#F97316] bg-[#FFF7ED] px-2.5 py-1.5 text-[13px] leading-snug dark:bg-orange-500/15">
+        <div className="mb-1.5 rounded-lg border-l-4 border-[#F97316] bg-[#FFF7ED] px-2.5 py-1.5 text-caption leading-snug dark:bg-orange-500/15">
           <b>{figure.title}: {figureHeadline(figure)}</b>
           <div>{figure.rule}</div>
         </div>
         {dated && (
           <div className="mb-1.5 flex gap-2" role="group" aria-label="Sort the list">
-            <button type="button" aria-pressed={!byFinal} data-testid="how-counted-sort-amount" onClick={() => setByFinal(false)} className={`h-9 rounded-full border border-[#29A9E1] px-3 text-[13px] font-bold ${byFinal ? "" : "bg-[#143a5c] text-white"}`}>Amount</button>
-            <button type="button" aria-pressed={byFinal} data-testid="how-counted-sort-final" onClick={() => setByFinal(true)} className={`h-9 rounded-full border border-[#29A9E1] px-3 text-[13px] font-bold ${byFinal ? "bg-[#143a5c] text-white" : ""}`}>Expected final payment</button>
+            <button type="button" aria-pressed={!byFinal} data-testid="how-counted-sort-amount" onClick={() => setByFinal(false)} className={`h-9 rounded-full border border-[#29A9E1] px-3 text-caption font-bold ${byFinal ? "" : "bg-[#143a5c] text-white"}`}>Amount</button>
+            <button type="button" aria-pressed={byFinal} data-testid="how-counted-sort-final" onClick={() => setByFinal(true)} className={`h-9 rounded-full border border-[#29A9E1] px-3 text-caption font-bold ${byFinal ? "bg-[#143a5c] text-white" : ""}`}>Expected final payment</button>
           </div>
         )}
         <ul>
           {lines.map((line) => (
             <li key={line.id} className="border-b border-[#E3E8EF] dark:border-white/15">
-              <Link to={line.href} data-testid={`how-counted-line-${line.id}`} className="flex items-center justify-between gap-2 py-1.5 text-[13px] leading-snug hover:text-[#157098]" onClick={onClose}>
+              <Link to={line.href} data-testid={`how-counted-line-${line.id}`} className="flex items-center justify-between gap-2 py-1.5 text-caption leading-snug hover:text-[#157098]" onClick={onClose}>
                 <span className="min-w-0 flex-1">
                   {line.label}
-                  {line.finalLabel ? <span className="mt-0.5 block text-[12px] font-semibold text-[#4e6d86] dark:text-muted-foreground" data-testid={`how-counted-final-${line.id}`}>{line.finalLabel}</span> : null}
+                  {line.finalLabel ? <span className="mt-0.5 block text-caption font-semibold text-[#4e6d86] dark:text-muted-foreground" data-testid={`how-counted-final-${line.id}`}>{line.finalLabel}</span> : null}
                 </span>
                 <b className="shrink-0 tabular-nums">{figure.unit === "jobs" ? "1" : moneyText(line.amount)}</b>
               </Link>
             </li>
           ))}
-          {lines.length === 0 && <li className="py-1.5 text-[13px] text-[#5B6B7F] dark:text-muted-foreground">Nothing in this figure.</li>}
-          <li className="flex items-center justify-between py-1.5 text-[13px] font-extrabold">
+          {lines.length === 0 && <li className="py-1.5 text-caption text-[#5B6B7F] dark:text-muted-foreground">Nothing in this figure.</li>}
+          <li className="flex items-center justify-between py-1.5 text-caption font-extrabold">
             <span>Total</span>
             <span className="tabular-nums">{figure.unit === "jobs" ? figure.count : moneyText(figure.total)}</span>
           </li>
@@ -103,7 +103,7 @@ export function HowCountedSheet({ figure, onClose }: { figure: CountFigure; onCl
           type="button"
           data-testid="how-counted-action"
           onClick={() => { onClose(); navigate(figure.actionHref); }}
-          className="mt-1.5 flex h-11 w-full items-center justify-center rounded-[10px] bg-[#C2410C] text-[15px] font-bold text-white hover:bg-[#9A3412]"
+          className="mt-1.5 flex h-11 w-full items-center justify-center rounded-[10px] bg-[#C2410C] text-body font-bold text-white hover:bg-[#9A3412]"
         >
           {figure.actionLabel}
         </button>
@@ -118,15 +118,15 @@ export function InvoicesWaitingCard({ figure, onOpen }: { figure: CountFigure; o
   return (
     <section data-testid="admin-invoices-waiting" className="flex flex-wrap items-center gap-3 rounded-xl bg-[#F97316] p-4 text-[#0F1B2A] shadow-sm">
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-bold uppercase tracking-wide">Invoices waiting to send</div>
-        <span className="inline-flex flex-wrap items-center text-[18px] font-extrabold leading-tight tabular-nums sm:text-[22px]">
+        <div className="text-caption font-bold uppercase tracking-wide">Invoices waiting to send</div>
+        <span className="inline-flex flex-wrap items-center text-headline font-extrabold leading-tight tabular-nums sm:text-title">
           <button type="button" className="text-left" onClick={onOpen}>
-            {figure.count} · {moneyText(figure.total)} <span className="text-[13px] font-semibold">incl. VAT</span>
+            {figure.count} · {moneyText(figure.total)} <span className="text-caption font-semibold">incl. VAT</span>
           </button>
           <InfoMark label="How invoices waiting was counted" onClick={onOpen} />
         </span>
       </div>
-      <button type="button" data-testid="admin-invoices-review" onClick={() => navigate(figure.actionHref)} className="min-h-[44px] rounded-[10px] bg-[#9A3412] px-5 text-[16px] font-bold text-white ring-2 ring-white/70 hover:bg-[#7C2D12]">Review &amp; send</button>
+      <button type="button" data-testid="admin-invoices-review" onClick={() => navigate(figure.actionHref)} className="min-h-[44px] rounded-[10px] bg-[#9A3412] px-5 text-body font-bold text-white ring-2 ring-white/70 hover:bg-[#7C2D12]">Review &amp; send</button>
     </section>
   );
 }
@@ -169,7 +169,7 @@ function Legend({ rows, onOpen }: { rows: { key: string; label: string; value: s
   return (
     <div className="min-w-0 flex-1">
       {rows.map((row, idx) => (
-        <button key={row.key} type="button" onClick={() => onOpen(row.key)} style={{ "--fl-stagger-delay": `${getStaggerDelayMs(idx)}ms` } as React.CSSProperties} className="fl-stagger-item flex w-full items-center gap-2 border-b border-[#F0F3F7] py-1.5 text-left text-[12.5px] last:border-b-0">
+        <button key={row.key} type="button" onClick={() => onOpen(row.key)} style={{ "--fl-stagger-delay": `${getStaggerDelayMs(idx)}ms` } as React.CSSProperties} className="fl-stagger-item flex w-full items-center gap-2 border-b border-[#F0F3F7] py-1.5 text-left text-caption last:border-b-0">
           <i className="h-[11px] w-[11px] shrink-0 rounded-[3px]" style={{ background: row.colour }} />
           <span className="min-w-0 flex-1 truncate">{row.label}</span>
           <b className="shrink-0 tabular-nums">{row.value}</b>

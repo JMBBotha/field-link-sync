@@ -101,7 +101,7 @@ const TemplateSaveDialog = ({
       }
 
       queryClient.invalidateQueries({ queryKey: ["quote-templates"] });
-      toast({ title: "Template saved! 📋" });
+      toast({ title: "Template saved" });
       onOpenChange(false);
       setName("");
       setCategory("");

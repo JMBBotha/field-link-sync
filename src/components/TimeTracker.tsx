@@ -63,7 +63,7 @@ const TimeTracker = ({ leadId, agentId, onSaved }: TimeTrackerProps) => {
 
       if (error) throw error;
 
-      toast({ title: "Time entry saved ⏱️", description: `${hours}h on-site logged` });
+      toast({ title: "Time entry saved", description: `${hours}h on-site logged` });
       setNotes("");
       onSaved?.();
     } catch (err: any) {

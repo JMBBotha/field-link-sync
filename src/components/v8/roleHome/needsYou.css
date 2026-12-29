@@ -7,15 +7,15 @@
   background: rgba(255, 255, 255, .62); border: 1px solid rgba(140, 180, 210, .42);
 }
 .ny-text { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ny-tag { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #125C7D; }
+.ny-tag { font-size: var(--type-caption-size); font-weight: var(--type-weight-semibold); letter-spacing: .04em; text-transform: uppercase; color: #125C7D; }
 .ny-item[data-kind="invoice_overdue"] .ny-tag { color: #9A3412; }
-.ny-title { font-size: 15px; font-weight: 700; color: #1d3a54; text-decoration: none; overflow-wrap: anywhere; }
+.ny-title { font-size: var(--type-body-size); font-weight: var(--type-weight-semibold); color: #1d3a54; text-decoration: none; overflow-wrap: anywhere; }
 .ny-title:hover { text-decoration: underline; }
-.ny-detail { font-size: 13px; color: #4e6d86; }
+.ny-detail { font-size: var(--type-caption-size); color: #4e6d86; }
 .ny-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .ny-btn {
   min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 12px;
-  font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  font-size: var(--type-body-size); font-weight: var(--type-weight-semibold); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   transition: background-color .15s ease, transform .1s ease;
 }
 .ny-btn:active { transform: scale(.98); }
@@ -50,7 +50,7 @@
   border-radius: 10px !important;
   min-height: 44px;
   padding: 0 14px;
-  font-weight: 700;
+  font-weight: var(--type-weight-semibold);
 }
 .dark .toaster [data-sonner-toast].fl-undo-toast [data-button][data-action] {
   color: #E6F1FA !important;

@@ -61,10 +61,10 @@ export default function ReviewRequestPanel({
     >
       {requested ? (
         <div className="flex flex-wrap items-center gap-2" data-testid="review-requested-badge">
-          <Badge className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[13px] font-semibold text-emerald-800 hover:bg-emerald-50 dark:bg-emerald-500/15 dark:text-emerald-300">
+          <Badge className="rounded-lg bg-emerald-50 px-2.5 py-1 text-caption font-semibold text-emerald-800 hover:bg-emerald-50 dark:bg-emerald-500/15 dark:text-emerald-300">
             Review requested
           </Badge>
-          <span className="text-[13px] text-slate-600 dark:text-slate-300">{formatReviewRequestedAt(reviewRequestedAt!)}</span>
+          <span className="text-caption text-slate-600 dark:text-slate-300">{formatReviewRequestedAt(reviewRequestedAt!)}</span>
         </div>
       ) : (
         <div className="space-y-3">
@@ -91,12 +91,12 @@ export default function ReviewRequestPanel({
             </Button>
           </div>
           <div>
-            <p className="mb-1 text-[12px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Message preview</p>
+            <p className="mb-1 text-caption font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Message preview</p>
             <pre
-              className="whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-3 text-[13px] leading-relaxed text-slate-800 dark:bg-white/5 dark:text-slate-100"
+              className="whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-3 text-caption leading-relaxed text-slate-800 dark:bg-white/5 dark:text-slate-100"
               data-testid="review-message-preview"
             >{body}</pre>
-            <p className="mt-1 text-[12px] text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-caption text-slate-500 dark:text-slate-400">
               Email goes out when an address is on file. Copy the same text for a phone SMS.
             </p>
           </div>

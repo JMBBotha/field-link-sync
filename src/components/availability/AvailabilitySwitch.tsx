@@ -45,7 +45,7 @@ export function AvailabilitySwitch({
             data-testid={`availability-${o.value}`}
             onClick={() => !active && onChange(o.value)}
             className={cn(
-              "relative flex h-11 min-w-11 items-center justify-center rounded-full px-1 text-[11px] font-semibold",
+              "relative flex h-11 min-w-11 items-center justify-center rounded-full px-1 text-caption font-semibold",
               labelled && "text-xs",
             )}
           >

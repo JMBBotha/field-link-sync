@@ -42,10 +42,10 @@ function ProposalCard({ p, onDone }: { p: Proposal; onDone: () => void }) {
     <div className="v8-card rounded-xl border bg-card p-3 space-y-2" data-testid="walda-proposal">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{ACTION_LABEL[p.action_type] ?? p.action_type}{MANUAL.has(p.action_type) ? " · you do it by hand" : ""}</div>
+          <div className="text-caption uppercase tracking-wide text-muted-foreground">{ACTION_LABEL[p.action_type] ?? p.action_type}{MANUAL.has(p.action_type) ? " · you do it by hand" : ""}</div>
           <div className="font-medium text-sm break-words">{p.summary}</div>
         </div>
-        <span className="text-[11px] text-muted-foreground whitespace-nowrap">{formatDistanceToNow(new Date(p.created_at), { addSuffix: true })}</span>
+        <span className="text-caption text-muted-foreground whitespace-nowrap">{formatDistanceToNow(new Date(p.created_at), { addSuffix: true })}</span>
       </div>
       {p.reason && <p className="text-sm text-foreground/80 whitespace-pre-line">Why: {p.reason}</p>}
       {p.checked_note && <p className="text-xs text-muted-foreground">✓ {p.checked_note}</p>}

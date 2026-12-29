@@ -3,7 +3,7 @@ import { mapHref } from "@/lib/mapPin";
 import LeadTimingChip from "@/components/leads/LeadTimingChip";
 import { isCallDump } from "@/lib/callSummary";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Navigation, Loader2, AlertCircle, Camera, ClockIcon, Images, FileText, CloudOff, ChevronRight } from "lucide-react";
+import { MapPin, Navigation, Loader2, AlertCircle, Camera, ClockIcon, Images, FileText, CloudOff, ChevronRight, CheckCircle2 } from "lucide-react";
 import RandSign from "@/components/icons/RandSign";
 import BookingBadge from "@/components/BookingBadge";
 import { useLeadBooking } from "@/hooks/useLeadBooking";
@@ -42,7 +42,6 @@ import UsedPartsSection from "./UsedPartsSection";
 import JobCompletionSheet from "./jobs/JobCompletionSheet";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRole } from "@/hooks/useRole";
-import { CheckCircle2 } from "lucide-react";
 import QuickTemplateDialog from "./quoting/QuickTemplateDialog";
 import AcceptLeadDialog from "./leads/AcceptLeadDialog";
 import { SitePhotosReadOnly } from "./photos/SitePhotosSection";
@@ -424,7 +423,7 @@ const LeadDetailSheet = ({
       onLeadUpdated?.();
       
       toast({
-        title: "Time Extended ⏱️",
+        title: "Time Extended",
         description: `Added ${additionalMinutes >= 60 ? `${Math.floor(additionalMinutes / 60)}h ${additionalMinutes % 60}m` : `${additionalMinutes}m`}`,
       });
     } catch (error) {
@@ -459,7 +458,7 @@ const LeadDetailSheet = ({
       onLeadUpdated?.();
       
       toast({
-        title: "Time Updated ⏱️",
+        title: "Time Updated",
         description: `New estimate: ${newTotalMinutes >= 60 ? `${Math.floor(newTotalMinutes / 60)}h ${newTotalMinutes % 60}m` : `${newTotalMinutes}m`}`,
       });
     } catch (error) {
@@ -560,7 +559,7 @@ const LeadDetailSheet = ({
               after={
                 <>
                   <details className="rounded-[14px] border border-border bg-card p-4">
-                    <summary className="cursor-pointer text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-muted">Time</summary>
+                    <summary className="cursor-pointer text-caption font-semibold uppercase tracking-[0.06em] text-ink-muted">Time</summary>
                     <div className="mt-3 space-y-4">
                       {currentUserId && (
                         <TimeTracker leadId={lead.id} agentId={currentUserId} onSaved={() => setTimeRefreshKey((k) => k + 1)} />
@@ -569,7 +568,7 @@ const LeadDetailSheet = ({
                     </div>
                   </details>
                   <details className="rounded-[14px] border border-border bg-card p-4">
-                    <summary className="cursor-pointer text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-muted">Messages &amp; calls</summary>
+                    <summary className="cursor-pointer text-caption font-semibold uppercase tracking-[0.06em] text-ink-muted">Messages &amp; calls</summary>
                     <div className="mt-3 space-y-4">
                       <CommunicationTimeline leadId={lead.id} customerId={lead.customer_id || undefined} />
                       <CallHistoryPanel leadId={lead.id} title="Voice assistant calls" />
@@ -1160,7 +1159,7 @@ const LeadDetailSheet = ({
               {uploadingMultiple ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : (
-                <span className="text-blue-600 mr-2">📷</span>
+                <Camera className="h-4 w-4 text-blue-600 mr-2 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               )}
               Before
             </Button>
@@ -1184,7 +1183,7 @@ const LeadDetailSheet = ({
               {uploadingMultiple ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : (
-                <span className="text-green-600 mr-2">✅</span>
+                <CheckCircle2 className="h-4 w-4 text-green-600 mr-2 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               )}
               After
             </Button>

@@ -166,7 +166,7 @@ export default function V8PipelineBoard() {
                 {(o.quote as any).option_label || o.quote.quote_number} · {fmtRandShort(o.value)}
               </button>
               {o.stage === "not_chosen"
-                ? <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">{NOT_CHOSEN_LABEL}</span>
+                ? <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-caption text-muted-foreground">{NOT_CHOSEN_LABEL}</span>
                 : <span className="shrink-0 opacity-60">{o.quote.id === d.quote.id ? "shown" : o.stage}</span>}
               {isAdmin && moveBackTarget(o.quote as any) && o.quote.id !== d.quote.id && (
                 <button className="shrink-0 underline opacity-70" onClick={() => setBack(o.quote)}>{o.stage === "not_chosen" ? "Reopen" : "Move back"}</button>)}

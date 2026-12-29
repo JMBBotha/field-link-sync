@@ -111,7 +111,7 @@ export default function AdminStockCountPage() {
             <div key={key(r)} className="grid gap-2 rounded-xl border p-3 sm:grid-cols-[1.4fr_.8fr_.6fr_.8fr]">
               <div>
                 <div className="text-sm font-medium">{r.item_label}</div>
-                <div className="text-[11px] text-muted-foreground">{BUCKET[r.bucket] ?? r.bucket} · system {r.qty}</div>
+                <div className="text-caption text-muted-foreground">{BUCKET[r.bucket] ?? r.bucket} · system {r.qty}</div>
               </div>
               <div className="text-sm text-muted-foreground sm:text-right">R{Number(r.value_excl).toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
               <Input aria-label={`Counted ${r.item_label}`} inputMode="decimal" placeholder={String(r.qty)} value={counted[key(r)] ?? ""} onChange={(e) => setCounted((s) => ({ ...s, [key(r)]: e.target.value }))} />

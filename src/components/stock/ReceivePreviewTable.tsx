@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { AlertTriangle } from "lucide-react";
 import { unitShort } from "@/lib/stockUnits";
 import { withBucket, type PreviewRow, type ReceiveAction, type StockBucket } from "@/lib/stockReceive";
 
@@ -14,7 +15,7 @@ export default function ReceivePreviewTable({ rows, jobs, isInvoice, onChange }:
 }) {
   return (
     <div className="space-y-2" data-testid="receive-preview">
-      <div className="hidden sm:grid grid-cols-[1.5fr_.55fr_.85fr_1.15fr_1.35fr] gap-2 px-2 text-[11px] uppercase tracking-wide text-muted-foreground">
+      <div className="hidden sm:grid grid-cols-[1.5fr_.55fr_.85fr_1.15fr_1.35fr] gap-2 px-2 text-caption uppercase tracking-wide text-muted-foreground">
         <span>Product</span><span className="text-right">Qty</span><span className="text-right">{isInvoice ? "Unit cost" : "Cost (catalogue)"}</span><span>Action</span><span>Job</span>
       </div>
       {rows.map((r, i) => {
@@ -26,15 +27,15 @@ export default function ReceivePreviewTable({ rows, jobs, isInvoice, onChange }:
             <div className="min-w-0">
               <div className="font-medium text-sm truncate">{r.match.product?.short_name || r.match.product?.name || r.line.description}</div>
               <div className="text-xs text-muted-foreground truncate">{r.line.model_number}{r.half ? ` · ${r.half}` : ""} {r.match.product ? "" : "· not matched"}</div>
-              {r.bucket && <Badge variant="outline" className="mt-1 text-[11px]" data-testid={`bucket-${r.bucket}`}>{BUCKET[r.bucket]}</Badge>}
-              {r.notes.map((n, k) => <div key={k} className={n.startsWith("Code alias") ? "text-[11px] font-medium text-amber-600" : "text-[11px] text-muted-foreground"}>{n.startsWith("Code alias") ? `⚠ ${n}` : n}</div>)}
-              {r.price.level !== "none" && <Badge variant={r.price.level === "warn" ? "destructive" : "secondary"} className="mt-1 text-[11px]">{r.price.level === "warn" ? "⚠ " : ""}{r.price.text}</Badge>}
+              {r.bucket && <Badge variant="outline" className="mt-1 text-caption" data-testid={`bucket-${r.bucket}`}>{BUCKET[r.bucket]}</Badge>}
+              {r.notes.map((n, k) => <div key={k} className={n.startsWith("Code alias") ? "text-caption font-medium text-amber-600" : "text-caption text-muted-foreground"}>{n.startsWith("Code alias") ? <><AlertTriangle className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{n}</> : n}</div>)}
+              {r.price.level !== "none" && <Badge variant={r.price.level === "warn" ? "destructive" : "secondary"} className="mt-1 text-caption">{r.price.level === "warn" ? <AlertTriangle className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" /> : null}{r.price.text}</Badge>}
             </div>
             <div className="flex sm:block justify-between text-sm sm:text-right"><span className="sm:hidden text-muted-foreground">Qty</span>
-              <span>{r.line.qty}{r.map && r.map.pack_size !== 1 ? <span className="block text-[11px] text-muted-foreground">= {r.stock_qty} {unit}</span> : null}</span></div>
+              <span>{r.line.qty}{r.map && r.map.pack_size !== 1 ? <span className="block text-caption text-muted-foreground">= {r.stock_qty} {unit}</span> : null}</span></div>
             <div className="flex sm:block justify-between text-sm sm:text-right"><span className="sm:hidden text-muted-foreground">Cost</span>
-              <span>{R(r.unit_cost_pack)}{r.map && r.map.pack_size !== 1 && r.cost_per_stock_unit != null ? <span className="block text-[11px] text-muted-foreground">{R(r.cost_per_stock_unit)}/{unit}</span> : null}
-                {r.vat_amount != null ? <span className="block text-[11px] text-muted-foreground">excl · VAT {R(r.vat_amount)}</span> : null}</span></div>
+              <span>{R(r.unit_cost_pack)}{r.map && r.map.pack_size !== 1 && r.cost_per_stock_unit != null ? <span className="block text-caption text-muted-foreground">{R(r.cost_per_stock_unit)}/{unit}</span> : null}
+                {r.vat_amount != null ? <span className="block text-caption text-muted-foreground">excl · VAT {R(r.vat_amount)}</span> : null}</span></div>
             <select aria-label="Action" className="w-full h-9 rounded-md border bg-background px-2 text-sm" value={actions.some(([k]) => k === r.action) ? r.action : actions[0][0]}
               onChange={(e) => onChange(i, withBucket({ ...r, action: e.target.value as ReceiveAction }))}>
               {actions.map(([k, l]) => <option key={k} value={k} disabled={!r.match.product && k !== "skip"}>{l}</option>)}

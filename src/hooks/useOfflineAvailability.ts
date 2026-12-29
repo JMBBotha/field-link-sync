@@ -85,7 +85,7 @@ export function useOfflineAvailability(): UseOfflineAvailabilityResult {
       }
 
       toast({
-        title: available ? "You're Available! ✅" : "You're Offline",
+        title: available ? "You're Available" : "You're Offline",
         description: available
           ? "You'll see new available leads"
           : "You won't see new leads, but can work on active jobs",

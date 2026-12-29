@@ -21,10 +21,7 @@ import {
 import {
   Collapsible, CollapsibleContent, CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import {
-  Building2, Plus, Search, Users, Package, MoreVertical, Trash2,
-  AlertTriangle, ChevronDown, Loader2, ShieldAlert, Download, FileUp, FileSpreadsheet,
-} from "lucide-react";
+import { Building2, Plus, Search, Users, Package, MoreVertical, Trash2, AlertTriangle, ChevronDown, Loader2, ShieldAlert, Download, FileUp, FileSpreadsheet, FileText } from "lucide-react";
 import SupplierDetailSheet from "@/components/suppliers/SupplierDetailSheet";
 import SupplierFormDialog from "@/components/suppliers/SupplierFormDialog";
 import SupplierProductImporter from "@/components/catalog/SupplierProductImporter";
@@ -294,7 +291,7 @@ const AdminSuppliersPage = () => {
             <div className="flex items-center gap-2 text-sm">
               <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-300" />
               <span className="font-medium text-yellow-700 dark:text-yellow-300">
-                ⚠️ {orphanCount} orphan product{orphanCount !== 1 ? "s" : ""} found with no supplier
+                <AlertTriangle className="inline-block h-4 w-4 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />{orphanCount} orphan product{orphanCount !== 1 ? "s" : ""} found with no supplier
               </span>
             </div>
             <Button size="sm" variant="outline" onClick={handleCleanOrphans} disabled={cleaningOrphans} className="text-xs">
@@ -314,7 +311,7 @@ const AdminSuppliersPage = () => {
                 <button className="w-full flex items-center justify-between p-3 hover:bg-destructive/5 transition-colors rounded-lg">
                   <span className="text-sm font-medium flex items-center gap-2 text-destructive">
                     <ShieldAlert className="h-4 w-4" />
-                    ⚠️ Danger Zone
+                    <AlertTriangle className="inline-block h-4 w-4 mr-1.5 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />Danger Zone
                   </span>
                   <ChevronDown className={`h-4 w-4 text-destructive transition-transform ${dangerOpen ? "rotate-180" : ""}`} />
                 </button>
@@ -462,7 +459,7 @@ const AdminSuppliersPage = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-3">
               <p className="text-sm font-semibold">
-                📄 Import Products — {s.company_name || s.name}
+                <FileText className="inline-block h-4 w-4 mr-1.5 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />Import Products — {s.company_name || s.name}
               </p>
               <Button variant="ghost" size="sm" onClick={() => setExpandedImportId(null)} className="text-xs">
                 Cancel

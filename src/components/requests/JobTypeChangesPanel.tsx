@@ -1,3 +1,4 @@
+import { JobKindIcon } from "@/components/ui/ui-icon";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -39,7 +40,7 @@ export default function JobTypeChangesPanel() {
         {q.data.map((r) => (
           <div key={r.id} className="rounded-lg border p-3 text-sm">
             <Link to={`/admin/jobs/${r.job_id}`} className="font-medium underline">{r.jobs?.title || "Job"}</Link>
-            <div className="text-xs text-muted-foreground">{techJobTypeLabel(r.from_type)} → {JOB_KIND_META[r.to_type as JobKind]?.icon} {JOB_KIND_META[r.to_type as JobKind]?.title ?? r.to_type}</div>
+            <div className="text-xs text-muted-foreground">{techJobTypeLabel(r.from_type)} → <JobKindIcon kind={r.to_type} className="h-3.5 w-3.5 mr-1" /> {JOB_KIND_META[r.to_type as JobKind]?.title ?? r.to_type}</div>
             <div className="mt-1">Why: {r.reason}</div>
             <div className="mt-1 text-xs text-muted-foreground">Approve only changes the job type label.</div>
             <div className="mt-2 flex gap-2">

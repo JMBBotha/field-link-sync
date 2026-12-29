@@ -32,7 +32,7 @@ export function SpecialsPdfDialog({ path, onClose }: { path: string | null; onCl
 export function SpecialChip({ cost, endDate, pdfPath, applied, stock }: { cost: number; endDate: string; pdfPath?: string | null; applied?: boolean; stock?: string | null }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
-    <span data-html2canvas-ignore data-testid="special-chip" className="mt-1 inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 whitespace-normal rounded-md border border-[#F7941D]/50 bg-[#F7941D]/10 px-2 py-1 text-left text-[11px] font-semibold leading-snug text-[#B45F06] print:hidden">
+    <span data-html2canvas-ignore data-testid="special-chip" className="mt-1 inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 whitespace-normal rounded-md border border-[#F7941D]/50 bg-[#F7941D]/10 px-2 py-1 text-left text-caption font-semibold leading-snug text-[#B45F06] print:hidden">
       <Tag className="h-3 w-3 shrink-0" />
       <span className="whitespace-nowrap">{applied ? "Special" : "On special"} {formatRand(cost)}</span>
       <span className="whitespace-nowrap font-medium">until {fmtDate(endDate)}</span>
@@ -68,7 +68,7 @@ export function useSpecialPrompt() {
             {state && (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {stockLabel(state.s) && <LimitedStockTag label={stockLabel(state.s)!} />}
-                <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Ends {fmtDate(state.s.end_date)}</span>
+                <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-caption font-medium text-muted-foreground">Ends {fmtDate(state.s.end_date)}</span>
               </div>
             )}
           </DialogHeader>
@@ -91,5 +91,5 @@ export function useSpecialPrompt() {
 
 /** Orange "Limited stock" tag (#F7941D). */
 export function LimitedStockTag({ label }: { label: string }) {
-  return <span data-testid="limited-stock-tag" className="inline-flex items-center rounded-full bg-[#F7941D] px-2 py-0.5 text-[11px] font-semibold text-white">{label}</span>;
+  return <span data-testid="limited-stock-tag" className="inline-flex items-center rounded-full bg-[#F7941D] px-2 py-0.5 text-caption font-semibold text-white">{label}</span>;
 }

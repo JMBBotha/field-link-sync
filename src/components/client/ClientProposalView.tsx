@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, CheckCircle, Phone, MessageSquare } from "lucide-react";
+import { Loader2, CheckCircle, Phone, MessageSquare, CheckCircle2 } from "lucide-react";
 import ClientDepositActions from "@/components/client/ClientDepositActions";
 import { useToast } from "@/hooks/use-toast";
 import DepositPaymentChip from "@/components/shared/DepositPaymentChip";
@@ -370,7 +370,7 @@ const ClientProposalView = () => {
       {!isVariation && (quote.status === "accepted" || actionDone === "accepted" || quote.status === "declined" || actionDone === "declined" || changeState?.open) && (
         <div className="print:hidden text-center pt-3">
           {quote.status === "accepted" || actionDone === "accepted" ? (
-            <Badge className="bg-emerald-500 text-white text-sm px-4 py-1">✅ Accepted</Badge>
+            <Badge className="bg-emerald-500 text-white text-sm px-4 py-1"><CheckCircle2 className="inline-block h-4 w-4 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />Accepted</Badge>
           ) : quote.status === "declined" || actionDone === "declined" ? (
             <Badge className="bg-red-500 text-white text-sm px-4 py-1">Declined</Badge>
           ) : (

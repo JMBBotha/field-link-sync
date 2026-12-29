@@ -11,20 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import ChangeRequestsManager from "./ChangeRequestsManager";
-import {
-  MessageSquare,
-  Settings,
-  History,
-  Send,
-  Loader2,
-  CheckCircle,
-  XCircle,
-  Clock,
-  RefreshCw,
-  AlertTriangle,
-  Phone,
-  ClipboardList,
-} from "lucide-react";
+import { MessageSquare, Settings, History, Send, Loader2, CheckCircle, XCircle, Clock, RefreshCw, AlertTriangle, Phone, ClipboardList, CheckCircle2 } from "lucide-react";
 import { format } from "date-fns";
 
 interface NotificationTemplate {
@@ -271,7 +258,7 @@ const AdminNotificationSettings = () => {
       if (error) throw error;
 
       toast({
-        title: "Test Sent! 📱",
+        title: "Test Sent",
         description: data?.message || "Check your WhatsApp",
       });
     } catch (err: any) {
@@ -312,7 +299,7 @@ const AdminNotificationSettings = () => {
           </p>
         </div>
         <Badge className={twilioConfig.configured ? "bg-green-500" : "bg-orange-500"}>
-          {twilioConfig.configured ? "✓ Connected" : "⚠ Not Configured"}
+          {twilioConfig.configured ? <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />Connected</span> : <span className="inline-flex items-center gap-1"><AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />Not Configured</span>}
         </Badge>
       </div>
 

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, Clock, CheckCircle2, PauseCircle } from "lucide-react";
+import { AlertCircle, Clock, CheckCircle2, PauseCircle, ThumbsUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserCompanyId } from "@/hooks/useUserCompanyId";
 import { useLeadSla } from "@/hooks/useLeadSla";
@@ -99,7 +99,7 @@ export default function LeadToPaidPanel({ audience }: { audience: "office" | "sa
       <div className="rounded-xl border border-[#d6d9de] bg-[#eef0f3] p-3 text-[#111827] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" data-testid="next-up">
         <h3 className="px-1 text-sm font-extrabold">Next up</h3>
         {isLoading ? <p className="p-2 text-xs text-[#4b5563] dark:text-slate-300">Loading…</p> : next.length === 0 ? (
-          <p className="p-2 text-xs text-[#4b5563] dark:text-slate-300">Nothing waiting on you. 👍</p>
+          <p className="p-2 text-xs text-[#4b5563] dark:text-slate-300">Nothing waiting on you. <ThumbsUp className="inline-block h-3.5 w-3.5 ml-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" /></p>
         ) : (
           <ul className="mt-1 divide-y divide-border">
             {next.map((i, idx) => {

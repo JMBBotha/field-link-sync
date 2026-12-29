@@ -32,21 +32,7 @@ import {
   type SearchableProduct,
 } from "./catalogSearchUtils";
 import { getFilterConfig, type ProductCategory } from "./categoryFilterConfig";
-import {
-  Package,
-  TrendingUp,
-  Plus,
-  Loader2,
-  WifiOff,
-  Star,
-  GitCompareArrows,
-  ChevronDown,
-  Tags,
-  FolderInput,
-  ArrowRightLeft,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
+import { Package, TrendingUp, Plus, Loader2, WifiOff, Star, GitCompareArrows, ChevronDown, Tags, FolderInput, ArrowRightLeft, Sparkles, Trash2, Ruler } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 const formatZAR = (n: number) =>
@@ -918,7 +904,7 @@ const ProductCatalogBrowser = ({ onAddToQuote, supplierId, productCategoryFilter
                       : <span className="text-primary">{formatZAR(product.selling_price)}</span>}
                   </span>
                   {product.sold_in_length && product.price_per_metre && (
-                    <p className="text-xs text-green-700 dark:text-green-300">📏 R{product.price_per_metre.toFixed(2)}/m</p>
+                    <p className="text-xs text-green-700 dark:text-green-300"><Ruler className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />R{product.price_per_metre.toFixed(2)}/m</p>
                   )}
                 </div>
                 <div className="flex items-center justify-end">
@@ -1073,7 +1059,7 @@ const ProductCatalogBrowser = ({ onAddToQuote, supplierId, productCategoryFilter
                     {product.pipe_size && <Badge variant="outline" className="text-xs">⌀ {product.pipe_size}</Badge>}
                     {product.sold_in_length && product.price_per_metre && (
                       <Badge variant="outline" className="text-xs gap-0.5 border-green-500/50 text-green-700 dark:text-green-300 bg-green-500/10">
-                        📏 R{product.price_per_metre.toFixed(2)}/m
+                        <Ruler className="inline-block h-3.5 w-3.5 mr-1 align-[-0.125em]" strokeWidth={1.5} aria-hidden="true" />R{product.price_per_metre.toFixed(2)}/m
                       </Badge>
                     )}
                   </div>

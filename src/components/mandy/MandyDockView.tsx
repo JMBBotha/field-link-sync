@@ -606,7 +606,7 @@ function ShareCard({ card, onOpen }: { card: MandyCard; onOpen?: (card: MandyCar
         </div>
       )}
       {(share.emailSetupHint || share.whatsappSetupHint) && (
-        <p className="mt-2 text-[11px] text-[#9a3412] dark:text-[#fdba74]" data-testid="mandy-share-setup">
+        <p className="mt-2 text-caption text-[#9a3412] dark:text-[#fdba74]" data-testid="mandy-share-setup">
           {[share.emailSetupHint, share.whatsappSetupHint].filter(Boolean).join(" ")}
         </p>
       )}

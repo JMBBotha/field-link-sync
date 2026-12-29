@@ -400,11 +400,11 @@ async function parsePDFWithFullPipeline(
   const effectiveDiscount = discountDetection.confidence === "high" ? discountDetection.percent : settings.tradeDiscount;
 
   if (grokDetectedInclVat || (vatDetection.confidence === "high" && vatDetection.isIncl)) {
-    warnings.push("⚠️ This list looked like it might say INCL VAT, but PDF price lists are treated as EXCL VAT — please verify manually if unsure");
+    warnings.push("This list looked like it might say INCL VAT, but PDF price lists are treated as EXCL VAT — please verify manually if unsure");
   }
-  if (parseMethod === "regex") warnings.push("📝 Text extraction — results may be less accurate");
+  if (parseMethod === "regex") warnings.push("Text extraction — results may be less accurate");
   if (detectedPriceColumns.length > 1) {
-    warnings.push(`📊 Multiple price columns detected: ${detectedPriceColumns.join(", ")}. Using "${selectedPriceColumn || detectedPriceColumns[0]}".`);
+    warnings.push(`Multiple price columns detected: ${detectedPriceColumns.join(", ")}. Using "${selectedPriceColumn || detectedPriceColumns[0]}".`);
   }
 
   // Filter out section header rows (e.g. "AR3000 Non-Inverter" with no full model suffix)
