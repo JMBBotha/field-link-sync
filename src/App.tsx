@@ -14,7 +14,7 @@ import StatusBarChrome from "@/components/shared/StatusBarChrome";
 import RubberBandManager from "@/components/RubberBandManager";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { OfflineProvider } from "@/contexts/OfflineContext";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { MandyActionsProvider } from "@/lib/mandy/registry";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -180,6 +180,19 @@ const queryClient = new QueryClient({ defaultOptions: queryDefaults });
 if (typeof window !== "undefined") window.addEventListener("fl:payment-changed", () => { void queryClient.invalidateQueries(); });
 
 
+// Only load Mandy voice dock & background location runtime once signed in so
+// login, landing, and public customer quote/portal pages skip ~130 lazy chunks.
+function AuthenticatedChrome() {
+  const { user } = useAuth();
+  if (!user) return null;
+  return (
+    <Suspense fallback={null}>
+      <MandyDock />
+      <LocationShareRuntime />
+    </Suspense>
+  );
+}
+
 const App = () => (
   <AuthProvider>
     <LiquidGlassFilters />
@@ -197,10 +210,7 @@ const App = () => (
               <ScrollManager />
               <RubberBandManager />
               <MandyActionsProvider>
-              <Suspense fallback={null}>
-                <MandyDock />
-                <LocationShareRuntime />
-              </Suspense>
+              <AuthenticatedChrome />
               <ZoomableViewport />
               <IdleLogoutGate />
               <Suspense fallback={<RoutePageSkeleton />}>
