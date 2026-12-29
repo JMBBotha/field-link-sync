@@ -1,3 +1,4 @@
+import { PipelineBoardSkeleton } from "@/components/ui/skeletons";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -181,7 +182,7 @@ export default function V8PipelineBoard() {
     ...V8_COLS.flatMap((c) => (c.key === "lead" ? [] : (cols[c.key] || []).map((d) => `${c.key}:${d.quote.id}`))),
   ];
   const boardFlipRef = useFlipList<HTMLDivElement>(flipKeys, !isLoading && !drag);
-  if (isLoading) return <div className="p-6 text-sm text-muted-foreground">Loading pipeline…</div>;
+  if (isLoading) return <PipelineBoardSkeleton />;
   const total = (k: V8Col) => (cols[k] || []).reduce((s, d) => s + d.value, 0);
 
   return (

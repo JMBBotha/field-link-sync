@@ -592,8 +592,14 @@ const UnifiedOnboarding = () => {
           )}
 
           {step < totalSteps - 1 ? (
-            <Button size="sm" onClick={next} disabled={!canAdvance()} className="bg-[hsl(25,95%,53%)] hover:bg-[hsl(25,95%,45%)] text-white">
-              Next <ChevronRight className="h-4 w-4 ml-1" />
+            <Button size="sm" onClick={() => {
+              if (!canAdvance()) {
+                toast({ title: "Complete the required details on this step first", variant: "destructive" });
+                return;
+              }
+              next();
+            }} className="bg-[hsl(25,95%,53%)] hover:bg-[hsl(25,95%,45%)] text-white">
+              Next step <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           ) : (
             <Button size="sm" onClick={handleComplete} disabled={saving} className="bg-[hsl(25,95%,53%)] hover:bg-[hsl(25,95%,45%)] text-white">

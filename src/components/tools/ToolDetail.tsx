@@ -48,7 +48,7 @@ export default function ToolDetail({ tool, type, admin, techs = [], companyId, o
       <div className={card}>
         <div className="flex items-start justify-between gap-2"><div><h2 className="text-xl font-bold">{tool.label} · {tool.name}</h2>
           <p className="text-sm text-muted-foreground">{type?.name ?? "Tool"}{tool.supplier_name ? ` · ${tool.supplier_name}` : ""}</p></div>
-          {onClose && <button className="text-sm text-muted-foreground" onClick={onClose} aria-label="Close">✕</button>}</div>
+          {onClose && <button type="button" className="inline-flex h-11 w-11 -mr-2 -mt-2 items-center justify-center rounded-md text-sm text-muted-foreground hover:bg-muted cursor-pointer" onClick={onClose} aria-label="Close">✕</button>}</div>
         <div className="mt-2"><StatusPill s={tool.status} /></div>
       </div>
       {admin && !ended && !act && (tool.status === "in_store" ? <Button className="h-12 w-full bg-[#C2410C] text-base hover:bg-[#a3370a]" onClick={() => setAct("issue")}>Issue to tech</Button>
@@ -63,7 +63,13 @@ export default function ToolDetail({ tool, type, admin, techs = [], companyId, o
             : <Input className="mt-2" value={note} onChange={(e) => setNote(e.target.value)} placeholder={act === "lost" ? "Where / when last seen (optional)" : "Note (optional)"} />}
           <p className="mt-1 text-xs text-muted-foreground">Date: today · Logged as you{act === "lost" ? " · the owner gets an in-app alert" : ""}{act === "retire" ? " · retired is final, the history stays" : ""}</p>
           <div className="mt-3 grid grid-cols-2 gap-2"><Button variant="outline" onClick={() => setAct(null)}>Cancel</Button>
-            <Button className="bg-[#C2410C] hover:bg-[#a3370a]" disabled={busy || (act === "issue" && !tech)} onClick={confirm}>Confirm</Button></div>
+            <Button className="bg-[#C2410C] hover:bg-[#a3370a]" disabled={busy} onClick={() => {
+              if (act === "issue" && !tech) {
+                toast.error("Choose a technician first");
+                return;
+              }
+              confirm();
+            }}>{busy ? "Saving…" : { issue: "Issue tool", return: "Return tool", broken: "Report broken", lost: "Report lost", retire: "Retire tool", edit: "Save cost" }[act]}</Button></div>
         </div>
       )}
       <div className={card}><dl className="divide-y text-sm">{rows.map(([k, v]) => <div key={k} className="flex justify-between py-2"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-medium">{v}</dd></div>)}</dl>

@@ -49,7 +49,7 @@ export function useFlConfirm() {
       onConfirm={() => settle(true)}
       title={opts?.title || ""}
       body={opts?.body || ""}
-      confirmLabel={opts?.confirmLabel || "OK"}
+      confirmLabel={opts?.confirmLabel || "Confirm action"}
       cancelLabel={opts?.cancelLabel}
       tone={opts?.tone}
       testId="fl-confirm"

@@ -4,6 +4,7 @@ import "./components/v8/v8.css";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
+import StatusPill from "@/components/shared/StatusPill";
 import InvoiceEmailBar from "@/components/invoicing/InvoiceEmailBar";
 import BulkInvoiceEmailDialog from "@/components/invoicing/BulkInvoiceEmailDialog";
 import { bulkInvoiceEmailGate, type BulkInvoiceRow } from "@/lib/bulkInvoiceEmail";
@@ -28,7 +29,7 @@ function InvoicesHarness() {
       </p>
       <div className="v8-navy mb-4 px-4 py-4">
         <h1 className="text-2xl font-bold tracking-tight">Invoices</h1>
-        <p className="mt-1 text-sm">4 invoices · sample</p>
+        <p className="mt-1 text-sm tabular-nums">4 invoices · sample</p>
       </div>
       <InvoiceEmailBar
         selectedCount={rows.length}
@@ -48,9 +49,9 @@ function InvoicesHarness() {
             </span>
             <div className="min-w-0 flex-1">
               <div className="truncate text-base font-semibold">{row.customer_name}</div>
-              <div className="mt-0.5 truncate text-sm text-muted-foreground">{row.status} · {row.invoice_number}</div>
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"><StatusPill status={row.status} /><span className="tabular-nums">{row.invoice_number}</span></div>
             </div>
-            <div className="text-sm font-semibold">{money(Number(row.amount_due) || 0)}</div>
+            <div className="text-sm font-semibold tabular-nums">{money(Number(row.amount_due) || 0)}</div>
           </div>
         ))}
       </div>

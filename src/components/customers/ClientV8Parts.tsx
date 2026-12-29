@@ -114,10 +114,17 @@ export function PaymentTermsChip({ customerId, basis, days, finalDays, canEdit, 
     toast.success("Payment terms saved"); setOpen(false); qc.invalidateQueries({ queryKey: ["invoice-due"] }); onSaved?.();
   };
   return (<>
-    <button type="button" data-testid="payment-terms-chip" disabled={!canEdit} onClick={() => { setB(basis || "default"); setD(days ?? (basis === "completion" ? 30 : 7)); setFd(finalDays == null ? "" : String(finalDays)); setOpen(true); }}
-      className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", tone === "dark" ? "bg-white/15 text-white" : "bg-[#E8F6FE] text-[#157098]", canEdit ? "hover:bg-white/25" : "cursor-default")}>
-      Payment terms: {termsLabel(basis, days)}
-    </button>
+    {canEdit ? (
+      <button type="button" data-testid="payment-terms-chip" onClick={() => { setB(basis || "default"); setD(days ?? (basis === "completion" ? 30 : 7)); setFd(finalDays == null ? "" : String(finalDays)); setOpen(true); }}
+        className={cn("inline-flex min-h-[44px] items-center rounded-full px-3 py-1 text-xs font-semibold cursor-pointer transition-colors", tone === "dark" ? "bg-white/15 text-white hover:bg-white/25" : "bg-[#E8F6FE] text-[#157098] hover:bg-[#d5effc]")}>
+        Payment terms: {termsLabel(basis, days)}
+      </button>
+    ) : (
+      <span data-testid="payment-terms-chip"
+        className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold", tone === "dark" ? "bg-white/15 text-white" : "bg-[#E8F6FE] text-[#157098]")}>
+        Payment terms: {termsLabel(basis, days)}
+      </span>
+    )}
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="rounded-2xl">
         <DialogHeader><DialogTitle>Payment terms</DialogTitle>
@@ -129,7 +136,7 @@ export function PaymentTermsChip({ customerId, basis, days, finalDays, canEdit, 
         </div>
         {b !== "default" && <label className="flex items-center gap-2 text-sm">Days <Input type="number" min={0} max={365} value={d} onChange={(e) => setD(Math.max(0, Math.min(365, Number(e.target.value) || 0)))} className="w-24 rounded-xl" /></label>}
         <label className="flex flex-wrap items-center gap-2 text-sm" data-testid="final-after-days">Final payment expected <Input type="number" min={0} max={365} placeholder="30" value={fd} onChange={(e) => setFd(e.target.value)} className="w-24 rounded-xl" /> days after the deposit (cash-flow forecast only)</label>
-        <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button disabled={busy} onClick={save} className="bg-[#F7941D] hover:bg-[#e08310] text-white">Save</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button disabled={busy} onClick={save} className="bg-[#F7941D] hover:bg-[#e08310] text-white">{busy ? "Saving…" : "Save payment terms"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   </>);

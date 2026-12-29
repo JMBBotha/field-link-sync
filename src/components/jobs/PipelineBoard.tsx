@@ -1,3 +1,4 @@
+import { PipelineBoardSkeleton } from "@/components/ui/skeletons";
 import { useMemo, useState } from "react";
 import { usePeekStack, PeekBody } from "@/components/shared/CardStack";
 import { useNavigate } from "react-router-dom";
@@ -182,7 +183,7 @@ export default function PipelineBoard({ view }: { view: "cards" | "stages" }) {
       </Button>} />
   );
 
-  if (isLoading) return <div className="p-6 text-sm text-muted-foreground">Loading pipeline…</div>;
+  if (isLoading) return <PipelineBoardSkeleton />;
 
   return (
     <div className="space-y-3" data-pipeline-board>

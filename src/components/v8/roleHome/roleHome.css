@@ -105,7 +105,9 @@ a.home-jobs-today-figure.home-card-open { display: flex; width: auto; }
 .dark .home-jobs-today-figure b,
 .dark .home-open-leads-summary b { color: #f2f7fc; }
 .dark .home-open-leads-summary { border-top-color: rgba(186, 214, 236, .28); }
-.home-yard-link { color: #157098; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.home-yard-link { color: #157098; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 999px; background: rgba(21, 112, 152, 0.08); cursor: pointer; transition: background-color 150ms ease, transform 150ms ease; }
+.home-yard-link:hover { background: rgba(21, 112, 152, 0.16); }
+.home-yard-link:active { transform: scale(0.97); }
 .open-lead-line { align-items: flex-start; }
 .open-lead-main { min-width: 0; flex: 1; overflow: hidden; color: inherit; text-decoration: none; }
 .rh-peek { display: block; min-width: 0; max-width: 100%; outline: none; }
@@ -557,3 +559,8 @@ a.home-jobs-today-figure.home-card-open { display: flex; width: auto; }
 @media (min-width: 801px) {
   .expected-money-card-body .money-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* UI 10-fixes: spacing + tabular numbers */
+.rh-card { margin-bottom: 20px; }
+.rh-cashrow b, .rh-count, .rh-amt, .rh-big, .rh-num, .rh-row b, .rh-row strong { font-variant-numeric: tabular-nums; }
+.rh-row { min-height: 44px; cursor: pointer; }

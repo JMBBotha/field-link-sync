@@ -109,7 +109,7 @@ export const APPLY_COPY = {
   calcCta: "Plug the leak — Apply for Contractor Access",
   calcNote: "Example estimate based on 15% missed follow-up and R15,000 average install value.",
   formHeading: "Apply for Vetted Contractor Access",
-  submit: "Submit Application for Review",
+  submit: "Send application for review",
   receivedHeadline: "Application received — pending review.",
   receivedBody:
     "Thanks for applying. Because Field Lynk Sync is a vetted South African contractor network, every application is reviewed personally before access is opened. We'll reach out shortly once your review is complete.",

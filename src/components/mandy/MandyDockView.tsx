@@ -129,6 +129,8 @@ export function MandyDockView({
   const libraryRef = useRef<HTMLInputElement>(null);
   const filesRef = useRef<HTMLInputElement>(null);
   const [attachOpen, setAttachOpen] = useState(false);
+  const [emptySendHint, setEmptySendHint] = useState(false);
+  const mandyInputRef = useRef<HTMLInputElement | null>(null);
   const attachMenuRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<string | null>(null);
   const takeFiles = (list: FileList | File[] | null) => {
@@ -378,12 +380,23 @@ export function MandyDockView({
           </div>
         ) : null}
         {attachError ? <p className="mandy-attach-error" data-testid="mandy-attach-error">{attachError}</p> : null}
+        {emptySendHint ? <p role="alert" className="mandy-attach-error" data-testid="mandy-empty-hint">Type a message or attach a file to send.</p> : null}
         {uploading ? <p className="mandy-muted text-xs">Adding the file…</p> : null}
         {stopActive && (
           <button type="button" className="mandy-stop-btn shrink-0" onClick={onStop} data-testid="mandy-stop">Stop</button>
         )}
         {!stopActive && <button type="button" className="sr-only" onClick={onStop} data-testid="mandy-stop">Stop</button>}
-        <form className="flex flex-1 items-center gap-1" onSubmit={(e) => { e.preventDefault(); onSend(); }}>
+        <form className="flex flex-1 items-center gap-1" onSubmit={(e) => {
+          e.preventDefault();
+          const hasContent = Boolean(typed.trim() || heard.trim() || (attachments && attachments.length));
+          if (!hasContent) {
+            setEmptySendHint(true);
+            mandyInputRef.current?.focus();
+            return;
+          }
+          setEmptySendHint(false);
+          onSend();
+        }}>
           <div ref={attachMenuRef} className="mandy-attach-wrap">
           <button type="button" className="mandy-attach-btn" aria-label="Attach a photo or file" data-testid="mandy-attach" onClick={() => setAttachOpen((v) => !v)}>
             <Paperclip className="h-4 w-4" />
@@ -401,8 +414,9 @@ export function MandyDockView({
           <input ref={filesRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif,.pdf" multiple hidden onChange={(e) => { takeFiles(e.target.files); e.target.value = ""; setAttachOpen(false); }} />
           <div className={`mandy-input-well ${listening ? "is-listening" : ""} ${micMuted ? "is-muted" : ""}`}>
             <input
+              ref={mandyInputRef}
               value={inputValue}
-              onChange={(e) => onTyped(e.target.value)}
+              onChange={(e) => { if (emptySendHint) setEmptySendHint(false); onTyped(e.target.value); }}
               placeholder={inputPlaceholder}
               data-testid="mandy-input"
             />
@@ -418,7 +432,7 @@ export function MandyDockView({
               {micMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
             </button>
           </div>
-          <button type="submit" className="mandy-send-btn" disabled={!typed.trim() && !heard.trim() && !(attachments && attachments.length)} aria-label="Send">
+          <button type="submit" className="mandy-send-btn" aria-label="Send message">
             <Send className="h-4 w-4" />
           </button>
         </form>

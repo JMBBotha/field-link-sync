@@ -214,3 +214,110 @@ export const TableSkeleton = ({
     ))}
   </div>
 );
+
+// ---------- ROUTE / APP SHELL ----------
+export const RoutePageSkeleton = () => (
+  <div className="min-h-screen bg-background p-4 md:p-6 space-y-5 max-w-5xl mx-auto" aria-busy="true" aria-label="Loading page">
+    <div className="rounded-2xl bg-primary/10 p-5 space-y-2.5">
+      <Skeleton className="h-6 w-48" />
+      <Skeleton className="h-3.5 w-32" />
+    </div>
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <KpiSkeleton key={i} />
+      ))}
+    </div>
+    <ListSkeleton rows={4} />
+  </div>
+);
+
+// ---------- QUOTE BUILDER ----------
+export const QuoteBuilderSkeleton = () => (
+  <div className="min-h-screen bg-background p-4 md:p-6 max-w-6xl mx-auto space-y-5" aria-busy="true" aria-label="Loading quote builder">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="space-y-2">
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="h-3.5 w-40" />
+      </div>
+      <div className="flex gap-2">
+        <Skeleton className="h-11 w-28 rounded-md" />
+        <Skeleton className="h-11 w-36 rounded-md" />
+      </div>
+    </div>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div className="lg:col-span-2 space-y-4">
+        <Card>
+          <CardContent className="p-4 space-y-3">
+            <Skeleton className="h-5 w-36" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Skeleton className="h-11 w-full rounded-md" />
+              <Skeleton className="h-11 w-full rounded-md" />
+            </div>
+          </CardContent>
+        </Card>
+        <ListSkeleton rows={4} />
+      </div>
+      <Card>
+        <CardContent className="p-4 space-y-3">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-8 w-full mt-2" />
+          <Skeleton className="h-11 w-full rounded-md" />
+        </CardContent>
+      </Card>
+    </div>
+  </div>
+);
+
+// ---------- PIPELINE BOARD ----------
+export const PipelineBoardSkeleton = () => (
+  <div className="p-4 space-y-4" aria-busy="true" aria-label="Loading pipeline">
+    <div className="flex items-center justify-between gap-3">
+      <Skeleton className="h-7 w-40" />
+      <Skeleton className="h-11 w-32 rounded-md" />
+    </div>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {Array.from({ length: 3 }).map((_, col) => (
+        <div key={col} className="rounded-xl border bg-card/60 p-3 space-y-3">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-5 w-8 rounded-full" />
+          </div>
+          <JobCardListSkeleton rows={3} />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+// ---------- INVOICES PAGE ----------
+export const InvoicesPageSkeleton = () => (
+  <div className="p-4 md:p-6 max-w-5xl mx-auto space-y-5" aria-busy="true" aria-label="Loading invoices">
+    <div className="rounded-2xl bg-primary/10 p-5 space-y-2">
+      <Skeleton className="h-7 w-36" />
+      <Skeleton className="h-4 w-52" />
+    </div>
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <KpiSkeleton />
+      <KpiSkeleton />
+      <KpiSkeleton />
+    </div>
+    <ListSkeleton rows={6} />
+  </div>
+);
+
+// ---------- CUSTOMER PORTAL ----------
+export const PortalPageSkeleton = () => (
+  <div className="min-h-screen bg-background p-4 md:p-6 max-w-3xl mx-auto space-y-5" aria-busy="true" aria-label="Loading your account">
+    <div className="rounded-2xl bg-primary/10 p-5 space-y-2.5">
+      <Skeleton className="h-6 w-44" />
+      <Skeleton className="h-4 w-64" />
+    </div>
+    <div className="grid grid-cols-2 gap-3">
+      <KpiSkeleton />
+      <KpiSkeleton />
+    </div>
+    <ListSkeleton rows={4} />
+  </div>
+);

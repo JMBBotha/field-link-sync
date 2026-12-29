@@ -157,11 +157,15 @@ describe("admin home controls", () => {
     expect(screen.getByTestId("loc")).toHaveTextContent("/admin/invoices?state=draft");
     const counted = screen.getByRole("button", { name: "How jobs ready to invoice was counted" });
     expect(counted).toHaveAttribute("data-no-min");
-    expect(counted).toHaveStyle({ width: "18px", height: "18px", minHeight: "18px", maxHeight: "18px" });
-    expect(counted.className).toContain("rounded-full");
-    expect(counted.className).toContain("font-bold");
-    expect(counted.className).toContain("not-italic");
-    expect(counted.className.split(/\s+/)).not.toContain("italic");
+    expect(counted.className).toContain("min-h-[44px]");
+    expect(counted.className).toContain("min-w-[44px]");
+    const badge = counted.querySelector("span")!;
+    expect(badge.className).toContain("h-[18px]");
+    expect(badge.className).toContain("w-[18px]");
+    expect(badge.className).toContain("rounded-full");
+    expect(badge.className).toContain("font-bold");
+    expect(badge.className).toContain("not-italic");
+    expect(badge.className.split(/\s+/)).not.toContain("italic");
     // The "Cash flow projection" card (with its "How … was counted" marks) repeated the two cash-flow cards, so it is gone.
     for (const name of ["How Deposits due was counted", "How Finals due was counted", "How Waiting to send was counted"]) {
       expect(screen.queryByRole("button", { name })).toBeNull();

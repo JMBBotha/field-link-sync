@@ -305,7 +305,7 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
             </div>
             <div className="grid grid-cols-7 text-center">
               {monthCells.map((c) => (
-                <button key={c.iso} type="button" onClick={() => setCursor(c.iso)} className={`relative flex h-7 items-center justify-center text-[13px] font-semibold ${c.inMonth ? "" : "text-slate-300"}`}>
+                <button key={c.iso} type="button" onClick={() => setCursor(c.iso)} className={`relative flex min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 md:h-7 items-center justify-center text-[13px] font-semibold tabular-nums cursor-pointer ${c.inMonth ? "" : "text-slate-300"}`}>
                   {c.iso === today ? <b className="flex h-7 w-7 items-center justify-center rounded-full bg-[#136386] text-white">{Number(c.iso.slice(8))}</b> : Number(c.iso.slice(8))}
                 </button>
               ))}
@@ -314,7 +314,7 @@ export default function AdminRepSchedulePage({ fixture }: { fixture?: ScheduleFi
           <div className="frs-card flex flex-1 flex-col p-4">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="font-extrabold">Field Reps</h3>
-              <span className="rounded-full bg-[#E8F0FE] px-2 py-0.5 text-xs font-semibold text-[#1D4ED8]">{reps.length} active</span>
+              <span className="rounded-full bg-[#E8F0FE] px-2 py-0.5 text-xs font-semibold text-[#1D4ED8] tabular-nums">{reps.length} active</span>
             </div>
             {reps.map((r) => {
               const count = rawVisits.filter((v) => v.agentId === r.id).length;

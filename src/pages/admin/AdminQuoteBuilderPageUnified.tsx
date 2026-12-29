@@ -35,6 +35,7 @@ import { useProductUsageStats } from "@/hooks/useProductUsageStats";
 import ProductPalette from "@/components/catalog/quote-builder/ProductPalette";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { QuoteBuilderSkeleton } from "@/components/ui/skeletons";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
@@ -1473,14 +1474,7 @@ function UnifiedQuoteBuilderInner({ mode = "admin", bridgeRef, tabRef, onRemount
         </div>
       )}
       <div className="relative flex-1 min-h-0 overflow-hidden">
-        {awaitingQuote && ctxLoading && (
-          <div className="h-full flex items-center justify-center">
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="h-8 w-8 animate-spin text-white" />
-              <p className="text-sm text-white/80">Loading quote…</p>
-            </div>
-          </div>
-        )}
+        {awaitingQuote && ctxLoading && <QuoteBuilderSkeleton />}
         {awaitingQuote && !ctxLoading && (
           <div role="alert" data-testid="quote-load-error" className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-white">
             <p className="text-base font-semibold">This quote didn't load</p>
@@ -2028,12 +2022,18 @@ function NewQuoteClientPicker({
               </Button>
               <Button
                 type="button"
-                className="flex-1 h-9"
-                onClick={handleCreate}
-                disabled={!canSubmit}
+                className="flex-1 min-h-[44px] md:h-10"
+                onClick={() => {
+                  if (!canSubmit) {
+                    toast.error("Enter a client name to continue");
+                    return;
+                  }
+                  handleCreate();
+                }}
+                disabled={submitting}
               >
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Create & continue
+                {submitting ? "Creating…" : "Create client & continue"}
               </Button>
             </div>
           </div>
@@ -2367,14 +2367,7 @@ const AdminQuoteBuilderPageUnified = ({ mode = "admin" }: { mode?: QuoteBuilderM
   }
 
   if (creating || !quoteId || quoteLockLoading) {
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-white" />
-          <p className="text-sm text-white/80">Preparing quote...</p>
-        </div>
-      </div>);
-
+    return <QuoteBuilderSkeleton />;
   }
 
   if (isQuoteReadOnly(quoteLock)) {
