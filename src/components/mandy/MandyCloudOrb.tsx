@@ -51,11 +51,12 @@ void main() {
   float shell = 1.0 - step(0.5, aLayer);
   vec3 flow = curl(n * 2.50 + vec3(t * 0.088, -t * 0.058, t * 0.036));
   flow -= n * dot(flow, n);
-  float bandA = sin(n.x * 2.55 + n.y * 1.35 + t * 0.12);
-  float bandB = sin(n.y * 3.6 - n.z * 2.05 - t * 0.10);
-  float bandC = sin((n.x - n.z) * 4.8 + n.y * 1.8 + t * 0.14);
-  float ribbon = bandA * 0.50 + bandB * 0.32 + bandC * 0.18;
-  float wisp = smoothstep(0.02, 0.46, ribbon);
+  float bandA = sin(n.x * 3.15 + n.y * 2.20 + n.z * 1.65 + t * 0.11);
+  float bandB = sin(n.y * 4.05 - n.z * 2.55 + n.x * 1.35 - t * 0.09);
+  float bandC = sin((n.x + n.y) * 2.70 + n.z * 3.40 + t * 0.07);
+  float ribbon = bandA * 0.46 + bandB * 0.34 + bandC * 0.20;
+  float ridge = 1.0 - abs(ribbon);
+  float wisp = pow(smoothstep(0.58, 0.90, ridge), 1.25);
   float slide = mix(0.132, 0.020, halo) * mix(1.0, 0.64, 1.0 - shell);
   p += flow * slide;
   float keep = length(aPos);
@@ -73,20 +74,20 @@ void main() {
   float disk = length(p.xy) / max(breath, 0.001);
   float limb = smoothstep(0.42, 1.04, disk);
   float core = 1.0 - smoothstep(0.0, 0.38, disk);
-  vWisp = wisp * mix(0.18, 1.0, shell);
-  vGlow = uBright * (0.58 + 0.05 * facing + 0.12 * limb + 0.52 * vWisp - 0.06 * core);
-  vSpeck = step(0.990, aSeed);
-  vAlpha = aAlpha * mix(0.92, 1.0, facing) * mix(0.94, 1.14, limb) * mix(0.88, 1.85, vWisp);
-  vAlpha *= mix(1.0, 0.94, core);
-  vAlpha *= mix(1.0, 0.58, halo);
-  vAlpha *= mix(1.0, 0.72, 1.0 - shell);
+  vWisp = wisp * mix(0.10, 1.0, shell);
+  vGlow = uBright * (0.48 + 0.03 * facing + 0.06 * limb + 0.86 * vWisp - 0.05 * core);
+  vSpeck = step(0.994, aSeed);
+  vAlpha = aAlpha * mix(0.96, 1.0, facing) * mix(0.98, 1.04, limb) * mix(0.86, 2.45, vWisp);
+  vAlpha *= mix(1.0, 0.95, core);
+  vAlpha *= mix(1.0, 0.50, halo);
+  vAlpha *= mix(1.0, 0.68, 1.0 - shell);
 
   float persp = 1.0 / (1.08 - depth * 0.055);
   float scale = mix(0.93, 0.90, uMini);
   gl_Position = vec4(p.xy * persp * scale, 0.0, 1.0);
-  float size = mix(0.86, 1.04, fract(aSeed * 7.13));
-  size *= mix(1.0, 1.18, vWisp);
-  size *= mix(1.0, 0.82, uMini);
+  float size = mix(0.70, 0.90, fract(aSeed * 7.13));
+  size *= mix(1.0, 1.32, vWisp);
+  size *= mix(1.0, 0.80, uMini);
   gl_PointSize = max(1.0, uDpr * size);
 }
 `;
@@ -101,17 +102,17 @@ varying float vDepth;
 void main() {
   vec2 uv = gl_PointCoord - 0.5;
   float d = length(uv);
-  float core = smoothstep(0.48, 0.0, d);
-  if (core < 0.02) discard;
+  float core = smoothstep(0.48, 0.04, d);
+  if (core < 0.018) discard;
   vec3 royal = vec3(0.102, 0.310, 0.769);
   vec3 electric = vec3(0.165, 0.420, 0.922);
-  vec3 azure = vec3(0.50, 0.80, 1.0);
-  vec3 pale = vec3(0.78, 0.90, 1.0);
-  vec3 col = mix(royal, electric, clamp(vGlow * 0.52, 0.0, 1.0));
-  col = mix(col, azure, smoothstep(0.16, 0.68, vWisp) * 0.98);
-  col = mix(col, pale, vSpeck * 0.18);
-  float alpha = core * vAlpha * (0.58 + vGlow * 0.30);
-  if (alpha < 0.008) discard;
+  vec3 azure = vec3(0.40, 0.74, 1.0);
+  vec3 pale = vec3(0.74, 0.90, 1.0);
+  vec3 col = mix(royal, electric, clamp(vGlow * 0.42, 0.0, 1.0));
+  col = mix(col, azure, smoothstep(0.28, 0.70, vWisp));
+  col = mix(col, pale, vSpeck * 0.12);
+  float alpha = core * vAlpha * (0.48 + vGlow * 0.26);
+  if (alpha < 0.006) discard;
   gl_FragColor = vec4(col, alpha);
 }
 `;
@@ -136,16 +137,16 @@ uniform float uMini;
 varying vec2 vUv;
 void main() {
   float d = length(vUv);
-  float ball = 1.0 - smoothstep(0.84, 1.08, d);
+  float ball = 1.0 - smoothstep(0.78, 1.06, d);
   if (ball < 0.01) discard;
-  float rim = smoothstep(0.12, 0.96, d);
-  vec3 deep = vec3(0.078, 0.220, 0.560);
+  float rim = smoothstep(0.10, 0.94, d);
+  vec3 deep = vec3(0.090, 0.255, 0.620);
   vec3 royal = vec3(0.102, 0.310, 0.769);
   vec3 edge = vec3(0.165, 0.420, 0.922);
-  vec3 col = mix(deep, royal, smoothstep(0.0, 0.62, d));
-  col = mix(col, edge, rim * 0.34);
-  float smoke = 0.94 + 0.06 * sin(vUv.x * 17.0 + vUv.y * 9.0) * sin(vUv.y * 14.0 - vUv.x * 8.0);
-  float alpha = ball * mix(0.46, 0.62, rim) * smoke * uBright * mix(1.0, 0.90, uMini);
+  vec3 col = mix(deep, royal, smoothstep(0.0, 0.55, d));
+  col = mix(col, edge, rim * 0.42);
+  float smoke = 0.94 + 0.06 * sin(vUv.x * 19.0 + vUv.y * 11.0) * sin(vUv.y * 16.0 - vUv.x * 9.0);
+  float alpha = ball * mix(0.82, 0.92, rim) * smoke * uBright * mix(1.0, 0.96, uMini);
   gl_FragColor = vec4(col, alpha);
 }
 `;
@@ -168,19 +169,19 @@ function sampleGlobeParticle() {
     z: Math.sin(phi) * Math.sin(theta),
   };
   const roll = Math.random();
-  let r = 0.78 + Math.pow(Math.random(), 0.62) * 0.24;
+  let r = 0.76 + Math.pow(Math.random(), 0.58) * 0.26;
   let layer = 0;
-  let alpha = 0.40 + Math.random() * 0.10;
-  if (roll < 0.08) {
-    r = 1.03 + Math.pow(Math.random(), 1.50) * 0.28;
+  let alpha = 0.22 + Math.random() * 0.06;
+  if (roll < 0.06) {
+    r = 1.04 + Math.pow(Math.random(), 1.55) * 0.30;
     layer = 2;
-    alpha = 0.14 + Math.random() * 0.08;
-  } else if (roll < 0.40) {
-    r = 0.16 + Math.pow(Math.random(), 0.52) * 0.62;
+    alpha = 0.09 + Math.random() * 0.05;
+  } else if (roll < 0.28) {
+    r = 0.12 + Math.pow(Math.random(), 0.48) * 0.64;
     layer = 1;
-    alpha = 0.18 + Math.random() * 0.06;
+    alpha = 0.10 + Math.random() * 0.04;
   }
-  if (Math.random() > 0.990) alpha = Math.min(0.42, alpha + 0.08);
+  if (Math.random() > 0.992) alpha = Math.min(0.32, alpha + 0.05);
   return {
     x: dir.x * r,
     y: dir.y * r,
@@ -192,11 +193,11 @@ function sampleGlobeParticle() {
 }
 
 function particleColor(glow: number, speck: boolean): string {
-  if (speck) return `rgba(198, 228, 255, ${0.10 + glow * 0.16})`;
+  if (speck) return `rgba(184, 220, 255, ${0.06 + glow * 0.10})`;
   const r = Math.round(26 + glow * 16);
   const g = Math.round(79 + glow * 28);
   const b = Math.round(196 + glow * 39);
-  return `rgba(${r}, ${g}, ${b}, ${0.05 + glow * 0.12})`;
+  return `rgba(${r}, ${g}, ${b}, ${0.03 + glow * 0.07})`;
 }
 
 let launcherContext: WebGLRenderingContext | null = null;
@@ -233,8 +234,8 @@ function startMini2d(canvas: HTMLCanvasElement, reduced: boolean) {
       canvas.height * 0.5,
       canvas.width * 0.46 * breath,
     );
-    haze.addColorStop(0, "rgba(20, 56, 143, 0.58)");
-    haze.addColorStop(0.62, "rgba(26, 79, 196, 0.70)");
+    haze.addColorStop(0, "rgba(18, 50, 130, 0.78)");
+    haze.addColorStop(0.62, "rgba(26, 79, 196, 0.86)");
     haze.addColorStop(1, "rgba(42, 107, 235, 0)");
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = haze;
