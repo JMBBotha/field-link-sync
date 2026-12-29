@@ -18903,7 +18903,9 @@ export type Database = {
         }[]
       }
       _inv_rep: { Args: { p_invoice: string }; Returns: string }
+      _inv_retention_date: { Args: { p_invoice: string }; Returns: string }
       _inv_retention_only: { Args: { p_invoice: string }; Returns: boolean }
+      _inv_retention_waiting: { Args: { p_invoice: string }; Returns: boolean }
       _inv_settled_paid: { Args: { p_invoice: string }; Returns: number }
       _inv_step: {
         Args: { p_company: string; p_days: number }
@@ -20243,6 +20245,10 @@ export type Database = {
           p_source: string
           p_text: string
         }
+        Returns: Json
+      }
+      cleanup_cron_http_logs: {
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
       client_bookings: { Args: { p_customer: string }; Returns: Json[] }
