@@ -7,6 +7,7 @@ describe("Mandy overlay iPhone safe areas", () => {
     const ui = readFileSync("src/components/mandy/MandyDockView.tsx", "utf8");
     expect(css).toContain("padding: calc(12px + var(--mandy-safe-top, env(safe-area-inset-top, 0px))) 16px 8px");
     expect(css).toContain("top: calc(64px + var(--mandy-safe-top, env(safe-area-inset-top, 0px)))");
+    expect(css).toContain("top: calc(108px + var(--mandy-safe-top, env(safe-area-inset-top, 0px)))");
     expect(css).toContain("margin: 8px 12px calc(12px + var(--mandy-safe-bottom, env(safe-area-inset-bottom, 0px)))");
     expect(css).toContain("padding-bottom: var(--mandy-safe-bottom, env(safe-area-inset-bottom, 0px))");
     expect(css).toContain("env(safe-area-inset-top, 0px)");
