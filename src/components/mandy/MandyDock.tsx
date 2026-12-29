@@ -1166,7 +1166,11 @@ export default function MandyDock() {
         } else if (openRef.current) {
           const working = jobs.find((j) => j.status !== "ready" && j.status !== "failed");
           if (working) {
-            setCards((cur) => cur.map((c) => c.designJobId === working.id ? { ...c, status: statusLabel(working.status), designStatus: working.status } : c));
+            const label = statusLabel(working.status);
+            setCards((cur) => cur.map((c) => c.designJobId === working.id ? { ...c, status: label, designStatus: working.status } : c));
+            setTurns((cur) => cur.map((turn) => turn.cards?.some((c) => c.designJobId === working.id)
+              ? { ...turn, cards: turn.cards.map((c) => c.designJobId === working.id ? { ...c, status: label, designStatus: working.status } : c) }
+              : turn));
           }
         }
         if (ready.length && !openRef.current) {
@@ -1184,7 +1188,7 @@ export default function MandyDock() {
       const { data, error } = await supabase.functions.invoke("mandy-agent", { body: { action: "assistant_home" } });
       if (!error && data) {
         setToday((data as { today?: MandyToday }).today ?? null);
-        setNudge((data as { nudge?: MandyNudge | null }).nudge ?? null);
+        setNudge((cur) => cur?.kind === "design" ? cur : ((data as { nudge?: MandyNudge | null }).nudge ?? null));
       }
     } finally {
       setHomeReady(true);

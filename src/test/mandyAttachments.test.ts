@@ -84,6 +84,12 @@ describe("design desk drawings", () => {
     expect(svg).toContain("0800-BE-COOL");
     expect(svg).toContain("Rev A");
     expect(svg).toContain("design desk");
+    const overlay = renderDesignSvg(parseDesignLayout({
+      mode: "overlay",
+      rooms: [{ name: "Bedroom 2", box: { x: 0.1, y: 0.1, w: 0.3, h: 0.3 }, indoor: { size: "12k", x: 0.2, y: 0.2 } }],
+    }, "Rev A"), { planHref: "data:image/jpeg;base64,abc" });
+    expect(overlay).toContain("data:image/jpeg;base64,abc");
+    expect(overlay).toContain("12k");
     expect(revisionLetter(0)).toBe("Rev A");
     expect(nextRevisionLabel(["Rev A"])).toBe("Rev B");
   });

@@ -163,7 +163,15 @@ export function renderDesignSvg(layout: DesignLayout, opts?: { planHref?: string
     parts.push(`<image href="${esc(opts.planHref)}" x="0" y="0" width="${W}" height="760" preserveAspectRatio="xMidYMid meet"/>`);
   }
   for (const room of rooms) {
-    if (!room.box) continue;
+    if (!room.box) {
+      if (room.indoor) {
+        const ix = px(room.indoor.x, W);
+        const iy = px(room.indoor.y, 760);
+        parts.push(`<rect x="${ix - 28}" y="${iy - 12}" width="56" height="24" rx="4" fill="#3D9BEB" stroke="#0f3d5c" stroke-width="2"/>`);
+        parts.push(`<text x="${ix}" y="${iy + 5}" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#fff">${esc(room.indoor.size)}</text>`);
+      }
+      continue;
+    }
     const x = px(room.box.x, W);
     const y = px(room.box.y, 760);
     const w = px(room.box.w, W);

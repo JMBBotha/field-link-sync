@@ -160,10 +160,13 @@ Deno.serve(async (req) => {
     } catch { /* queries stay empty; sizing still runs */ }
     layout = applySizingAndCatalog(layout, products, queries);
     if (!attachments.length) layout = { ...layout, mode: "schematic" };
+    else layout = { ...layout, mode: "overlay" };
     if (job.client_name && !layout.client) layout = { ...layout, client: String(job.client_name) };
 
     await setStatus(db, jobId, "drawing");
-    const svg = renderDesignSvg(layout);
+    const planPath = attachments.flatMap((ref) => visionPathsFor(ref))[0];
+    const planHref = planPath ? await downloadDataUrl(db, planPath) : null;
+    const svg = renderDesignSvg(layout, { planHref });
     const svgPath = `${companyId}/${auth.userId}/${crypto.randomUUID()}.svg`;
     // SVG is stored as a drawing file. Bucket mime list includes image/svg+xml.
     const up = await db.storage.from(MANDY_ATTACHMENT_BUCKET).upload(svgPath, new Blob([svg], { type: "image/svg+xml" }), {
