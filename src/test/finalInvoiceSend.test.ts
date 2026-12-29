@@ -39,6 +39,13 @@ describe("final invoice email (Johan 30 Oct 20:29)", () => {
     const page = readFileSync("src/components/invoicing/InvoiceDetailPage.tsx", "utf8");
     expect(page).toContain("dateControls.retentionOnly");
     expect(page).toContain("Waiting on retention");
+    expect(page).toContain("retentionAttention");
+  });
+  it("retention held migration skips reminder_due until the retention date", () => {
+    const sql = readFileSync("supabase/migrations/20261229080000_retention_held_until_date.sql", "utf8");
+    expect(sql).toContain("_inv_retention_waiting");
+    expect(sql).toContain("not public._inv_retention_waiting(p_invoice)");
+    expect(readFileSync("supabase/rollback/20261229080000_retention_held_until_date_rollback.sql", "utf8")).toContain("DROP FUNCTION IF EXISTS public._inv_retention_waiting(uuid);");
   });
   it("sales_next_steps skips retention-only invoices in rule 8", () => {
     const sql = readFileSync("supabase/migrations/20261227120000_sales_next_steps_retention_only.sql", "utf8");

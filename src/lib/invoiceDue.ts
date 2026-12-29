@@ -1,4 +1,5 @@
 import { onCompletionLabel, fmtDay } from "@/lib/balanceDue";
+import { retentionDay } from "@/lib/retentionAttention";
 /** Invoice due follow-ups (Johan 20 Oct 12:04): final invoices only, steps -3 / due / +3 / +7 / +14. Rows from rpc invoice_due_summary. */
 export type DueStep = "pre" | "due" | "plus2" | "plus3" | "plus7" | "plus14" | null;
 export type DueRow = {
@@ -57,8 +58,9 @@ export function applyRetentionDueDates(rows: DueRow[], hints: RetentionDueHint[]
   const byId = new Map(hints.map((hint) => [hint.invoiceId, hint]));
   return rows.map((row) => {
     const hint = byId.get(row.invoice_id);
-    const due = hint?.retentionDue ? String(hint.retentionDue).slice(0, 10) : "";
-    if (!hint?.retentionOpen || !/^\d{4}-\d{2}-\d{2}$/.test(due)) return row;
+    if (!hint?.retentionOpen) return row;
+    const due = retentionDay(hint.retentionDue) || "";
+    if (!due) return { ...row, days: Math.min(row.days, 0) };
     return { ...row, due, days: dueDays(today, due), waiting: false };
   });
 }

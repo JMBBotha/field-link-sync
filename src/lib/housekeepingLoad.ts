@@ -17,7 +17,7 @@ export async function loadHousekeeping(companyId: string): Promise<{ summary: Ho
   ] = await Promise.all([
     sb.from("quotes").select("id, company_id, status, customer_name, quote_number, total, archived_at").eq("company_id", companyId),
     sb.from("jobs").select("id, company_id, status, title, quote_id, invoice_id, scheduled_for, completed_at").eq("company_id", companyId),
-    sb.from("invoices").select("id, company_id, status, grand_total, quote_id, invoice_number, created_at, archived_at, project_house_id, deposit_amount, notes").eq("company_id", companyId),
+    sb.from("invoices").select("id, company_id, status, grand_total, quote_id, invoice_number, created_at, archived_at, project_house_id, deposit_amount, notes, expected_retention_date, expected_final_date, due_date, due_date_source").eq("company_id", companyId),
     sb.from("payments").select("invoice_id, amount, status, company_id").eq("company_id", companyId),
     sb.from("supplier_job_documents").select("id, company_id, supplier_id, supplier_name, doc_type, doc_number, po_number, doc_date, storage_path, file_name").eq("company_id", companyId),
     sb.from("supplier_job_document_links").select("document_id, company_id, job_id, customer_id, quote_id, status").eq("company_id", companyId),

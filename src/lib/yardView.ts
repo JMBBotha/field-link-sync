@@ -35,6 +35,8 @@ import { buildDeals, type PipeJob } from "@/lib/quotePipeline";
 import { buildHomeRowDetail, homeRowSubtitle, quotePlaceTitle, usefulJobTitle, type HomeRowDetail, type HomeRowSource } from "@/lib/homeRowPlace";
 import { areaFromAddress, jobTypeWord } from "@/lib/roleHome";
 import { todayInJohannesburg } from "@/lib/todaysJobs";
+import { remainingIsRetention } from "@/lib/expectedDateEdit";
+import { retentionExpectedDate } from "@/lib/retentionAttention";
 import { formatRand } from "@/utils/formatRand";
 
 export type YardStage = "waiting" | "en_route" | "on_site" | "done";
@@ -300,12 +302,19 @@ function handSetDue(inv: HomeInvoice): boolean {
 }
 
 /** A date already stored on the invoice. Never issue date + terms. */
-export function paymentWhen(inv: HomeInvoice, kind: "deposit" | "final"): PaymentWhen {
+export function paymentWhen(inv: HomeInvoice, kind: "deposit" | "final", remaining?: number): PaymentWhen {
   if (kind === "deposit") {
     if (inv.expected_deposit_date) return { iso: inv.expected_deposit_date, tone: "expected" };
     if (inv.due_date && handSetDue(inv)) return { iso: inv.due_date, tone: "expected" };
     if (inv.due_date) return { iso: inv.due_date, tone: "due" };
     return { iso: null, tone: "none" };
+  }
+  const total = Number(inv.grand_total) || 0;
+  const balance = remaining != null ? remaining : total;
+  const paid = Math.max(0, total - balance);
+  if (remaining != null && remainingIsRetention(paid, total, balance)) {
+    const held = retentionExpectedDate(inv);
+    if (held) return { iso: held, tone: "expected" };
   }
   const pickedFinal = jhbDate(inv.expected_final_payment_date);
   if (pickedFinal) return { iso: pickedFinal, tone: "expected" };
@@ -407,7 +416,7 @@ function invoiceTiles(companyId: string, invoices: HomeInvoice[], payments: Para
   const byId = new Map(invoices.filter((inv) => inSignedInCompany(inv.company_id, companyId)).map((inv) => [inv.id, inv]));
   const tile = (key: "deposits" | "finals", label: string, href: string, kind: "deposit" | "final"): YardMoneyTile => {
     const figure = kind === "deposit" ? counts.deposit : counts.finalDue;
-    const whens = figure.lines.map((line) => paymentWhen(byId.get(line.id) || { id: line.id }, kind));
+    const whens = figure.lines.map((line) => paymentWhen(byId.get(line.id) || { id: line.id }, kind, line.amount));
     return {
       key,
       label,
@@ -746,7 +755,7 @@ function autoExpectedLines(
     return toAutoExpected(computeExpectedLines({ companyId, invoices: open, invoicedQuoteIds, context: expect }));
   }
   const lines = (kind: "deposit" | "final") => (kind === "deposit" ? counts.deposit : counts.finalDue).lines.map((line) => {
-    const when = paymentWhen(byId.get(line.id) || { id: line.id }, kind);
+    const when = paymentWhen(byId.get(line.id) || { id: line.id }, kind, line.amount);
     return {
       invoiceId: line.id,
       part: kind,

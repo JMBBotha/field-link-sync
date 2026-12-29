@@ -6,7 +6,10 @@
  *  3. Expected payment date set -> reminder only once that date has passed (strictly before today).
  *  4. No expected payment date -> reminder only once the due date has passed.
  *  Expected payment date = the "Expected payment date" card (pay_expect_invoice, final part),
- *  else expected_final_payment_date / expected_final_date, else a due date the admin set by hand. */
+ *  else expected_final_payment_date / expected_final_date, else a due date the admin set by hand.
+ *  Retention-only leftovers follow retentionAttention: held until the retention date, reminder only after it. */
+
+import { retentionAttention } from "@/lib/retentionAttention";
 
 const TZ = "Africa/Johannesburg";
 
@@ -35,6 +38,12 @@ export type ReminderDates = {
   /** When the invoice was sent (sent_at) and when the final invoice / a reminder was sent (final_sent_at). */
   sentAt?: string | null;
   finalSentAt?: string | null;
+  paid?: number;
+  total?: number;
+  depositAmount?: number | null;
+  notes?: string | null;
+  /** Retention expected date. Used only when the leftover is retention. */
+  retentionDate?: string | null;
 };
 
 export type ReminderDecision = {
@@ -48,6 +57,23 @@ export type ReminderDecision = {
 export function paymentReminderDecision(x: ReminderDates, today: string = sastToday()): ReminderDecision {
   const st = (x.status || "").toLowerCase();
   if ((Number(x.balance) || 0) <= 0.005 || ["draft", "void", "cancelled", "paid"].includes(st)) return { due: false, reason: "closed", calmLabel: null };
+  const total = Number(x.total) || 0;
+  const paid = x.paid != null ? Number(x.paid) || 0 : Math.max(0, total - (Number(x.balance) || 0));
+  const held = retentionAttention({
+    status: x.status,
+    paid,
+    total,
+    balance: Number(x.balance) || 0,
+    depositAmount: x.depositAmount,
+    notes: x.notes,
+    retentionDate: x.retentionDate,
+    today,
+  });
+  if (held.retentionOnly) {
+    return held.canRemind
+      ? { due: true, reason: "overdue", calmLabel: null }
+      : { due: false, reason: "expected_later", calmLabel: held.note };
+  }
   const expected = sastDay(x.expectedDate);
   const due = sastDay(x.dueDate);
   const target = expected || due;

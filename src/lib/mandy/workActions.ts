@@ -9,6 +9,8 @@ import { invoiceMissingPrices } from "@/lib/invoicePriced";
  */
 import type { MandyResult } from "./actions";
 import { invoicePickerLabel, jobPickerLabel, quotePickerLabel, searchCompanyInvoices, searchCompanyJobs, searchCompanyQuotes, spokenDocQuery } from "./documentLookup";
+import { retentionAttention, retentionExpectedDate } from "@/lib/retentionAttention";
+import { paidByInvoice } from "@/lib/invoiceMoney";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Db = any;
@@ -25,7 +27,7 @@ export interface WorkDeps {
 }
 
 export const OPEN_INVOICE_EXCLUDED = ["paid", "draft", "cancelled", "void", "archived"];
-const INV_COLS = "id, invoice_number, customer_name, customer_phone, grand_total, due_date, status, sent_at, sent_method, quote_id, company_id";
+const INV_COLS = "id, invoice_number, customer_name, customer_phone, grand_total, due_date, due_date_source, status, sent_at, sent_method, quote_id, company_id, deposit_amount, notes, expected_final_date, expected_retention_date";
 
 /** SA mobile → wa.me digits (0821234567 → 27821234567). Null when unusable. */
 export function waDigits(phone?: string | null): string | null {
@@ -88,7 +90,19 @@ export function makeWorkHandlers(d: WorkDeps) {
       const { data, error } = await d.db.from("invoices").select(INV_COLS).lt("due_date", today)
         .not("status", "in", `(${OPEN_INVOICE_EXCLUDED.join(",")})`).order("due_date", { ascending: true }).limit(20);
       if (error) return { ok: false, message: `Could not load invoices: ${error.message}` };
-      const rows = (data || []).filter(invoiceWasSent);
+      const sent = (data || []).filter(invoiceWasSent);
+      const ids = sent.map((i: any) => i.id).filter(Boolean);
+      const pay = ids.length ? await d.db.from("payments").select("invoice_id, amount, status").in("invoice_id", ids) : { data: [] };
+      const paid = paidByInvoice(pay.error ? [] : (pay.data || []));
+      const rows = sent.filter((i: any) => {
+        const total = Number(i.grand_total) || 0;
+        const got = paid.get(i.id) || 0;
+        const attention = retentionAttention({
+          status: i.status, paid: got, total, balance: Math.max(0, total - got),
+          depositAmount: i.deposit_amount, notes: i.notes, retentionDate: retentionExpectedDate(i), today,
+        });
+        return !attention.held;
+      });
       if (!rows.length) return { ok: true, message: "No invoices are past their due date.", data: { count: 0 } };
       d.navigate("/admin/invoices");
       const top = rows.slice(0, 3).map((i: any) => `${i.customer_name} ${d.fmtRand(Number(i.grand_total))}, ${daysBetween(i.due_date, today)} days late`);

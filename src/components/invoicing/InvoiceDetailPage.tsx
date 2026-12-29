@@ -37,6 +37,8 @@ import PreviewClickSurface from "@/components/documents/PreviewClickSurface";
 import { InvoiceDueDateEdit } from "./InvoiceDueDateEdit";
 import { ExpectedFinalPaymentField } from "./ExpectedFinalPaymentField";
 import { invoicePageDateControls } from "@/lib/expectedDateEdit";
+import { retentionAttention, retentionExpectedDate } from "@/lib/retentionAttention";
+import { johannesburgToday } from "@/lib/projectPaymentLines";
 import { documentProfile, fetchCompanyProfiles, profileTermsInfo, type CompanyProfile } from "@/lib/companyProfiles";
 
 
@@ -516,11 +518,23 @@ const InvoiceDetailPage = ({ invoiceId, onBack, onUpdate }: InvoiceDetailPagePro
           {/* Mark as sent without emailing: dialog asks how (WhatsApp / handed over / other), server logs + notifies the owner. */}
           {/* No deposit in the chain → same action, labelled 'Send reminder' (Johan 1 Nov 22:06). */}
           {/* Final invoice (Johan 30 Oct): deposit paid, balance open → orange primary next step. Opens WhatsApp with the invoice PDF + balance. */}
-          {dateControls.retentionOnly && outstanding > 0.005 && (
+          {dateControls.retentionOnly && outstanding > 0.005 && (() => {
+            const held = retentionAttention({
+              status: invoice.status,
+              paid: amountPaid,
+              total: Number(invoice.grand_total) || 0,
+              balance: outstanding,
+              depositAmount: (invoice as { deposit_amount?: number | null }).deposit_amount,
+              notes: invoice.notes,
+              retentionDate: retentionExpectedDate(invoice as { expected_retention_date?: string | null; expected_final_date?: string | null; due_date?: string | null; due_date_source?: string | null }),
+              today: johannesburgToday(),
+            });
+            return (
             <p data-testid="waiting-on-retention" className="flex min-h-11 items-center justify-center rounded-xl bg-muted px-3 text-sm font-medium text-muted-foreground">
-              Waiting on retention · {formatCurrency(outstanding)}
+              {held.note || `Waiting on retention · ${formatCurrency(outstanding)}`}
             </p>
-          )}
+            );
+          })()}
           {!dateControls.retentionOnly && !["draft", "void", "cancelled"].includes(invoice.status) && (amountPaid > 0.005 || ["sent", "overdue", "partially_paid", "part_paid"].includes(invoice.status)) && Number(invoice.grand_total) - amountPaid > 0.005 && (
             <FinalInvoiceSendDialog reminder={!(Number((invoice as any).deposit_amount) > 0) && !(amountPaid > 0.005)} invoice={invoice} balance={Math.max(0, Number(invoice.grand_total) - amountPaid)}
               autoOpen={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("final") === "1"}

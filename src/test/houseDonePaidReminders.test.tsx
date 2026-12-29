@@ -61,11 +61,21 @@ describe("Done & paid houses do not chase an invoice", () => {
 
   it("a house paid except retention does not say the final 50% is unpaid", () => {
     const h = house(null, [true, true, true, true]);
-    const m = money(95, { expected_final_date: "2026-12-01" });
+    const m = money(95, { expected_final_date: "2027-02-01", expected_retention_date: "2027-02-01" });
     card(h, m);
     expect(screen.getByTestId("stage-chip")).toHaveTextContent("Commissioned");
     expect(screen.getByTestId("stage-money")).toHaveTextContent("Job complete · paid except retention");
-    expect(screen.getByTestId("house-reminder")).toHaveTextContent("Paid except retention");
     expect(screen.queryByText(/final 50%/i)).toBeNull();
+    expect(screen.queryByTestId("house-reminder")).toBeNull();
+  });
+
+  it("asks for retention only after the retention date has passed", () => {
+    const h = house(null, [true, true, true, true]);
+    const held = money(95, { expected_retention_date: "2027-02-01" });
+    card(h, held);
+    expect(screen.queryByTestId("house-reminder")).toBeNull();
+    expect(houseReminders(h, held, new Date("2026-12-29T10:00:00+02:00"))).toEqual([]);
+    const late = money(95, { expected_retention_date: "2026-12-01" });
+    expect(houseReminders(h, late, new Date("2026-12-29T10:00:00+02:00"))[0].text).toBe("Retention overdue since 1 Dec 2026");
   });
 });
