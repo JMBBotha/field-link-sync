@@ -1,12 +1,18 @@
 /**
- * One soft startup chime when Mandy opens. Generated in the browser so there
- * is no extra audio file. Peak is about -18 dBFS.
+ * One warm airy pad swell when Mandy opens. Generated in the browser so there
+ * is no extra audio file. Peak is about 0.2, around -14 dBFS.
  */
 import { shouldGreetOnOpen } from "./openGreeting";
 
-export const STARTUP_CHIME_SECONDS = 0.75;
-/** 10^(-18/20) ≈ 0.126 */
-export const STARTUP_CHIME_PEAK = 0.126;
+export const STARTUP_CHIME_SECONDS = 1.8;
+/** About -14 dBFS. */
+export const STARTUP_CHIME_PEAK = 0.2;
+/**
+ * Peak of the un-normalised C-major pad at 48 kHz, computed once so the
+ * swell is deterministic. Eight detuned sines, envelope sin(pi t/D)^2.
+ */
+export const STARTUP_CHIME_RAW_PEAK = 7.165826167673375;
+const PAD_FREQS = [261.63, 329.63, 392.0, 523.25];
 
 export function prefersReducedMotion(): boolean {
   try {
@@ -30,21 +36,21 @@ export function shouldPlayStartupChime(opts: {
   return true;
 }
 
-/** Rising two-note swell: G4 into C5, soft attack and fade. */
+/** C-major pad: each note is two sines detuned by ±0.6 Hz, slow swell in and out. */
 export function startupChimeSamples(sampleRate: number): Float32Array {
-  const n = Math.max(1, Math.round(STARTUP_CHIME_SECONDS * sampleRate));
+  const duration = STARTUP_CHIME_SECONDS;
+  const n = Math.max(1, Math.round(duration * sampleRate));
   const out = new Float32Array(n);
-  const low = 392;
-  const high = 523.25;
+  const scale = STARTUP_CHIME_PEAK / STARTUP_CHIME_RAW_PEAK;
   for (let i = 0; i < n; i++) {
     const t = i / sampleRate;
-    const attack = Math.min(1, t / 0.2);
-    const fade = Math.min(1, (STARTUP_CHIME_SECONDS - t) / 0.3);
-    const env = Math.max(0, attack * fade);
-    const rise = t / STARTUP_CHIME_SECONDS;
-    const a = Math.sin(2 * Math.PI * low * t) * (1 - rise * 0.4);
-    const b = Math.sin(2 * Math.PI * high * t) * (0.25 + rise * 0.55);
-    out[i] = (a + b) * 0.5 * env * STARTUP_CHIME_PEAK;
+    const env = Math.sin(Math.PI * t / duration) ** 2;
+    let sum = 0;
+    for (const freq of PAD_FREQS) {
+      sum += Math.sin(2 * Math.PI * (freq - 0.6) * t);
+      sum += Math.sin(2 * Math.PI * (freq + 0.6) * t);
+    }
+    out[i] = sum * env * scale;
   }
   return out;
 }
