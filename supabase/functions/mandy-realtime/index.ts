@@ -101,6 +101,7 @@ Deno.serve(async (req) => {
     tools: Array.isArray(body.tools) ? body.tools : [],
     context: body.context && typeof body.context === "object" ? body.context : {},
     playbook,
+    waitForFinish: body.wait_for_finish === true,
   });
   // Realtime is pinned to carina. Company voice_id stays for the settings preview.
   void mctx.voice;

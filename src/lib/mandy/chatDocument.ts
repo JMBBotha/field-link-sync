@@ -15,6 +15,7 @@ import { catalogLineFields } from "@/lib/mandy/quoteOps";
 import { getAssistantContext, setAssistantContext } from "@/stores/assistantContextStore";
 import { publicQuoteUrl } from "@/lib/publicAppUrl";
 import { liveProducts } from "@/lib/liveProducts";
+import { voidInvoiceBlockReason } from "@/lib/voidInvoice";
 import type { PaletteProduct } from "@/components/catalog/QuoteBuilderTab";
 
 const QUOTE_COLS = "id, quote_number, customer_name, customer_id, status, total, notes, client_summary, followup_next_at, created_at, public_token, archived_at, vat_rate, subtotal, discount_type, discount_value";
@@ -465,6 +466,28 @@ export async function chatAddItem(args: Record<string, unknown>): Promise<MandyR
       return refreshQuoteCard(quoteId, `Added ${qty} × ${row.item_name}.`);
     },
     [`${qty} × ${row.item_name} · ${fmtRand(Number(row.unit_price) * qty)} excl. VAT`],
+  );
+}
+
+export async function chatVoidInvoice(args: Record<string, unknown>): Promise<MandyResult> {
+  const invoiceId = (typeof args.invoice_id === "string" && args.invoice_id) || getAssistantContext().open_invoice_id;
+  const reason = typeof args.reason === "string" ? args.reason.trim() : "";
+  if (!invoiceId) return { ok: false, message: "Open the invoice in chat first, or say the invoice number." };
+  if (!reason) return { ok: false, message: "Say why this invoice should be voided." };
+  const { data } = await supabase.from("invoices").select("id, invoice_number, status, company_id").eq("id", invoiceId).maybeSingle();
+  if (!data) return { ok: false, message: "That invoice is no longer available." };
+  const { data: payments } = await supabase.from("payments").select("amount").eq("invoice_id", invoiceId);
+  const paid = ((payments || []) as Array<{ amount?: number | string | null }>).some((p) => Number(p.amount) > 0);
+  const blocked = voidInvoiceBlockReason({ status: data.status, amountPaid: paid ? 1 : 0, paymentCount: paid ? 1 : 0 });
+  if (blocked) return { ok: false, message: blocked };
+  return confirmWrite(
+    `Void invoice ${data.invoice_number || ""}?`.trim(),
+    async () => {
+      const { error } = await (supabase.rpc as any)("void_invoice", { p_invoice_id: invoiceId, p_reason: reason });
+      if (error) return { ok: false, message: error.message };
+      return refreshInvoiceCard(invoiceId, `Voided invoice ${data.invoice_number || ""}. The number stays.`);
+    },
+    [`Reason: ${reason}`, "The invoice number stays. Receivables and reminders drop it."],
   );
 }
 

@@ -72,6 +72,7 @@ describe("mandy realtime turn state", () => {
   it("barge-in stops her audio and returns to Listening", () => {
     expect(bargeIn("speaking")).toEqual({ phase: "listening", stopPlayback: true });
     expect(bargeIn("listening").stopPlayback).toBe(false);
+    expect(bargeIn("speaking", true)).toEqual({ phase: "speaking", stopPlayback: false });
   });
 });
 
@@ -138,6 +139,7 @@ describe("mandy realtime session config", () => {
     expect(prepared.session.voice).toBe(MANDY_REALTIME_VOICE);
     expect(prepared.session.audio.output.speed).toBe(1);
     expect(prepared.session.turn_detection.type).toBe("server_vad");
+    expect(prepared.session.turn_detection.silence_duration_ms).toBeUndefined();
     expect(prepared.session.audio.input.transcription.model).toBe("grok-transcribe");
     expect(prepared.session.audio.input.transcription.keyterms).toContain("quote");
     expect(prepared.session.tools.map((tool) => tool!.name)).toEqual(["open_live_map"]);

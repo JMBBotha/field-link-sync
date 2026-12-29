@@ -5,7 +5,10 @@
  *  - ranks exact and prefix matches first, then closest similar names;
  *  - ignores case, punctuation and "(Pty) Ltd".
  * Plain TypeScript, no network. Used by the Quotes, Invoices, Clients, Suppliers, Jobs and global search lists.
+ * Sounds-like words (Bolt ~ Built) use the same phonetic key as Mandy's name matcher.
  */
+
+import { phoneticKey } from "@/lib/mandy/nameMatch";
 
 const LEGAL_SUFFIX = /(?:\b|(?<=\s)|^)(\(\s*pty\s*\)\s*ltd|pty\s*ltd|\(\s*pty\s*\)|proprietary\s+limited|\(\s*edms\s*\)\s*bpk)\b\.?/gi;
 
@@ -61,6 +64,15 @@ function wordScore(q: string, words: string[], field: string): number {
   // Whole field with spaces removed (e.g. "builtconstruction" or a phone typed with spaces).
   if (q.length >= 3 && field.replace(/ /g, "").includes(q)) return 70;
   const budget = typoBudget(q.length);
+  if (q.length >= 4) {
+    const spoken = phoneticKey(q);
+    if (spoken.length >= 3) {
+      for (const w of words) {
+        if (w.length >= 4 && phoneticKey(w) === spoken) best = Math.max(best, 58);
+      }
+    }
+  }
+  if (best) return best;
   if (!budget) return 0;
   for (const w of words) {
     const full = editDistance(q, w, budget);

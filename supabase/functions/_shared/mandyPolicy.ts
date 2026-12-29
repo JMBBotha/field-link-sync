@@ -33,7 +33,7 @@ const SEND_QUOTE = ["whatsapp_quote"];
 export const PARENT_TOOLS: ReadonlySet<string> = new Set(["parent_overview", "parent_overdue", "parent_company_report"]);
 
 export const TIER_TOOLS: Record<MandyTier, ReadonlySet<string>> = {
-  admin: new Set([...NAV_READ, ...CLIENT_READ, ...QUOTE_WRITE, ...MONEY, ...JOBS, ...OFFICE_JOBS, ...SEND_QUOTE, ...DAY_ADMIN, ...ATTACH_WRITE]),
+  admin: new Set([...NAV_READ, ...CLIENT_READ, ...QUOTE_WRITE, ...MONEY, "void_invoice", ...JOBS, ...OFFICE_JOBS, ...SEND_QUOTE, ...DAY_ADMIN, ...ATTACH_WRITE]),
   office: new Set([...NAV_READ, ...CLIENT_READ, ...QUOTE_WRITE, ...MONEY, ...JOBS, ...OFFICE_JOBS, ...SEND_QUOTE, ...DAY_OFFICE, ...ATTACH_WRITE]),
   sales: new Set([...NAV_READ, ...CLIENT_READ, ...QUOTE_WRITE, ...SEND_QUOTE, ...DAY_SALES, "attach_chat_file"]),
   tech: new Set([...NAV_READ, ...JOBS, "report_problem", "handoff_to_designer", "attach_chat_file"]),

@@ -327,6 +327,7 @@ export default function MandyDockHarness() {
   const [muted, setMuted] = useState(false);
   const [micMuted, setMicMuted] = useState(false);
   const [typed, setTyped] = useState("");
+  const [waitForFinish, setWaitForFinish] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -387,6 +388,8 @@ export default function MandyDockHarness() {
       toast={interactive ? toast : row.toast}
       statusLine={row.statusLine}
       home={interactive ? home && turns.length === 0 : row.home}
+      waitForFinish={waitForFinish}
+      onToggleWaitForFinish={setWaitForFinish}
       onTyped={interactive ? setTyped : noop}
       onClose={noop}
       onNewChat={() => {

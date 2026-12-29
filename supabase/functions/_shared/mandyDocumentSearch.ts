@@ -2,7 +2,11 @@
  * Invoice, quote and job search for Mandy. Matches number and client, and also
  * title, project, site, house, address, reference, notes and line items.
  * "house number 18" / "house 18" / "H18" / "unit 18" all mean House 18.
+ * Misheard client names reuse rankSpokenNames: "Build" / "Bolt Construction"
+ * still find Built Construction, and Wayne Moore-style near-misses stay in.
  */
+
+import { rankSpokenNames } from "./mandyNameMatch.ts";
 
 export const HOUSE_EMBED = "project_house:project_houses(id, house_no, notes, project_id, project:projects(name, code))";
 
@@ -63,15 +67,22 @@ export function haystackHasHouse(haystack: string, houseNo: string): boolean {
   return houseNeedles(houseNo).some((needle) => hay.includes(needle));
 }
 
-export function documentMatches(haystack: string, query: string): boolean {
+/** 0 = no match. Exact token hits score 1; closest spoken names stay at or above 0.55. */
+export function documentMatchScore(haystack: string, query: string): number {
   const q = safeSearch(query);
-  if (!q) return false;
+  if (!q) return 0;
   const hay = haystack.toLowerCase();
   const house = extractHouseNo(q);
-  if (house && !haystackHasHouse(hay, house)) return false;
+  if (house && !haystackHasHouse(hay, house)) return 0;
   const tokens = contentTokens(q);
-  if (!tokens.length) return Boolean(house) || hay.includes(q.toLowerCase());
-  return tokens.every((token) => hay.includes(token));
+  if (!tokens.length) return Boolean(house) || hay.includes(q.toLowerCase()) ? 1 : 0;
+  if (tokens.every((token) => hay.includes(token))) return 1;
+  const ranked = rankSpokenNames(tokens.join(" "), [{ hay: haystack }], (row) => row.hay, 1);
+  return ranked[0]?.score ?? 0;
+}
+
+export function documentMatches(haystack: string, query: string): boolean {
+  return documentMatchScore(haystack, query) >= 0.55;
 }
 
 type HouseEmbed = {
@@ -194,6 +205,17 @@ export function searchNeedles(query: string): string[] {
   if (tokens.length) needles.add(tokens.join(" "));
   if (!needles.size && q.length >= 2) needles.add(q);
   return [...needles].filter((p) => p.length >= 2).slice(0, 6);
+}
+
+/** Extra needles when the exact search missed: each word, a 3-letter prefix, sounds-like stems. */
+export function fuzzySearchNeedles(query: string): string[] {
+  const tokens = contentTokens(query);
+  const needles = new Set<string>();
+  for (const token of tokens) {
+    if (token.length >= 3) needles.add(token);
+    if (token.length >= 4) needles.add(token.slice(0, 3));
+  }
+  return [...needles].filter((p) => p.length >= 3).slice(0, 8);
 }
 
 export function orIlike(columns: string[], needles: string[]): string {

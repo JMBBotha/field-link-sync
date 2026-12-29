@@ -43,6 +43,7 @@ import {
   truncatePlaybackMessage,
   userTextMessage,
   workingStepLabel,
+  WAIT_FOR_FINISH_GRACE_MS,
   type MandyPhase,
 } from "./realtimeTurn";
 
@@ -80,6 +81,7 @@ export interface RealtimeHandlers {
 
 export interface RealtimeSessionOptions {
   toolTimeoutMs?: number;
+  waitForFinish?: boolean;
 }
 
 export class MandyRealtimeSession {
@@ -124,9 +126,21 @@ export class MandyRealtimeSession {
   private micMuted = false;
   private speakerMuted = false;
   private micTracks: MediaStreamTrack[] = [];
+  private waitForFinish = false;
+  private finishGrace: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private h: RealtimeHandlers, opts: RealtimeSessionOptions = {}) {
     this.toolTimeoutMs = opts.toolTimeoutMs ?? TOOL_TIMEOUT_MS;
+    this.waitForFinish = opts.waitForFinish === true;
+  }
+
+  setWaitForFinish(on: boolean) {
+    this.waitForFinish = on;
+  }
+
+  applySession(session: unknown) {
+    if (this.stopped || !session) return;
+    this.send(sessionUpdateMessage(session));
   }
 
   async start(opts: { greeting?: string | null; history?: Array<{ role: "user" | "assistant"; text: string }> }) {
@@ -171,6 +185,8 @@ export class MandyRealtimeSession {
   stop() {
     this.stopped = true;
     this.generation++;
+    if (this.finishGrace) clearTimeout(this.finishGrace);
+    this.finishGrace = null;
     this.clearFillers();
     if (this.refreshTimer) clearTimeout(this.refreshTimer);
     this.refreshTimer = null;
@@ -477,7 +493,7 @@ export class MandyRealtimeSession {
       const level = rmsLevel(data);
       this.h.onLevel(level);
       const speaking = this.phase === "speaking" || this.phase === "greeting" || this.holdThinking || !!this.player?.pending;
-      const gate = shouldForwardMic({ speaking, level, latched: this.bargeLatched });
+      const gate = shouldForwardMic({ speaking, level, latched: this.bargeLatched, waitForFinish: this.waitForFinish });
       this.bargeLatched = gate.latched;
       if (!gate.forward) return;
       const down = downsampleFloat(data, ctx.sampleRate || 48000, REALTIME_SAMPLE_RATE);
@@ -510,19 +526,26 @@ export class MandyRealtimeSession {
     }
     if (type === "input_audio_buffer.speech_started") {
       if (this.micMuted) return;
+      if (this.finishGrace) {
+        clearTimeout(this.finishGrace);
+        this.finishGrace = null;
+        this.send(responseCancelMessage());
+      }
       this.heard = "";
       this.h.onHeard("", false);
       this.ignoreAudio = true;
       this.clearFillers();
-      const b = bargeIn(this.phase === "thinking" && this.holdThinking ? "speaking" : this.phase);
-      if (b.stopPlayback || this.holdThinking || this.player?.pending) {
+      const b = bargeIn(this.phase === "thinking" && this.holdThinking ? "speaking" : this.phase, this.waitForFinish);
+      if (b.stopPlayback || (!this.waitForFinish && (this.holdThinking || this.player?.pending))) {
         const ms = this.player?.playedMs() ?? 0;
         this.player?.stop();
         if (this.itemId) this.send(truncatePlaybackMessage(this.itemId, ms));
       }
-      this.hadAudio = false;
-      this.holdThinking = false;
-      this.setPhase(b.phase);
+      if (!this.waitForFinish) {
+        this.hadAudio = false;
+        this.holdThinking = false;
+      }
+      this.setPhase(this.waitForFinish && (this.phase === "speaking" || this.phase === "greeting") ? this.phase : b.phase);
       return;
     }
     if (type === "session.updated") {
@@ -533,6 +556,14 @@ export class MandyRealtimeSession {
     if (type === "input_audio_buffer.speech_stopped") {
       this.hadAudio = false;
       if (!this.executing) { this.calls = []; this.turnDone = false; }
+      if (this.waitForFinish) {
+        if (this.finishGrace) clearTimeout(this.finishGrace);
+        this.finishGrace = setTimeout(() => {
+          this.finishGrace = null;
+          if (!this.stopped) this.setPhase(nextMandyPhase(this.phase, { type: "speech_stopped" }));
+        }, WAIT_FOR_FINISH_GRACE_MS);
+        return;
+      }
       this.setPhase(nextMandyPhase(this.phase, { type: "speech_stopped" }));
       return;
     }
