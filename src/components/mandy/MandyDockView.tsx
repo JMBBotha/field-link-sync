@@ -129,6 +129,7 @@ export function MandyDockView({
   const libraryRef = useRef<HTMLInputElement>(null);
   const filesRef = useRef<HTMLInputElement>(null);
   const [attachOpen, setAttachOpen] = useState(false);
+  const attachMenuRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<string | null>(null);
   const takeFiles = (list: FileList | File[] | null) => {
     const files = list ? Array.from(list) : [];
@@ -141,6 +142,20 @@ export function MandyDockView({
     if (!choices.length && !confirm && !pending) return;
     actionRef.current?.scrollIntoView({ block: "nearest" });
   }, [choices, confirm, pending]);
+
+  useEffect(() => {
+    if (!attachOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setAttachOpen(false); };
+    const onPointer = (event: MouseEvent) => {
+      if (!attachMenuRef.current?.contains(event.target as Node)) setAttachOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onPointer);
+    };
+  }, [attachOpen]);
 
   const applyParallax = (scrollTop: number) => {
     const body = bodyRef.current;
@@ -369,6 +384,7 @@ export function MandyDockView({
         )}
         {!stopActive && <button type="button" className="sr-only" onClick={onStop} data-testid="mandy-stop">Stop</button>}
         <form className="flex flex-1 items-center gap-1" onSubmit={(e) => { e.preventDefault(); onSend(); }}>
+          <div ref={attachMenuRef} className="mandy-attach-wrap">
           <button type="button" className="mandy-attach-btn" aria-label="Attach a photo or file" data-testid="mandy-attach" onClick={() => setAttachOpen((v) => !v)}>
             <Paperclip className="h-4 w-4" />
           </button>
@@ -379,6 +395,7 @@ export function MandyDockView({
               <button type="button" onClick={() => filesRef.current?.click()}><FolderOpen className="h-4 w-4" /> Files</button>
             </div>
           )}
+          </div>
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { takeFiles(e.target.files); e.target.value = ""; setAttachOpen(false); }} />
           <input ref={libraryRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden onChange={(e) => { takeFiles(e.target.files); e.target.value = ""; setAttachOpen(false); }} />
           <input ref={filesRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif,.pdf" multiple hidden onChange={(e) => { takeFiles(e.target.files); e.target.value = ""; setAttachOpen(false); }} />

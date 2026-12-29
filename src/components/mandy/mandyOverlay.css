@@ -818,6 +818,7 @@
   color: #fff;
 }
 .mandy-send-btn:disabled { opacity: 0.4; }
+.mandy-attach-wrap { position: relative; flex-shrink: 0; }
 .mandy-attach-btn {
   display: inline-flex;
   align-items: center;
