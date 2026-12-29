@@ -820,9 +820,18 @@ class PcmPlayer {
     buf.getChannelData(0).set(floats);
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
-    src.connect(this.ctx.destination);
+    const gain = this.ctx.createGain();
     const now = this.ctx.currentTime;
     const start = Math.max(now + 0.02, this.next || now + 0.02);
+    // A hard start on the first realtime buffer can click. Fade that edge in.
+    if (!this.nodes.length) {
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(1, start + 0.04);
+    } else {
+      gain.gain.value = 1;
+    }
+    src.connect(gain);
+    gain.connect(this.ctx.destination);
     if (!this.nodes.length && this.next < now) this.startedAt = start;
     src.start(start);
     this.next = start + buf.duration;

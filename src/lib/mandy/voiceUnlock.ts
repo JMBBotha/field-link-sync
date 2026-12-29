@@ -70,11 +70,22 @@ export function unlockMandyVoiceFromTap(): void {
   if (el && !primed) {
     primed = true;
     try {
+      // iOS can click when a newly primed element starts, even on an empty WAV.
+      // Mute the unlock clip, then restore volume so later speech still plays.
+      el.muted = true;
+      el.volume = 0;
       el.src = SILENT_WAV;
       const p = el.play();
-      const done = () => { if (el.src === SILENT_WAV) { try { el.pause(); } catch { /* ignore */ } } };
+      const done = () => {
+        if (el.src === SILENT_WAV) { try { el.pause(); } catch { /* ignore */ } }
+        el.muted = false;
+        el.volume = 1;
+      };
       if (p && typeof p.then === "function") p.then(done, done); else done();
-    } catch { /* ignore */ }
+    } catch {
+      el.muted = false;
+      el.volume = 1;
+    }
   }
   try {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
