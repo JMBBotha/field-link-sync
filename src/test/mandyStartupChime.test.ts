@@ -12,14 +12,14 @@ import {
 describe("Mandy startup chime", () => {
   beforeEach(() => localStorage.clear());
 
-  it("is a short soft swell under about -18 dBFS", () => {
-    expect(STARTUP_CHIME_SECONDS).toBeGreaterThanOrEqual(0.6);
-    expect(STARTUP_CHIME_SECONDS).toBeLessThanOrEqual(0.9);
+  it("is a 1.8 s pad swell that starts and ends near zero, peaking near 0.2", () => {
+    expect(STARTUP_CHIME_SECONDS).toBe(1.8);
     const samples = startupChimeSamples(48000);
     expect(samples.length).toBe(Math.round(STARTUP_CHIME_SECONDS * 48000));
+    expect(chimePeak(samples)).toBeGreaterThan(0.19);
     expect(chimePeak(samples)).toBeLessThanOrEqual(STARTUP_CHIME_PEAK + 0.002);
-    expect(Math.abs(samples[0])).toBeLessThan(0.01);
-    expect(Math.abs(samples[samples.length - 1])).toBeLessThan(0.01);
+    expect(Math.abs(samples[0])).toBeLessThan(0.001);
+    expect(Math.abs(samples[samples.length - 1])).toBeLessThan(0.001);
   });
 
   it("stays quiet when muted, for reduced motion, or on a quick reopen", () => {
