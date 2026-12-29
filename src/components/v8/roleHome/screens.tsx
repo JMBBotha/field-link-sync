@@ -403,6 +403,7 @@ export function AdminHomeScreen({
   mapHref = ADMIN_HOME_ROUTES.map,
   stockHref = ADMIN_HOME_ROUTES.stock,
   poolOnHand,
+  vansToTopUp,
   invoices,
   expectOpen,
   onAddExpected,
@@ -437,6 +438,8 @@ export function AdminHomeScreen({
   mapHref?: string;
   stockHref?: string;
   poolOnHand?: string | null;
+  /** One Home line. Hidden when van stock is not on the database yet. */
+  vansToTopUp?: number | null;
   invoices?: InvoiceChoice[];
   expectOpen?: boolean;
   onAddExpected?: (draft: ExpectedDraft) => Promise<void>;
@@ -520,6 +523,12 @@ export function AdminHomeScreen({
             <HomeCardPeek breakdown={stockBreakdown(levels, poolOnHand)}>
               <Link to={stockHref} className="pool-on-hand home-card-open" data-testid="pool-on-hand" style={quietLink}>Materials pool <b>{poolOnHand}</b></Link>
             </HomeCardPeek>
+          )}
+          {vansToTopUp != null && (
+            <Link to={ADMIN_HOME_ROUTES.vanTopUp} className="rh-material" data-testid="vans-to-top-up" style={quietLink}>
+              <span><b style={{ display: "block" }}>Vans to top up</b><span className="rh-muted">{vansToTopUp <= 0 ? "Both vans are at par" : vansToTopUp === 1 ? "1 line below par" : `${vansToTopUp} lines below par`}</span></span>
+              {vansToTopUp > 0 && <Chip tone="warn">{vansToTopUp}</Chip>}
+            </Link>
           )}
           <div className="rh-muted">On hand against what this week’s checks need</div>
           {levels.length === 0 && <p className="rh-muted">No quoted materials to compare yet.</p>}

@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { sb } from "@/components/supplierDocs/api";
 
-type HandRow = { bucket: string; stock_item_id: string; item_label: string; qty: number; value_excl: number };
+type HandRow = { bucket: string; stock_item_id: string; item_label: string; qty: number; value_excl: number; location_id?: string | null };
 type GeneralUnit = { id: string; supplier_code: string | null; half: string | null; serial_no: string | null };
 type JobOpt = { id: string; label: string };
+type LocOpt = { id: string; name: string; kind: string };
 
 const BUCKET: Record<string, string> = { material_pool: "Materials pool", job_unit: "Job-reserved units", general_unit: "General stock" };
 
@@ -49,6 +50,27 @@ export default function AdminStockCountPage() {
   const [reason, setReason] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [assignJob, setAssignJob] = useState<Record<string, string>>({});
+  const [locationId, setLocationId] = useState<string>("");
+  const locations = useQuery({
+    queryKey: ["stock-count-locations", companyId],
+    enabled: !!companyId,
+    queryFn: async () => {
+      const { data, error } = await sb.rpc("stock_van_board", { p_company: companyId });
+      if (error || !data) return [] as LocOpt[];
+      const board = data as { warehouse?: LocOpt | null; vans?: LocOpt[] };
+      return [board.warehouse, ...(board.vans || [])].filter(Boolean) as LocOpt[];
+    },
+  });
+  const place = locationId || locations.data?.[0]?.id || "";
+  const placeHand = useQuery({
+    queryKey: ["stock-on-hand-at", companyId, place],
+    enabled: !!companyId && !!place,
+    queryFn: async () => {
+      const { data, error } = await sb.rpc("stock_on_hand_at", { p_company: companyId, p_location: place });
+      if (error) throw error;
+      return (data ?? []) as HandRow[];
+    },
+  });
   const awaiting = useQuery({
     queryKey: ["stock-awaiting", companyId],
     enabled: !!companyId,
@@ -59,13 +81,17 @@ export default function AdminStockCountPage() {
     },
   });
 
-  const key = (r: HandRow) => `${r.bucket}:${r.stock_item_id}`;
+  const placeKind = (locations.data ?? []).find((l) => l.id === place)?.kind;
+  const counting = place && (locations.data ?? []).length
+    ? [...(placeHand.data ?? []), ...(placeKind === "warehouse" ? (hand.data ?? []).filter((r) => r.bucket !== "material_pool") : [])]
+    : (hand.data ?? []);
+  const key = (r: HandRow) => `${r.bucket}:${r.stock_item_id}:${r.location_id || place || ""}`;
   const post = async () => {
     if (!companyId) return;
-    const lines = (hand.data ?? []).map((r) => {
+    const lines = counting.map((r) => {
       const raw = counted[key(r)];
       const qty = raw == null || raw === "" ? Number(r.qty) : Number(raw);
-      return { stock_item_id: r.stock_item_id, bucket: r.bucket, counted_qty: qty, reason: reason[key(r)] || null };
+      return { stock_item_id: r.stock_item_id, bucket: r.bucket, counted_qty: qty, reason: reason[key(r)] || null, location_id: r.location_id || place || null };
     }).filter((l) => Number.isFinite(l.counted_qty));
     setBusy(true);
     const { data: id, error } = await sb.rpc("stock_count_save", { p_company: companyId, p_counted_on: new Date().toISOString().slice(0, 10), p_lines: lines });
@@ -76,6 +102,7 @@ export default function AdminStockCountPage() {
     toast({ title: posted?.already ? "Already posted" : `Posted ${posted?.posted ?? 0} adjustment(s)` });
     setCounted({}); setReason({});
     hand.refetch();
+    placeHand.refetch();
   };
   const assign = async (unitId: string) => {
     const job = assignJob[unitId];
@@ -98,16 +125,24 @@ export default function AdminStockCountPage() {
         <h1 className="text-xl font-semibold">Stock count</h1>
         <Button size="sm" variant="outline" onClick={seed}>Add allowance stubs</Button>
       </div>
-      <p className="text-xs text-muted-foreground">System quantity is what is actually here. Invoiced goods that have not been delivered stay off this count. Posting writes one adjustment per line that differs, with a reason. Past movements are not edited.</p>
+      <p className="text-xs text-muted-foreground">System quantity is what is actually here. Invoiced goods that have not been delivered stay off this count. Posting writes one adjustment per line that differs, with a reason. Past movements are not edited. Count the warehouse and each van.</p>
+      {(locations.data ?? []).length > 0 && (
+        <label className="block text-sm">
+          Count this place
+          <select aria-label="Count location" data-testid="stock-count-location" className="mt-1 h-10 w-full rounded-md border bg-background px-2" value={place} onChange={(e) => { setLocationId(e.target.value); setCounted({}); setReason({}); }}>
+            {(locations.data ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </select>
+        </label>
+      )}
       {(awaiting.data ?? []).length > 0 && (
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100">
           <div className="font-medium">Awaiting delivery (not in the count)</div>
           {(awaiting.data ?? []).map((a, i) => <div key={i} className="text-xs">{a.item_label} · {a.qty}{a.doc_number ? ` · ${a.doc_number}` : ""}</div>)}
         </div>
       )}
-      {hand.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : hand.error ? <p className="text-sm text-muted-foreground">Stock ledger is not available yet.</p> : !(hand.data ?? []).length ? <p className="text-sm text-muted-foreground">No stock movements yet.</p> : (
+      {(place ? placeHand.isLoading : hand.isLoading) ? <p className="text-sm text-muted-foreground">Loading…</p> : (place ? placeHand.error : hand.error) ? <p className="text-sm text-muted-foreground">Stock ledger is not available yet.</p> : !counting.length ? <p className="text-sm text-muted-foreground">No stock movements yet.</p> : (
         <div className="space-y-2">
-          {(hand.data ?? []).map((r) => (
+          {counting.map((r) => (
             <div key={key(r)} className="grid gap-2 rounded-xl border p-3 sm:grid-cols-[1.4fr_.8fr_.6fr_.8fr]">
               <div>
                 <div className="text-sm font-medium">{r.item_label}</div>

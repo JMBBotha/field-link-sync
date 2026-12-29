@@ -36,7 +36,7 @@ const db = supabase as unknown as {
     insert: (row: Record<string, unknown>) => Promise<{ error: { message?: string } | null }>;
     update: (row: Record<string, unknown>) => { eq: (c: string, v: string) => { in: (c: string, v: string[]) => Promise<{ error: { message?: string } | null }> } };
   };
-  rpc: (fn: string, args?: Record<string, unknown>) => Promise<{ data: { total?: number } | null; error: { message?: string } | null }>;
+  rpc: (fn: string, args?: Record<string, unknown>) => Promise<{ data: { total?: number; count?: number } | null; error: { message?: string } | null }>;
 };
 
 function useExpectedActions(companyId: string | null | undefined) {
@@ -74,6 +74,19 @@ function useExpectedActions(companyId: string | null | undefined) {
   return { add, setStatus };
 }
 
+function useVansToTopUp(companyId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["vans-to-top-up", companyId],
+    enabled: !!companyId,
+    queryFn: async () => {
+      const { data, error } = await db.rpc("stock_vans_to_top_up", { p_company: companyId });
+      if (error || data == null || typeof data !== "object") return null;
+      const count = Number((data as { count?: number }).count);
+      return Number.isFinite(count) ? count : null;
+    },
+  });
+}
+
 function usePoolOnHand(companyId: string | null | undefined) {
   return useQuery({
     queryKey: ["pool-on-hand", companyId],
@@ -100,6 +113,7 @@ export function AdminLiveHome({ hideGreeting = false, hideJobsBeingDone = false 
   const leads = useOpenLeadActions();
   const money = useExpectedActions(companyId);
   const pool = usePoolOnHand(companyId);
+  const vans = useVansToTopUp(companyId);
   const purchase = useUnitPurchaseOrder();
   const now = new Date();
   const invoices = (figures.source?.invoices || [])
@@ -144,6 +158,7 @@ export function AdminLiveHome({ hideGreeting = false, hideJobsBeingDone = false 
         busyJobId={purchase.busyJobId}
         slices={slices}
         poolOnHand={pool.data}
+        vansToTopUp={vans.data}
         invoices={invoices}
         onAddExpected={money.add}
         onExpectedStatus={money.setStatus}

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { BalanceChart, FlowBars, InflowChart } from "./CashHealthChart";
 import { Btn, Card, Chip, Field, Pick, Stat } from "./cashHealthUi";
 import { MaterialsDeskLive } from "@/components/stock/MaterialsDesk";
+import { VanStockDesk } from "@/components/stock/VanStockDesk";
 
 export type CashTab = "overview" | "in" | "projects" | "stock" | "settings";
 const TABS: { key: CashTab; label: string }[] = [
@@ -417,6 +418,7 @@ function Stock({ data, actions, safe }: { data: CashHealthData; actions: CashHea
   return (
     <div className="space-y-3">
       <MaterialsDeskLive companyId={data.settings.company_id} />
+      <VanStockDesk companyId={data.settings.company_id} />
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <Stat label="Stock value (cost excl)" value={rand0(stockValue(data.stock))} sub="An asset, not cash" />
         <Stat label="Items" value={String(data.stock.filter((s) => s.qty_on_hand > 0).length)} />
