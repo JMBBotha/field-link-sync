@@ -55,4 +55,18 @@ describe("payment reminder eligibility (invoice 0010036, Johan 18 Dec)", () => {
     expect(pickExpectedDate({ dueDate: "2026-12-25", dueDateSource: "terms", dueDateManual: false })).toBeNull();
   });
   it("weekday label", () => { expect(fmtWeekdayDay("2026-12-21")).toBe("Mon 21 Dec"); });
+  it("House 88 retention held until 1 Feb 2027 does not prompt a reminder", () => {
+    const d = paymentReminderDecision({
+      status: "partially_paid", balance: 3821.33, paid: 72605.46, total: 76426.79, depositAmount: 38213.4,
+      notes: "Retention held", retentionDate: "2027-02-01", dueDate: "2026-12-01", sentAt: "2026-11-01T08:00:00Z",
+    }, "2026-12-29");
+    expect(d.due).toBe(false);
+    expect(d.calmLabel).toBe("Retention R 3 821,33 held until 1 Feb 2027");
+  });
+  it("retention reminder is due only after the retention date", () => {
+    expect(paymentReminderDecision({
+      status: "partially_paid", balance: 3821.33, paid: 72605.46, total: 76426.79, depositAmount: 38213.4,
+      retentionDate: "2026-12-01", dueDate: "2026-11-04", sentAt: "2026-11-01T08:00:00Z",
+    }, "2026-12-29").due).toBe(true);
+  });
 });

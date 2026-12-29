@@ -1,4 +1,6 @@
 import { sortHouseLabels } from "./houseOrder";
+import { retentionAttention, retentionExpectedDate } from "@/lib/retentionAttention";
+import { johannesburgToday } from "@/lib/projectPaymentLines";
 
 // Project / development house tracker: one place for status colours, phase grouping and money.
 export type HouseStatus = "done" | "units_in" | "in_progress" | "due" | "not_started";
@@ -136,7 +138,20 @@ export function houseReminders(h: Pick<ProjectHouse, "steps" | "status_override"
     const days = Math.floor((now.getTime() - new Date(inv.sent_at).getTime()) / DAY);
     if (days >= 30) return [{ kind: "check_units", text: `Check if house is ready for units (${days >= 60 ? "60" : "30"}-day check)` }];
   }
-  if (st === "units_in") return [{ kind: "final_due", text: finalBalanceText(money) }];
+  if (st === "units_in") {
+    const today = johannesburgToday(now);
+    const attention = retentionAttention({
+      status: "partially_paid",
+      paid: Number(inv?.paid) || Number(money?.paid) || 0,
+      total: Number(inv?.total) || Number(money?.invoiced) || 0,
+      balance: Math.max(0, (Number(inv?.total) || Number(money?.invoiced) || 0) - (Number(inv?.paid) || Number(money?.paid) || 0)),
+      retentionDate: retentionExpectedDate(inv),
+      today,
+    });
+    if (attention.held) return [];
+    if (attention.overdue && attention.note) return [{ kind: "final_due", text: attention.note }];
+    return [{ kind: "final_due", text: finalBalanceText(money) }];
+  }
   return [];
 }
 

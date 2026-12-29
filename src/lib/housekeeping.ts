@@ -1,5 +1,6 @@
 /** "No Open Holes" housekeeping summary. Every list is filtered to the active company. */
-import { invoiceRetentionOnly } from "@/lib/expectedDateEdit";
+import { retentionAttention, retentionExpectedDate } from "@/lib/retentionAttention";
+import { johannesburgToday } from "@/lib/projectPaymentLines";
 import { invoiceBalance, paidByInvoice, type MoneyPayment } from "@/lib/invoiceMoney";
 import { duplicateDocIds, missingFileDocs, unlinkedSupplierDocs, type HousekeepingDoc, type HousekeepingIntake, type HousekeepingLine, type HousekeepingLink } from "@/lib/supplierDocHousekeeping";
 
@@ -62,6 +63,7 @@ export type HkInvoice = {
   id: string; company_id: string | null; status?: string | null; grand_total?: number | null; quote_id?: string | null;
   invoice_number?: string | null; created_at?: string | null; archived_at?: string | null; project_house_id?: string | null;
   deposit_amount?: number | null; notes?: string | null;
+  expected_retention_date?: string | null; expected_final_date?: string | null; due_date?: string | null; due_date_source?: string | null;
 };
 export type HkPayment = MoneyPayment & { company_id?: string | null };
 export type HkHouse = { id: string; company_id: string; house_no: string; project_id: string };
@@ -184,19 +186,22 @@ export function buildHousekeepingSummary(input: HousekeepingInput): Housekeeping
     for (const inv of related) {
       const bal = invoiceBalance(inv, paid);
       if (bal <= 0.005) continue;
-      const retention = invoiceRetentionOnly({
+      const attention = retentionAttention({
         status: inv.status,
         paid: paid.get(inv.id) || 0,
         total: Number(inv.grand_total) || 0,
         balance: bal,
         depositAmount: inv.deposit_amount,
         notes: inv.notes,
+        retentionDate: retentionExpectedDate(inv),
+        today: johannesburgToday(now),
+        unpaidAfterCompletion: true,
       });
-      if (retention) continue;
+      if (attention.held) continue;
       completedUnpaid.push({
         id: `${j.id}:${inv.id}`,
         title: j.title || inv.invoice_number || "Job",
-        detail: `Unpaid balance on ${inv.invoice_number || "invoice"}`,
+        detail: attention.overdue && attention.note ? attention.note : `Unpaid balance on ${inv.invoice_number || "invoice"}`,
         amount: bal,
         href: `/admin/jobs/${j.id}`,
       });

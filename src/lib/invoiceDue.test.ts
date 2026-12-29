@@ -25,5 +25,7 @@ describe("invoice due", () => {
     expect(summarizeDue(stillLate).overdue.count).toBe(1);
     const untouched = applyRetentionDueDates([late], [{ invoiceId: "0010006", retentionOpen: false, retentionDue: "2027-02-01" }], "2026-12-28");
     expect(untouched[0].due).toBe("2026-12-01");
+    const noDate = applyRetentionDueDates([late], [{ invoiceId: "0010006", retentionOpen: true, retentionDue: null }], "2026-12-28");
+    expect(summarizeDue(noDate).overdue.count).toBe(0);
   });
 });

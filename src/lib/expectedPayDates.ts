@@ -12,6 +12,8 @@ import { jhbDate } from "@/lib/drilldown";
 import type { AutoExpected } from "@/lib/expectedMoney";
 import { isValidPlan } from "@/lib/paymentPlans";
 import { namesHouse } from "@/lib/projectTracker";
+import { remainingIsRetention } from "@/lib/expectedDateEdit";
+import { retentionDay } from "@/lib/retentionAttention";
 
 export const PAY_EXPECT_DEFAULTS = {
   projectDepositDays: 15,
@@ -119,6 +121,8 @@ export interface ExpectInvoice {
   projectHouseId?: string | null;
   balance: number;
   part: "deposit" | "final";
+  grandTotal?: number | null;
+  expectedRetentionDate?: string | null;
 }
 
 export interface ExpectContext {
@@ -319,14 +323,23 @@ export function expectedSchedule(inv: ExpectInvoice, context?: Partial<ExpectCon
   const projectTiming = usesProjectTiming(count, over?.timing);
   const mode: DateMode = projectTiming ? (over?.dateMode || "days_after") : "days_after";
   const base = invoiceDay(inv);
-  const forced = (context?.invoiceOverrides || []).find((row) => row.invoiceId === inv.id && row.part === inv.part)
-    || (inv.part === "final" ? (context?.invoiceOverrides || []).find((row) => row.invoiceId === inv.id && row.part === "retention") : undefined);
+  const retentionDate = inv.part === "final" ? retentionDay(inv.expectedRetentionDate) : null;
+  const total = Number(inv.grandTotal) || 0;
+  const paid = Math.max(0, total - (Number(inv.balance) || 0));
+  const retentionLeft = inv.part === "final" && remainingIsRetention(paid, total, inv.balance);
+  const forced = retentionLeft
+    ? ((context?.invoiceOverrides || []).find((row) => row.invoiceId === inv.id && row.part === "retention")
+      || (context?.invoiceOverrides || []).find((row) => row.invoiceId === inv.id && row.part === inv.part))
+    : (context?.invoiceOverrides || []).find((row) => row.invoiceId === inv.id && row.part === inv.part);
   let date: string | null = null;
   let windowEnd: string | null = null;
   let estimate = false;
   let source: ExpectedSchedule["source"] = "computed";
   if (forced && jhbDate(forced.expectedOn)) {
     date = jhbDate(forced.expectedOn);
+    source = "override";
+  } else if (retentionLeft && retentionDate) {
+    date = retentionDate;
     source = "override";
   } else if (projectTiming && base) {
     const days = inv.part === "deposit"
@@ -479,5 +492,7 @@ export function expectInvoiceFromHome(inv: HomeInvoice, part: "deposit" | "final
     projectHouseId: row.project_house_id,
     balance,
     part,
+    grandTotal: Number(inv.grand_total) || 0,
+    expectedRetentionDate: inv.expected_retention_date ?? null,
   };
 }

@@ -2,6 +2,9 @@ import { ArchivedTag, ClientLeadHistory, type ClientHistoryLead } from "@/compon
 import { ArchivedRecordBanner } from "@/components/archive/ArchivedRecordBanner";
 import { HOUSE_EMBED, invoiceHouseLabel, invoiceHouseHref } from "@/lib/invoiceHouse";
 import { dueRowTitle } from "@/lib/invoiceDue";
+import { paidByInvoice } from "@/lib/invoiceMoney";
+import { retentionAttention, retentionExpectedDate } from "@/lib/retentionAttention";
+import { todayInJohannesburg } from "@/lib/todaysJobs";
 import { BalanceDueBlock } from "@/components/invoicing/BalanceDueBlock";
 import { useInvoiceDue } from "@/hooks/useInvoiceDue";
 import OwnerRepChip from "@/components/requests/OwnerRepChip";
@@ -230,7 +233,7 @@ const AdminCustomerDetailPage = () => {
       if (customer?.name) orParts.push(`customer_name.ilike.${customer.name}`);
       const { data, error } = await supabase
         .from("invoices")
-        .select(`id, invoice_number, notes, line_items, issue_date, due_date, grand_total, status, sent_at, final_sent_at, final_sent_channel, created_at, archived_at, customer_id, customer_name, location_id, payment_terms_basis, payment_terms_days, deposit_amount, deposit_type, quote_id, project_house_id, ${HOUSE_EMBED}`)
+        .select(`id, invoice_number, notes, line_items, issue_date, due_date, due_date_source, grand_total, status, sent_at, final_sent_at, final_sent_channel, created_at, archived_at, customer_id, customer_name, location_id, payment_terms_basis, payment_terms_days, deposit_amount, deposit_type, quote_id, project_house_id, expected_final_date, expected_retention_date, ${HOUSE_EMBED}`)
         .or(orParts.join(","))
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -439,7 +442,20 @@ const AdminCustomerDetailPage = () => {
   const overdueUnpaid = unpaid.filter((i) => (i.days || 0) > 0);
   const owing = unpaid.length > 0;
   // Balances still "Due on completion" are never chased (Johan 2 Nov 17:49).
-  const remindable = unpaid.filter((i) => !i.waiting);
+  // Retention held until its expected date is not chased either.
+  const paidMap = paidByInvoice(invPayments as any);
+  const today = todayInJohannesburg();
+  const remindable = unpaid.filter((i) => {
+    if (i.waiting) return false;
+    const inv = (invoices as any[]).find((row) => row.id === i.id);
+    if (!inv) return true;
+    const total = Number(inv.grand_total) || 0;
+    const paid = paidMap.get(inv.id) || 0;
+    return !retentionAttention({
+      status: inv.status, paid, total, balance: i.amount_due || Math.max(0, total - paid),
+      depositAmount: inv.deposit_amount, notes: inv.notes, retentionDate: retentionExpectedDate(inv), today,
+    }).held;
+  });
   const sendQuote = [...openQuotes].sort((x, y) => String(y.created_at || "").localeCompare(String(x.created_at || "")))[0] as any | undefined;
   const sendIsResend = !!sendQuote && (sendQuote.status || "draft").toLowerCase() !== "draft";
   const openRem = (list: UnpaidInvoice[]) => { setRemList(list.length ? list : unpaid); setRemOpen(true); };

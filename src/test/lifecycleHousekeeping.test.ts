@@ -210,6 +210,25 @@ describe("Phase 3: housekeeping summary", () => {
     expect(summary.buckets.every((b) => b.items.every((i) => !String(i.title).includes("IND") && i.id !== "j-ind" && i.id !== "b2"))).toBe(true);
   });
 
+  it("counts retention as unpaid only after the retention date has passed", () => {
+    const held = buildHousekeepingSummary({
+      companyId: CT, now,
+      quotes: [], jobs: [{ id: "j-done", company_id: CT, status: "completed", title: "House 88", invoice_id: "inv-ret" }],
+      invoices: [{ id: "inv-ret", company_id: CT, status: "partially_paid", grand_total: 76426.79, invoice_number: "0010006", deposit_amount: 38213.4, notes: "retention", expected_retention_date: "2027-02-01" }],
+      payments: [{ invoice_id: "inv-ret", amount: 72605.46, status: "paid" }],
+      docs: [], links: [], lines: [], intakes: [], houses: [], steps: [], exceptions: [], bankLines: [],
+    });
+    expect(held.buckets.find((b) => b.key === "completed_unpaid")?.count).toBe(0);
+    const late = buildHousekeepingSummary({
+      companyId: CT, now,
+      quotes: [], jobs: [{ id: "j-done", company_id: CT, status: "completed", title: "House 88", invoice_id: "inv-ret" }],
+      invoices: [{ id: "inv-ret", company_id: CT, status: "partially_paid", grand_total: 76426.79, invoice_number: "0010006", deposit_amount: 38213.4, notes: "retention", expected_retention_date: "2026-12-01" }],
+      payments: [{ invoice_id: "inv-ret", amount: 72605.46, status: "paid" }],
+      docs: [], links: [], lines: [], intakes: [], houses: [], steps: [], exceptions: [], bankLines: [],
+    });
+    expect(late.buckets.find((b) => b.key === "completed_unpaid")?.count).toBe(1);
+  });
+
   it("trend chart stays company-scoped", () => {
     expect(snapshotTrend([
       { company_id: CT, snapshot_date: "2026-12-26", total_open: 4 },

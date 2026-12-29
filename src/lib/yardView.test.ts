@@ -102,6 +102,7 @@ describe("money dates", () => {
     expect(paymentWhen(inv({ id: "d", notes: "Final", due_date: "2026-11-18", due_date_source: "terms" }), "final")).toEqual({ iso: "2026-11-18", tone: "due" });
     expect(paymentWhen(inv({ id: "e", notes: "Final", final_unscheduled: true, due_date: "2026-11-18", due_date_source: "terms" }), "final")).toEqual({ iso: null, tone: "completion" });
     expect(paymentWhen(inv({ id: "f", notes: "Final", expected_final_date: "2026-12-01", final_unscheduled: true }), "final")).toEqual({ iso: "2026-12-01", tone: "expected" });
+    expect(paymentWhen(inv({ id: "h88", notes: "Final", grand_total: 76426.79, expected_final_date: "2026-12-02", expected_retention_date: "2027-02-01" }), "final", 3821.33)).toEqual({ iso: "2027-02-01", tone: "expected" });
 
     const model = buildYardHome({
       companyId: CT,

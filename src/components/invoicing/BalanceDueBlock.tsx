@@ -12,6 +12,7 @@ import { shortDueLabel } from "@/lib/invoiceDue";
 import { useInvoiceReminderState } from "@/hooks/useInvoiceReminderState";
 import { ExpectedDateTap } from "@/components/invoicing/ExpectedDateTap";
 import { remainingIsRetention, shownDepositDate, shownFinalDate, shownRetentionDate } from "@/lib/expectedDateEdit";
+import { retentionAttention } from "@/lib/retentionAttention";
 import { SiteProgressBlock } from "@/components/projects/SiteProgressBlock";
 import { deriveSiteProgress, visibleSteps } from "@/lib/siteProgress";
 import { buildPaymentLines, correctRetentionExpectedYear, fmtDayYear, johannesburgToday, type PaymentLine, type PaymentRecord } from "@/lib/projectPaymentLines";
@@ -109,11 +110,24 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
   const stageText = stage ? (stageWhen ? `${stage.label} · expected ${fmtDay(stageWhen)}` : stage.label) : "";
   const canRemindBase = b.balance > 0.005 && !!(b.due || b.job_done);
   const closed = ["void", "cancelled", "paid"].includes(st) || b.balance <= 0.005;
-  const canRemind = !closed && canRemindBase && reminderState.data?.due === true;
-  const calmReminder = !closed && canRemindBase && reminderState.data && !reminderState.data.due ? reminderState.data.calmLabel : null;
   const today = johannesburgToday();
+  const attention = retentionAttention({
+    status: b.status,
+    paid: Number(b.paid_total) || 0,
+    total: Number(b.total) || 0,
+    balance: Number(b.balance) || 0,
+    depositAmount: b.deposit_amount,
+    notes: extras?.notes,
+    retentionDate: retentionWhen,
+    today,
+    unpaidAfterCompletion: !!b.reminder_due,
+  });
+  const canRemind = !closed && (attention.retentionOnly ? attention.canRemind : canRemindBase && reminderState.data?.due === true);
+  const calmReminder = !closed && attention.held
+    ? attention.note
+    : !closed && canRemindBase && reminderState.data && !reminderState.data.due ? reminderState.data.calmLabel : null;
   const dueForOverdue = retentionOpen && retentionWhen ? retentionWhen : b.due;
-  const overdue = !closed && !!dueForOverdue && dueForOverdue < today;
+  const overdue = !closed && (attention.retentionOnly ? attention.overdue : !!dueForOverdue && dueForOverdue < today);
   const finalExpected = shownFinalDate(extras) || expected || (b.due && !b.waiting ? b.due : null);
   const lines = buildPaymentLines({
     depositAmount: Number(b.deposit_amount) || 0,
@@ -148,7 +162,7 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
     <>
     {ownerStrip && !closed && (
       <div data-testid="invoice-owing-strip" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#F97316] bg-[#FFF7ED] p-3 dark:bg-[#F97316]/10">
-        <p className="min-w-0 text-lg font-bold leading-tight text-[#F97316] sm:text-xl">{rand(b.balance)} {retention ? "retention held" : "outstanding"}{overdue ? ` · ${rand(b.balance)} overdue` : b.due ? "" : (retentionWhen || expected) ? "" : " · due on completion"}
+        <p className="min-w-0 text-lg font-bold leading-tight text-[#F97316] sm:text-xl">{attention.retentionOnly && attention.note ? attention.note : <>{rand(b.balance)} {retention ? "retention held" : "outstanding"}{overdue ? ` · ${rand(b.balance)} overdue` : b.due ? "" : (retentionWhen || expected) ? "" : " · due on completion"}</>}
           {!overdue && !b.due && (retentionWhen || expected) && b.is_admin && (
             <span className="mt-1 block text-base font-semibold">
               <ExpectedDateTap invoiceId={b.invoice_id} part={retentionOpen ? "retention" : "final"} date={retentionWhen || expected} label={retentionOpen ? "Retention expected" : "Expected"} preview={previewDates} onSaved={refresh} />
@@ -225,7 +239,13 @@ export function BalanceDueBlock({ invoiceId, compact, className, onRecordPayment
           </div>
           <p className="text-xs text-muted-foreground">Change is logged.</p>
         </div>)}
-      {b.reminder_due && !closed && canRemind && (
+      {attention.overdue && !closed && canRemind && (
+        <div data-testid="reminder-alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#F5C2C3] bg-[#FDECEC] px-3 py-2 text-sm text-[#8A1F23] dark:border-red-400/40 dark:bg-red-500/15 dark:text-red-100">
+          <AlertTriangle className="h-4 w-4" />{attention.note || "Retention overdue"}.
+          <span className="w-full text-xs sm:ml-auto sm:w-auto">Send a friendly reminder now.</span>
+          <button type="button" data-testid="reminder-send-now" onClick={() => setRemind(true)} className="min-h-11 rounded-xl bg-[#136386] px-3 py-1.5 font-semibold text-white">Send reminder now</button>
+        </div>)}
+      {attention.showUnpaidAfterCompletion && b.reminder_due && !closed && canRemind && (
         <div data-testid="reminder-alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#F5C2C3] bg-[#FDECEC] px-3 py-2 text-sm text-[#8A1F23] dark:border-red-400/40 dark:bg-red-500/15 dark:text-red-100">
           <AlertTriangle className="h-4 w-4" />Still unpaid {b.days ?? 2} days after completion.
           <span className="w-full text-xs sm:ml-auto sm:w-auto">Send a friendly reminder now.</span>
