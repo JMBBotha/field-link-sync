@@ -155,6 +155,7 @@ const MyToolsPage = lazyRetry(() => import("./pages/field/MyToolsPage"));
 const AdminWaldaProposalsPage = lazyRetry(() => import("./pages/admin/AdminWaldaProposalsPage"));
 const AdminSpecialsPage = lazyRetry(() => import("./pages/admin/AdminSpecialsPage"));
 const AdminConsumablesPage = lazyRetry(() => import("./pages/admin/AdminConsumablesPage"));
+const AdminInstallTemplatesPage = lazyRetry(() => import("./pages/admin/AdminInstallTemplatesPage"));
 const AdminCallsPage = lazyRetry(() => import("./pages/admin/AdminCallsPage"));
 const AdminPDFDocumentsPage = lazyRetry(() => import("./pages/admin/AdminPDFDocumentsPage"));
 const AdminBrochuresPage = lazyRetry(() => import("./pages/admin/AdminBrochuresPage"));
@@ -375,6 +376,7 @@ const App = () => (
                     <Route path="agreements" element={<ServiceAgreements />} />
                     <Route element={<V8SectionTabs section="catalogue" />}><Route path="catalog" element={<RequireRole allowedRoles={["admin", "dispatcher"]}><AdminCatalogPage /></RequireRole>} /></Route>
                     <Route element={<V8SectionTabs section="catalogue" />}><Route path="price-lists" element={<RequireRole allowedRoles={["admin", "dispatcher"]}><AdminPriceListsPage /></RequireRole>} /></Route>
+                    <Route element={<V8SectionTabs section="catalogue" />}><Route path="install-templates" element={<RequireRole allowedRoles={["admin", "dispatcher"]}><AdminInstallTemplatesPage /></RequireRole>} /></Route>
                     <Route element={<V8SectionTabs section="extras" />}><Route path="oss-extras" element={<RequireRole allowedRoles={["admin"]}><AdminOssExtrasPage /></RequireRole>} /></Route>
                     <Route path="maintenance" element={<RequireRole allowedRoles={["admin", "dispatcher"]}><AdminMaintenancePage /></RequireRole>} />
                     <Route path="customers" element={<AdminCustomersPage />} />
