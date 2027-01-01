@@ -123,6 +123,7 @@ export function v8More(role: V8Role, opts: V8NavOpts = {}): V8Group[] {
       { path: "/admin/suppliers", label: "Suppliers", icon: "building" },
       { path: "/admin/supplier-docs", label: "Supplier docs", icon: "file" },
       { path: "/admin/stock-count", label: "Stock count", icon: "box" },
+      { path: "/admin/van-stock", label: "Van stock", icon: "box" },
       { path: "/admin/supplier-bills", label: "Supplier bills", icon: "wallet" },
       { path: "/admin/catalog", label: "Catalogue", icon: "bag", match: ["/admin/price-lists"] },
       { path: "/admin/specials", label: "Specials", icon: "tag" },

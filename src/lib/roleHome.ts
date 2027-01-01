@@ -49,6 +49,8 @@ export const ADMIN_HOME_ROUTES = {
   bookJob: "/admin/jobs?new=1",
   map: "/admin/map",
   stock: "/admin/cash-health?tab=stock",
+  vanStock: "/admin/van-stock",
+  vanTopUp: "/admin/van-stock?tab=topup",
   cash: "/admin/cash-health",
   yard: "/admin/yard",
   job: (id: string) => `/admin/jobs/${id}`,

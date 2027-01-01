@@ -150,6 +150,7 @@ const AdminSuppliersPage = lazyRetry(() => import("./pages/admin/AdminSuppliersP
 const AdminSupplierDocsPage = lazyRetry(() => import("./pages/admin/AdminSupplierDocsPage"));
 const AdminHousekeepingPage = lazyRetry(() => import("./pages/admin/AdminHousekeepingPage"));
 const AdminStockCountPage = lazyRetry(() => import("./pages/admin/AdminStockCountPage"));
+const AdminVanStockPage = lazyRetry(() => import("./pages/admin/AdminVanStockPage"));
 const AdminCompanyToolsPage = lazyRetry(() => import("./pages/admin/AdminCompanyToolsPage"));
 const MyToolsPage = lazyRetry(() => import("./pages/field/MyToolsPage"));
 const AdminWaldaProposalsPage = lazyRetry(() => import("./pages/admin/AdminWaldaProposalsPage"));
@@ -404,6 +405,7 @@ const App = () => (
                     <Route path="supplier-docs" element={<RequireRole allowedRoles={["admin", "dispatcher"]} denySalesRep><AdminSupplierDocsPage /></RequireRole>} />
                     <Route path="housekeeping" element={<RequireRole allowedRoles={["admin", "dispatcher"]} denySalesRep><AdminHousekeepingPage /></RequireRole>} />
                     <Route path="stock-count" element={<RequireRole allowedRoles={["admin"]} denySalesRep><AdminStockCountPage /></RequireRole>} />
+                    <Route path="van-stock" element={<RequireRole allowedRoles={["admin", "dispatcher"]} denySalesRep><AdminVanStockPage /></RequireRole>} />
                     <Route path="walda-approvals" element={<RequireRole allowedRoles={["admin"]} denySalesRep><AdminWaldaProposalsPage /></RequireRole>} />
                     <Route element={<V8SectionTabs section="extras" />}><Route path="tools" element={<RequireRole allowedRoles={["admin"]} denySalesRep><AdminCompanyToolsPage /></RequireRole>} /></Route>
                     <Route element={<V8SectionTabs section="extras" />}><Route path="consumables" element={<RequireRole allowedRoles={["admin", "dispatcher"]} denySalesRep><AdminConsumablesPage /></RequireRole>} /></Route>
