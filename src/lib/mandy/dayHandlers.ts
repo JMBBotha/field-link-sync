@@ -274,13 +274,13 @@ export function makeDayHandlers(d: DayDeps) {
 
     report_problem: async ({ summary }: Record<string, any>): Promise<MandyResult> => {
       const text = clean(summary);
-      if (!text) return { ok: false, message: "What should I log for Field Lynk Prototyper?" };
-      noteMandyTurn("", HANDOFF_LOGGED);
+      if (!text) return { ok: false, message: "What should I log?" };
       const { data, error } = await d.db.functions.invoke("mandy-handoff", {
         body: { summary: text, page: d.page?.() || null, transcript: recentMandyTurns(), entity_ids: {} },
       });
       if (error) return { ok: false, message: "I couldn't log that just now. Please try again." };
       const logged = String((data as { message?: string } | null)?.message || HANDOFF_LOGGED);
+      noteMandyTurn("", logged);
       return { ok: true, message: logged, data: { handoff_id: (data as any)?.id || null, kind: (data as any)?.kind || null } };
     },
   };

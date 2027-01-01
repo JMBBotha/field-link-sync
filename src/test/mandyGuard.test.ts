@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  CODE_HANDOFF_LOGGED,
+  CODE_HANDOFF_RETRY,
   FEATURE_REQUEST_LOGGED,
+  handoffReply,
   UNTRUSTED_BEGIN,
   UNTRUSTED_END,
   assistantToolAllowed,
@@ -161,12 +164,15 @@ describe("rate limit and hand-off gate", () => {
     expect(takeRateLimit(store, "other", 1_000).ok).toBe(true);
   });
 
-  it("lets only a verified platform super admin dispatch a code hand-off", () => {
+  it("lets only a verified platform owner dispatch a code hand-off", () => {
     expect(canDispatchCodeHandoff({ roles: ["admin"], isPlatformOwner: false })).toBe(false);
-    expect(canDispatchCodeHandoff({ roles: ["admin"], isPlatformOwner: true })).toBe(false);
+    expect(canDispatchCodeHandoff({ roles: ["admin"], isPlatformOwner: true })).toBe(true);
     expect(canDispatchCodeHandoff({ roles: ["platform_super_admin"], isPlatformOwner: false })).toBe(false);
     expect(canDispatchCodeHandoff({ roles: ["platform_super_admin"], isPlatformOwner: true })).toBe(true);
-    expect(FEATURE_REQUEST_LOGGED).toMatch(/feedback request/);
+    expect(FEATURE_REQUEST_LOGGED).toBe("I've logged that for the Field Lynk team to review.");
+    expect(handoffReply({ ownerRouted: true, webhookStatus: "delivered" })).toBe(CODE_HANDOFF_LOGGED);
+    expect(handoffReply({ ownerRouted: true, webhookStatus: "failed" })).toBe(CODE_HANDOFF_RETRY);
+    expect(handoffReply({ ownerRouted: false })).toBe(FEATURE_REQUEST_LOGGED);
   });
 });
 
@@ -230,8 +236,11 @@ describe("edge function source gates", () => {
     const handoff = readFileSync("supabase/functions/mandy-handoff/index.ts", "utf8");
     expect(handoff).toContain("canDispatchCodeHandoff");
     expect(handoff).toContain("feature_request");
+    expect(handoff).toContain("owner_request");
     expect(handoff).toContain("is_platform_owner");
-    expect(handoff).toContain("if (!saved.deduped && dispatchCode)");
+    expect(handoff).toContain("if (dispatchCode && !deduped)");
+    expect(agent).toContain("isPlatformOwner: owner.data === true");
+    expect(agent).toContain("logged?.message");
   });
 });
 

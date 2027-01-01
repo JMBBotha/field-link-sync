@@ -20,7 +20,6 @@ import { DOCUMENT_SEARCH_RULE, HONEST_TOOL_RULE, MISHEAR_RULE, NAVIGATE_RULE } f
 import { tierFor, filterTools, routedCallAllowed, safeVoice, safeBotName, toneBlock, MANDY_VOICES, mandyPlanOff, MANDY_OFF_TEXT, type MandyTier } from "../_shared/mandyPolicy.ts";
 import {
   FEATURE_REQUEST_LOGGED,
-  canDispatchCodeHandoff,
   takeRateLimit,
   verifyPendingWrite,
   type RateBucket,
@@ -70,7 +69,7 @@ async function loadAssistantCtx(req: Request, userId: string, roles: string[]): 
     companyId,
     companyName: String((co as { name?: string } | null)?.name ?? ""),
     tier: tierFor(roles, { salesRep: sales.data === true, techOnly: tech.data === true }),
-    isPlatformOwner: canDispatchCodeHandoff({ roles, isPlatformOwner: owner.data === true }),
+    isPlatformOwner: owner.data === true,
   };
 }
 
@@ -366,7 +365,9 @@ Deno.serve(async (req) => {
       const ok = !stored.error;
       await auditWrite(actx.userId, actx.companyId, "log_feature_request", verified.pending.args, stored.data ?? stored.error, ok);
       if (!ok) return json({ error: "I couldn't log that just now. Please try again." }, 502);
-      return json({ ok: true, text: FEATURE_REQUEST_LOGGED, cards: [], toast: "Feedback request logged" });
+      const logged = stored.data as { message?: string; kind?: string } | null;
+      const text = String(logged?.message || FEATURE_REQUEST_LOGGED);
+      return json({ ok: true, text, cards: [], toast: text });
     }
 
     const written = await runConfirmedWrite(db, actx, verified.pending.tool, verified.pending.args);

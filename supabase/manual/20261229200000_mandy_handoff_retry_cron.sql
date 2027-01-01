@@ -1,0 +1,19 @@
+-- MANUAL GO-LIVE ONLY. Do not run as a migration. Do not apply from the preview PR.
+-- After mandy-handoff is deployed AND MANDY_HANDOFF_WEBHOOK_URL / MANDY_HANDOFF_WEBHOOK_SECRET are set:
+--   SELECT cron.schedule(...) below, using the existing app_webhook_config.cron_token as x-cron-key.
+-- Retries platform-owner hand-offs with webhook_status pending or failed, max 5 attempts.
+-- Tenant feature_request rows are never selected.
+-- Rollback: SELECT cron.unschedule('mandy-handoff-retry');
+
+-- SELECT cron.schedule('mandy-handoff-retry', '*/2 * * * *', $$
+--   SELECT net.http_post(
+--     url := 'https://rvzapfbifggovccebrjp.supabase.co/functions/v1/mandy-handoff',
+--     headers := jsonb_build_object(
+--       'Content-Type', 'application/json',
+--       'Authorization', 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ2emFwZmJpZmdnb3ZjY2VicmpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk5NTUxNTgsImV4cCI6MjA3NTUzMTE1OH0.RE6qYCpqtYVDDm-7xC7NHMYhRdn9WegzSMRId3WT_I4',
+--       'apikey', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ2emFwZmJpZmdnb3ZjY2VicmpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk5NTUxNTgsImV4cCI6MjA3NTUzMTE1OH0.RE6qYCpqtYVDDm-7xC7NHMYhRdn9WegzSMRId3WT_I4',
+--       'x-cron-key', (SELECT cron_token::text FROM public.app_webhook_config ORDER BY id LIMIT 1)
+--     ),
+--     body := jsonb_build_object('action', 'resend_undelivered')
+--   ) AS request_id;
+-- $$);

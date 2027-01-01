@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { makeDayHandlers } from "@/lib/mandy/dayHandlers";
-import { HANDOFF_LOGGED, isStopUtterance, matchSpokenChoice } from "@/lib/mandy/dayVoice";
+import { HANDOFF_LOGGED, OWNER_HANDOFF_RETRY, OWNER_HANDOFF_SENT, isStopUtterance, matchSpokenChoice } from "@/lib/mandy/dayVoice";
 import { searchClientsForVoice } from "@/lib/mandy/clientLookup";
 import { clientSearchTerms, phoneticKey, phoneticStems, rankSpokenNames } from "@/lib/mandy/nameMatch";
 import { MandyRealtimeSession, type RealtimeGrant } from "@/lib/mandy/realtimeClient";
@@ -83,8 +83,14 @@ describe("fuzzy spoken names", () => {
     expect(jager.message).not.toMatch(/No lead found/);
     const logged = await handlers.report_problem({ summary: "She could not find Cobus" });
     expect(logged.message).toBe(HANDOFF_LOGGED);
-    expect(logged.message).not.toMatch(/fix|pass that|build team/i);
+    expect(logged.message).not.toMatch(/fix|pass that|build team|Prototyper/i);
     expect(db.functions.invoke).toHaveBeenCalled();
+    db.functions.invoke = vi.fn(async () => ({ data: { id: "own-1", kind: "owner_request", message: OWNER_HANDOFF_SENT }, error: null }));
+    const owner = await handlers.report_problem({ summary: "Please add a resend button" });
+    expect(owner.message).toBe(OWNER_HANDOFF_SENT);
+    db.functions.invoke = vi.fn(async () => ({ data: { id: "own-2", kind: "owner_request", message: OWNER_HANDOFF_RETRY }, error: null }));
+    const retry = await handlers.report_problem({ summary: "Please add a resend button" });
+    expect(retry.message).toBe(OWNER_HANDOFF_RETRY);
   });
 
   it("find_client keeps a sounds-like client the plain search missed", async () => {
@@ -163,9 +169,12 @@ describe("stop, cancel, and tool timeout", () => {
     const seed = historySeedMessages([{ role: "user", text: "Cobus" }, { role: "assistant", text: "Looking up Cobus now…" }]);
     expect(seed).toHaveLength(2);
     expect(JSON.stringify(seed)).not.toContain("force_message");
-    expect(HANDOFF_LOGGED).toBe("I've logged that for Field Lynk Prototyper to look into.");
+    expect(HANDOFF_LOGGED).toBe("I've logged that for the Field Lynk team to review.");
+    expect(OWNER_HANDOFF_SENT).toBe("I've sent that to Grok Bot Prime.");
+    expect(OWNER_HANDOFF_RETRY).toMatch(/will retry/);
     const src = readFileSync("supabase/functions/_shared/mandyRealtime.ts", "utf8");
-    expect(src).toContain(HANDOFF_LOGGED);
+    expect(src).toContain("speak only the sentence the tool returned");
+    expect(src).not.toContain("Field Lynk Prototyper");
     expect(src).toContain("buttons in my chat panel");
     expect(src).toContain("MANDY_CLIENT_SECRET_SECONDS = 600");
     const handoff = readFileSync("supabase/functions/mandy-handoff/index.ts", "utf8");
@@ -268,6 +277,17 @@ describe("realtime session stop and timeout", () => {
     release({ ok: true, message: "Cobus is still waiting." });
     await new Promise((r) => setTimeout(r, 80));
     expect(onReply.mock.calls.map((c) => c[0]).join(" ")).not.toMatch(/still waiting|too long/i);
+    session.stop();
+  });
+
+  it("report_problem speaks the tool result, not a hard-coded Prototyper line", async () => {
+    const { session, onReply } = await boot(async () => ({ ok: true, message: OWNER_HANDOFF_SENT }));
+    const ws = FakeSocket.sockets[0];
+    ws.onmessage?.({ data: JSON.stringify({ type: "conversation.item.input_audio_transcription.completed", transcript: "please add a resend button" }) });
+    ws.onmessage?.({ data: JSON.stringify({ type: "response.function_call_arguments.done", name: "report_problem", call_id: "c-handoff", arguments: "{\"summary\":\"add a resend button\"}" }) });
+    ws.onmessage?.({ data: JSON.stringify({ type: "response.done" }) });
+    await vi.waitFor(() => expect(onReply).toHaveBeenCalledWith(OWNER_HANDOFF_SENT), { timeout: 2000 });
+    expect(onReply.mock.calls.map((c) => c[0]).join(" ")).not.toMatch(/Prototyper/);
     session.stop();
   });
 

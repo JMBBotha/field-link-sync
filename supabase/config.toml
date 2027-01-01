@@ -122,7 +122,7 @@ verify_jwt = true
 [functions.mandy-realtime]
 verify_jwt = true
 
-# Dashboard Mandy hand-off. requireUser checks the JWT. The phone assistant does not call this.
+# Dashboard Mandy hand-off. requireUser checks the JWT for a new row. Retry uses the cron key or the service role, with a gateway JWT. The phone assistant does not call this.
 [functions.mandy-handoff]
 verify_jwt = true
 

@@ -295,13 +295,24 @@ export function isSoftwareChangeRequest(text: string): boolean {
   return software && change;
 }
 
-export function canDispatchCodeHandoff(opts: { roles: string[]; isPlatformOwner: boolean }): boolean {
-  return opts.isPlatformOwner === true && opts.roles.includes("platform_super_admin");
+/**
+ * Forwarding only. A verified platform owner (is_platform_owner) may send a
+ * hand-off to Grok Bot Prime. platform_super_admin is not required and still
+ * grants no extra data access. Every other tenant stays a reviewable request.
+ */
+export function canDispatchCodeHandoff(opts: { roles?: string[]; isPlatformOwner: boolean }): boolean {
+  return opts.isPlatformOwner === true;
 }
 
-export const FEATURE_REQUEST_LOGGED =
-  "I've logged that as a feedback request for the platform owner to review. I cannot change the Field Lynk app or its code.";
-export const CODE_HANDOFF_LOGGED = "I've logged that for Field Lynk Prototyper to look into.";
+export const FEATURE_REQUEST_LOGGED = "I've logged that for the Field Lynk team to review.";
+export const CODE_HANDOFF_LOGGED = "I've sent that to Grok Bot Prime.";
+export const CODE_HANDOFF_RETRY = "I've saved that and will retry sending it to Grok Bot Prime.";
+
+export function handoffReply(opts: { ownerRouted: boolean; webhookStatus?: string | null }): string {
+  if (!opts.ownerRouted) return FEATURE_REQUEST_LOGGED;
+  if (opts.webhookStatus === "delivered") return CODE_HANDOFF_LOGGED;
+  return CODE_HANDOFF_RETRY;
+}
 
 export type RateBucket = { count: number; resetAt: number };
 
