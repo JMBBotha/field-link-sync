@@ -8,6 +8,7 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 import { NeedsYouQueue } from "./NeedsYouQueue";
 import { deriveNeedsYou } from "@/lib/needsYou";
 import type { DueRow } from "@/lib/invoiceDue";
+import type { NeedsYouAction, NeedsYouItem } from "@/lib/needsYou";
 
 const items = deriveNeedsYou({
   revisions: [{ id: "r1", quote_id: "q1", total: 12000, original_total: 10000, quote_number: "Q-1", customer_name: "Willem" }],
@@ -19,7 +20,7 @@ const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe("NeedsYouQueue", () => {
   it("shows the count and removes a card after its action succeeds", async () => {
-    const onAction = vi.fn(async () => true);
+    const onAction = vi.fn(async (_item: NeedsYouItem, _action: NeedsYouAction) => true);
     wrap(<NeedsYouQueue items={items} onAction={onAction} />);
     expect(screen.getByTestId("needs-you-count")).toHaveTextContent("3");
     fireEvent.click(screen.getAllByTestId("needs-you-primary")[1]);
