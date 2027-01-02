@@ -20313,6 +20313,10 @@ export type Database = {
         Returns: string
       }
       company_for_fnb_account: { Args: { p_account: string }; Returns: string }
+      fnb_alert_txn_date: {
+        Args: { p_day: number; p_month: number; p_received_at?: string }
+        Returns: string
+      }
       company_history_customers: { Args: { p_company: string }; Returns: Json }
       company_history_invoice: {
         Args: { p_company: string; p_invoice: string }
@@ -21973,7 +21977,7 @@ export type Database = {
       parent_overdue: { Args: { p_limit?: number }; Returns: Json }
       parent_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       parse_fnb_alert_email: {
-        Args: { p_body?: string; p_subject: string }
+        Args: { p_body?: string; p_received_at?: string; p_subject: string }
         Returns: Json
       }
       pass_request_offer: { Args: { p_offer: string }; Returns: string }

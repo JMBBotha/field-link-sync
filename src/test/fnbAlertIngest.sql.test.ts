@@ -88,6 +88,12 @@ describe("FNB alert ingest stores the alert and allocates a clear match at once"
     await db.exec(readFileSync("supabase/migrations/20261220220000_fnb_alert_ingest.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261220233000_bank_allocate_existing_payment.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261220240000_bank_allocate_payment_plus_credit.sql", "utf8"));
+    await db.exec(`
+      CREATE FUNCTION public.caller_company_id() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT '${CT}'::uuid $$;
+      CREATE FUNCTION public._acct_is_office(uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT true $$;
+      CREATE FUNCTION public._bank_caller_ok(uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT true $$;
+    `);
+    await db.exec(readFileSync("supabase/migrations/20270102094500_fnb_alert_year_from_received.sql", "utf8"));
   });
 
   it("parses a credit and a debit from the FNB alert subject", async () => {
