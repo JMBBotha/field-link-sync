@@ -31,7 +31,7 @@ const INVOICE_TYPES = new Set([
 const JOB_TYPES = new Set([
   "job_schedule", "job_status_change", "job_watchdog", "entity_update", "assignment_created", "assignment_accepted",
   "assignment_started", "assignment_completed", "assignment_rejected", "job_cancelled", "job_unscheduled",
-  "job_day_request", "job_type_change", "job_type_change_decided", "install_offer", "install_offer_taken", "install_offer_unclaimed",
+  "job_day_request", "job_type_change", "job_type_change_decided", "install_offer", "install_offer_taken", "install_offer_unclaimed", "pre_visit_brief",
 ]);
 const CATALOGUE_TYPES = new Set(["unit_content_draft", "special_ending"]);
 

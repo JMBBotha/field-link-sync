@@ -64,6 +64,7 @@ const typeIcons: Record<string, typeof Bell> = {
   invoice_ready: CreditCard,
   deposit_paid: CreditCard,
   quote_status_change: FileText,
+  pre_visit_brief: FileText,
   call_logged: Phone,
   appointment_reschedule_request: MessageSquare,
   appointment_cancellation_request: MessageSquare,
@@ -86,7 +87,7 @@ const categoryOf = (type: string): CategoryKey => {
   if (t.includes("call")) return "calls";
   if (t.includes("quote") || t.includes("estimate") || t.includes("proposal")) return "quotes";
   if (t.includes("invoice") || t.includes("payment")) return "invoices";
-  if (t.includes("job") || t.includes("assignment") || t.includes("dispatch")) return "jobs";
+  if (t === "pre_visit_brief" || t.includes("job") || t.includes("assignment") || t.includes("dispatch")) return "jobs";
   if (t.includes("lead")) return "leads";
   return "all";
 };
@@ -119,6 +120,10 @@ const isLeadType = (t: string) => LEAD_ID_TYPES.has(t) || t.startsWith("lead_") 
 export const notificationHref = (type: string, relatedId?: string | null, isTech: boolean | NotifRole = false, metadata?: { source?: string | null } | null): string => {
   const t = (type || "").toLowerCase();
   const role: NotifRole = isTech === true ? "tech" : isTech === false ? "admin" : isTech;
+  if (t === "pre_visit_brief") {
+    if (role === "tech") return relatedId ? `/field/jobs/${relatedId}` : "/field";
+    return relatedId ? `/admin/jobs/${relatedId}#pre-visit-brief` : "/admin/my-jobs";
+  }
   // B/C request alerts + offers: reps land on home (offer cards), office on the Requests inbox.
   if (t === "request_offer") return "/admin";
   if (t === "request_alert" || t === "request_offer_unclaimed") return role === "admin" ? "/admin/requests" : "/admin";
