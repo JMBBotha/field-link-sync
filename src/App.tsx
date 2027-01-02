@@ -57,6 +57,8 @@ const PoOrderHarness = lazyRetry(() => import("./pages/PoOrderHarness"));
 const NewLeadsHarness = lazyRetry(() => import("./pages/NewLeadsHarness"));
 const DocumentChoiceHarness = lazyRetry(() => import("./pages/DocumentChoiceHarness"));
 const SuperAdminHarness = lazyRetry(() => import("./pages/SuperAdminHarness"));
+const PublicVisitPrepPage = lazyRetry(() => import("./pages/PublicVisitPrepPage"));
+const PreVisitBriefPreviewHarness = lazyRetry(() => import("./pages/PreVisitBriefPreviewHarness"));
 
 // Lazy-loaded admin pages
 const AdminHomePage = lazyRetry(() => import("./pages/admin/AdminHomePage"));
@@ -295,6 +297,9 @@ const App = () => (
                 {import.meta.env.DEV && (
                   <Route path="/dev/super-admin" element={<SuperAdminHarness />} />
                 )}
+                {import.meta.env.DEV && (
+                  <Route path="/dev/presales-brief-preview" element={<PreVisitBriefPreviewHarness />} />
+                )}
 
                 {/* Customer Portal Routes */}
                 <Route path="/customer/:token" element={<CustomerPortal />} />
@@ -304,6 +309,7 @@ const App = () => (
                 <Route path="/customer/:token/invoice/:invoiceId" element={<CustomerInvoiceView />} />
                 <Route path="/quote/all/:token" element={<ClientQuoteBundleView />} />
                 <Route path="/quote/:token" element={<ClientProposalView />} />
+                <Route path="/visit-prep/:token" element={<PublicVisitPrepPage />} />
                 <Route path="/u/:modelKey" element={<UnitBrochurePage />} />
                 <Route path="/statement/:token" element={<PublicStatement />} />
 

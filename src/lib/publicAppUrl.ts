@@ -15,6 +15,9 @@ export function getPublicAppOrigin(): string {
 export const publicQuoteUrl = (token: string) =>
   `${getPublicAppOrigin()}/quote/${encodeURIComponent(token)}`;
 
+export const publicVisitPrepUrl = (token: string) =>
+  `${getPublicAppOrigin()}/visit-prep/${encodeURIComponent(token)}`;
+
 export const publicCustomerUrl = (token?: string | null, suffix = "") => {
   const tokenPath = token ? `/${encodeURIComponent(token)}` : "";
   const cleanSuffix = suffix ? `/${suffix.replace(/^\/+/, "")}` : "";

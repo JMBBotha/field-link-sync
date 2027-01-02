@@ -67,6 +67,9 @@ import { jobSteps, markStepAction } from "@/lib/jobProgress";
 import ReviewRequestJobActions from "@/components/jobs/ReviewRequestJobActions";
 import UnitDocGateDialog from "@/components/lifecycle/UnitDocGateDialog";
 import { jobCompletionNeedsGate } from "@/lib/ensureUnitDocs";
+import { Suspense } from "react";
+import { lazyRetry } from "@/lib/chunkReload";
+const PreVisitSalesBriefLive = lazyRetry(() => import("@/components/sales/PreVisitSalesBriefCard"));
 
 const STATUS_COLORS: Record<string, string> = {
   scheduled: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
@@ -326,6 +329,13 @@ const AdminJobDetailPage = () => {
         )}
 
         <TechLocationBlock jobId={j.id} />
+
+        <Suspense fallback={null}>
+          <PreVisitSalesBriefLive
+            jobId={j.id}
+            quoteHref={j.quote_id ? `/admin/estimates/${j.quote_id}` : `/admin/quotes?leadId=${j.lead_id || ""}`}
+          />
+        </Suspense>
 
         {/* Job info */}
         <Card className="rounded-2xl">
@@ -630,6 +640,14 @@ const AdminJobDetailPage = () => {
     return (
       <>
         <SalesJobLook job={j} techName={assignedTech?.name || null} />
+        <div className="mx-auto max-w-3xl px-4 pb-4">
+          <Suspense fallback={null}>
+            <PreVisitSalesBriefLive
+              jobId={j.id}
+              quoteHref={j.quote_id ? `/admin/estimates/${j.quote_id}` : `/admin/quotes?leadId=${j.lead_id || ""}`}
+            />
+          </Suspense>
+        </div>
         <details className="mx-auto max-w-3xl px-4 pb-28" data-testid="sales-job-more">
           <summary className="cursor-pointer py-3 text-sm font-semibold">Office detail</summary>
           {office}
