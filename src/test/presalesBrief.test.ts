@@ -376,3 +376,30 @@ describe("pre-visit sales brief: notifications, sync & brand rules", () => {
     expect(prepSrc).not.toMatch(/whatsapp/i);
   });
 });
+
+describe("pre-visit sales brief: live schema compatibility", () => {
+  it("does not default prep tokens with the unsupported base64url encoding", () => {
+    const sql = readFileSync("supabase/migrations/20270102170000_presales_brief_core.sql", "utf8");
+    expect(sql).not.toMatch(/base64url/);
+    expect(sql).toMatch(/public_token text NOT NULL UNIQUE DEFAULT gen_random_uuid\(\)::text/);
+  });
+
+  it("does not read assignments.updated_at or leads.updated_at", () => {
+    const src = readFileSync("supabase/functions/dispatch-presales-briefs/index.ts", "utf8");
+    expect(src).not.toMatch(/profile_id, status, updated_at/);
+    expect(src).not.toMatch(/call_summary, created_at, updated_at/);
+    expect(src).toMatch(/profile_id, status, created_at/);
+    expect(src).toMatch(/assign\?\.created_at/);
+  });
+
+  it("schedules the dispatcher with the existing apikey and cron_token cron pattern", () => {
+    const sql = readFileSync("supabase/migrations/20270102171000_presales_brief_cron.sql", "utf8");
+    expect(sql).toMatch(/'apikey'/);
+    expect(sql).toMatch(/'x-cron-key'/);
+    expect(sql).toMatch(/cron_token/);
+    expect(sql).not.toMatch(/email_webhook_token/);
+    const fn = readFileSync("supabase/functions/dispatch-presales-briefs/index.ts", "utf8");
+    expect(fn).toMatch(/x-cron-key/);
+    expect(fn).toMatch(/cron_token/);
+  });
+});

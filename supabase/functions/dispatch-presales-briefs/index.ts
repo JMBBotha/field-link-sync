@@ -30,7 +30,7 @@ import {
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-brief-cron-token",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-key, x-brief-cron-token",
 };
 
 function mapShopTier(raw: string): "entry" | "best_seller" | "premium" | null {
@@ -87,11 +87,11 @@ serve(async (req) => {
 
   // Authenticate cron token or service_role bearer
   const authHeader = req.headers.get("authorization") ?? "";
-  const cronHeader = req.headers.get("x-brief-cron-token") ?? "";
+  const cronHeader = req.headers.get("x-cron-key") ?? req.headers.get("x-brief-cron-token") ?? "";
   const isServiceRole = authHeader === `Bearer ${serviceKey}`;
   if (!isServiceRole) {
-    const { data: cfg } = await db.from("app_webhook_config").select("email_webhook_token").eq("id", 1).maybeSingle();
-    if (!cfg?.email_webhook_token || cronHeader !== String(cfg.email_webhook_token)) {
+    const { data: cfg } = await db.from("app_webhook_config").select("cron_token").order("id", { ascending: true }).limit(1).maybeSingle();
+    if (!cfg?.cron_token || cronHeader !== String(cfg.cron_token)) {
       return new Response(JSON.stringify({ error: "Forbidden" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -141,7 +141,7 @@ serve(async (req) => {
         ? db
             .from("leads")
             .select(
-              "id, primary_intent, assigned_agent_id, customer_name, customer_phone, customer_address, latitude, longitude, source, notes, job_info, call_summary, created_at, updated_at",
+              "id, primary_intent, assigned_agent_id, customer_name, customer_phone, customer_address, latitude, longitude, source, notes, job_info, call_summary, created_at",
             )
             .eq("id", job.lead_id)
             .eq("company_id", MASSAIR_COMPANY_ID)
@@ -156,10 +156,10 @@ serve(async (req) => {
         .maybeSingle(),
       db
         .from("assignments")
-        .select("profile_id, status, updated_at")
+        .select("profile_id, status, created_at")
         .eq("job_id", job.id)
         .not("status", "in", '("declined","rejected","cancelled")')
-        .order("updated_at", { ascending: false })
+        .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle(),
       db
@@ -228,7 +228,7 @@ serve(async (req) => {
 
     const recipientId = eligibility.recipient.recipientUserId;
     const bookedOrAssignedAt =
-      assign?.updated_at ?? sched?.updated_at ?? job.created_at ?? nowIso;
+      assign?.created_at ?? sched?.updated_at ?? job.created_at ?? nowIso;
 
     const timing = decideBriefTiming({
       scheduledForIso: job.scheduled_for,

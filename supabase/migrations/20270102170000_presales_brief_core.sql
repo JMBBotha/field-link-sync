@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS public.sales_visit_prep_tokens (
   company_id uuid NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
   job_id uuid NOT NULL UNIQUE REFERENCES public.jobs(id) ON DELETE CASCADE,
   lead_id uuid REFERENCES public.leads(id) ON DELETE SET NULL,
-  public_token text NOT NULL UNIQUE DEFAULT encode(gen_random_bytes(18), 'base64url'),
+  public_token text NOT NULL UNIQUE DEFAULT gen_random_uuid()::text,
   room_count text CHECK (room_count IS NULL OR room_count IN ('1', '2', '3', '4+')),
   room_types text[] NOT NULL DEFAULT '{}'::text[]
     CHECK (room_types <@ ARRAY['bedroom', 'lounge', 'office', 'kitchen', 'other']::text[]),
