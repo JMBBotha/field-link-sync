@@ -1,32 +1,20 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Check, CheckCircle2, EyeOff, Loader2, Search, Undo2, Upload } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Search, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatRand } from "@/utils/formatRand";
 import { parseFnbCsv, summarize, type ParseResult } from "@/lib/fnbCsv";
-import { EXPENSE_CATEGORIES } from "@/lib/expenses";
 import { parseFnbPdf, PdfPasswordError } from "@/lib/fnbPdf";
+import { bankLineSearchText, bankSelectionSummary } from "@/lib/bankLineDisplay";
+import { BankAllocationList, CHOOSE_CATEGORY, type BankAllocLine, type BankSuggestion } from "@/components/admin/BankAllocationList";
 
 type Parsed = Omit<ParseResult, "format"> & { format: ParseResult["format"] | "pdf"; name: string; balanceOk?: boolean; balanceProblems?: string[]; opening?: number | null; closing?: number | null };
 
-interface Line { id: string; txn_date: string; amount: number; allocated_amount?: number | null; description: string | null; reference: string | null; status: "new" | "matched" | "ignored"; matched_payment_id: string | null; matched_expense_id: string | null; matched_credit_invoice_id?: string | null; matched_credit_amount?: number | null; created_record: boolean; account_label: string; note: string | null; unmatched_reason?: string | null }
-const allocationNote = (l: Line) => {
-  const note = (l.note || "").trim();
-  if (!note || note === "fnb_alert") return null;
-  return note;
-};
-interface Sugg { kind: "invoice" | "payment" | "expense"; target: string; label: string | null; who: string | null; amount: number; dt: string | null; score: number }
 interface ReviewAlert { id: string; alert_key: string; subject: string | null; reason: string; account_ref: string | null; received_at: string | null }
-const lineLeft = (l: Line) => Math.round(((Number(l.amount) || 0) - (Number(l.allocated_amount) || 0)) * 100) / 100;
-const KIND_LABEL: Record<Sugg["kind"], string> = { invoice: "Record payment on", payment: "Already recorded payment on", expense: "Existing expense" };
-const CHOOSE_CATEGORY = "__choose";
 
 /** FNB CSV / PDF statement import + matching (office only). Suggestions need a click to confirm; a line can only be used once. */
 export default function AdminBankPage() {
@@ -38,11 +26,18 @@ export default function AdminBankPage() {
   const [reading, setReading] = useState(false);
   const [importing, setImporting] = useState(false);
   const [filter, setFilter] = useState<"new" | "matched" | "ignored" | "review">("new");
-  const [open, setOpen] = useState<string | null>(null);
-  const [sugg, setSugg] = useState<Record<string, Sugg[] | "loading">>({});
+  const [allocateOpen, setAllocateOpen] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [groupSimilar, setGroupSimilar] = useState(true);
+  const [sugg, setSugg] = useState<Record<string, BankSuggestion[] | "loading">>({});
   const [cat, setCat] = useState<Record<string, string>>({});
   const [vat, setVat] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkCategory, setBulkCategory] = useState(CHOOSE_CATEGORY);
+  const [bulkVat, setBulkVat] = useState(false);
   const [q, setQ] = useState("");
   const [alloc, setAlloc] = useState<Record<string, string>>({});
   const [retrying, setRetrying] = useState(false);
@@ -52,7 +47,7 @@ export default function AdminBankPage() {
     queryFn: async () => {
       const { data, error } = await (supabase.from("bank_lines" as any) as any).select("*").order("txn_date", { ascending: false }).limit(1000);
       if (error) throw error;
-      return (data || []) as Line[];
+      return (data || []) as BankAllocLine[];
     },
   });
   const { data: review = [] } = useQuery({
@@ -69,7 +64,7 @@ export default function AdminBankPage() {
     ignored: lines.filter((l) => l.status === "ignored").length,
     review: review.length,
   }), [lines, review.length]);
-  const shown = lines.filter((l) => l.status === filter && (!q.trim() || `${l.description} ${l.reference} ${l.amount}`.toLowerCase().includes(q.trim().toLowerCase())));
+  const shown = lines.filter((l) => l.status === filter && (!q.trim() || bankLineSearchText(l).includes(q.trim().toLowerCase())));
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
@@ -101,16 +96,17 @@ export default function AdminBankPage() {
     setFilter("new");
     qc.invalidateQueries({ queryKey: ["bank-lines"] });
   };
-  const loadSugg = async (l: Line) => {
-    const opening = open !== l.id;
-    setOpen(opening ? l.id : null);
+  const loadSugg = async (l: BankAllocLine) => {
+    const opening = allocateOpen !== l.id;
+    setAllocateOpen(opening ? l.id : null);
+    if (opening) setExpanded((prev) => new Set(prev).add(l.id));
     if (!opening) return;
     if (sugg[l.id] && sugg[l.id] !== "loading") return;
     setSugg((s) => ({ ...s, [l.id]: "loading" }));
     const { data, error } = await (supabase as any).rpc("bank_match_suggestions", { p_line: l.id });
-    setSugg((s) => ({ ...s, [l.id]: error ? [] : ((data || []) as Sugg[]) }));
+    setSugg((s) => ({ ...s, [l.id]: error ? [] : ((data || []) as BankSuggestion[]) }));
   };
-  const confirm = async (l: Line, kind: string, target?: string, amount?: number, category?: string) => {
+  const confirm = async (l: BankAllocLine, kind: string, target?: string, amount?: number, category?: string) => {
     const chosen = category ?? cat[l.id];
     if (kind === "new_expense" && (!chosen || chosen === CHOOSE_CATEGORY)) {
       return toast({ title: "Choose a category", description: "Pick an expense category, or Loan account / owner's drawings.", variant: "destructive" });
@@ -130,11 +126,12 @@ export default function AdminBankPage() {
       title: kind === "ignore" ? "Line ignored" : kind === "payment" ? "Linked to the payment already recorded" : "Matched",
       description: kind === "invoice" ? "Payment recorded on the invoice. Nothing was sent to the client." : kind === "payment" ? "No second payment was created." : undefined,
     });
-    setOpen(null);
+    setAllocateOpen(null);
+    setSelected((prev) => { const n = new Set(prev); n.delete(l.id); return n; });
     setSugg((s) => { const n = { ...s }; delete n[l.id]; return n; });
     qc.invalidateQueries({ queryKey: ["bank-lines"] });
   };
-  const undo = async (l: Line) => {
+  const undo = async (l: BankAllocLine) => {
     setBusy(l.id);
     const { error } = await (supabase as any).rpc("unmatch_bank_line", { p_line: l.id });
     setBusy(null);
@@ -149,6 +146,54 @@ export default function AdminBankPage() {
     if (error) return toast({ title: "Could not retry matches", description: error.message, variant: "destructive" });
     toast({ title: `Allocated ${data?.allocated ?? 0} clear line${data?.allocated === 1 ? "" : "s"}`, description: "A receipt that matches one payment already recorded is linked. No second payment is created." });
     qc.invalidateQueries({ queryKey: ["bank-lines"] });
+  };
+  const selectedLines = shown.filter((l) => selected.has(l.id));
+  const bulkAllocate = async () => {
+    const summary = bankSelectionSummary(shown, selected);
+    if (!summary.canBulkAllocate) return;
+    if (!bulkCategory || bulkCategory === CHOOSE_CATEGORY) {
+      return toast({ title: "Choose a category", description: "Pick an expense category, or Loan account / owner's drawings.", variant: "destructive" });
+    }
+    setBulkBusy(true);
+    const drawings = bulkCategory === "owner_drawings";
+    let ok = 0;
+    let failed = 0;
+    for (const l of selectedLines.filter((x) => x.amount < 0 && x.status === "new")) {
+      const { error } = await (supabase as any).rpc("confirm_bank_line", {
+        p_line: l.id, p_kind: "new_expense", p_target: null,
+        p_category: bulkCategory,
+        p_vat_claimable: drawings ? false : bulkVat,
+        p_note: drawings ? "Loan account / owner's drawings" : null,
+        p_amount: null,
+      });
+      if (error) failed += 1;
+      else ok += 1;
+    }
+    setBulkBusy(false);
+    setBulkOpen(false);
+    setSelected(new Set());
+    qc.invalidateQueries({ queryKey: ["bank-lines"] });
+    if (failed) toast({ title: `Recorded ${ok} expense${ok === 1 ? "" : "s"}`, description: `${failed} line${failed === 1 ? "" : "s"} could not be allocated.`, variant: "destructive" });
+    else toast({ title: `Recorded ${ok} expense${ok === 1 ? "" : "s"}`, description: "Each line is its own expense. Undo still works per line." });
+  };
+  const bulkIgnore = async () => {
+    const rows = selectedLines.filter((l) => l.status === "new");
+    if (!rows.length) return;
+    setBulkBusy(true);
+    let ok = 0;
+    let failed = 0;
+    for (const l of rows) {
+      const { error } = await (supabase as any).rpc("confirm_bank_line", {
+        p_line: l.id, p_kind: "ignore", p_target: null, p_category: "other", p_vat_claimable: false, p_note: null, p_amount: null,
+      });
+      if (error) failed += 1;
+      else ok += 1;
+    }
+    setBulkBusy(false);
+    setSelected(new Set());
+    qc.invalidateQueries({ queryKey: ["bank-lines"] });
+    if (failed) toast({ title: `Ignored ${ok} line${ok === 1 ? "" : "s"}`, description: `${failed} could not be ignored.`, variant: "destructive" });
+    else toast({ title: `Ignored ${ok} line${ok === 1 ? "" : "s"}` });
   };
 
   const sum = parsed ? summarize(parsed.lines) : null;
@@ -204,7 +249,7 @@ export default function AdminBankPage() {
       )}
       <div className="flex flex-wrap items-center gap-2">
         {(["new", "matched", "ignored", "review"] as const).map((f) => (
-          <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)} data-testid={`bank-filter-${f}`}>
+          <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => { setFilter(f); setSelected(new Set()); setBulkOpen(false); }} data-testid={`bank-filter-${f}`}>
             {f === "new" ? "Unallocated" : f === "matched" ? "Matched" : f === "ignored" ? "Ignored" : "Could not read"} ({counts[f]})
           </Button>
         ))}
@@ -229,75 +274,40 @@ export default function AdminBankPage() {
             {review.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">No FNB alerts waiting to be read. An alert the parser cannot read stays here instead of being dropped.</li>}
           </ul>
         </CardContent></Card>
+      ) : isLoading ? (
+        <div className="p-6 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></div>
       ) : (
-      <Card><CardContent className="p-0">
-        {isLoading ? <div className="p-6 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></div> : (
-          <ul className="divide-y">
-            {shown.map((l) => {
-              const s = sugg[l.id];
-              const chosen = cat[l.id] || CHOOSE_CATEGORY;
-              return (
-                <li key={l.id} className="space-y-2 p-3 text-sm" data-testid="bank-line">
-                  <div className="flex items-start gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate font-medium">{l.description || "—"}</div>
-                      <div className="truncate text-xs text-muted-foreground">{l.txn_date}{l.reference ? ` · ${l.reference}` : ""} · {l.account_label}</div>
-                      {l.status === "new" && l.unmatched_reason && <div className="text-xs text-amber-700 dark:text-amber-300" data-testid="bank-unmatched-reason">{l.unmatched_reason}</div>}
-                      {l.status === "matched" && allocationNote(l) && <div className="text-xs text-muted-foreground" data-testid="bank-allocation-note">{allocationNote(l)}</div>}
-                    </div>
-                    <div className={`whitespace-nowrap font-semibold ${l.amount > 0 ? "text-emerald-600 dark:text-emerald-300" : ""}`}>{l.amount > 0 ? "+" : "−"}{formatRand(Math.abs(Number(l.amount)))}{l.amount > 0 && lineLeft(l) + 0.005 < Number(l.amount) ? ` · ${formatRand(lineLeft(l))} left` : ""}</div>
-                  </div>
-                  {l.status === "new" ? (
-                    <div className="flex flex-wrap gap-2">
-                      <Button size="sm" className="min-h-11 flex-1 sm:flex-none" onClick={() => loadSugg(l)} data-testid="bank-suggest">{open === l.id ? "Close" : "Allocate"}</Button>
-                      <Button size="sm" variant="ghost" className="min-h-11" onClick={() => confirm(l, "ignore")} disabled={busy === l.id}><EyeOff className="mr-1 h-4 w-4" />Ignore</Button>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary">{l.status === "ignored" ? "Ignored" : l.matched_payment_id ? (l.created_record ? "Payment recorded" : l.matched_credit_invoice_id ? "Linked to payment and credit" : "Linked to payment") : l.created_record ? "Expense created" : "Linked to expense"}</Badge>
-                      <Button size="sm" variant="ghost" onClick={() => undo(l)} disabled={busy === l.id}><Undo2 className="mr-1 h-4 w-4" />Undo</Button>
-                    </div>
-                  )}
-                  {open === l.id && l.status === "new" && (
-                    <div className="space-y-3 rounded-md border bg-muted/30 p-3" data-testid="bank-suggestions">
-                      {s === "loading" && <Loader2 className="h-4 w-4 animate-spin" />}
-                      {Array.isArray(s) && s.length === 0 && <p className="text-xs text-muted-foreground">No matching {l.amount > 0 ? "invoice or payment already recorded" : "expense"} (same amount, ref or date ±5 days).</p>}
-                      {Array.isArray(s) && s.map((c) => (
-                        <div key={c.kind + c.target} className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center" data-testid="bank-suggestion">
-                          <div className="min-w-0 flex-1 text-xs"><span className="text-muted-foreground">{KIND_LABEL[c.kind]}</span> <span className="font-medium">{c.label}</span>{c.who ? ` · ${c.who}` : ""} · {formatRand(Number(c.amount))}{c.dt ? ` · ${c.dt}` : ""}</div>
-                          {c.kind === "invoice" && <Input aria-label={`Amount to book on ${c.label || "invoice"}`} className="h-11 w-full sm:h-8 sm:w-28" value={alloc[c.target] ?? String(Math.min(lineLeft(l), Number(c.amount) || lineLeft(l)))} onChange={(e) => setAlloc((x) => ({ ...x, [c.target]: e.target.value }))} />}
-                          <Button size="sm" className="min-h-11 w-full sm:w-auto" onClick={() => confirm(l, c.kind, c.target, c.kind === "invoice" ? Number(alloc[c.target] ?? Math.min(lineLeft(l), Number(c.amount) || lineLeft(l))) : undefined)} disabled={busy === l.id} data-testid="bank-confirm"><Check className="mr-1 h-4 w-4" />{c.kind === "payment" ? "Link payment" : "Confirm"}</Button>
-                        </div>
-                      ))}
-                      {l.amount < 0 && (
-                        <div className="space-y-2 border-t pt-3" data-testid="bank-spend-allocate">
-                          <div className="text-xs font-medium">Record this spend</div>
-                          <Select value={chosen} onValueChange={(v) => setCat((x) => ({ ...x, [l.id]: v }))}>
-                            <SelectTrigger className="h-11 w-full" data-testid="bank-spend-category"><SelectValue placeholder="Choose a category" /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value={CHOOSE_CATEGORY}>Choose a category</SelectItem>
-                              {EXPENSE_CATEGORIES.map(([k, lab]) => <SelectItem key={k} value={k}>{lab}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <label className="flex min-h-11 items-center gap-2 text-xs">
-                            <Switch checked={chosen === "owner_drawings" ? false : (vat[l.id] ?? false)} disabled={chosen === "owner_drawings"} onCheckedChange={(v) => setVat((x) => ({ ...x, [l.id]: v }))} />
-                            VAT claimable
-                          </label>
-                          <div className="flex flex-col gap-2 sm:flex-row">
-                            <Button size="sm" className="min-h-11 w-full sm:w-auto" variant="outline" onClick={() => confirm(l, "new_expense")} disabled={busy === l.id} data-testid="bank-new-expense">Record expense</Button>
-                            <Button size="sm" className="min-h-11 w-full sm:w-auto" variant="outline" onClick={() => confirm(l, "new_expense", undefined, undefined, "owner_drawings")} disabled={busy === l.id} data-testid="bank-drawings">Loan account / owner's drawings</Button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-            {shown.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">{filter === "new" ? "No unallocated payments or spends. A line stays here until it is allocated. A receipt that matches one payment already recorded is linked, and no second payment is created." : "None."}</li>}
-          </ul>
-        )}
-      </CardContent></Card>
+        <BankAllocationList
+          lines={shown}
+          filter={filter}
+          groupSimilar={groupSimilar}
+          onGroupSimilar={setGroupSimilar}
+          expanded={expanded}
+          onExpanded={setExpanded}
+          selected={selected}
+          onSelected={setSelected}
+          allocateOpen={allocateOpen}
+          suggestions={sugg}
+          category={cat}
+          vat={vat}
+          allocAmount={alloc}
+          busy={busy}
+          bulkBusy={bulkBusy}
+          bulkCategory={bulkCategory}
+          bulkVat={bulkVat}
+          bulkOpen={bulkOpen}
+          onBulkCategory={setBulkCategory}
+          onBulkVat={setBulkVat}
+          onBulkOpen={setBulkOpen}
+          onCategory={(id, v) => setCat((x) => ({ ...x, [id]: v }))}
+          onVat={(id, v) => setVat((x) => ({ ...x, [id]: v }))}
+          onAllocAmount={(target, v) => setAlloc((x) => ({ ...x, [target]: v }))}
+          onToggleAllocate={loadSugg}
+          onConfirm={confirm}
+          onUndo={undo}
+          onBulkAllocate={bulkAllocate}
+          onBulkIgnore={bulkIgnore}
+        />
       )}
     </div>
   );
