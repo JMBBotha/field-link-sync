@@ -634,3 +634,10 @@
   .fl-auth .ok-ring,
   .fl-auth .ok-ring svg { opacity: 1; transform: none; }
 }
+
+/* Keep signed-out notifications below the theme toggle on phones and narrow tablets. */
+@media (max-width: 767.98px) {
+  body:has(.fl-auth .theme) ol.fl-toast-viewport {
+    top: 52px;
+  }
+}

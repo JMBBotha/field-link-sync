@@ -19,6 +19,7 @@ export function Toaster() {
         );
       })}
       <ToastViewport
+        className="fl-toast-viewport"
         onMouseEnter={() => pauseToasts(true)}
         onMouseLeave={() => pauseToasts(false)}
       />
