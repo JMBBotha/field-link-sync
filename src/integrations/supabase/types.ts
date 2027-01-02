@@ -10623,6 +10623,7 @@ export type Database = {
           last_availability_update: string | null
           lead_contact_pref: string
           location_tracking_enabled: boolean | null
+          mandy_wait_for_finish: boolean
           max_travel_km: number | null
           network_status: string | null
           no_login: boolean
@@ -10652,7 +10653,6 @@ export type Database = {
           workshop_address: string | null
           workshop_lat: number | null
           workshop_lng: number | null
-          mandy_wait_for_finish: boolean
         }
         ComputedFields: never
         Insert: {
@@ -10677,6 +10677,7 @@ export type Database = {
           last_availability_update?: string | null
           lead_contact_pref?: string
           location_tracking_enabled?: boolean | null
+          mandy_wait_for_finish?: boolean
           max_travel_km?: number | null
           network_status?: string | null
           no_login?: boolean
@@ -10706,7 +10707,6 @@ export type Database = {
           workshop_address?: string | null
           workshop_lat?: number | null
           workshop_lng?: number | null
-          mandy_wait_for_finish?: boolean
         }
         Update: {
           archived_at?: string | null
@@ -10730,6 +10730,7 @@ export type Database = {
           last_availability_update?: string | null
           lead_contact_pref?: string
           location_tracking_enabled?: boolean | null
+          mandy_wait_for_finish?: boolean
           max_travel_km?: number | null
           network_status?: string | null
           no_login?: boolean
@@ -10759,7 +10760,6 @@ export type Database = {
           workshop_address?: string | null
           workshop_lat?: number | null
           workshop_lng?: number | null
-          mandy_wait_for_finish?: boolean
         }
         Relationships: [
           {
@@ -13735,6 +13735,204 @@ export type Database = {
           },
         ]
       }
+      sales_visit_briefs: {
+        Row: {
+          appointment_version: number
+          brief_markdown: string
+          brief_payload: NonNullable<Json>
+          company_id: string
+          created_at: string
+          generated_at: string
+          id: string
+          is_update: boolean
+          job_id: string
+          lead_id: string | null
+          notification_id: string | null
+          read_at: string | null
+          recipient_conflict: boolean
+          recipient_conflict_details: Json | null
+          recipient_rule_source: string
+          recipient_user_id: string | null
+          scheduled_for: string
+          scheduled_send_at: string | null
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_version?: number
+          brief_markdown?: string
+          brief_payload?: NonNullable<Json>
+          company_id: string
+          created_at?: string
+          generated_at?: string
+          id?: string
+          is_update?: boolean
+          job_id: string
+          lead_id?: string | null
+          notification_id?: string | null
+          read_at?: string | null
+          recipient_conflict?: boolean
+          recipient_conflict_details?: Json | null
+          recipient_rule_source?: string
+          recipient_user_id?: string | null
+          scheduled_for: string
+          scheduled_send_at?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_version?: number
+          brief_markdown?: string
+          brief_payload?: NonNullable<Json>
+          company_id?: string
+          created_at?: string
+          generated_at?: string
+          id?: string
+          is_update?: boolean
+          job_id?: string
+          lead_id?: string | null
+          notification_id?: string | null
+          read_at?: string | null
+          recipient_conflict?: boolean
+          recipient_conflict_details?: Json | null
+          recipient_rule_source?: string
+          recipient_user_id?: string | null
+          scheduled_for?: string
+          scheduled_send_at?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_visit_briefs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_visit_briefs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_stats"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "sales_visit_briefs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_visit_briefs_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "lead_invoice_status"
+            referencedColumns: ["lead_id"]
+          },
+          {
+            foreignKeyName: "sales_visit_briefs_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_visit_briefs_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_visit_prep_tokens: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          job_id: string
+          lead_id: string | null
+          photo_paths: string[]
+          public_token: string
+          room_count: string | null
+          room_types: string[]
+          skipped: boolean
+          submitted_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          job_id: string
+          lead_id?: string | null
+          photo_paths?: string[]
+          public_token?: string
+          room_count?: string | null
+          room_types?: string[]
+          skipped?: boolean
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          job_id?: string
+          lead_id?: string | null
+          photo_paths?: string[]
+          public_token?: string
+          room_count?: string | null
+          room_types?: string[]
+          skipped?: boolean
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_visit_prep_tokens_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_visit_prep_tokens_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_stats"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "sales_visit_prep_tokens_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_visit_prep_tokens_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "lead_invoice_status"
+            referencedColumns: ["lead_id"]
+          },
+          {
+            foreignKeyName: "sales_visit_prep_tokens_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_agreements: {
         Row: {
           attached_file_path: string | null
@@ -14790,6 +14988,7 @@ export type Database = {
           count_id: string
           counted_qty: number
           id: string
+          location_id: string | null
           movement_id: string | null
           reason: string | null
           stock_item_id: string
@@ -14802,6 +15001,7 @@ export type Database = {
           count_id: string
           counted_qty: number
           id?: string
+          location_id?: string | null
           movement_id?: string | null
           reason?: string | null
           stock_item_id: string
@@ -14813,6 +15013,7 @@ export type Database = {
           count_id?: string
           counted_qty?: number
           id?: string
+          location_id?: string | null
           movement_id?: string | null
           reason?: string | null
           stock_item_id?: string
@@ -14838,6 +15039,13 @@ export type Database = {
             columns: ["count_id"]
             isOneToOne: false
             referencedRelation: "stock_counts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_count_lines_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "stock_locations"
             referencedColumns: ["id"]
           },
           {
@@ -15082,6 +15290,143 @@ export type Database = {
         }
         Relationships: []
       }
+      stock_location_pars: {
+        Row: {
+          category: string | null
+          company_id: string
+          created_at: string
+          id: string
+          item_label: string
+          location_id: string
+          pack_label: string | null
+          pack_size: number | null
+          par_qty: number
+          spec: string | null
+          stock_item_id: string | null
+          stock_unit: string
+          supplier_ref: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          item_label: string
+          location_id: string
+          pack_label?: string | null
+          pack_size?: number | null
+          par_qty: number
+          spec?: string | null
+          stock_item_id?: string | null
+          stock_unit?: string
+          supplier_ref?: string | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          item_label?: string
+          location_id?: string
+          pack_label?: string | null
+          pack_size?: number | null
+          par_qty?: number
+          spec?: string | null
+          stock_item_id?: string | null
+          stock_unit?: string
+          supplier_ref?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_location_pars_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_location_pars_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_stats"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "stock_location_pars_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "stock_locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_location_pars_stock_item_id_fkey"
+            columns: ["stock_item_id"]
+            isOneToOne: false
+            referencedRelation: "cf_stock_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_locations: {
+        Row: {
+          active: boolean
+          assigned_profile_id: string | null
+          company_id: string
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          assigned_profile_id?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          assigned_profile_id?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_locations_assigned_profile_id_fkey"
+            columns: ["assigned_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_locations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_locations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_stats"
+            referencedColumns: ["company_id"]
+          },
+        ]
+      }
       stock_movements: {
         Row: {
           allowance_id: string | null
@@ -15095,6 +15440,7 @@ export type Database = {
           item_label: string
           job_id: string | null
           kind: string
+          location_id: string | null
           product_id: string | null
           qty: number
           reason: string | null
@@ -15121,6 +15467,7 @@ export type Database = {
           item_label: string
           job_id?: string | null
           kind: string
+          location_id?: string | null
           product_id?: string | null
           qty: number
           reason?: string | null
@@ -15146,6 +15493,7 @@ export type Database = {
           item_label?: string
           job_id?: string | null
           kind?: string
+          location_id?: string | null
           product_id?: string | null
           qty?: number
           reason?: string | null
@@ -15193,6 +15541,13 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "stock_locations"
             referencedColumns: ["id"]
           },
           {
@@ -18721,15 +19076,26 @@ export type Database = {
         }
         Returns: string
       }
-      _booking_email: {
-        Args: {
-          p_company: string
-          p_first: string
-          p_kind: string
-          p_when: string
-        }
-        Returns: Json
-      }
+      _booking_email:
+        | {
+            Args: {
+              p_company: string
+              p_first: string
+              p_kind: string
+              p_when: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_company: string
+              p_first: string
+              p_kind: string
+              p_prep_url?: string
+              p_when: string
+            }
+            Returns: Json
+          }
       _bot_audit: {
         Args: {
           p_action: string
@@ -19150,6 +19516,10 @@ export type Database = {
         }[]
       }
       _pf_amount_due: { Args: { p_invoice: string }; Returns: number }
+      _pf_cancel_settled_followups: {
+        Args: { p_invoice?: string }
+        Returns: number
+      }
       _pf_default_message: {
         Args: {
           p_amount: number
@@ -19164,6 +19534,7 @@ export type Database = {
         Args: { p_sent_at: string; p_sent_method: string; p_status: string }
         Returns: boolean
       }
+      _pf_invoice_settled: { Args: { p_invoice: string }; Returns: boolean }
       _pf_notify_owners: {
         Args: {
           p_body: string
@@ -19634,6 +20005,37 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      _stock_item_for_label: {
+        Args: {
+          p_company: string
+          p_item?: string
+          p_label: string
+          p_unit: string
+        }
+        Returns: {
+          active: boolean
+          company_id: string
+          created_at: string
+          id: string
+          item: string
+          last_counted_at: string | null
+          last_received_at: string | null
+          location: string | null
+          model_code: string | null
+          pack_size: number
+          product_id: string | null
+          qty_on_hand: number
+          stock_unit: string
+          unit_cost_excl: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cf_stock_items"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       _stock_model_key: { Args: { p: string }; Returns: string }
       _stock_move:
         | {
@@ -19683,10 +20085,28 @@ export type Database = {
             }
             Returns: string
           }
+      _stock_move_at: {
+        Args: {
+          p_bucket: string
+          p_company: string
+          p_cost: number
+          p_count_line: string
+          p_item: string
+          p_kind: string
+          p_label: string
+          p_location: string
+          p_product: string
+          p_qty: number
+          p_reason: string
+          p_transfer: string
+        }
+        Returns: string
+      }
       _stock_reject_bot: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      _stock_warehouse_id: { Args: { p_company: string }; Returns: string }
       _super_admin_actor_email: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -19755,6 +20175,40 @@ export type Database = {
       }
       _tools_admin: { Args: { p_company: string }; Returns: boolean }
       _unit_doc_type_ok: { Args: { p_type: string }; Returns: boolean }
+      _van_stock_item: {
+        Args: {
+          p_company: string
+          p_cost: number
+          p_label: string
+          p_pack: number
+          p_spec: string
+          p_unit: string
+        }
+        Returns: {
+          active: boolean
+          company_id: string
+          created_at: string
+          id: string
+          item: string
+          last_counted_at: string | null
+          last_received_at: string | null
+          location: string | null
+          model_code: string | null
+          pack_size: number
+          product_id: string | null
+          qty_on_hand: number
+          stock_unit: string
+          unit_cost_excl: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cf_stock_items"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      _van_stock_ok: { Args: { p_company: string }; Returns: boolean }
       _walda_attachment: {
         Args: { p_company: string; p_path: string }
         Returns: string
@@ -20022,14 +20476,6 @@ export type Database = {
       archive_void_invoice: {
         Args: { p_archive?: boolean; p_invoice_id: string }
         Returns: boolean
-      }
-      set_mandy_wait_for_finish: {
-        Args: { p_on: boolean }
-        Returns: boolean
-      }
-      void_invoice: {
-        Args: { p_invoice_id: string; p_reason: string }
-        Returns: Json
       }
       archived_invoice_payment_ok: {
         Args: { p_company: string; p_invoice: string }
@@ -20313,10 +20759,6 @@ export type Database = {
         Returns: string
       }
       company_for_fnb_account: { Args: { p_account: string }; Returns: string }
-      fnb_alert_txn_date: {
-        Args: { p_day: number; p_month: number; p_received_at?: string }
-        Returns: string
-      }
       company_history_customers: { Args: { p_company: string }; Returns: Json }
       company_history_invoice: {
         Args: { p_company: string; p_invoice: string }
@@ -20836,6 +21278,10 @@ export type Database = {
         Returns: number
       }
       fmt_rand_sql: { Args: { v: number }; Returns: string }
+      fnb_alert_txn_date: {
+        Args: { p_day: number; p_month: number; p_received_at?: string }
+        Returns: string
+      }
       fuzzy_digits: { Args: { p_text: string }; Returns: string }
       fuzzy_normalize: { Args: { p_text: string }; Returns: string }
       fuzzy_score: {
@@ -23020,6 +23466,7 @@ export type Database = {
         Args: { p_job: string; p_note?: string; p_visits: Json }
         Returns: Json
       }
+      set_mandy_wait_for_finish: { Args: { p_on: boolean }; Returns: boolean }
       set_my_availability: {
         Args: { p_manual?: boolean; p_status: string }
         Returns: string
@@ -23766,6 +24213,10 @@ export type Database = {
         Args: { p_job: string; p_unit: string }
         Returns: Json
       }
+      stock_assign_van_tech: {
+        Args: { p_profile: string; p_van: string }
+        Returns: Json
+      }
       stock_awaiting: { Args: { p_company: string }; Returns: Json }
       stock_count_post: { Args: { p_count: string }; Returns: Json }
       stock_count_save: {
@@ -23773,12 +24224,21 @@ export type Database = {
         Returns: string
       }
       stock_general_units: { Args: { p_company: string }; Returns: Json }
+      stock_location_qty: {
+        Args: { p_company: string; p_item: string; p_location: string }
+        Returns: number
+      }
       stock_on_hand: { Args: { p_company: string }; Returns: Json }
+      stock_on_hand_at: {
+        Args: { p_company: string; p_location: string }
+        Returns: Json
+      }
       stock_post_adjust: {
         Args: {
           p_bucket: string
           p_company: string
           p_count_line?: string
+          p_location?: string
           p_qty: number
           p_reason: string
           p_stock_item: string
@@ -23799,6 +24259,20 @@ export type Database = {
             }
             Returns: boolean
           }
+      stock_save_par: {
+        Args: {
+          p_item?: string
+          p_label: string
+          p_location: string
+          p_qty: number
+          p_unit?: string
+        }
+        Returns: Json
+      }
+      stock_transfer_to_van: {
+        Args: { p_lines: Json; p_van: string }
+        Returns: Json
+      }
       stock_unit_size_key: { Args: { p_code: string }; Returns: string }
       stock_value_as_of: {
         Args: { p_as_of?: string; p_company: string }
@@ -23810,6 +24284,8 @@ export type Database = {
           value_excl: number
         }[]
       }
+      stock_van_board: { Args: { p_company: string }; Returns: Json }
+      stock_vans_to_top_up: { Args: { p_company?: string }; Returns: Json }
       store_fnb_alert_review: {
         Args: {
           p_account_ref?: string
@@ -24021,6 +24497,10 @@ export type Database = {
         Args: { p_job_id: string; p_note?: string }
         Returns: Json
       }
+      trigger_presales_brief_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       unallocated_bank_movements: {
         Args: { p_company: string }
         Returns: {
@@ -24119,6 +24599,10 @@ export type Database = {
       void_credit_note: {
         Args: { p_id: string; p_reason: string }
         Returns: undefined
+      }
+      void_invoice: {
+        Args: { p_invoice_id: string; p_reason: string }
+        Returns: Json
       }
       walda_allocate_unit: {
         Args: {
