@@ -6,6 +6,7 @@
 // Production scheduling stays unapplied until Johan says go.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { ADMIN_ROLES, authCorsHeaders, requireCronOrUser } from "../_shared/auth.ts";
+import { resolveFnbAlertReceivedAt } from "../_shared/fnbAlertDate.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -38,11 +39,12 @@ Deno.serve(async (req) => {
       results.push({ ok: false, reason: "alert_key and subject are required" });
       continue;
     }
+    const receivedAt = resolveFnbAlertReceivedAt(alert);
     const { data, error } = await db.rpc("ingest_fnb_alert_email", {
       p_alert_key: alertKey,
       p_subject: subject,
       p_body: alert?.body ? String(alert.body) : "",
-      p_received_at: alert?.received_at || new Date().toISOString(),
+      p_received_at: receivedAt || new Date().toISOString(),
     });
     results.push(error ? { ok: false, reason: error.message } : data);
   }
